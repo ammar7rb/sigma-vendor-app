@@ -247,11 +247,7 @@ class _ExtraAdsState extends State<SellerExtraAdsScreen> {
                                 value: 0,
                                 child: Text(
                                     t('رصيد المدفوعات', 'Payments balance'))),
-                            ...widget.overview.offlinePaymentMethods
-                                .where((m) => ['wallet', 'instapay']
-                                    .contains(m.paymentChannel))
-                                .map((m) => DropdownMenuItem(
-                                    value: m.id, child: Text(m.methodName)))
+                            // Extra ad slots are paid from the payments balance only.
                           ],
                           onChanged: busy
                               ? null
