@@ -26,7 +26,7 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
   bool busy = false;
   static const labels = {
     'accept': 'قبول الطلب',
-    'reject': 'رفض قبل القبول — دون غرامة',
+    'reject': 'رفض الطلب',
     'preparing': 'بدء التجهيز',
     'ready': 'جاهز للشحن',
     'shipping': 'بدء الشحن',
@@ -75,24 +75,26 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
           builder: (dialogContext) => Directionality(
             textDirection: TextDirection.rtl,
             child: AlertDialog(
-              title: const Text('تخصيص المساحة وعرض التفاصيل'),
+              title: const Text('إضافة المنتج لمساحة إعلانية'),
               content: SingleChildScrollView(
                 child: Text(
-                  '${quote['message']}\n\nالمساحات الإضافية: ${quote['extra_count']}\n'
-                  'سعر المساحة: ${money(quote['unit_price'])}\nإجمالي الرسوم: ${money(quote['total'])}\n'
-                  'خصم من رصيد المدفوعات: ${money(quote['wallet_debit'])}\nيسجل دينًا: ${money(quote['debt'])}\n'
-                  'النهاية مع الاشتراك: ${quote['expires_at']}\n\nيسدد الدين من الإيداع المؤكد التالي. '
-                  'التخصيص يتيح التفاصيل للمراجعة ولا يعد قبولًا. يمكنك الرفض قبل القبول دون غرامة.',
+                  '${quote['extra_count']}' == '0'
+                      ? 'عندك مساحة فاضية؛ المنتج هيتحط فيها من غير أي رسوم، وتفاصيل الطلب هتظهر لك كاملة.'
+                      : 'مساحاتك كلها مشغولة، فهتتضاف مساحة إضافية لحد نهاية باقتك.\n\n'
+                          'المساحات الإضافية: ${quote['extra_count']}\n'
+                          'سعر المساحة: ${money(quote['unit_price'])}\nالإجمالي: ${money(quote['total'])}\n'
+                          'يُخصم من رصيد المدفوعات: ${money(quote['wallet_debit'])}\nيُسجَّل مديونية: ${money(quote['debt'])}\n\n'
+                          'المديونية بتتسدد من الإيداع الجاي.',
                 ),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('رجوع دون تنفيذ'),
+                  child: const Text('رجوع'),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(dialogContext, true),
-                  child: const Text('تأكيد التخصيص وعرض التفاصيل'),
+                  child: Text('${quote['extra_count']}' == '0' ? 'أضف المنتج وافتح الطلب' : 'أضف المساحة وافتح الطلب'),
                 ),
               ],
             ),
@@ -128,9 +130,7 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
                               'بقبول الطلب تُضاف مستحقاته (${money(portion['amount'])}) إلى حسابك ويتحول تلقائيًا إلى جارٍ التجهيز. يسجل القبول وتوقيته، ويخضع الإلغاء اللاحق لقاعدة الغرامة.',
                             ),
                           if (action == 'reject')
-                            const Text(
-                              'رفض هذا الجزء قبل القبول دون غرامة إلغاء، حتى بعد شراء الباقة أو تخصيص المساحة.',
-                            ),
+                            const Text('اكتب سبب رفض الطلب، وهيوصل للإدارة.'),
                           if (action == 'cancel')
                             const Padding(
                               padding: EdgeInsets.only(bottom: 8),
@@ -292,13 +292,15 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       Text(
-                        'قيمة الجزء عند التحويل: ${money(portion['amount'])}',
+                        portion['vendor_merchandise_amount'] != null
+                            ? 'مستحقك: ${money(portion['amount'])} (${money(portion['vendor_merchandise_amount'])} منتجات + ${money(portion['vendor_shipping_amount'])} شحن)'
+                            : 'مستحقك: ${money(portion['amount'])}',
                       ),
                       if (portion['can_request_unlock'] == true) ...[
                         FilledButton.icon(
                           onPressed: busy ? null : () => unlock(portion),
                           icon: const Icon(Icons.lock_open),
-                          label: const Text('تخصيص المساحة وعرض التفاصيل'),
+                          label: const Text('أضف المنتج لمساحة إعلانية'),
                         ),
                         OutlinedButton(
                           onPressed: busy
