@@ -317,11 +317,10 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
                                                       'current_stock',
                                                       context) ??
                                                   '',
-                                              value: widget.currentStock ??
-                                                  getTranslated(
-                                                      'finance_not_set',
-                                                      context) ??
-                                                  '',
+                                              value: (widget.currentStock ?? '').trim().isEmpty ||
+                                                      (int.tryParse(widget.currentStock!) ?? 0) >= 999999
+                                                  ? 'غير محدد'
+                                                  : widget.currentStock!,
                                             ),
                                             const SizedBox(
                                                 height: Dimensions

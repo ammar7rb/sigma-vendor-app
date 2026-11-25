@@ -628,14 +628,25 @@ class AddProductScreenState extends State<AddProductScreen>
                                                             child: InkWell(
                                                               splashColor: Colors
                                                                   .transparent,
-                                                              onTap: () => addProductImageController.pickImage(
-                                                                  true,
-                                                                  false,
-                                                                  false,
-                                                                  null,
-                                                                  isAddProduct:
-                                                                      widget.product ==
-                                                                          null),
+                                                              // Empty main image: pick several photos at once
+                                                              // (the first becomes the main image, like the website).
+                                                              onTap: () {
+                                                                final hasThumbnail = addProductImageController.selectedLogoFile != null ||
+                                                                    (widget.product?.thumbnailFullUrl?.path ?? '').isNotEmpty;
+                                                                if (hasThumbnail) {
+                                                                  addProductImageController.pickImage(true, false, false, null,
+                                                                      isAddProduct: widget.product == null);
+                                                                  return;
+                                                                }
+                                                                addProductImageController.pickAdditionalImages(
+                                                                  existingCount: widget.product?.imagesFullUrl
+                                                                          ?.where((image) => image.path?.isNotEmpty ?? false)
+                                                                          .length ??
+                                                                      0,
+                                                                  colorImageCount: 0,
+                                                                  hasExistingThumbnail: false,
+                                                                );
+                                                              },
                                                               child: Container(
                                                                 width: double
                                                                     .infinity,
@@ -770,6 +781,452 @@ class AddProductScreenState extends State<AddProductScreen>
                                           ],
                                         );
                                       }),
+                                      const SizedBox(
+                                          height:
+                                              Dimensions.paddingSizeDefault),
+                                      // Product photos come right after the name and main image.
+                                      AddProductSectionWidget(
+                                        title: getTranslated(
+                                            'additional_product_images',
+                                            context)!,
+                                        subTitle: getTranslated(
+                                            'upload_any_additional_images_for',
+                                            context)!,
+                                        childrens: <Widget>[
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: Dimensions
+                                                    .paddingSizeDefault,
+                                                vertical: Dimensions
+                                                    .paddingSizeSmall),
+                                            child: Consumer<
+                                                    AddProductImageController>(
+                                                builder: (context,
+                                                    imageController, _) {
+                                              final existingCount = _update
+                                                  ? (widget.product
+                                                          ?.imagesFullUrl
+                                                          ?.where((image) =>
+                                                              image.path
+                                                                  ?.isNotEmpty ??
+                                                              false)
+                                                          .length ??
+                                                      0)
+                                                  : 0;
+                                              final colorCount = imageController
+                                                  .imagesWithColor
+                                                  .where((image) =>
+                                                      image.image != null)
+                                                  .length;
+                                              final count = existingCount +
+                                                  imageController
+                                                      .withoutColor.length +
+                                                  colorCount;
+                                              final isComplete = count >= 5;
+                                              return Row(children: [
+                                                Icon(
+                                                    isComplete
+                                                        ? Icons
+                                                            .check_circle_outline
+                                                        : Icons
+                                                            .photo_library_outlined,
+                                                    color: isComplete
+                                                        ? Colors.green
+                                                        : Theme.of(context)
+                                                            .colorScheme
+                                                            .error),
+                                                const SizedBox(
+                                                    width: Dimensions
+                                                        .paddingSizeSmall),
+                                                Text(
+                                                    '${getTranslated('seller_product_images_count', context)}: $count/5',
+                                                    style:
+                                                        robotoMedium.copyWith(
+                                                            color: isComplete
+                                                                ? Colors.green
+                                                                : Theme.of(
+                                                                        context)
+                                                                    .colorScheme
+                                                                    .error)),
+                                              ]);
+                                            }),
+                                          ),
+                                          if (_update)
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(
+                                                  horizontal: Dimensions
+                                                      .paddingSizeDefault,
+                                                  vertical: Dimensions
+                                                      .paddingSizeSmall),
+                                              child:
+                                                  Consumer<VariationController>(
+                                                      builder: (context,
+                                                          variationController,
+                                                          _) {
+                                                return Consumer<
+                                                        AddProductImageController>(
+                                                    builder: (context,
+                                                        addProductImageController,
+                                                        _) {
+                                                  return GridView.builder(
+                                                      gridDelegate:
+                                                          const SliverGridDelegateWithFixedCrossAxisCount(
+                                                              childAspectRatio:
+                                                                  1,
+                                                              crossAxisCount: 2,
+                                                              crossAxisSpacing:
+                                                                  10,
+                                                              mainAxisSpacing:
+                                                                  10),
+                                                      shrinkWrap: true,
+                                                      physics:
+                                                          const NeverScrollableScrollPhysics(),
+                                                      itemCount:
+                                                          addProductImageController
+                                                              .imagesWithoutColor
+                                                              .length,
+                                                      itemBuilder:
+                                                          (BuildContext context,
+                                                              index) {
+                                                        return Stack(children: [
+                                                          DottedBorder(
+                                                            options:
+                                                                RoundedRectDottedBorderOptions(
+                                                              dashPattern: const [
+                                                                4,
+                                                                5
+                                                              ],
+                                                              color: Theme.of(
+                                                                      context)
+                                                                  .hintColor,
+                                                              radius:
+                                                                  const Radius
+                                                                      .circular(
+                                                                      15),
+                                                            ),
+                                                            child: Container(
+                                                              decoration: const BoxDecoration(
+                                                                  color: Colors
+                                                                      .white,
+                                                                  borderRadius:
+                                                                      BorderRadius.all(
+                                                                          Radius.circular(
+                                                                              20))),
+                                                              child: ClipRRect(
+                                                                borderRadius: const BorderRadius
+                                                                    .all(
+                                                                    Radius.circular(
+                                                                        Dimensions
+                                                                            .paddingSizeSmall)),
+                                                                child:
+                                                                    CustomImageWidget(
+                                                                  image: addProductImageController
+                                                                          .imagesWithoutColor[
+                                                                      index],
+                                                                  width: MediaQuery.of(
+                                                                              context)
+                                                                          .size
+                                                                          .width /
+                                                                      2.3,
+                                                                  height: MediaQuery.of(
+                                                                              context)
+                                                                          .size
+                                                                          .width /
+                                                                      2.3,
+                                                                  fit: BoxFit
+                                                                      .cover,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          Positioned(
+                                                              top: 5,
+                                                              right: 5,
+                                                              child: InkWell(
+                                                                splashColor: Colors
+                                                                    .transparent,
+                                                                onTap: () =>
+                                                                    addProductImageController
+                                                                        .deleteProductImage(
+                                                                  '${widget.product?.id}',
+                                                                  _getFilenameFromFullImagePath(
+                                                                      addProductImageController
+                                                                              .imagesWithoutColor[
+                                                                          index]),
+                                                                  null,
+                                                                ),
+                                                                child:
+                                                                    Container(
+                                                                  decoration:
+                                                                      BoxDecoration(
+                                                                    color: Colors
+                                                                        .white,
+                                                                    boxShadow: [
+                                                                      BoxShadow(
+                                                                        color: Theme.of(context)
+                                                                            .hintColor
+                                                                            .withValues(alpha: .25),
+                                                                        blurRadius:
+                                                                            1,
+                                                                        spreadRadius:
+                                                                            1,
+                                                                        offset: const Offset(
+                                                                            0,
+                                                                            0),
+                                                                      )
+                                                                    ],
+                                                                    borderRadius:
+                                                                        const BorderRadius
+                                                                            .all(
+                                                                            Radius.circular(Dimensions.paddingSizeDefault)),
+                                                                  ),
+                                                                  child:
+                                                                      const Padding(
+                                                                    padding:
+                                                                        EdgeInsets.all(
+                                                                            4.0),
+                                                                    child: Icon(
+                                                                      Icons
+                                                                          .delete_forever_rounded,
+                                                                      color: Colors
+                                                                          .red,
+                                                                      size: 25,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              )),
+                                                        ]);
+                                                      });
+                                                });
+                                              }),
+                                            ),
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(
+                                                horizontal: Dimensions
+                                                    .paddingSizeDefault,
+                                                vertical: Dimensions
+                                                    .paddingSizeSmall),
+                                            child: Consumer<
+                                                    AddProductImageController>(
+                                                builder: (context,
+                                                    addProductImageController,
+                                                    child) {
+                                              return GridView.builder(
+                                                  gridDelegate:
+                                                      const SliverGridDelegateWithFixedCrossAxisCount(
+                                                    childAspectRatio: 1,
+                                                    crossAxisCount: 2,
+                                                    crossAxisSpacing: 10,
+                                                    mainAxisSpacing: 10,
+                                                  ),
+                                                  shrinkWrap: true,
+                                                  physics:
+                                                      const NeverScrollableScrollPhysics(),
+                                                  itemCount:
+                                                      addProductImageController
+                                                              .withoutColor
+                                                              .length +
+                                                          1,
+                                                  itemBuilder:
+                                                      (BuildContext context,
+                                                          index) {
+                                                    return index ==
+                                                            addProductImageController
+                                                                .withoutColor
+                                                                .length
+                                                        ? GestureDetector(
+                                                            onTap: () {
+                                                              final existingCount = _update
+                                                                  ? (widget
+                                                                          .product
+                                                                          ?.imagesFullUrl
+                                                                          ?.where((image) =>
+                                                                              image.path?.isNotEmpty ??
+                                                                              false)
+                                                                          .length ??
+                                                                      0)
+                                                                  : 0;
+                                                              final colorImageCount =
+                                                                  addProductImageController
+                                                                      .imagesWithColor
+                                                                      .where((image) =>
+                                                                          image
+                                                                              .image !=
+                                                                          null)
+                                                                      .length;
+                                                              addProductImageController
+                                                                  .pickAdditionalImages(
+                                                                existingCount:
+                                                                    existingCount,
+                                                                colorImageCount:
+                                                                    colorImageCount,
+                                                                hasExistingThumbnail:
+                                                                    (widget.product?.thumbnailFullUrl?.path ?? '').isNotEmpty,
+                                                              );
+                                                            },
+                                                            child: Stack(
+                                                              children: [
+                                                                DottedBorder(
+                                                                  options:
+                                                                      RoundedRectDottedBorderOptions(
+                                                                    dashPattern: const [
+                                                                      4,
+                                                                      5
+                                                                    ],
+                                                                    color: Theme.of(
+                                                                            context)
+                                                                        .hintColor,
+                                                                    radius: const Radius
+                                                                        .circular(
+                                                                        15),
+                                                                  ),
+                                                                  child:
+                                                                      ClipRRect(
+                                                                    borderRadius:
+                                                                        BorderRadius.circular(
+                                                                            Dimensions.paddingSizeSmall),
+                                                                    child: Image
+                                                                        .asset(
+                                                                      Images
+                                                                          .placeholderImage,
+                                                                      height: MediaQuery.of(context)
+                                                                              .size
+                                                                              .width /
+                                                                          2.3,
+                                                                      width: MediaQuery.of(context)
+                                                                              .size
+                                                                              .width /
+                                                                          2.3,
+                                                                      fit: BoxFit
+                                                                          .cover,
+                                                                      color: Theme.of(
+                                                                              context)
+                                                                          .highlightColor,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                                Positioned(
+                                                                  bottom: 0,
+                                                                  right: 0,
+                                                                  top: 0,
+                                                                  left: 0,
+                                                                  child: Align(
+                                                                    alignment:
+                                                                        Alignment
+                                                                            .center,
+                                                                    child: Column(
+                                                                        mainAxisAlignment:
+                                                                            MainAxisAlignment.center,
+                                                                        children: [
+                                                                          CustomAssetImageWidget(
+                                                                              Images.addImageIcon,
+                                                                              height: 30,
+                                                                              width: 30,
+                                                                              color: Theme.of(context).hintColor.withValues(alpha: .7)),
+                                                                          const SizedBox(
+                                                                              height: Dimensions.paddingSizeSmall),
+                                                                          Text(
+                                                                              getTranslated('click_to_add', context)!,
+                                                                              style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineMedium?.color))
+                                                                        ]),
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          )
+                                                        : Stack(
+                                                            children: [
+                                                              DottedBorder(
+                                                                options:
+                                                                    RoundedRectDottedBorderOptions(
+                                                                  dashPattern: const [
+                                                                    4,
+                                                                    5
+                                                                  ],
+                                                                  color: Theme.of(
+                                                                          context)
+                                                                      .hintColor,
+                                                                  radius: const Radius
+                                                                      .circular(
+                                                                      15),
+                                                                ),
+                                                                child:
+                                                                    Container(
+                                                                  decoration:
+                                                                      const BoxDecoration(
+                                                                    color: Colors
+                                                                        .white,
+                                                                    borderRadius:
+                                                                        BorderRadius.all(
+                                                                            Radius.circular(20)),
+                                                                  ),
+                                                                  child:
+                                                                      ClipRRect(
+                                                                    borderRadius:
+                                                                        const BorderRadius
+                                                                            .all(
+                                                                            Radius.circular(Dimensions.paddingSizeSmall)),
+                                                                    child: Image
+                                                                        .file(
+                                                                      File(addProductImageController
+                                                                          .withoutColor[
+                                                                              index]
+                                                                          .image!
+                                                                          .path),
+                                                                      width: MediaQuery.of(context)
+                                                                              .size
+                                                                              .width /
+                                                                          2.3,
+                                                                      height: MediaQuery.of(context)
+                                                                              .size
+                                                                              .width /
+                                                                          2.3,
+                                                                      fit: BoxFit
+                                                                          .cover,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Positioned(
+                                                                top: 5,
+                                                                right: 5,
+                                                                child: InkWell(
+                                                                  splashColor:
+                                                                      Colors
+                                                                          .transparent,
+                                                                  onTap: () => addProductImageController
+                                                                      .removeImage(
+                                                                          index,
+                                                                          false),
+                                                                  child: Container(
+                                                                      decoration: BoxDecoration(
+                                                                          color: Colors.white,
+                                                                          boxShadow: [
+                                                                            BoxShadow(
+                                                                                color: Theme.of(context).hintColor.withValues(alpha: .25),
+                                                                                blurRadius: 1,
+                                                                                spreadRadius: 1,
+                                                                                offset: const Offset(0, 0))
+                                                                          ],
+                                                                          borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))),
+                                                                      child: const Padding(
+                                                                          padding: EdgeInsets.all(4.0),
+                                                                          child: Icon(
+                                                                            Icons.delete_forever_rounded,
+                                                                            color:
+                                                                                Colors.red,
+                                                                            size:
+                                                                                25,
+                                                                          ))),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          );
+                                                  });
+                                            }),
+                                          ),
+                                        ],
+                                      ),
                                       const SizedBox(
                                           height:
                                               Dimensions.paddingSizeDefault),
@@ -936,6 +1393,8 @@ class AddProductScreenState extends State<AddProductScreen>
                                                                           index]
                                                                       .id);
                                                             }
+                                                            // «أخرى»: the vendor types the brand name.
+                                                            brandIds.add(-3);
                                                             if (_update &&
                                                                 widget.product!
                                                                         .brandId !=
@@ -974,7 +1433,9 @@ class AddProductScreenState extends State<AddProductScreen>
                                                                       .indexOf(
                                                                           value),
                                                                   child: Text(
-                                                                    value == 0
+                                                                    value == -3
+                                                                        ? 'أخرى'
+                                                                        : value == 0
                                                                         ? getTranslated(
                                                                             'no_brand',
                                                                             context)!
@@ -1005,6 +1466,10 @@ class AddProductScreenState extends State<AddProductScreen>
                                                             ),
                                                           );
                                                         }),
+                                                        // «أخرى» is the last entry: after "select" (-1), "no brand" (0) and the brands.
+                                                        Consumer<ProductController>(builder: (context, brandState, _) =>
+                                                            brandState.brandIndex == (brandState.brandList?.length ?? 0) + 2
+                                                                ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                                                         const SizedBox(
                                                             height: Dimensions
                                                                 .paddingSizeSmall),
@@ -1040,6 +1505,8 @@ class AddProductScreenState extends State<AddProductScreen>
                                                                     .fontSizeSmall),
                                                           ),
                                                         ),
+                                                                  ])
+                                                                : const SizedBox.shrink()),
                                                         const SizedBox(
                                                             height: Dimensions
                                                                 .paddingSizeMedium),
@@ -2007,448 +2474,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                       const SizedBox(
                                           height:
                                               Dimensions.paddingSizeDefault),
-                                      AddProductSectionWidget(
-                                        title: getTranslated(
-                                            'additional_product_images',
-                                            context)!,
-                                        subTitle: getTranslated(
-                                            'upload_any_additional_images_for',
-                                            context)!,
-                                        childrens: <Widget>[
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: Dimensions
-                                                    .paddingSizeDefault,
-                                                vertical: Dimensions
-                                                    .paddingSizeSmall),
-                                            child: Consumer<
-                                                    AddProductImageController>(
-                                                builder: (context,
-                                                    imageController, _) {
-                                              final existingCount = _update
-                                                  ? (widget.product
-                                                          ?.imagesFullUrl
-                                                          ?.where((image) =>
-                                                              image.path
-                                                                  ?.isNotEmpty ??
-                                                              false)
-                                                          .length ??
-                                                      0)
-                                                  : 0;
-                                              final colorCount = imageController
-                                                  .imagesWithColor
-                                                  .where((image) =>
-                                                      image.image != null)
-                                                  .length;
-                                              final count = existingCount +
-                                                  imageController
-                                                      .withoutColor.length +
-                                                  colorCount;
-                                              final isComplete = count >= 5;
-                                              return Row(children: [
-                                                Icon(
-                                                    isComplete
-                                                        ? Icons
-                                                            .check_circle_outline
-                                                        : Icons
-                                                            .photo_library_outlined,
-                                                    color: isComplete
-                                                        ? Colors.green
-                                                        : Theme.of(context)
-                                                            .colorScheme
-                                                            .error),
-                                                const SizedBox(
-                                                    width: Dimensions
-                                                        .paddingSizeSmall),
-                                                Text(
-                                                    '${getTranslated('seller_product_images_count', context)}: $count/5',
-                                                    style:
-                                                        robotoMedium.copyWith(
-                                                            color: isComplete
-                                                                ? Colors.green
-                                                                : Theme.of(
-                                                                        context)
-                                                                    .colorScheme
-                                                                    .error)),
-                                              ]);
-                                            }),
-                                          ),
-                                          if (_update)
-                                            Padding(
-                                              padding: EdgeInsets.symmetric(
-                                                  horizontal: Dimensions
-                                                      .paddingSizeDefault,
-                                                  vertical: Dimensions
-                                                      .paddingSizeSmall),
-                                              child:
-                                                  Consumer<VariationController>(
-                                                      builder: (context,
-                                                          variationController,
-                                                          _) {
-                                                return Consumer<
-                                                        AddProductImageController>(
-                                                    builder: (context,
-                                                        addProductImageController,
-                                                        _) {
-                                                  return GridView.builder(
-                                                      gridDelegate:
-                                                          const SliverGridDelegateWithFixedCrossAxisCount(
-                                                              childAspectRatio:
-                                                                  1,
-                                                              crossAxisCount: 2,
-                                                              crossAxisSpacing:
-                                                                  10,
-                                                              mainAxisSpacing:
-                                                                  10),
-                                                      shrinkWrap: true,
-                                                      physics:
-                                                          const NeverScrollableScrollPhysics(),
-                                                      itemCount:
-                                                          addProductImageController
-                                                              .imagesWithoutColor
-                                                              .length,
-                                                      itemBuilder:
-                                                          (BuildContext context,
-                                                              index) {
-                                                        return Stack(children: [
-                                                          DottedBorder(
-                                                            options:
-                                                                RoundedRectDottedBorderOptions(
-                                                              dashPattern: const [
-                                                                4,
-                                                                5
-                                                              ],
-                                                              color: Theme.of(
-                                                                      context)
-                                                                  .hintColor,
-                                                              radius:
-                                                                  const Radius
-                                                                      .circular(
-                                                                      15),
-                                                            ),
-                                                            child: Container(
-                                                              decoration: const BoxDecoration(
-                                                                  color: Colors
-                                                                      .white,
-                                                                  borderRadius:
-                                                                      BorderRadius.all(
-                                                                          Radius.circular(
-                                                                              20))),
-                                                              child: ClipRRect(
-                                                                borderRadius: const BorderRadius
-                                                                    .all(
-                                                                    Radius.circular(
-                                                                        Dimensions
-                                                                            .paddingSizeSmall)),
-                                                                child:
-                                                                    CustomImageWidget(
-                                                                  image: addProductImageController
-                                                                          .imagesWithoutColor[
-                                                                      index],
-                                                                  width: MediaQuery.of(
-                                                                              context)
-                                                                          .size
-                                                                          .width /
-                                                                      2.3,
-                                                                  height: MediaQuery.of(
-                                                                              context)
-                                                                          .size
-                                                                          .width /
-                                                                      2.3,
-                                                                  fit: BoxFit
-                                                                      .cover,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          Positioned(
-                                                              top: 5,
-                                                              right: 5,
-                                                              child: InkWell(
-                                                                splashColor: Colors
-                                                                    .transparent,
-                                                                onTap: () =>
-                                                                    addProductImageController
-                                                                        .deleteProductImage(
-                                                                  '${widget.product?.id}',
-                                                                  _getFilenameFromFullImagePath(
-                                                                      addProductImageController
-                                                                              .imagesWithoutColor[
-                                                                          index]),
-                                                                  null,
-                                                                ),
-                                                                child:
-                                                                    Container(
-                                                                  decoration:
-                                                                      BoxDecoration(
-                                                                    color: Colors
-                                                                        .white,
-                                                                    boxShadow: [
-                                                                      BoxShadow(
-                                                                        color: Theme.of(context)
-                                                                            .hintColor
-                                                                            .withValues(alpha: .25),
-                                                                        blurRadius:
-                                                                            1,
-                                                                        spreadRadius:
-                                                                            1,
-                                                                        offset: const Offset(
-                                                                            0,
-                                                                            0),
-                                                                      )
-                                                                    ],
-                                                                    borderRadius:
-                                                                        const BorderRadius
-                                                                            .all(
-                                                                            Radius.circular(Dimensions.paddingSizeDefault)),
-                                                                  ),
-                                                                  child:
-                                                                      const Padding(
-                                                                    padding:
-                                                                        EdgeInsets.all(
-                                                                            4.0),
-                                                                    child: Icon(
-                                                                      Icons
-                                                                          .delete_forever_rounded,
-                                                                      color: Colors
-                                                                          .red,
-                                                                      size: 25,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              )),
-                                                        ]);
-                                                      });
-                                                });
-                                              }),
-                                            ),
-                                          Padding(
-                                            padding: EdgeInsets.symmetric(
-                                                horizontal: Dimensions
-                                                    .paddingSizeDefault,
-                                                vertical: Dimensions
-                                                    .paddingSizeSmall),
-                                            child: Consumer<
-                                                    AddProductImageController>(
-                                                builder: (context,
-                                                    addProductImageController,
-                                                    child) {
-                                              return GridView.builder(
-                                                  gridDelegate:
-                                                      const SliverGridDelegateWithFixedCrossAxisCount(
-                                                    childAspectRatio: 1,
-                                                    crossAxisCount: 2,
-                                                    crossAxisSpacing: 10,
-                                                    mainAxisSpacing: 10,
-                                                  ),
-                                                  shrinkWrap: true,
-                                                  physics:
-                                                      const NeverScrollableScrollPhysics(),
-                                                  itemCount:
-                                                      addProductImageController
-                                                              .withoutColor
-                                                              .length +
-                                                          1,
-                                                  itemBuilder:
-                                                      (BuildContext context,
-                                                          index) {
-                                                    return index ==
-                                                            addProductImageController
-                                                                .withoutColor
-                                                                .length
-                                                        ? GestureDetector(
-                                                            onTap: () {
-                                                              final existingCount = _update
-                                                                  ? (widget
-                                                                          .product
-                                                                          ?.imagesFullUrl
-                                                                          ?.where((image) =>
-                                                                              image.path?.isNotEmpty ??
-                                                                              false)
-                                                                          .length ??
-                                                                      0)
-                                                                  : 0;
-                                                              final colorImageCount =
-                                                                  addProductImageController
-                                                                      .imagesWithColor
-                                                                      .where((image) =>
-                                                                          image
-                                                                              .image !=
-                                                                          null)
-                                                                      .length;
-                                                              addProductImageController
-                                                                  .pickAdditionalImages(
-                                                                existingCount:
-                                                                    existingCount,
-                                                                colorImageCount:
-                                                                    colorImageCount,
-                                                                hasExistingThumbnail:
-                                                                    (widget.product?.thumbnailFullUrl?.path ?? '').isNotEmpty,
-                                                              );
-                                                            },
-                                                            child: Stack(
-                                                              children: [
-                                                                DottedBorder(
-                                                                  options:
-                                                                      RoundedRectDottedBorderOptions(
-                                                                    dashPattern: const [
-                                                                      4,
-                                                                      5
-                                                                    ],
-                                                                    color: Theme.of(
-                                                                            context)
-                                                                        .hintColor,
-                                                                    radius: const Radius
-                                                                        .circular(
-                                                                        15),
-                                                                  ),
-                                                                  child:
-                                                                      ClipRRect(
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            Dimensions.paddingSizeSmall),
-                                                                    child: Image
-                                                                        .asset(
-                                                                      Images
-                                                                          .placeholderImage,
-                                                                      height: MediaQuery.of(context)
-                                                                              .size
-                                                                              .width /
-                                                                          2.3,
-                                                                      width: MediaQuery.of(context)
-                                                                              .size
-                                                                              .width /
-                                                                          2.3,
-                                                                      fit: BoxFit
-                                                                          .cover,
-                                                                      color: Theme.of(
-                                                                              context)
-                                                                          .highlightColor,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                Positioned(
-                                                                  bottom: 0,
-                                                                  right: 0,
-                                                                  top: 0,
-                                                                  left: 0,
-                                                                  child: Align(
-                                                                    alignment:
-                                                                        Alignment
-                                                                            .center,
-                                                                    child: Column(
-                                                                        mainAxisAlignment:
-                                                                            MainAxisAlignment.center,
-                                                                        children: [
-                                                                          CustomAssetImageWidget(
-                                                                              Images.addImageIcon,
-                                                                              height: 30,
-                                                                              width: 30,
-                                                                              color: Theme.of(context).hintColor.withValues(alpha: .7)),
-                                                                          const SizedBox(
-                                                                              height: Dimensions.paddingSizeSmall),
-                                                                          Text(
-                                                                              getTranslated('click_to_add', context)!,
-                                                                              style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineMedium?.color))
-                                                                        ]),
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          )
-                                                        : Stack(
-                                                            children: [
-                                                              DottedBorder(
-                                                                options:
-                                                                    RoundedRectDottedBorderOptions(
-                                                                  dashPattern: const [
-                                                                    4,
-                                                                    5
-                                                                  ],
-                                                                  color: Theme.of(
-                                                                          context)
-                                                                      .hintColor,
-                                                                  radius: const Radius
-                                                                      .circular(
-                                                                      15),
-                                                                ),
-                                                                child:
-                                                                    Container(
-                                                                  decoration:
-                                                                      const BoxDecoration(
-                                                                    color: Colors
-                                                                        .white,
-                                                                    borderRadius:
-                                                                        BorderRadius.all(
-                                                                            Radius.circular(20)),
-                                                                  ),
-                                                                  child:
-                                                                      ClipRRect(
-                                                                    borderRadius:
-                                                                        const BorderRadius
-                                                                            .all(
-                                                                            Radius.circular(Dimensions.paddingSizeSmall)),
-                                                                    child: Image
-                                                                        .file(
-                                                                      File(addProductImageController
-                                                                          .withoutColor[
-                                                                              index]
-                                                                          .image!
-                                                                          .path),
-                                                                      width: MediaQuery.of(context)
-                                                                              .size
-                                                                              .width /
-                                                                          2.3,
-                                                                      height: MediaQuery.of(context)
-                                                                              .size
-                                                                              .width /
-                                                                          2.3,
-                                                                      fit: BoxFit
-                                                                          .cover,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                              Positioned(
-                                                                top: 5,
-                                                                right: 5,
-                                                                child: InkWell(
-                                                                  splashColor:
-                                                                      Colors
-                                                                          .transparent,
-                                                                  onTap: () => addProductImageController
-                                                                      .removeImage(
-                                                                          index,
-                                                                          false),
-                                                                  child: Container(
-                                                                      decoration: BoxDecoration(
-                                                                          color: Colors.white,
-                                                                          boxShadow: [
-                                                                            BoxShadow(
-                                                                                color: Theme.of(context).hintColor.withValues(alpha: .25),
-                                                                                blurRadius: 1,
-                                                                                spreadRadius: 1,
-                                                                                offset: const Offset(0, 0))
-                                                                          ],
-                                                                          borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))),
-                                                                      child: const Padding(
-                                                                          padding: EdgeInsets.all(4.0),
-                                                                          child: Icon(
-                                                                            Icons.delete_forever_rounded,
-                                                                            color:
-                                                                                Colors.red,
-                                                                            size:
-                                                                                25,
-                                                                          ))),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          );
-                                                  });
-                                            }),
-                                          ),
-                                        ],
-                                      ),
+
                                       const SizedBox(
                                           height:
                                               Dimensions.paddingSizeDefault),

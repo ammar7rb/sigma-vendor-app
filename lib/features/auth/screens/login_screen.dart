@@ -1,3 +1,4 @@
+import 'package:sixvalley_vendor_app/features/auth/screens/suspended_account_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_button_widget.dart';
@@ -195,12 +196,8 @@ class LoginScreenState extends State<LoginScreen> {
                                   getTranslated('enter_password', context),
                                   context,
                                   sanckBarType: SnackBarType.warning);
-                            } else if (password.length < 6) {
-                              showCustomSnackBarWidget(
-                                  getTranslated('password_should_be', context),
-                                  context,
-                                  sanckBarType: SnackBarType.warning);
                             } else {
+                              // Any password the administration set is accepted (no length rule).
                               authProvider
                                   .login(context,
                                       emailAddress: email, password: password)
@@ -212,7 +209,10 @@ class LoginScreenState extends State<LoginScreen> {
                                   } else {
                                     authProvider.clearUserEmailAndPassword();
                                   }
-                                  // Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (_) => const DashboardScreen()));
+                                  if (authProvider.accountSuspended) {
+                                    SuspendedAccountScreen.show(Get.context!);
+                                    return;
+                                  }
                                   Navigator.pushAndRemoveUntil(
                                       Get.context!,
                                       MaterialPageRoute(

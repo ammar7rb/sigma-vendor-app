@@ -15,6 +15,8 @@ class Images {
       'assets/images/sigma_splash_background.png';
   static const String sigmaLogoTransparent =
       'assets/images/sigma_logo_transparent.png';
+  static const String sigmaMedicalSupplies =
+      'assets/images/sigma_medical_supplies.webp';
   static const String home = 'assets/images/home.png';
   static const String addBtn = 'assets/images/add.png';
   static const String wallet = 'assets/images/wallet.png';

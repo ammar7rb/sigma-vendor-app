@@ -1,3 +1,5 @@
+import 'package:sixvalley_vendor_app/features/auth/screens/suspended_account_screen.dart';
+import 'package:sixvalley_vendor_app/data/datasource/remote/dio/dio_client.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
@@ -87,6 +89,11 @@ Future<void> main() async {
     await FlutterDownloader.initialize(debug: false, ignoreSsl: false);
   }
   await di.init();
+  // Same as the website: a suspended vendor only reaches the support chat.
+  DioClient.onAccountSuspended = () {
+    final context = Get.context;
+    if (context != null) SuspendedAccountScreen.show(context);
+  };
 
   NotificationBody? body;
   if (!kIsWeb) {

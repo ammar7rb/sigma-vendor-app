@@ -45,8 +45,8 @@ class SellerAuthHeader extends StatelessWidget {
                 .textTheme
                 .headlineSmall
                 ?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 7),
-        Text(subtitle,
+        if (subtitle.isNotEmpty) const SizedBox(height: 7),
+        if (subtitle.isNotEmpty) Text(subtitle,
             textAlign: TextAlign.center,
             style: Theme.of(context)
                 .textTheme

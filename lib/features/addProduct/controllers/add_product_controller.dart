@@ -937,11 +937,7 @@ class AddProductController extends ChangeNotifier {
           getTranslated('enter_unit_price', context), context,
           sanckBarType: SnackBarType.warning);
       return false;
-    } else if (currentStock.isEmpty && productTypeIndex == 0) {
-      showCustomSnackBarWidget(
-          getTranslated('enter_total_quantity', context), context,
-          sanckBarType: SnackBarType.warning);
-      return false;
+    // Stock is optional (same as the website): empty publishes the product as available.
     } else if (orderQuantity.isEmpty) {
       showCustomSnackBarWidget(
           getTranslated('enter_minimum_order_quantity', context), context,

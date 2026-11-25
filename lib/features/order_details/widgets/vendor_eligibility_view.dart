@@ -92,9 +92,6 @@ class VendorEligibilityLockCard extends StatelessWidget {
                       onPressed: packages,
                       icon: const Icon(Icons.workspace_premium_rounded),
                       label: const Text('اشترك الآن واقبل الطلب')),
-                  const Text(
-                      'يظل الطلب محفوظًا دون إلغاء تلقائي أو غرامة بسبب القفل.',
-                      textAlign: TextAlign.center),
                 ],
               )),
         ));

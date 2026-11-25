@@ -25,8 +25,12 @@ class TransferAccountDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
+        // Only the number to transfer to, like the website: the account
+        // holder's name is not shown.
         children: fields
             .where((field) => field.inputData.trim().isNotEmpty)
+            .where((field) => !RegExp(r'name|owner|holder|اسم|صاحب', caseSensitive: false)
+                .hasMatch(field.inputName))
             .map((field) {
           final key = field.inputName.toLowerCase();
           final label = key == 'wallet_number'

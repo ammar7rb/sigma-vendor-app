@@ -127,27 +127,22 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
                         children: [
                           if (action == 'accept')
                             Text(
-                              'بقبول الطلب تُضاف مستحقاته (${money(portion['amount'])}) إلى حسابك ويتحول تلقائيًا إلى جارٍ التجهيز. يسجل القبول وتوقيته، ويخضع الإلغاء اللاحق لقاعدة الغرامة.',
+                              'هتقبل الطلب ويبدأ تجهيزه. مستحقك منه: ${money(portion['amount'])}.',
                             ),
                           if (action == 'reject')
-                            const Text('اكتب سبب رفض الطلب، وهيوصل للإدارة.'),
+                            const Text('اكتب سبب رفض الطلب.'),
                           if (action == 'cancel')
                             const Padding(
                               padding: EdgeInsets.only(bottom: 8),
                               child: Text(
-                                'هل أنت متأكد من إلغاء هذا الطلب بعد قبوله؟ سيتم إبلاغ الإدارة بالإلغاء.',
+                                'هل أنت متأكد من إلغاء الطلب؟ ولا يمكن التراجع.',
                                 style: TextStyle(fontWeight: FontWeight.w700),
                               ),
                             ),
                           if (action == 'cancel')
                             Text(
-                              'الغرامة الحالية: ${money(penalty['assessed_amount'])}.\n'
-                              '${penalty['mode'] == 'percentage' ? 'النسبة ${penalty['percentage']}٪ من مستحق بضائع هذا الجزء دون الشحن والضرائب وهامش الشركة.' : 'مبلغ ثابت بالجنيه لهذا الجزء.'} '
-                              'تخصم من رصيد المدفوعات ويسجل العجز دينًا يسدد من الإيداع المؤكد التالي.',
-                            ),
-                          if (!needsReason && action != 'accept')
-                            const Text(
-                              'تأكيد تقدم هذا الجزء فقط؛ الأجزاء الأخرى تحتفظ بحالتها.',
+                              'غرامة الإلغاء: ${money(penalty['assessed_amount'])}.\n'
+                              'تُخصم من رصيد المدفوعات، وأي عجز يُسجَّل مديونية عليك.',
                             ),
                           if (needsReason)
                             TextField(
@@ -259,27 +254,8 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
                 summary: summary,
                 onRefresh: widget.onRefresh,
               ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                'راجع كل جزء قبل القبول. شراء الباقة وإتاحة التفاصيل لا يعدان قبولًا للطلب.',
-              ),
-            ),
-            if (summary['details_locked'] != true)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Text('بيانات التسليم'),
-                      Text('${address['contact_person_name'] ?? ''}'),
-                      Text('${address['phone'] ?? ''}'),
-                      Text('${address['address'] ?? ''}'),
-                    ],
-                  ),
-                ),
-              ),
+            // Same order as the website: products and quantities, then the
+            // decision and status, then the delivery stages, then delivery details.
             for (final portion in portions)
               Card(
                 child: Padding(
@@ -287,15 +263,35 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        'جزء التنفيذ #${portion['id']} — ${portion['status_label'] ?? portion['status']}',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        portion['vendor_merchandise_amount'] != null
-                            ? 'مستحقك: ${money(portion['amount'])} (${money(portion['vendor_merchandise_amount'])} منتجات + ${money(portion['vendor_shipping_amount'])} شحن)'
-                            : 'مستحقك: ${money(portion['amount'])}',
-                      ),
+                      for (final line in lines.where(
+                        (line) => (portion['line_ids'] as List? ?? [])
+                            .contains(line['id']),
+                      ))
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.inventory_2_outlined),
+                          title: Text(
+                            '${line['product_details']?['name'] ?? 'منتجك'}',
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                          ),
+                          subtitle: Text(
+                            'الكمية: ${line['qty']}'
+                            '${line['price_available'] == false ? '' : ' — سعر التوريد: ${money(line['price'])}'}',
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      const Divider(),
+                      Row(children: [
+                        Expanded(
+                          child: Text(
+                            portion['vendor_merchandise_amount'] != null
+                                ? 'مستحقك: ${money(portion['amount'])} (${money(portion['vendor_merchandise_amount'])} منتجات + ${money(portion['vendor_shipping_amount'])} شحن)'
+                                : 'مستحقك: ${money(portion['amount'])}',
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        Chip(label: Text('${portion['status_label'] ?? portion['status']}')),
+                      ]),
                       if (portion['can_request_unlock'] == true) ...[
                         FilledButton.icon(
                           onPressed: busy ? null : () => unlock(portion),
@@ -317,42 +313,6 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
                           child: const Text('اختيار باقة'),
                         ),
                       ] else ...[
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            for (final step in const {
-                              'available': 'مراجعة',
-                              'accepted': 'قبول',
-                              'preparing': 'تجهيز',
-                              'ready': 'جاهز',
-                              'shipping': 'شحن',
-                              'delivered': 'تسليم',
-                            }.entries)
-                              Chip(
-                                avatar: Icon(
-                                  portion['status'] == step.key
-                                      ? Icons.radio_button_checked
-                                      : Icons.radio_button_unchecked,
-                                  size: 16,
-                                ),
-                                label: Text(step.value),
-                              ),
-                          ],
-                        ),
-                        for (final line in lines.where(
-                          (line) => (portion['line_ids'] as List? ?? [])
-                              .contains(line['id']),
-                        ))
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            leading: const Icon(Icons.inventory_2_outlined),
-                            title: Text(
-                              '${line['product_details']?['name'] ?? 'منتجك'}',
-                            ),
-                            subtitle: Text(
-                              'الكمية: ${line['qty']} — سعر التوريد: ${money(line['price'])}',
-                            ),
-                          ),
                         if ((portion['actions'] as List? ?? [])
                             .contains('accept'))
                           _AcceptOrderPrompt(
@@ -375,17 +335,54 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
                           FilledButton.icon(
                             onPressed: busy ? null : () => proof(portion),
                             icon: const Icon(Icons.add_a_photo_outlined),
-                            label: const Text('إرفاق إثبات التسليم لهذا الجزء'),
+                            label: const Text('إرفاق إثبات التسليم'),
                           ),
-                        if (portion['accepted_at'] != null)
-                          Text('القبول الصريح: ${portion['accepted_at']}'),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            for (final step in const {
+                              'available': 'مراجعة',
+                              'accepted': 'قبول',
+                              'preparing': 'تجهيز',
+                              'ready': 'جاهز',
+                              'shipping': 'شحن',
+                              'delivered': 'تسليم',
+                            }.entries)
+                              Chip(
+                                avatar: Icon(
+                                  portion['status'] == step.key
+                                      ? Icons.radio_button_checked
+                                      : Icons.radio_button_unchecked,
+                                  size: 16,
+                                ),
+                                label: Text(step.value),
+                              ),
+                          ],
+                        ),
                         if (portion['decision_reason'] != null)
                           Text('السبب: ${portion['decision_reason']}'),
                         if (portion['penalty'] is Map)
                           Text(
-                            'الغرامة المسجلة: ${money(portion['penalty']['assessed_amount'])} — الدين عند التقييم: ${money(portion['penalty']['debt_assessed'])}',
+                            'الغرامة المسجلة: ${money(portion['penalty']['assessed_amount'])}',
                           ),
                       ],
+                    ],
+                  ),
+                ),
+              ),
+            if (summary['details_locked'] != true)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text('بيانات التسليم', style: TextStyle(fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 6),
+                      Text('${address['contact_person_name'] ?? ''}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      Text('${address['phone'] ?? ''}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      Text('${address['address'] ?? ''}', style: const TextStyle(fontSize: 15, height: 1.6)),
                     ],
                   ),
                 ),

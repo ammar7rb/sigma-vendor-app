@@ -6,7 +6,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:sixvalley_vendor_app/localization/language_constrants.dart';
 import 'package:sixvalley_vendor_app/utill/app_constants.dart';
-import 'package:sixvalley_vendor_app/theme/app_design.dart';
 import 'package:sixvalley_vendor_app/helper/egypt_phone_helper.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -106,7 +105,7 @@ class _PasswordSupportScreenState extends State<PasswordSupportScreen> {
       final formData = FormData.fromMap({
         if (_ticket == null) ...{
           'name': _name.text.trim(),
-          'email': _email.text.trim(),
+          if (_email.text.trim().isNotEmpty) 'email': _email.text.trim(),
           'mobile_number': EgyptPhoneHelper.toInternational(_phone.text)
         },
         'message': _ticket == null
@@ -162,7 +161,7 @@ class _PasswordSupportScreenState extends State<PasswordSupportScreen> {
         appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
-            title: Text(tr('password_reset_support_title'))),
+            title: const Text('نسيت كلمة السر؟')),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : SafeArea(
@@ -177,28 +176,13 @@ class _PasswordSupportScreenState extends State<PasswordSupportScreen> {
                           child: ListView(
                               padding: const EdgeInsets.all(20),
                               children: [
-                            Container(
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
-                                    color: AppDesign.primary
-                                        .withValues(alpha: .09),
-                                    borderRadius: BorderRadius.circular(18)),
-                                child: Row(children: [
-                                  Icon(Icons.verified_user_outlined,
-                                      color: Theme.of(context).primaryColor),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                      child: Text(
-                                          tr('password_reset_support_identity_notice'),
-                                          style: const TextStyle(height: 1.6)))
-                                ])),
-                            const SizedBox(height: 16),
                             if (_ticket == null) ...[
+                              // Same as the website: name, phone, optional email.
                               _field(_name, 'name', max: 100),
-                              _field(_email, 'email',
-                                  type: TextInputType.emailAddress, max: 255),
                               _field(_phone, 'phone',
                                   type: TextInputType.phone, max: 30),
+                              _field(_email, 'email',
+                                  type: TextInputType.emailAddress, max: 255, optional: true),
                             ] else ...[
                               Text('${tr('support_ticket')} #${_ticket!['id']}',
                                   style:
@@ -268,7 +252,7 @@ class _PasswordSupportScreenState extends State<PasswordSupportScreen> {
                                               strokeWidth: 2,
                                               color: Colors.white))
                                       : const Icon(Icons.support_agent_rounded),
-                                  label: Text(tr('send_to_password_support')),
+                                  label: const Text('تواصل مع الدعم'),
                                 ),
                               )
                             else
@@ -312,7 +296,7 @@ class _PasswordSupportScreenState extends State<PasswordSupportScreen> {
                     ]))),
       );
   Widget _field(TextEditingController controller, String label,
-          {TextInputType? type, required int max}) =>
+          {TextInputType? type, required int max, bool optional = false}) =>
       Padding(
           padding: const EdgeInsets.only(bottom: 16),
           child: TextFormField(
@@ -321,12 +305,12 @@ class _PasswordSupportScreenState extends State<PasswordSupportScreen> {
               keyboardType: type,
               maxLength: max,
               decoration: InputDecoration(
-                  labelText: tr(label),
+                  labelText: optional ? '${tr(label)} (اختياري)' : tr(label),
                   counterText: '',
                   border: const OutlineInputBorder()),
               validator: (v) {
                 final value = v?.trim() ?? '';
-                if (value.isEmpty) return tr('required');
+                if (value.isEmpty) return optional ? null : tr('required');
                 if (label == 'email' &&
                     !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
                   return tr('invalid_email');

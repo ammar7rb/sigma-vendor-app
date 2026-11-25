@@ -138,8 +138,9 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
           PriceConverter.convertPriceWithoutSymbol(
               context, _product!.unitPrice);
       _taxController.text = _product!.tax.toString();
-      Provider.of<VariationController>(context, listen: false)
-          .setCurrentStock(_product!.currentStock.toString());
+      // A product saved without a quantity shows an empty stock field.
+      Provider.of<VariationController>(context, listen: false).setCurrentStock(
+          (_product!.currentStock ?? 0) >= 999999 ? '' : _product!.currentStock.toString());
       // Admin three-step shipping replaces the legacy per-product shipping amount.
       resProvider.shippingCostController.text = '0';
       resProvider.minimumOrderQuantityController.text =
@@ -675,11 +676,11 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                                                               .next,
                                                                       isAmount:
                                                                           true,
-                                                                      hintText: getTranslated(
+                                                                      hintText: '${getTranslated(
                                                                           resProvider.saleUnitType == 'package'
                                                                               ? 'quantity_packages'
                                                                               : 'quantity_pieces',
-                                                                          context)!,
+                                                                          context)!} (اختياري)',
                                                                       formProduct:
                                                                           true,
                                                                     )

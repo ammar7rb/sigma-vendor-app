@@ -111,6 +111,9 @@ class AuthController with ChangeNotifier {
   bool _isUnAuthorize = false;
   bool get isUnAuthorize => _isUnAuthorize;
 
+  bool _accountSuspended = false;
+  bool get accountSuspended => _accountSuspended;
+
   Future<ApiResponse> login(BuildContext context,
       {String? emailAddress, String? password}) async {
     _isLoading = true;
@@ -123,6 +126,8 @@ class AuthController with ChangeNotifier {
       _activation = null;
       _activationJustApproved = false;
       final loginData = apiResponse.response!.data;
+      // A suspended vendor signs in but only reaches the support chat.
+      _accountSuspended = loginData is Map && loginData['account_suspended'] == true;
       await saveRegistrationReference(loginData is Map
           ? '${loginData['registration_reference'] ?? ''}'
           : '');

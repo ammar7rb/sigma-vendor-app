@@ -5,6 +5,9 @@ import 'package:sixvalley_vendor_app/data/datasource/remote/dio/logging_intercep
 import 'package:sixvalley_vendor_app/utill/app_constants.dart';
 
 class DioClient {
+  /// Called when the server answers that the signed-in vendor is suspended.
+  static void Function()? onAccountSuspended;
+
   final String baseUrl;
   final LoggingInterceptor loggingInterceptor;
   final SharedPreferences sharedPreferences;
@@ -29,6 +32,13 @@ class DioClient {
         'Authorization': 'Bearer $token'
       };
     dio!.interceptors.add(loggingInterceptor);
+    dio!.interceptors.add(InterceptorsWrapper(onError: (error, handler) {
+      final body = error.response?.data;
+      if (error.response?.statusCode == 403 && body is Map && body['account_suspended'] == true) {
+        onAccountSuspended?.call();
+      }
+      handler.next(error);
+    }));
   }
 
   Future<Response> get(String uri, {
