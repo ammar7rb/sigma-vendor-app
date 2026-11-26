@@ -43,27 +43,6 @@ class ProductDetailsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> productStatusOnOff(
-      BuildContext context, int? productId, int status) async {
-    ApiResponse apiResponse = await productDetailsServiceInterface
-        .productStatusOnOff(productId, status);
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      _productDetails?.status = status;
-      showCustomSnackBarWidget(
-          getTranslated('status_updated_successfully', Get.context!),
-          Get.context!,
-          isError: false);
-      await getProductDetails(productId);
-      notifyListeners();
-      return true;
-    } else {
-      ApiChecker.checkApi(apiResponse);
-    }
-    notifyListeners();
-    return false;
-  }
-
   void previewDownload(
       {required String url,
       required String fileName,

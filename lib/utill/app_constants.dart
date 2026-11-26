@@ -173,8 +173,6 @@ class AppConstants {
   static const String deliveryManWithdrawApprovedRejected =
       '/api/v3/seller/delivery-man/withdraw/status-update';
   static const String addNewCustomer = '/api/v3/seller/pos/customer-store';
-  static const String productStatusOnOff =
-      '/api/v3/seller/products/status-update';
   static const String deliveryManStatusOnOff =
       '/api/v3/seller/delivery-man/status-update';
   static const String businessAnalytics =

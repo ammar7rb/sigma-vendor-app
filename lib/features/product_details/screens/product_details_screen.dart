@@ -1,4 +1,3 @@
-import 'package:sixvalley_vendor_app/features/product/screens/product_list_screen.dart';
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:sixvalley_vendor_app/utill/images.dart';
@@ -99,24 +98,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                           child: _ProductImage(
                               image: product.thumbnailFullUrl?.path)),
                       const SizedBox(height: 12),
-                      _ProductHeader(
-                        product: product,
-                        onStatusChanged: (active) async {
-                          if (active && !product.legacySubscriptionExempt) {
-                            await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) => const ProductListMenuScreen(
-                                        showAdvertisingSlots: true)));
-                            return;
-                          }
-                          await controller.productStatusOnOff(
-                            context,
-                            product.id,
-                            active ? 1 : 0,
-                          );
-                        },
-                      ),
+                      _ProductHeader(product: product),
                       if (product.imagesFullUrl?.isNotEmpty ?? false) ...[
                         const SizedBox(height: 12),
                         _ProductGallery(product: product),
@@ -204,9 +186,8 @@ class _ProductImage extends StatelessWidget {
 
 class _ProductHeader extends StatelessWidget {
   final Product product;
-  final ValueChanged<bool> onStatusChanged;
 
-  const _ProductHeader({required this.product, required this.onStatusChanged});
+  const _ProductHeader({required this.product});
 
   @override
   Widget build(BuildContext context) {
@@ -245,24 +226,17 @@ class _ProductHeader extends StatelessWidget {
               ],
             ),
           ),
-          Column(children: [
-            Switch(
-                value: isActive,
-                onChanged: product.advertisingVisible == false
-                    ? null
-                    : onStatusChanged),
-            Text(
-              getTranslated(isActive ? 'active' : 'inactive', context) ?? '',
-              style: robotoMedium.copyWith(
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? Color.lerp(
-                        isActive ? AppDesign.success : AppDesign.warning,
-                        Colors.white,
-                        .7)
-                    : (isActive ? AppDesign.success : AppDesign.warning),
-              ),
+          Text(
+            getTranslated(isActive ? 'active' : 'inactive', context) ?? '',
+            style: robotoMedium.copyWith(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Color.lerp(
+                      isActive ? AppDesign.success : AppDesign.warning,
+                      Colors.white,
+                      .7)
+                  : (isActive ? AppDesign.success : AppDesign.warning),
             ),
-          ]),
+          ),
         ]),
         const SizedBox(height: 10),
         Wrap(spacing: 8, runSpacing: 8, children: [

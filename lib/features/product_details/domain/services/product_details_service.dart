@@ -16,11 +16,6 @@ class ProductDetailsService implements ProductDetailsServiceInterface {
   }
 
   @override
-  Future productStatusOnOff(int? productId, int status) {
-    return productDetailsRepositoryInterface.productStatusOnOff(productId, status);
-  }
-
-  @override
   Future<HttpClientResponse> previewDownload(String url) async{
     return await productDetailsRepositoryInterface.previewDownload(url);
   }

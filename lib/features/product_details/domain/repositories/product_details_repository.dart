@@ -25,23 +25,6 @@ class ProductDetailsRepository implements ProductDetailsRepositoryInterface{
   }
 
   @override
-  Future<ApiResponse> productStatusOnOff(int? productId, int status) async {
-    try {
-      final response = await dioClient!.post(AppConstants.productStatusOnOff,
-          data: {
-            "id": productId,
-            "status": status,
-            "_method":"put"
-          }
-      );
-      return ApiResponse.withSuccess(response);
-    } catch (e) {
-      return ApiResponse.withError(ApiErrorHandler.getMessage(e));
-    }
-  }
-
-
-  @override
   Future<HttpClientResponse> previewDownload(String? url) async {
     HttpClient client = HttpClient();
     final response = await client.getUrl(Uri.parse(url!)).then((HttpClientRequest request) {
