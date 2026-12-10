@@ -20,6 +20,14 @@ class VendorWorkspace extends ChangeNotifier {
           .clamp(0, 1 << 30)
           .toInt();
   Map<String, dynamic>? inbox;
+  Set<String> get unreadOrderIds => {
+        for (final item in inbox?['notifications'] as List? ?? const [])
+          if (item is Map &&
+              item['kind'] == 'order_alert' &&
+              item['unread'] == true &&
+              item['id'] != null)
+            '${item['id']}',
+      };
   Timer? _timer;
   bool _refreshing = false;
   bool get loading => _refreshing;

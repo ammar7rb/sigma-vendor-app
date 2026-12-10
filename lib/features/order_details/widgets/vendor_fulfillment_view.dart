@@ -25,12 +25,12 @@ class VendorFulfillmentView extends StatefulWidget {
 class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
   bool busy = false;
   static const labels = {
-    'accept': 'قبول الطلب',
+    'accept': 'قبول الطلب وبدء التجهيز',
     'reject': 'رفض الطلب',
     'preparing': 'بدء التجهيز',
-    'ready': 'جاهز للشحن',
+    'ready': 'جاهز للتسليم للشحن',
     'shipping': 'بدء الشحن',
-    'cancel': 'إلغاء بعد القبول',
+    'cancel': 'إلغاء الطلب',
   };
   String money(dynamic amount) =>
       '${(double.tryParse('$amount') ?? 0).toStringAsFixed(2)} ج.م';
@@ -183,16 +183,6 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
             if (action == 'cancel') 'penalty_revision': penalty['revision'],
           },
         );
-        if (action == 'accept') {
-          // Accepting moves the order straight to preparing. If this second
-          // step fails the order simply stays accepted and can be advanced later.
-          try {
-            await VendorWorkspace.instance.client.post(
-              '/api/v3/seller/fulfillment-requests/${portion['id']}/decision',
-              data: {'action': 'preparing'},
-            );
-          } catch (_) {}
-        }
         await widget.onRefresh();
       });
 
@@ -317,6 +307,7 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
                             .contains('accept'))
                           _AcceptOrderPrompt(
                             amount: money(portion['amount']),
+                            label: labels['accept']!,
                             onAccept:
                                 busy ? null : () => decide(portion, 'accept'),
                           ),
@@ -398,8 +389,10 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
 /// Call to action shown while a portion waits for the vendor's acceptance.
 class _AcceptOrderPrompt extends StatelessWidget {
   final String amount;
+  final String label;
   final VoidCallback? onAccept;
-  const _AcceptOrderPrompt({required this.amount, this.onAccept});
+  const _AcceptOrderPrompt(
+      {required this.amount, required this.label, this.onAccept});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -434,8 +427,8 @@ class _AcceptOrderPrompt extends StatelessWidget {
                 minimumSize: const Size.fromHeight(50)),
             onPressed: onAccept,
             icon: const Icon(Icons.check_circle_rounded),
-            label: const Text('قبول الطلب',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            label: Text(label,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
           ),
         ]),
       );

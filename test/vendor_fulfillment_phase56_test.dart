@@ -155,6 +155,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('accept sends one decision and refreshes the server status',
+      (tester) async {
+    var refreshes = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: VendorFulfillmentView(
+          order: order({
+            'id': 2,
+            'status': 'available',
+            'amount': 160,
+            'actions': ['accept'],
+          }),
+          onRefresh: () async {
+            refreshes++;
+          },
+        ),
+      ),
+    ));
+    final accept = find.text('قبول الطلب وبدء التجهيز');
+    await tester.ensureVisible(accept);
+    await tester.tap(accept);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.widgetWithText(FilledButton, 'تأكيد القرار'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(api.submissions.single['data'], {'action': 'accept'});
+    expect(refreshes, 1);
+  });
+
   testWidgets('cancel displays assessed penalty and submits its revision',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
@@ -172,8 +202,8 @@ void main() {
                   }
                 }),
                 onRefresh: () async {}))));
-    await tester.ensureVisible(find.text('إلغاء بعد القبول'));
-    await tester.tap(find.text('إلغاء بعد القبول'));
+    await tester.ensureVisible(find.text('إلغاء الطلب'));
+    await tester.tap(find.text('إلغاء الطلب'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.textContaining('الغرامة الحالية: 14.00 ج.م'), findsOneWidget);

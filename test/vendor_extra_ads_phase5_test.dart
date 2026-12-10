@@ -94,7 +94,7 @@ void main() {
     await tester.runAsync(() async {
       await locale.load();
       await (FontLoader('VendorCare')
-            ..addFont(rootBundle.load('assets/font/vendor-care/Vazirmatn.ttf')))
+            ..addFont(rootBundle.load('assets/font/vendor-care/IBMPlexSansArabic-400.ttf')))
           .load();
       await (FontLoader('MaterialIcons')
             ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))

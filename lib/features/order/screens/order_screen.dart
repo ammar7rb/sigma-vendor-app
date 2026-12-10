@@ -68,21 +68,38 @@ class _OrderScreenState extends State<OrderScreen> {
                   scrollDirection: Axis.horizontal,
                   child: Row(children: [
                     OrderTypeButton(
-                        text: getTranslated('all', context), index: 0),
+                        text: getTranslated('vendor_orders_all', context),
+                        index: 0),
+                    const SizedBox(width: 8),
+                    OrderTypeButton(
+                        text: getTranslated('vendor_orders_new', context),
+                        index: 1),
+                    const SizedBox(width: 8),
+                    OrderTypeButton(
+                        text: getTranslated('vendor_orders_preparing', context),
+                        index: 2),
+                    const SizedBox(width: 8),
+                    OrderTypeButton(
+                        text: getTranslated('vendor_orders_on_the_way', context),
+                        index: 8),
+                    const SizedBox(width: 8),
+                    OrderTypeButton(
+                        text: getTranslated('vendor_orders_delivered', context),
+                        index: 3),
+                    const SizedBox(width: 8),
+                    OrderTypeButton(
+                        text: getTranslated('vendor_orders_waiting', context),
+                        index: 12),
                     const SizedBox(width: 8),
                     OrderTypeButton(
                         text: getTranslated(
                             'seller_journey_active_orders', context),
                         index: 10),
                     const SizedBox(width: 8),
-                    const SizedBox(width: 8),
                     OrderTypeButton(
                         text: getTranslated('disputed_orders', context) ??
                             'Disputes',
                         index: 11),
-                    const SizedBox(width: 8),
-                    const OrderTypeButton(
-                        text: 'طلبات معلقة من جهة التاجر', index: 12),
                   ]),
                 ),
               ),

@@ -146,8 +146,8 @@ void main() {
           'revision': 2
         }
       }));
-      await tester.ensureVisible(find.text('إلغاء بعد القبول'));
-      await tester.tap(find.text('إلغاء بعد القبول'));
+      await tester.ensureVisible(find.text('إلغاء الطلب'));
+      await tester.tap(find.text('إلغاء الطلب'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(

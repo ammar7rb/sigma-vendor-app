@@ -21,6 +21,8 @@ import 'package:sixvalley_vendor_app/utill/images.dart';
 import 'package:sixvalley_vendor_app/features/home/screens/home_page_screen.dart';
 import 'package:sixvalley_vendor_app/features/menu/widgets/vendor_menu_widget.dart';
 import 'package:sixvalley_vendor_app/features/order/screens/order_screen.dart';
+import 'package:sixvalley_vendor_app/features/order/controllers/order_controller.dart';
+import 'package:sixvalley_vendor_app/features/order/widgets/new_order_alert.dart';
 import 'package:sixvalley_vendor_app/features/product/screens/product_list_screen.dart';
 import 'package:sixvalley_vendor_app/features/wallet/screens/seller_finance_screen.dart';
 import 'package:sixvalley_vendor_app/theme/app_design.dart';
@@ -164,13 +166,25 @@ class DashboardScreenState extends State<DashboardScreen> {
                     builder: (_) => const MenuBottomSheetWidget());
               }
             }),
-        body: PageView.builder(
-          controller: _pageController,
-          itemCount: _screens.length,
-          physics: const NeverScrollableScrollPhysics(),
-          itemBuilder: (context, index) {
-            return _screens[index];
-          },
+        body: Stack(
+          children: [
+            PageView.builder(
+              controller: _pageController,
+              itemCount: _screens.length,
+              physics: const NeverScrollableScrollPhysics(),
+              itemBuilder: (context, index) => _screens[index],
+            ),
+            ListenableBuilder(
+              listenable: VendorWorkspace.instance,
+              builder: (context, _) => NewOrderAlert(
+                orderIds: VendorWorkspace.instance.unreadOrderIds,
+                onOpen: () {
+                  context.read<OrderController>().setIndex(context, 1);
+                  setPage(3);
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -260,7 +274,7 @@ class VendorBottomNavigation extends StatelessWidget {
                       icon: data.$1,
                       selectedIcon: data.$2,
                       count: index == 3
-                          ? VendorWorkspace.instance.counts['orders'] ?? 0
+                          ? VendorWorkspace.instance.counts['order_notifications'] ?? 0
                           : 0,
                       label: data.$3 ?? '',
                       selected: selectedIndex == index,

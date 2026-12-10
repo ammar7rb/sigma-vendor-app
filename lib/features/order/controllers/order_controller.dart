@@ -47,6 +47,7 @@ class OrderController extends ChangeNotifier {
   DateFormat get dateFormat => _dateFormat;
 
   bool _isLoading = false;
+  int _orderListRequest = 0;
   bool get isLoading => _isLoading;
   int _orderTypeIndex = 0;
   int get orderTypeIndex => _orderTypeIndex;
@@ -71,6 +72,7 @@ class OrderController extends ChangeNotifier {
   Future<void> getOrderList(BuildContext? context, int offset, String status,
       OrderListFilterModel? filter,
       {bool reload = true}) async {
+    final request = ++_orderListRequest;
     if (reload) {
       _orderModel = null;
     }
@@ -78,6 +80,8 @@ class OrderController extends ChangeNotifier {
     _isFilterActive = false;
     ApiResponse apiResponse =
         await orderServiceInterface.getOrderList(offset, status, filter);
+    if (request != _orderListRequest) return;
+    _isLoading = false;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       if (offset == 1) {
