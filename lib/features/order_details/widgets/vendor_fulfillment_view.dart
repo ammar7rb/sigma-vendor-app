@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:sixvalley_vendor_app/features/profile/controllers/vendor_workspace.dart';
 import 'package:sixvalley_vendor_app/features/seller_package/screens/seller_package_screen.dart';
 import 'package:sixvalley_vendor_app/features/order_details/widgets/vendor_eligibility_view.dart';
+import 'package:sixvalley_vendor_app/theme/app_design.dart';
 
 class _ProofInputException implements Exception {
   final String message;
@@ -199,6 +200,25 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
           throw const _ProofInputException(
               'حجم إثبات التسليم يجب ألا يتجاوز 10 ميجابايت.');
         }
+        if (!mounted) return;
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('تأكيد التسليم'),
+            content: Text(file.name),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('رجوع'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('إرفاق الإثبات وتأكيد التسليم'),
+              ),
+            ],
+          ),
+        );
+        if (confirmed != true || !mounted) return;
         final upload = file.readStream != null
             ? MultipartFile.fromStream(() => file.readStream!, file.size,
                 filename: file.name)
@@ -280,7 +300,6 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),
-                        Chip(label: Text('${portion['status_label'] ?? portion['status']}')),
                       ]),
                       if (portion['can_request_unlock'] == true) ...[
                         FilledButton.icon(
@@ -322,35 +341,20 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
                               child: Text(labels[action] ?? '$action'),
                             ),
                           ),
-                        if (portion['delivery_proof_required'] == true)
+                        const SizedBox(height: 10),
+                        _FulfillmentSteps(
+                          status: '${portion['status']}',
+                          statusLabel: portion['status_label']?.toString(),
+                        ),
+                        if (portion['delivery_proof_required'] == true) ...[
+                          const SizedBox(height: 12),
+                          const Text('إثبات التسليم: صورة أو PDF أو فيديو MP4 حتى 10 ميجابايت.'),
                           FilledButton.icon(
                             onPressed: busy ? null : () => proof(portion),
-                            icon: const Icon(Icons.add_a_photo_outlined),
+                            icon: const Icon(Icons.attach_file),
                             label: const Text('إرفاق إثبات التسليم'),
                           ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            for (final step in const {
-                              'available': 'مراجعة',
-                              'accepted': 'قبول',
-                              'preparing': 'تجهيز',
-                              'ready': 'جاهز',
-                              'shipping': 'شحن',
-                              'delivered': 'تسليم',
-                            }.entries)
-                              Chip(
-                                avatar: Icon(
-                                  portion['status'] == step.key
-                                      ? Icons.radio_button_checked
-                                      : Icons.radio_button_unchecked,
-                                  size: 16,
-                                ),
-                                label: Text(step.value),
-                              ),
-                          ],
-                        ),
+                        ],
                         if (portion['decision_reason'] != null)
                           Text('السبب: ${portion['decision_reason']}'),
                         if (portion['penalty'] is Map)
@@ -381,6 +385,68 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _FulfillmentSteps extends StatelessWidget {
+  const _FulfillmentSteps({required this.status, this.statusLabel});
+
+  final String status;
+  final String? statusLabel;
+  static const steps = {
+    'available': 'مراجعة الطلب',
+    'preparing': 'قبول وتجهيز',
+    'ready': 'جاهز للتسليم',
+    'shipping': 'قيد الشحن',
+    'delivered': 'تم التسليم',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final current = steps.keys.toList().indexOf(
+      status == 'accepted' ? 'preparing' : status,
+    );
+    if (current < 0) return Text(statusLabel ?? status);
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text('مراحل تنفيذ الطلب', style: TextStyle(fontWeight: FontWeight.w700)),
+        for (final (index, label) in steps.values.indexed)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Semantics(
+              selected: index == current,
+              child: Row(
+                children: [
+                  ExcludeSemantics(
+                    child: Icon(
+                      index < current
+                          ? Icons.check_circle_outline
+                          : index == current
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_unchecked,
+                      size: 18,
+                      color: index <= current
+                          ? AppDesign.foregroundAccent(theme.brightness)
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: index == current
+                          ? const TextStyle(fontWeight: FontWeight.w700)
+                          : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

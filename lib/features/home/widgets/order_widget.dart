@@ -332,9 +332,8 @@ class _OrderWidgetState extends State<OrderWidget> {
             .onTertiaryContainer
             .withValues(alpha: .1);
       case 'pending':
-        return Theme.of(context).primaryColor.withValues(alpha: .1);
       case 'processing':
-        return Theme.of(context).colorScheme.outline.withValues(alpha: .1);
+        return Theme.of(context).colorScheme.primary.withValues(alpha: .1);
       case 'canceled':
       case 'failed':
         return Theme.of(context).colorScheme.error.withValues(alpha: .1);
@@ -349,9 +348,8 @@ class _OrderWidgetState extends State<OrderWidget> {
       case 'confirmed':
         return Theme.of(context).colorScheme.onTertiaryContainer;
       case 'pending':
-        return Theme.of(context).primaryColor;
       case 'processing':
-        return Theme.of(context).colorScheme.outline;
+        return Theme.of(context).colorScheme.primary;
       case 'canceled':
       case 'failed':
         return Theme.of(context).colorScheme.error;

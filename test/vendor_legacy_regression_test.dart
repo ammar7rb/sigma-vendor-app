@@ -100,9 +100,16 @@ void main() {
         'actions': [],
         'delivery_proof_required': true
       }));
-      await tester.ensureVisible(find.text('إرفاق إثبات التسليم لهذا الجزء'));
-      await tester.tap(find.text('إرفاق إثبات التسليم لهذا الجزء'));
-      await tester.pumpAndSettle();
+      final attach = find.text('إرفاق إثبات التسليم');
+      await tester.scrollUntilVisible(attach, 180);
+      await tester.tap(attach);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('proof.$extension'), findsOneWidget);
+      expect(api.submissions, isEmpty);
+      await tester.tap(find.text('إرفاق الإثبات وتأكيد التسليم'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
       expect(
           picker.extensions, containsAll(['pdf', 'mp4', 'jpg', 'png', 'webp']));
       expect(api.submissions.single['path'],
@@ -125,11 +132,13 @@ void main() {
       'actions': [],
       'delivery_proof_required': true
     }));
-    await tester.ensureVisible(find.text('إرفاق إثبات التسليم لهذا الجزء'));
-    await tester.tap(find.text('إرفاق إثبات التسليم لهذا الجزء'));
+    final attach = find.text('إرفاق إثبات التسليم');
+    await tester.scrollUntilVisible(attach, 180);
+    await tester.tap(attach);
     await tester.pumpAndSettle();
     expect(api.submissions, isEmpty);
-    expect(find.textContaining('10 ميجابايت'), findsOneWidget);
+    expect(find.text('حجم إثبات التسليم يجب ألا يتجاوز 10 ميجابايت.'),
+        findsOneWidget);
   });
   for (final mode in ['fixed', 'percentage']) {
     testWidgets('cancellation describes $mode calculation accurately',
