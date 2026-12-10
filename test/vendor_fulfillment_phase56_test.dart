@@ -102,15 +102,16 @@ void main() {
                     refreshes++;
                   }))));
       expect(find.text('منتج التاجر الأصلي'), findsNothing);
-      await tester.ensureVisible(find.text('تخصيص المساحة وعرض التفاصيل'));
-      await tester.tap(find.text('تخصيص المساحة وعرض التفاصيل'));
+      final allocate = find.text('أضف المنتج لمساحة إعلانية');
+      await tester.ensureVisible(allocate);
+      await tester.tap(allocate);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.textContaining('يسجل دينًا: 70.00 ج.م'), findsOneWidget);
-      expect(find.textContaining('خصم من رصيد المدفوعات: 30.00 ج.م'),
+      expect(find.textContaining('يُسجَّل مديونية: 70.00 ج.م'), findsOneWidget);
+      expect(find.textContaining('يُخصم من رصيد المدفوعات: 30.00 ج.م'),
           findsOneWidget);
       expect(api.submissions, isEmpty);
-      await tester.tap(find.text('تأكيد التخصيص وعرض التفاصيل'));
+      await tester.tap(find.text('أضف المساحة وافتح الطلب'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(api.submissions.single['path'],
@@ -137,8 +138,8 @@ void main() {
                 onRefresh: () async {}))));
     expect(find.text('منتج التاجر الأصلي'), findsOneWidget);
     expect(api.submissions, isEmpty);
-    await tester.ensureVisible(find.text('رفض قبل القبول — دون غرامة'));
-    await tester.tap(find.text('رفض قبل القبول — دون غرامة'));
+    await tester.ensureVisible(find.text('رفض الطلب'));
+    await tester.tap(find.text('رفض الطلب'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     final button = tester.widget<FilledButton>(
