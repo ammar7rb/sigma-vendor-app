@@ -5,6 +5,7 @@ import 'package:sixvalley_vendor_app/common/basewidgets/custom_app_bar_widget.da
 import 'package:sixvalley_vendor_app/features/profile/controllers/vendor_workspace.dart';
 import 'package:sixvalley_vendor_app/features/order_details/screens/order_details_screen.dart';
 import 'package:sixvalley_vendor_app/localization/language_constrants.dart';
+import 'package:sixvalley_vendor_app/features/wallet/widgets/vendor_finance_ui.dart';
 import 'package:sixvalley_vendor_app/theme/app_design.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -15,11 +16,15 @@ class VendorInboxScreen extends StatefulWidget {
   /// Shows only order alerts. Otherwise the notification list leaves them out,
   /// because orders have their own button.
   final bool ordersOnly;
+
+  /// A suspended vendor reaches notifications only, without the add-product action.
+  final bool suspended;
   const VendorInboxScreen(
       {super.key,
       this.messages = false,
       this.embedded = false,
-      this.ordersOnly = false});
+      this.ordersOnly = false,
+      this.suspended = false});
   @override
   State<VendorInboxScreen> createState() => _VendorInboxScreenState();
 }
@@ -28,16 +33,53 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
   final workspace = VendorWorkspace.instance;
   String? error;
   Timer? _messagePoller;
-  final Set<String> reading = {};
+
+  /// Notifications shown as "new" during this visit. Opening the page reads
+  /// them on the server, like the website, so the highlight lives only here.
+  final Set<String> fresh = {};
+  final Set<String> _requested = {};
+  bool get _readsOnOpen => !widget.messages && !widget.ordersOnly;
   @override
   void initState() {
     super.initState();
-    workspace.refresh();
+    workspace.refresh().then((_) => _readVisible());
     _messagePoller = Timer.periodic(const Duration(seconds: 8), (_) {
       if (mounted && ModalRoute.of(context)?.isCurrent == true) {
-        workspace.refresh();
+        workspace.refresh().then((_) => _readVisible());
       }
     });
+  }
+
+  Future<void> _readVisible() async {
+    if (!mounted || !_readsOnOpen) return;
+    final unread = [
+      for (final raw in workspace.inbox?['notifications'] as List? ?? const [])
+        if (raw is Map &&
+            raw['kind'] == 'notification' &&
+            raw['unread'] == true &&
+            !_requested.contains('${raw['id']}'))
+          Map<String, dynamic>.from(raw)
+    ];
+    if (unread.isEmpty) return;
+    setState(() {
+      for (final item in unread) {
+        _requested.add('${item['id']}');
+        fresh.add('${item['kind']}:${item['id']}');
+      }
+    });
+    try {
+      for (final item in unread) {
+        await workspace.client.post('/api/v3/seller/inbox/read',
+            data: {'kind': item['kind'], 'id': '${item['id']}'});
+      }
+    } catch (_) {
+      // Unread items stay unread on the server and are retried on the next poll.
+      for (final item in unread) {
+        _requested.remove('${item['id']}');
+      }
+      return;
+    }
+    await workspace.refresh();
   }
 
   @override
@@ -52,6 +94,7 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
         appBar: widget.embedded
             ? null
             : CustomAppBarWidget(
+                addProductButton: !widget.suspended,
                 title: text(widget.messages
                     ? 'administration_messages'
                     : widget.ordersOnly
@@ -84,11 +127,6 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: AppDesign.pagePadding,
                     children: [
-                      Text(text(widget.messages
-                          ? 'vendor_messages_hint'
-                          : widget.ordersOnly
-                              ? 'order_notifications_hint'
-                              : 'vendor_notifications_hint')),
                       if (error != null)
                         Padding(
                             padding: const EdgeInsets.all(12),
@@ -111,8 +149,7 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
                                     trailing: (raw['unread_count'] ?? 0) > 0
                                         ? Badge(
                                             backgroundColor: AppDesign.success,
-                                            label:
-                                                Text('+${raw['unread_count']}'))
+                                            label: Text('${raw['unread_count']}'))
                                         : const Icon(Icons.chevron_right),
                                     onTap: () => Navigator.push(
                                         context,
@@ -139,19 +176,18 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
                   Expanded(
                       child: Text('${item['title'] ?? ''}',
                           style: Theme.of(context).textTheme.titleMedium)),
-                  if (item['unread'] == true)
+                  if (fresh.contains(key) ||
+                      (!_readsOnOpen && item['unread'] == true))
                     Badge(
-                        backgroundColor: widget.messages
-                            ? AppDesign.success
-                            : AppDesign.danger,
-                        label: const Text('+1'))
+                        backgroundColor: AppDesign.danger,
+                        label: Text(text('new')))
                 ]),
                 if (item['order_reference'] != null)
                   Text('${text('order_id')}: ${item['order_reference']}'),
                 const SizedBox(height: 8),
                 Text('${item['body'] ?? ''}'),
                 const SizedBox(height: 8),
-                Text('${item['created_at'] ?? ''}',
+                Text(financeDate(context, item['created_at']),
                     style: Theme.of(context).textTheme.bodySmall),
                 for (final file in (item['attachments'] as List? ?? []))
                   TextButton(
@@ -167,39 +203,20 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
                 Wrap(spacing: 8, children: [
                   if (item['kind'] == 'order_alert')
                     TextButton(
-                        onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => OrderDetailsScreen(
-                                    orderId: int.tryParse('${item['id']}'),
-                                    accessToken:
-                                        int.tryParse('${item['id']}') == null
-                                            ? '${item['id']}'
-                                            : null))),
+                        onPressed: () async {
+                          await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => OrderDetailsScreen(
+                                      orderId: int.tryParse('${item['id']}'),
+                                      accessToken:
+                                          int.tryParse('${item['id']}') == null
+                                              ? '${item['id']}'
+                                              : null)));
+                          // Opening the order clears its alert on the server.
+                          workspace.refresh();
+                        },
                         child: Text(text('view_order'))),
-                  if (item['unread'] == true)
-                    TextButton(
-                        onPressed: reading.contains(key)
-                            ? null
-                            : () async {
-                                setState(() {
-                                  reading.add(key);
-                                  error = null;
-                                });
-                                try {
-                                  await workspace.read(item);
-                                } catch (_) {
-                                  if (mounted) {
-                                    setState(() =>
-                                        error = text('vendor_save_error'));
-                                  }
-                                } finally {
-                                  if (mounted) {
-                                    setState(() => reading.remove(key));
-                                  }
-                                }
-                              },
-                        child: Text(text('mark_as_read'))),
                 ]),
               ],
             )));

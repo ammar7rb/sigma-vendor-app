@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sixvalley_vendor_app/features/auth/controllers/auth_controller.dart';
 import 'package:sixvalley_vendor_app/features/auth/screens/auth_screen.dart';
+import 'package:sixvalley_vendor_app/features/profile/screens/vendor_inbox_screen.dart';
 import 'package:sixvalley_vendor_app/features/profile/screens/vendor_support_chat_screen.dart';
 
 /// Same as the website: a suspended vendor stays signed in, but can only
@@ -56,6 +57,17 @@ class SuspendedAccountScreen extends StatelessWidget {
                         builder: (_) => const VendorSupportChatScreen(title: 'الدعم الفني'))),
                     icon: const Icon(Icons.support_agent_rounded),
                     label: const Text('راسل الإدارة'),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => const VendorInboxScreen(suspended: true))),
+                    icon: const Icon(Icons.notifications_outlined),
+                    label: const Text('الإشعارات'),
                   ),
                 ),
                 const SizedBox(height: 12),

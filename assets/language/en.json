@@ -1,4 +1,9 @@
 {
+  "vendor_closure_title": "Request account closure",
+  "vendor_closure_reason": "Reason for closure (150 characters minimum)",
+  "vendor_closure_confirmation": "Type DELETE to confirm",
+  "vendor_closure_send": "Send closure request",
+  "vendor_closure_submitted": "Your request was sent to administration for review.",
     "vendor_subscription_required_to_publish": "Subscribe to an active package to publish your products.",
     "vendor_subscribe_now": "Subscribe now",
     "withdrawal_method": "Withdrawal method",
@@ -1871,6 +1876,7 @@
     "administration_message": "Administration message",
     "store_name": "Store name",
     "current_password": "Current password",
+    "vendor_email_change_password": "Current password to change email",
     "vendor_navigation": "Vendor navigation",
     "vendor_inbox_empty": "No items yet",
     "view_order": "View order",

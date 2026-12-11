@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:sixvalley_vendor_app/helper/egypt_phone_helper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_app_bar_widget.dart';
@@ -18,9 +19,16 @@ class VendorAccountScreen extends StatefulWidget {
 }
 
 class _VendorAccountScreenState extends State<VendorAccountScreen> {
+  // Same policy as the website: 8+ characters with upper, lower, number and symbol.
+  static final _strongPassword = RegExp(
+      r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$');
   final form = GlobalKey<FormState>();
   final passwordForm = GlobalKey<FormState>();
   final fields = <String, TextEditingController>{};
+  final closureForm = GlobalKey<FormState>();
+  final closurePassword = TextEditingController();
+  final closureReason = TextEditingController();
+  final closureConfirmation = TextEditingController();
   final phones = <TextEditingController>[];
   final addresses = <TextEditingController>[];
   final uploads = <String, XFile>{};
@@ -36,6 +44,7 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
       'l_name',
       'store_name',
       'email',
+      'email_password',
       'commercial_registration',
       'tax_card',
       'current_password',
@@ -52,6 +61,9 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
     for (final c in [...fields.values, ...phones, ...addresses]) {
       c.dispose();
     }
+    closurePassword.dispose();
+    closureReason.dispose();
+    closureConfirmation.dispose();
     super.dispose();
   }
 
@@ -93,6 +105,11 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
     if (mounted) setState(() => uploads[key] = file);
   }
 
+  bool get changingEmail {
+    final email = fields['email']!.text.trim();
+    return email.isNotEmpty && email != (data?['email'] ?? '');
+  }
+
   Future<void> save({bool password = false}) async {
     if (!(password ? passwordForm : form).currentState!.validate()) return;
     setState(() {
@@ -121,6 +138,7 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
         final payload = <String, dynamic>{
           for (final k in fields.keys.where((k) => !k.contains('password')))
             k: fields[k]!.text.trim(),
+          if (changingEmail) 'current_password': fields['email_password']!.text,
           'phone_numbers':
               jsonEncode(phones.map((c) => c.text.trim()).toList()),
           'store_addresses':
@@ -135,6 +153,7 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
             data: FormData.fromMap(payload),
             options: Options(contentType: 'multipart/form-data'));
         uploads.clear();
+        fields['email_password']!.clear();
         if (mounted) await context.read<ProfileController>().getSellerInfo();
         await load();
       }
@@ -152,6 +171,33 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
       }
     } catch (_) {
       if (mounted) setState(() => error = text('vendor_save_error'));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> requestClosure() async {
+    if (!closureForm.currentState!.validate()) return;
+    setState(() => busy = true);
+    try {
+      await VendorWorkspace.instance.client.post(
+        '/api/v3/seller/account/closure-request',
+        data: {
+          'current_password': closurePassword.text,
+          'reason': closureReason.text.trim(),
+          'confirmation': closureConfirmation.text.trim(),
+        },
+      );
+      if (!mounted) return;
+      closureForm.currentState?.reset();
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(text('vendor_closure_submitted'))));
+    } on DioException catch (exception) {
+      if (!mounted) return;
+      final response = exception.response?.data;
+      final message = response is Map ? response['message'] : null;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(message is String ? message : text('vendor_save_error'))));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -183,14 +229,20 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
               controller: fields[key],
               obscureText: secret,
               enabled: !busy,
-              maxLines: secret ? 1 : (required ? 1 : 3),
+              maxLines: secret || required || key == 'email' ? 1 : 3,
               keyboardType: key == 'email'
                   ? TextInputType.emailAddress
                   : TextInputType.text,
               decoration: InputDecoration(labelText: text(label)),
               validator: (v) => required && (v?.trim().isEmpty ?? true)
                   ? text('required_field')
-                  : key == 'password_confirmation' &&
+                  : key == 'email' &&
+                          (v?.trim().isNotEmpty ?? false) &&
+                          !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v!.trim())
+                      ? text('invalid_email')
+                      : key == 'password' && !_strongPassword.hasMatch(v ?? '')
+                      ? text('vendor_password_hint')
+                      : key == 'password_confirmation' &&
                           v != fields['password']!.text
                       ? text('password_mismatch')
                       : null));
@@ -212,9 +264,12 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                             : TextInputType.streetAddress,
                         decoration: InputDecoration(
                             labelText: '${text(label)} ${i + 1}'),
-                        validator: (v) => v?.trim().isNotEmpty == true
-                            ? null
-                            : text('required_field'))),
+                        validator: (v) => v?.trim().isNotEmpty != true
+                            ? text('required_field')
+                            : label == 'vendor_phone_numbers' &&
+                                    !EgyptPhoneHelper.isValidLocal(v!)
+                                ? text('phone_number_is_not_valid')
+                                : null)),
                 IconButton(
                     tooltip: text('delete'),
                     onPressed: busy || list.length == 1
@@ -292,7 +347,14 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                         input('f_name', 'first_name'),
                         input('l_name', 'last_name'),
                         input('store_name', 'store_name'),
-                        input('email', 'email'),
+                        input('email', 'email', required: false),
+                        ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: fields['email']!,
+                          builder: (_, value, child) => changingEmail
+                              ? input('email_password',
+                                  'vendor_email_change_password', secret: true)
+                              : const SizedBox.shrink(),
+                        ),
                         LayoutBuilder(
                             builder: (context, constraints) =>
                                 Wrap(spacing: 16, runSpacing: 16, children: [
@@ -357,6 +419,40 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                           child: Text(text('change_password')))
                     ])),
               ]),
+              ExpansionTile(
+                title: Text(text('vendor_closure_title')),
+                children: [
+                  Form(
+                    key: closureForm,
+                    child: Column(children: [
+                      TextFormField(
+                        controller: closurePassword,
+                        obscureText: true,
+                        decoration: InputDecoration(labelText: text('current_password')),
+                        validator: (value) => (value ?? '').isEmpty ? text('current_password') : null,
+                      ),
+                      TextFormField(
+                        controller: closureReason,
+                        minLines: 3,
+                        maxLines: 5,
+                        maxLength: 5000,
+                        decoration: InputDecoration(labelText: text('vendor_closure_reason')),
+                        validator: (value) => (value ?? '').trim().runes.length < 150 ? text('vendor_closure_reason') : null,
+                      ),
+                      TextFormField(
+                        controller: closureConfirmation,
+                        decoration: InputDecoration(labelText: text('vendor_closure_confirmation')),
+                        validator: (value) => ['DELETE', 'حذف'].contains(value?.trim()) ? null : text('vendor_closure_confirmation'),
+                      ),
+                      const SizedBox(height: 16),
+                      OutlinedButton(
+                        onPressed: busy ? null : requestClosure,
+                        child: Text(text('vendor_closure_send')),
+                      ),
+                    ]),
+                  ),
+                ],
+              ),
               const SizedBox(height: 24),
             ]));
 }

@@ -32,6 +32,12 @@ class DioClient {
         'Authorization': 'Bearer $token'
       };
     dio!.interceptors.add(loggingInterceptor);
+    dio!.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      // The server writes notices, messages and errors in the requested language.
+      options.headers.putIfAbsent(AppConstants.langKey,
+          () => sharedPreferences.getString(AppConstants.languageCode) ?? 'ar');
+      handler.next(options);
+    }));
     dio!.interceptors.add(InterceptorsWrapper(onError: (error, handler) {
       final body = error.response?.data;
       if (error.response?.statusCode == 403 && body is Map && body['account_suspended'] == true) {

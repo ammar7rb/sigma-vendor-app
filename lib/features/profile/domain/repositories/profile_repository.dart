@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sixvalley_vendor_app/data/datasource/remote/dio/dio_client.dart';
 import 'package:sixvalley_vendor_app/data/datasource/remote/exception/api_error_handler.dart';
@@ -34,14 +33,8 @@ class ProfileRepository implements ProfileRepositoryInterface{
       request.files.add(http.MultipartFile('image', file.readAsBytes().asStream(), file.lengthSync(), filename: file.path.split('/').last));
     }
     fields.addAll(<String, String>{
-      '_method': 'put', 'f_name': userInfoModel.fName!, 'l_name': userInfoModel.lName!, 'phone': userInfoModel.phone!,
+      '_method': 'put', 'f_name': userInfoModel.fName!, 'l_name': userInfoModel.lName!,
     });
-    if(password.isNotEmpty) {
-      fields.addAll({'password': password});
-    }
-    if (kDebugMode) {
-      print(fields.toString());
-    }
     request.fields.addAll(fields);
     http.StreamedResponse response = await request.send();
     return response;

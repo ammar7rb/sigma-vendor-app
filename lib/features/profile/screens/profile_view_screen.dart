@@ -12,7 +12,7 @@ import 'package:sixvalley_vendor_app/utill/images.dart';
 import 'package:sixvalley_vendor_app/utill/styles.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_image_widget.dart';
-import 'package:sixvalley_vendor_app/features/profile/screens/profile_screen.dart';
+import 'package:sixvalley_vendor_app/features/profile/screens/vendor_account_screen.dart';
 
 
 
@@ -115,7 +115,7 @@ class ProfileScreenViewState extends State<ProfileScreenView> {
 
                     Align(alignment: Provider.of<LocalizationController>(context, listen: false).isLtr? Alignment.topRight: Alignment.topLeft,
                         child: GestureDetector(
-                          onTap: ()=> Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfileScreen())),
+                          onTap: ()=> Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VendorAccountScreen())),
                           child: Padding(
                             padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
                             child: SizedBox(width: Dimensions.iconSizeLarge,
