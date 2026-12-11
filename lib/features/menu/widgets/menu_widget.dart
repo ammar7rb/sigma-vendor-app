@@ -19,6 +19,7 @@ import 'package:sixvalley_vendor_app/features/seller_promotion/screens/seller_pr
 import 'package:sixvalley_vendor_app/features/dashboard/screens/nav_bar_screen.dart';
 import 'package:sixvalley_vendor_app/features/menu/widgets/sign_out_confirmation_dialog_widget.dart';
 import 'package:sixvalley_vendor_app/features/product/screens/product_list_screen.dart';
+import 'package:sixvalley_vendor_app/features/product/screens/vendor_products_screen.dart';
 import 'package:sixvalley_vendor_app/features/profile/screens/profile_view_screen.dart';
 import 'package:sixvalley_vendor_app/features/settings/screens/setting_screen.dart';
 import 'package:sixvalley_vendor_app/features/shop/screens/shop_screen.dart';
@@ -58,8 +59,15 @@ class MenuBottomSheetWidget extends StatelessWidget {
 
         CustomBottomSheetWidget(
           image: Images.productIconPp,
+          title: getTranslated('products', context),
+          onTap: () => _handleMenuTap(context, const VendorProductsScreen()),
+        ),
+
+        CustomBottomSheetWidget(
+          image: Images.productIconPp,
           title: getTranslated('phase5_spaces', context),
-          onTap: () => _handleMenuTap(context, const ProductListMenuScreen()),
+          onTap: () => _handleMenuTap(context,
+              const ProductListMenuScreen(showAdvertisingSlots: true)),
         ),
 
         CustomBottomSheetWidget(

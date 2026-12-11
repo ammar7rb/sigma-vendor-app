@@ -47,7 +47,7 @@ void main() {
         File('lib/features/profile/screens/seller_profile_screen.dart')
             .readAsStringSync();
     for (final value in [
-      'ProductListMenuScreen',
+      'VendorProductsScreen',
       'OrderScreen',
       'WalletScreen',
       'SellerBankInfoScreen'

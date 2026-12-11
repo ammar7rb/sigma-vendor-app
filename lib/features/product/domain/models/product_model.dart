@@ -155,6 +155,15 @@ class ProductModel {
   }
 }
 
+dynamic _decodedJson(dynamic value) {
+  if (value is! String) return value;
+  try {
+    return jsonDecode(value);
+  } catch (_) {
+    return null;
+  }
+}
+
 class Product {
   int? productViewCount;
   int administrativeViewAdditions = 0;
@@ -239,6 +248,7 @@ class Product {
   List<TaxVats>? taxVats;
   List<Translations>? translations;
   int? totalQtySold;
+  double? totalSoldAmount;
   List<ColorImagesFullUrl>? colorImagesFullUrl;
 
   Product(
@@ -320,6 +330,7 @@ class Product {
       this.taxVats,
       this.translations,
       this.totalQtySold,
+      this.totalSoldAmount,
       this.colorImagesFullUrl}) {
     if (digitalProductType != null) {
       this.digitalProductType = digitalProductType;
@@ -399,18 +410,16 @@ class Product {
         variation!.add(Variation.fromJson(v));
       });
     }
-    if (json['digital_product_file_types'] != null) {
-      digitalProductFileTypes =
-          json['digital_product_file_types'].cast<String>();
-    } else {
-      digitalProductFileTypes = [];
-    }
+    // The vendor workspace payload can carry these two JSON columns as encoded
+    // text instead of decoded values.
+    final fileTypes = _decodedJson(json['digital_product_file_types']);
+    digitalProductFileTypes =
+        fileTypes is List ? fileTypes.map((e) => '$e').toList() : [];
 
-    if (json['digital_product_extensions'] != null &&
-        json['digital_product_extensions'] is! List) {
-      digitalProductExtensions =
-          (json['digital_product_extensions'] as Map<String, dynamic>).map(
-        (key, value) => MapEntry(key, List<String>.from(value)),
+    final extensions = _decodedJson(json['digital_product_extensions']);
+    if (extensions is Map) {
+      digitalProductExtensions = extensions.map(
+        (key, value) => MapEntry('$key', List<String>.from(value as List)),
       );
     }
     unitPrice = json['unit_price'].toDouble();
@@ -590,7 +599,8 @@ class Product {
         translations!.add(Translations.fromJson(v));
       });
     }
-    totalQtySold = int.tryParse(json['total_qty_sold'].toString()) ?? 0;
+    totalQtySold = num.tryParse('${json['total_qty_sold']}')?.toInt();
+    totalSoldAmount = double.tryParse('${json['total_sold_amount']}');
 
     if (json['color_images_full_url'] != null) {
       colorImagesFullUrl = <ColorImagesFullUrl>[];

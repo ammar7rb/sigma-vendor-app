@@ -18,7 +18,6 @@ import 'package:sixvalley_vendor_app/features/ai/domain/models/ai_meta_seo_model
 import 'package:sixvalley_vendor_app/features/ai/domain/models/genara_setup_model.dart';
 import 'package:sixvalley_vendor_app/features/auth/controllers/auth_controller.dart';
 import 'package:sixvalley_vendor_app/features/product/controllers/category_controller.dart';
-import 'package:sixvalley_vendor_app/features/product/screens/product_list_screen.dart';
 import 'package:sixvalley_vendor_app/features/restock/controllers/restock_controller.dart';
 import 'package:sixvalley_vendor_app/features/splash/domain/models/config_model.dart';
 import 'package:sixvalley_vendor_app/features/addProduct/domain/models/edt_product_model.dart';
@@ -408,13 +407,7 @@ class AddProductController extends ChangeNotifier {
           token);
       if (response.response != null && response.response?.statusCode == 200) {
         _productCode.clear();
-        Navigator.pushAndRemoveUntil(
-            Get.context!,
-            MaterialPageRoute(
-                builder: (_) => isAdd
-                    ? const DashboardScreen(openAdvertisingSlots: true)
-                    : const ProductListMenuScreen(fromNotification: true)),
-            (route) => false);
+        if (!context.mounted) return;
         showCustomSnackBarWidget(
           isAdd
               ? getTranslated(
@@ -430,6 +423,13 @@ class AddProductController extends ChangeNotifier {
         emptyDigitalProductData();
         _isLoading = false;
         _metaSeoInfo = MetaSeoInfo();
+        final navigator = Navigator.of(context);
+        if (navigator.canPop()) {
+          navigator.pop(true);
+        } else {
+          navigator.pushReplacement(
+              MaterialPageRoute(builder: (_) => const DashboardScreen()));
+        }
       } else {
         _isLoading = false;
         // Keep the backend's specific entitlement reason visible to the seller.

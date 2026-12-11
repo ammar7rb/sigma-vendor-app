@@ -71,6 +71,7 @@ class _VendorInvoicesState extends State<VendorInvoicesScreen> {
     final scheme = Theme.of(context).colorScheme;
     final settled = const ['released', 'settled'].contains(item['status']);
     final reference = item['order_reference']?.toString().trim();
+    final documentOrderId = locked ? null : int.tryParse(reference ?? '');
     final companyRate = double.tryParse('${item['company_rate']}');
     final locale = Localizations.localeOf(context).languageCode;
     final rate = companyRate != null && companyRate.isFinite
@@ -160,6 +161,18 @@ class _VendorInvoicesState extends State<VendorInvoicesScreen> {
                 label: Text(tr('view_order')),
               ),
             ],
+            if (documentOrderId != null && documentOrderId > 0)
+              TextButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        VendorInvoiceDocumentScreen(order: '$documentOrderId'),
+                  ),
+                ),
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: Text(label('عرض الفاتورة PDF', 'View invoice PDF')),
+              ),
           ],
         ),
       ),

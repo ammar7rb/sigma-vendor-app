@@ -4,6 +4,7 @@ import 'package:sixvalley_vendor_app/common/basewidgets/vendor_motion.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/vendor_tint_block.dart';
 import 'package:sixvalley_vendor_app/features/addProduct/screens/add_product_tab_view_screen.dart';
 import 'package:sixvalley_vendor_app/features/product/screens/product_list_screen.dart';
+import 'package:sixvalley_vendor_app/features/product/screens/vendor_products_screen.dart';
 import 'package:sixvalley_vendor_app/features/profile/controllers/vendor_workspace.dart';
 import 'package:sixvalley_vendor_app/features/profile/screens/vendor_inbox_screen.dart';
 import 'package:sixvalley_vendor_app/features/seller_package/screens/seller_package_screen.dart';
@@ -158,7 +159,7 @@ class SellerDashboardOverviewWidget extends StatelessWidget {
                         Expanded(
                             child: OutlinedButton.icon(
                                 onPressed: () =>
-                                    open(const ProductListMenuScreen()),
+                                    open(const VendorProductsScreen()),
                                 icon: const Icon(Icons.inventory_2_outlined,
                                     size: 18),
                                 label: Text(tr('products')))),

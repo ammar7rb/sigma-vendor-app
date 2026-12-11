@@ -6,7 +6,7 @@ import 'package:sixvalley_vendor_app/common/basewidgets/custom_app_bar_widget.da
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_image_widget.dart';
 import 'package:sixvalley_vendor_app/features/bank_info/screens/seller_bank_info_screen.dart';
 import 'package:sixvalley_vendor_app/features/order/screens/order_screen.dart';
-import 'package:sixvalley_vendor_app/features/product/screens/product_list_screen.dart';
+import 'package:sixvalley_vendor_app/features/product/screens/vendor_products_screen.dart';
 import 'package:sixvalley_vendor_app/features/profile/controllers/profile_controller.dart';
 
 import 'package:sixvalley_vendor_app/features/settings/screens/setting_screen.dart';
@@ -162,7 +162,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                       icon: Icons.inventory_2_outlined,
                       label: getTranslated('products', context) ?? 'Products',
                       value: '${products['total'] ?? seller.productCount ?? 0}',
-                      onTap: () => _open(const ProductListMenuScreen())),
+                      onTap: () => _open(const VendorProductsScreen())),
                   _SummaryCard(
                       icon: Icons.receipt_long_outlined,
                       label: getTranslated('orders', context) ?? 'Orders',

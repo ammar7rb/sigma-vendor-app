@@ -65,7 +65,7 @@ void main() {
         File('lib/features/profile/widgets/vendor_navigation_actions.dart')
             .readAsStringSync(),
         contains('AddProductTabView'));
-    expect(overview, contains('const ProductListMenuScreen()'));
+    expect(overview, contains('const VendorProductsScreen()'));
     expect(dashboard, contains('const OrderScreen()'));
     expect(
         File('lib/features/menu/widgets/vendor_menu_widget.dart')

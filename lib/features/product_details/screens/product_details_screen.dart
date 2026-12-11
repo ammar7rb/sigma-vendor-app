@@ -77,7 +77,12 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   Widget build(BuildContext context) {
     return Consumer<ProductDetailsController>(
       builder: (context, controller, _) {
-        final product = controller.productDetails ?? widget.productModel;
+        final loaded = controller.productDetails;
+        // The controller still holds the previously opened product until the
+        // new one loads.
+        final product = loaded != null && loaded.id == widget.productModel?.id
+            ? loaded
+            : widget.productModel;
         return Scaffold(
           appBar: CustomAppBarWidget(
             title: getTranslated('product_details', context),
@@ -209,6 +214,10 @@ class _ProductHeader extends StatelessWidget {
                   '${getTranslated('product_views', context) ?? 'View count'}: ${product.productViewCount ?? 0}',
                   style: robotoRegular.copyWith(fontSize: 14),
                 ),
+                if (product.totalQtySold != null)
+                  Text('${Localizations.localeOf(context).languageCode == 'ar' ? 'الكمية المباعة' : 'Units sold'}: ${product.totalQtySold}'),
+                if (product.totalSoldAmount != null)
+                  Text('${Localizations.localeOf(context).languageCode == 'ar' ? 'إجمالي المبيعات' : 'Total sales'}: ${PriceConverter.convertPrice(context, product.totalSoldAmount)}'),
                 if (product.administrativeViewAdditions > 0)
                   Text(
                     '${getTranslated('administrative_view_additions', context) ?? 'Administrative additions'}: ${product.administrativeViewAdditions}',
@@ -438,17 +447,6 @@ class _VendorWorkspaceNotice extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('AD-${product.privateReference}',
             style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: 6),
-        Text(ar
-            ? 'هذه بيانات إعلانك المحفوظة كما أرسلتها.'
-            : 'Your saved advertisement details, exactly as you submitted them.'),
-        if (!restricted)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-                ar ? 'نشط' : 'Active',
-                style: TextStyle(color: Theme.of(context).colorScheme.primary)),
-          ),
         if (restricted) ...[
           const SizedBox(height: 8),
           Text(
