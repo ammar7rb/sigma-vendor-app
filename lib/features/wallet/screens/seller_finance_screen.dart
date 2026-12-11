@@ -517,7 +517,6 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
     final withdrawals = data?['withdrawals'] as Map? ?? {};
     final methods = data?['withdrawal_methods'] as List? ?? [];
     final available = double.tryParse('${summary['available']}') ?? 0;
-    final pending = double.tryParse('${summary['pending_withdraw']}') ?? 0;
     return Scaffold(
         appBar: VendorFinanceAppBar(
             title: switch (widget.page) {
@@ -557,9 +556,6 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
                                       summary['available'],
                                       icon: Icons.sell_outlined,
                                       color: AppDesign.success,
-                                      note: pending > 0
-                                          ? '${tr('pending_withdrawal_amount')}: ${money(pending)}'
-                                          : null,
                                       action: blockButton(
                                           t('طلب سحب', 'Request withdrawal'),
                                           withdrawOpen

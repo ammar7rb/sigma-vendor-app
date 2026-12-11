@@ -166,46 +166,67 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
         .toList();
     final body = data == null && error == null
         ? const Center(child: CircularProgressIndicator())
-        : RefreshIndicator(
-            onRefresh: load,
-            child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                // Bottom room so the floating action never covers a card.
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                children: [
-                  if (busy) const LinearProgressIndicator(),
-                  if (error != null) ...[
-                    Text(error!,
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.error)),
-                    TextButton(
-                        onPressed: load,
-                        child: Text(tr('إعادة المحاولة', 'Retry')))
-                  ],
-                  summaryCard(cycle, capacity),
-                  const SizedBox(height: 12),
-                  for (final raw in slots)
-                    slotCard(Map<String, dynamic>.from(raw)),
-                  if (settings['enabled'] == true) extraSlotCard(settings),
-                  if (saved.isNotEmpty || search.isNotEmpty) ...[
-                    const SizedBox(height: 20),
-                    Text(tr('إعلاناتك المحفوظة', 'Saved advertisements'),
-                        style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 10),
-                    TextField(
-                        key: const ValueKey('saved-ad-search'),
-                        onChanged: (value) => setState(() => search = value),
-                        decoration: InputDecoration(
-                            isDense: true,
-                            prefixIcon: const Icon(Icons.search),
-                            hintText: tr('بحث', 'Search'))),
-                    const SizedBox(height: 10),
-                    for (final product in saved)
-                      SavedAdvertisementTile(
-                          data: Map<String, dynamic>.from(product),
-                          onReturn: load),
-                  ],
-                ]));
+        : Center(
+            child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: RefreshIndicator(
+                    onRefresh: load,
+                    child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        // Bottom room so the floating action never covers a card.
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                        children: [
+                          if (busy) const LinearProgressIndicator(),
+                          if (error != null) ...[
+                            Text(error!,
+                                style: TextStyle(
+                                    color:
+                                        Theme.of(context).colorScheme.error)),
+                            TextButton(
+                                onPressed: load,
+                                child: Text(tr('إعادة المحاولة', 'Retry')))
+                          ],
+                          summaryCard(cycle, capacity),
+                          if (settings['enabled'] == true)
+                            extraSlotCard(settings),
+                          const SizedBox(height: 12),
+                          for (final raw in slots)
+                            slotCard(Map<String, dynamic>.from(raw)),
+                          if (saved.isNotEmpty || search.isNotEmpty) ...[
+                            const SizedBox(height: 20),
+                            VendorTintCard(
+                              color: Theme.of(context).colorScheme.primary,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  VendorBlockCell(
+                                    icon: Icons.bookmarks_outlined,
+                                    label: tr('إعلاناتك المحفوظة',
+                                        'Saved advertisements'),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                        12, 0, 12, 12),
+                                    child: TextField(
+                                        key: const ValueKey('saved-ad-search'),
+                                        onChanged: (value) =>
+                                            setState(() => search = value),
+                                        decoration: InputDecoration(
+                                            isDense: true,
+                                            prefixIcon:
+                                                const Icon(Icons.search),
+                                            hintText: tr('بحث', 'Search'))),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            for (final product in saved)
+                              SavedAdvertisementTile(
+                                  data: Map<String, dynamic>.from(product),
+                                  onReturn: load),
+                          ],
+                        ]))));
     if (widget.embedded) return body;
     return Scaffold(
       appBar: VendorFinanceAppBar(
