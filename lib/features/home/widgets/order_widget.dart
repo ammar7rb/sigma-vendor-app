@@ -63,7 +63,6 @@ class _OrderWidgetState extends State<OrderWidget> {
     final created = DateTime.tryParse('${order.createdAt}')?.toLocal();
     String money(double value) => PriceConverter.convertPrice(context, value);
     final (status, statusColor) = _status(context, order, arabic);
-    final goods = order.totalProductPrice;
     final lines = order.orderDetails ?? const [];
     final city = order.shippingAddressData?.city;
 
@@ -119,12 +118,6 @@ class _OrderWidgetState extends State<OrderWidget> {
                     Text(money(order.orderAmount ?? 0),
                         style: robotoBold.copyWith(
                             fontSize: 18, color: theme.primaryColor)),
-                    if (goods != null)
-                      Text(
-                          arabic
-                              ? '${money(goods)} منتجات + ${money(order.shippingCost ?? 0)} شحن'
-                              : '${money(goods)} goods + ${money(order.shippingCost ?? 0)} shipping',
-                          style: muted.copyWith(fontSize: 11)),
                   ]),
                 ]),
               ),

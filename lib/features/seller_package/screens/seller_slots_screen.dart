@@ -9,6 +9,7 @@ import 'package:sixvalley_vendor_app/features/seller_package/screens/seller_pack
 import 'package:sixvalley_vendor_app/features/seller_package/screens/seller_extra_ads_screen.dart';
 import 'package:sixvalley_vendor_app/features/wallet/widgets/vendor_finance_ui.dart';
 import 'package:sixvalley_vendor_app/theme/app_design.dart';
+import 'package:sixvalley_vendor_app/common/basewidgets/vendor_tint_block.dart';
 
 class SellerSlotsScreen extends StatefulWidget {
   final Future<void> Function(int slotId, String token)? openProductForm;
@@ -213,70 +214,68 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
     );
   }
 
+  static const packageColor = Color(0xFF7C4DFF);
+
   Widget summaryCard(Map? cycle, Map capacity) {
     final total = (capacity['total'] as num?)?.toInt() ?? 0;
     final used = (capacity['used'] as num?)?.toInt() ?? 0;
-    final available = (capacity['available'] as num?)?.toInt() ?? 0;
-    final muted = TextStyle(color: Theme.of(context).hintColor, fontSize: 13);
-    return Card(
-        child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(children: [
-                    Expanded(
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                          Text(
-                              '${cycle?['package_name'] ?? tr('لا اشتراك مدفوع', 'No paid subscription')}',
-                              style: Theme.of(context).textTheme.titleMedium),
-                          if (cycle?['expires_at'] != null)
-                            Text(
-                                '${tr('حتى', 'Until')} ${financeDate(context, cycle!['expires_at'])}',
-                                style: muted),
-                        ])),
-                    OutlinedButton(
-                        onPressed: () async {
-                          await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const SellerPackageScreen()));
-                          await load();
-                        },
-                        child: Text(cycle == null
-                            ? tr('اشترك', 'Subscribe')
-                            : tr('الاشتراك', 'Subscription'))),
-                  ]),
-                  if (total > 0) ...[
-                    const SizedBox(height: 12),
-                    ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: LinearProgressIndicator(
-                            value: (used / total).clamp(0, 1).toDouble(),
-                            minHeight: 8)),
-                    const SizedBox(height: 6),
-                    Text(
-                        '$used ${tr('مستخدمة', 'used')} · $available ${tr('متاحة', 'free')} / $total',
-                        style: muted),
-                  ],
-                ])));
+    Future<void> openPackages() async {
+      await Navigator.push(context,
+          MaterialPageRoute(builder: (_) => const SellerPackageScreen()));
+      await load();
+    }
+
+    return VendorTintCard(
+        color: packageColor,
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          VendorBlockCell(
+              icon: Icons.workspace_premium_outlined,
+              label: cycle?['expires_at'] == null
+                  ? tr('الباقة', 'Package')
+                  : '${tr('حتى', 'Until')} ${financeDate(context, cycle!['expires_at'])}',
+              value:
+                  '${cycle?['package_name'] ?? tr('لا اشتراك مدفوع', 'No paid subscription')}',
+              trailing: Text(
+                  cycle == null
+                      ? tr('اشترك', 'Subscribe')
+                      : tr('الاشتراك', 'Subscription'),
+                  style: const TextStyle(
+                      color: packageColor, fontWeight: FontWeight.w700)),
+              onTap: openPackages),
+          if (total > 0) ...[
+            VendorBlockCell(
+                icon: Icons.grid_view_outlined,
+                label: tr('المساحات المستخدمة', 'Used spaces'),
+                value: tr('$used من $total', '$used of $total')),
+            Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                        color: packageColor,
+                        backgroundColor: packageColor.withValues(alpha: .18),
+                        value: (used / total).clamp(0, 1).toDouble(),
+                        minHeight: 8))),
+          ],
+        ]));
   }
 
-  Widget extraSlotCard(Map settings) => Card(
-      margin: const EdgeInsets.only(top: 10),
-      child: ListTile(
-          leading: const Icon(Icons.add_box_outlined),
-          title: Text(tr('مساحة إضافية', 'Additional slot')),
-          subtitle: settings['unit_price'] == null
-              ? null
-              : Text(financeMoney(context, settings['unit_price'])),
-          trailing: FilledButton(
-              onPressed: busy || data?['can_buy_extra'] != true
+  Widget extraSlotCard(Map settings) => Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: VendorTintCard(
+          color: const Color(0xFFEF6C00),
+          child: VendorBlockCell(
+              icon: Icons.add_box_outlined,
+              label: tr('مساحة إضافية', 'Additional slot'),
+              value: settings['unit_price'] == null
                   ? null
-                  : () => perform(buyExtra),
-              child: Text(tr('شراء', 'Buy')))));
+                  : financeMoney(context, settings['unit_price']),
+              trailing: FilledButton(
+                  onPressed: busy || data?['can_buy_extra'] != true
+                      ? null
+                      : () => perform(buyExtra),
+                  child: Text(tr('شراء', 'Buy'))))));
 
   Widget slotCard(Map<String, dynamic> slot) {
     final state = slot['capacity_status'];
@@ -299,9 +298,11 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
           'expired': scheme.error,
         }[state] ??
         scheme.primary;
-    return Card(
-        margin: const EdgeInsets.only(bottom: 10),
-        child: Padding(
+    return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: VendorTintCard(
+          color: stateColor,
+          child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -415,6 +416,6 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
                                 child: Text(tr('منتج محفوظ', 'Saved product')))),
                       ]),
                   ],
-                ])));
+                ]))));
   }
 }

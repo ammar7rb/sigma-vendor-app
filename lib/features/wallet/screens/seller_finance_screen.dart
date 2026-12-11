@@ -1,4 +1,5 @@
 import 'package:sixvalley_vendor_app/helper/price_converter.dart';
+import 'package:sixvalley_vendor_app/common/basewidgets/vendor_tint_block.dart';
 import 'package:flutter/material.dart';
 import 'package:sixvalley_vendor_app/features/wallet/widgets/vendor_debt_panel.dart';
 import 'package:sixvalley_vendor_app/features/profile/controllers/vendor_workspace.dart';
@@ -168,38 +169,45 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
                   child: Text(tr('next')))
             ]);
 
-  Widget hero(String label, dynamic value, {String? note, Widget? action}) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-            color: AppDesign.primary, borderRadius: BorderRadius.circular(20)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(label, style: TextStyle(color: scheme.onPrimary)),
-          const SizedBox(height: 4),
-          Text(money(value),
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: scheme.onPrimary, fontWeight: FontWeight.w700)),
-          if (note != null)
-            Text(note,
-                style: TextStyle(
-                    color: scheme.onPrimary.withValues(alpha: .8),
-                    fontSize: 12)),
-          if (action != null) ...[const SizedBox(height: 14), action],
-        ]));
+  static const paymentsColor = Color(0xFF0288D1);
+
+  /// One balance in the home page block style, with its action below.
+  Widget balanceBlock(String label, dynamic value,
+      {required IconData icon,
+      required Color color,
+      String? note,
+      VoidCallback? onTap,
+      Widget? action}) {
+    return VendorTintCard(
+        color: color,
+        child: InkWell(
+            onTap: onTap,
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  VendorBlockCell(icon: icon, label: label, value: money(value)),
+                  if (note != null)
+                    Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(note,
+                            style: Theme.of(context).textTheme.bodySmall)),
+                  if (action != null)
+                    Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                        child: action),
+                ])));
   }
 
-  Widget heroButton(String label, IconData icon, VoidCallback? onPressed) =>
+  Widget blockButton(
+          String label, IconData icon, Color color, VoidCallback? onPressed) =>
       ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
               elevation: 0,
-              backgroundColor: Colors.white,
-              foregroundColor: AppDesign.primary,
-              disabledBackgroundColor: Colors.white24,
-              disabledForegroundColor: Colors.white70,
-              minimumSize: const Size.fromHeight(46)),
+              backgroundColor: color,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(40)),
           onPressed: onPressed,
-          icon: Icon(icon),
+          icon: Icon(icon, size: 18, color: onPressed == null ? null : Colors.white),
           label: Text(label));
 
   Widget withdrawForm(List methods) => Card(
@@ -356,17 +364,20 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
                                     deposits:
                                         deposits['data'] as List? ?? []),
                                 if (isOverview) ...[
-                                  hero(
+                                  balanceBlock(
                                       tr('available_balance'),
                                       summary['available'],
+                                      icon: Icons.sell_outlined,
+                                      color: AppDesign.success,
                                       note: pending > 0
                                           ? '${tr('pending_withdrawal_amount')}: ${money(pending)}'
                                           : null,
-                                      action: heroButton(
+                                      action: blockButton(
                                           t('سحب الرصيد', 'Withdraw'),
                                           withdrawOpen
                                               ? Icons.expand_less_rounded
                                               : Icons.outbox_outlined,
+                                          AppDesign.success,
                                           available > 0 || methods.isEmpty
                                               ? () => setState(() =>
                                                   withdrawOpen = !withdrawOpen)
@@ -375,34 +386,27 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
                                     const SizedBox(height: 8),
                                     withdrawForm(methods)
                                   ],
-                                  const SizedBox(height: 12),
-                                  Card(
-                                      clipBehavior: Clip.antiAlias,
-                                      child: ListTile(
-                                          onTap: openPayments,
-                                          contentPadding:
-                                              const EdgeInsets.symmetric(
-                                                  horizontal: 16, vertical: 6),
-                                          leading: rowIcon(
-                                              Icons.credit_card_outlined,
-                                              AppDesign.primary),
-                                          title: Text(tr('payments_balance')),
-                                          subtitle: Text(
-                                              money(summary['operating']),
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .titleMedium),
-                                          trailing: OutlinedButton(
-                                              onPressed: () =>
-                                                  fund('operating'),
-                                              child: Text(
-                                                  t('شحن', 'Top up'))))),
-                                ] else
-                                  hero(tr('payments_balance'),
+                                  const SizedBox(height: 10),
+                                  balanceBlock(
+                                      tr('payments_balance'),
                                       summary['operating'],
-                                      action: heroButton(
+                                      icon: Icons.payments_outlined,
+                                      color: paymentsColor,
+                                      onTap: openPayments,
+                                      action: blockButton(
+                                          t('شحن', 'Top up'),
+                                          Icons.add_rounded,
+                                          paymentsColor,
+                                          () => fund('operating'))),
+                                ] else
+                                  balanceBlock(tr('payments_balance'),
+                                      summary['operating'],
+                                      icon: Icons.payments_outlined,
+                                      color: paymentsColor,
+                                      action: blockButton(
                                           t('شحن الرصيد', 'Top up'),
                                           Icons.add_rounded,
+                                          paymentsColor,
                                           () => fund('operating'))),
                                 const SizedBox(height: 20),
                                 SegmentedButton<bool>(

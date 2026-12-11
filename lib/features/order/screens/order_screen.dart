@@ -47,6 +47,7 @@ class _OrderScreenState extends State<OrderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
     return Scaffold(
       backgroundColor: Theme.of(context).canvasColor,
       appBar: CustomAppBarWidget(
@@ -67,38 +68,17 @@ class _OrderScreenState extends State<OrderScreen> {
                   scrollDirection: Axis.horizontal,
                   child: Row(children: [
                     OrderTypeButton(
-                        text: getTranslated('vendor_orders_all', context),
-                        index: 0),
+                        text: arabic ? 'الكل' : 'All', index: 0),
                     const SizedBox(width: 8),
                     OrderTypeButton(
-                        text: getTranslated('vendor_orders_new', context),
-                        index: 1),
-                    const SizedBox(width: 8),
-                    OrderTypeButton(
-                        text: getTranslated('vendor_orders_preparing', context),
-                        index: 2),
-                    const SizedBox(width: 8),
-                    OrderTypeButton(
-                        text: getTranslated('vendor_orders_on_the_way', context),
-                        index: 8),
+                        text: arabic ? 'جديد' : 'New', index: 1),
                     const SizedBox(width: 8),
                     OrderTypeButton(
                         text: getTranslated('vendor_orders_delivered', context),
                         index: 3),
                     const SizedBox(width: 8),
                     OrderTypeButton(
-                        text: getTranslated('vendor_orders_waiting', context),
-                        index: 12),
-                    const SizedBox(width: 8),
-                    OrderTypeButton(
-                        text: getTranslated(
-                            'seller_journey_active_orders', context),
-                        index: 10),
-                    const SizedBox(width: 8),
-                    OrderTypeButton(
-                        text: getTranslated('disputed_orders', context) ??
-                            'Disputes',
-                        index: 11),
+                        text: arabic ? 'طلبات معلقة' : 'Pending', index: 12),
                   ]),
                 ),
               ),

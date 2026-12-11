@@ -40,6 +40,11 @@ class OrderRepository implements OrderRepositoryInterface {
       } else if (status == 'pending_vendor') {
         queryParameters.remove('order_status');
         queryParameters.remove('order_current_status');
+      } else if (status == 'pending') {
+        // "New": released orders arrive as confirmed.
+        queryParameters.addAll({
+          'order_current_status': jsonEncode(['pending', 'confirmed'])
+        });
       } else if (status == 'disputed') {
         queryParameters.remove('order_status');
         queryParameters.remove('order_current_status');

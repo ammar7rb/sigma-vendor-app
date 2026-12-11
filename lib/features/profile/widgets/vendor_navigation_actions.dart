@@ -63,6 +63,30 @@ class VendorNavigationActions extends StatelessWidget {
       });
 }
 
+/// Labelled "add product" button for the root tab headers.
+class VendorAddProductButton extends StatelessWidget {
+  const VendorAddProductButton({super.key});
+  @override
+  Widget build(BuildContext context) => Padding(
+      padding: const EdgeInsetsDirectional.only(end: 12),
+      child: Center(
+          child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 36),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+              onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) =>
+                          const AddProductTabView(fromHome: false))),
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(
+                  Localizations.localeOf(context).languageCode == 'ar'
+                      ? 'إضافة منتج'
+                      : 'Add product'))));
+}
+
 class VendorAddProductAction extends StatelessWidget {
  const VendorAddProductAction({super.key});
  @override Widget build(BuildContext context)=>IconButton(tooltip:getTranslated('add_product',context),icon:const Icon(Icons.add_box_outlined,color:AppDesign.primary),onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const AddProductTabView(fromHome:false))));

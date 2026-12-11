@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/vendor_motion.dart';
+import 'package:sixvalley_vendor_app/common/basewidgets/vendor_tint_block.dart';
 import 'package:sixvalley_vendor_app/features/addProduct/screens/add_product_tab_view_screen.dart';
 import 'package:sixvalley_vendor_app/features/product/screens/product_list_screen.dart';
 import 'package:sixvalley_vendor_app/features/profile/controllers/vendor_workspace.dart';
@@ -61,11 +62,11 @@ class SellerDashboardOverviewWidget extends StatelessWidget {
                             label: Text(tr('phase5_retry'))),
                       FadeSlideIn(
                           index: 0,
-                          child: _Block(
+                          child: VendorBlock(
                               color: const Color(0xFFEF6C00),
                               highlight: newOrders > 0,
                               children: [
-                                _Cell(
+                                VendorBlockCell(
                                     icon: Icons.shopping_bag_outlined,
                                     label: tr('orders'),
                                     value:
@@ -79,13 +80,13 @@ class SellerDashboardOverviewWidget extends StatelessWidget {
                       const SizedBox(height: 10),
                       FadeSlideIn(
                           index: 1,
-                          child: _Block(color: AppDesign.success, children: [
-                            _Cell(
+                          child: VendorBlock(color: AppDesign.success, children: [
+                            VendorBlockCell(
                                 icon: Icons.sell_outlined,
                                 label: label('رصيد المبيعات', 'Sales balance'),
                                 value: money('available'),
                                 onTap: () => open(const SellerFinanceScreen())),
-                            _Cell(
+                            VendorBlockCell(
                                 icon: Icons.payments_outlined,
                                 label:
                                     label('رصيد المدفوعات', 'Payments balance'),
@@ -97,14 +98,14 @@ class SellerDashboardOverviewWidget extends StatelessWidget {
                       FadeSlideIn(
                           index: 2,
                           child:
-                              _Block(color: const Color(0xFF7C4DFF), children: [
-                            _Cell(
+                              VendorBlock(color: const Color(0xFF7C4DFF), children: [
+                            VendorBlockCell(
                                 icon: Icons.workspace_premium_outlined,
                                 label: tr('phase5_current_package'),
                                 value:
                                     '${subscription['package_name'] ?? tr('phase5_no_package')}',
                                 onTap: () => open(const SellerPackageScreen())),
-                            _Cell(
+                            VendorBlockCell(
                                 icon: Icons.grid_view_outlined,
                                 label:
                                     label('المساحات المستخدمة', 'Used spaces'),
@@ -119,8 +120,8 @@ class SellerDashboardOverviewWidget extends StatelessWidget {
                       const SizedBox(height: 10),
                       Row(children: [
                         Expanded(
-                            child: _Block(color: AppDesign.danger, children: [
-                          _Cell(
+                            child: VendorBlock(color: AppDesign.danger, children: [
+                          VendorBlockCell(
                               icon: Icons.notifications_outlined,
                               label: tr('notification'),
                               trailing: workspace.generalNotifications > 0
@@ -131,10 +132,10 @@ class SellerDashboardOverviewWidget extends StatelessWidget {
                         ])),
                         const SizedBox(width: 10),
                         Expanded(
-                            child: _Block(
+                            child: VendorBlock(
                                 color: const Color(0xFF0288D1),
                                 children: [
-                              _Cell(
+                              VendorBlockCell(
                                   icon: Icons.mail_outline,
                                   label: label('رسائل الإدارة', 'Messages'),
                                   trailing: (workspace.counts['messages'] ??
@@ -165,99 +166,6 @@ class SellerDashboardOverviewWidget extends StatelessWidget {
                       ]),
                     ]));
           }));
-}
-
-/// A tinted block; several cells share it with a divider between them.
-class _Block extends StatelessWidget {
-  final Color color;
-  final bool highlight;
-  final List<_Cell> children;
-  const _Block(
-      {required this.color, required this.children, this.highlight = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Material(
-      color: color.withValues(alpha: dark ? .18 : .09),
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(
-              color:
-                  highlight ? AppDesign.danger : color.withValues(alpha: .35),
-              width: highlight ? 2 : 1)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 76),
-        child: IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (final (index, cell) in children.indexed) ...[
-              if (index > 0)
-                VerticalDivider(
-                    width: 1,
-                    indent: 12,
-                    endIndent: 12,
-                    color: color.withValues(alpha: .35)),
-              Expanded(child: _tinted(cell)),
-            ]
-          ]),
-        ),
-      ),
-    );
-  }
-
-  Widget _tinted(_Cell cell) =>
-      IconTheme.merge(data: IconThemeData(color: color), child: cell);
-}
-
-class _Cell extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String? value;
-  final Widget? trailing;
-  final VoidCallback? onTap;
-  const _Cell(
-      {required this.icon,
-      required this.label,
-      this.value,
-      this.trailing,
-      this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(children: [
-          Icon(icon, size: 24),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: value == null
-                          ? theme.textTheme.titleSmall
-                              ?.copyWith(fontWeight: FontWeight.w700)
-                          : theme.textTheme.bodySmall),
-                  if (value != null)
-                    Text(value!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w800)),
-                ]),
-          ),
-          if (trailing != null) trailing!,
-        ]),
-      ),
-    );
-  }
 }
 
 class _Pill extends StatelessWidget {

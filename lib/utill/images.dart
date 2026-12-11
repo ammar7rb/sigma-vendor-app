@@ -13,6 +13,7 @@ class Images {
       'assets/images/logo_with_name_white.png';
   static const String sigmaSplashBackground =
       'assets/images/sigma_splash_background.png';
+  static const String sigmaIcon = 'assets/images/sigma_icon.png';
   static const String sigmaLogoTransparent =
       'assets/images/sigma_logo_transparent.png';
   static const String sigmaMedicalSupplies =

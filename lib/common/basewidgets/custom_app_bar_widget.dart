@@ -35,6 +35,9 @@ class CustomAppBarWidget extends StatelessWidget
   final TextStyle? titleTextStyle;
   final bool isFilter;
   final bool? centerTitle;
+
+  /// Root tabs keep one labelled action; inbox shortcuts live on home.
+  final bool? addProductOnly;
   const CustomAppBarWidget(
       {super.key,
       required this.title,
@@ -57,10 +60,12 @@ class CustomAppBarWidget extends StatelessWidget
       this.isRemoveShadow = false,
       this.titleTextStyle,
       this.isFilter = false,
-      this.centerTitle = true});
+      this.centerTitle = true,
+      this.addProductOnly});
 
   @override
   Widget build(BuildContext context) {
+    final rootTab = addProductOnly ?? !isBackButtonExist;
     return PreferredSize(
       preferredSize: preferredSize,
       child: Container(
@@ -85,7 +90,7 @@ class CustomAppBarWidget extends StatelessWidget
                   titilliumSemiBold.copyWith(
                       fontSize: Dimensions.fontSizeLarge,
                       color: Theme.of(context).textTheme.bodyLarge!.color)),
-          centerTitle: centerTitle,
+          centerTitle: rootTab ? false : centerTitle,
           leading: isBackButtonExist
               ? IconButton(
                   icon: const Icon(Icons.arrow_back_ios,
@@ -94,17 +99,17 @@ class CustomAppBarWidget extends StatelessWidget
                   onPressed: () => onBackPressed != null
                       ? onBackPressed!()
                       : Navigator.pop(context))
-              : IconButton(
-                  icon: Image.asset(
-                    Images.logo,
-                    scale: 5,
-                  ),
-                  onPressed: () {},
+              : Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Image.asset(Images.sigmaIcon),
                 ),
           backgroundColor: Theme.of(context).highlightColor,
           elevation: 0,
           actions: [
-            const VendorNavigationActions(),
+            if (rootTab)
+              const VendorAddProductButton()
+            else
+              const VendorNavigationActions(),
             if (isAction)
               isSwitch
                   ? Consumer<ProductDetailsController>(

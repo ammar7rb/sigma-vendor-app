@@ -24,16 +24,20 @@ void main() {
     expect(edit, contains('widget.sellerModel?.bankName'));
   });
 
-  test('orders expose all active insurance pending and dispute filters', () {
+  test('orders keep four filters: all, new, delivered, pending', () {
     final orders =
         File('lib/features/order/screens/order_screen.dart').readAsStringSync();
     final repository =
         File('lib/features/order/domain/repositories/order_repository.dart')
             .readAsStringSync();
 
-    for (final index in ['index: 0', 'index: 10', 'index: 11']) {
+    for (final index in ['index: 0', 'index: 1)', 'index: 3', 'index: 12']) {
       expect(orders, contains(index));
     }
+    for (final index in ['index: 10', 'index: 11']) {
+      expect(orders, isNot(contains(index)));
+    }
+    expect(repository, contains("jsonEncode(['pending', 'confirmed'])"));
     expect(repository, contains("status == 'disputed'"));
     expect(repository, contains("queryParameters['status'] = 'all'"));
   });

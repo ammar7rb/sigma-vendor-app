@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:sixvalley_vendor_app/features/profile/controllers/profile_controller.dart';
+import 'package:sixvalley_vendor_app/features/profile/screens/vendor_account_screen.dart';
 import 'package:sixvalley_vendor_app/utill/images.dart';
 
 import 'package:sixvalley_vendor_app/features/home/widgets/seller_dashboard_overview_widget.dart';
@@ -74,6 +75,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
                         child: image)
                     : image;
               }),
+              actions: const [_AccountShortcut()],
             ),
             SliverToBoxAdapter(
               child: Column(
@@ -91,4 +93,60 @@ class _HomePageScreenState extends State<HomePageScreen> {
       ),
     );
   }
+}
+
+/// Vendor avatar and name; opens the account page.
+class _AccountShortcut extends StatelessWidget {
+  const _AccountShortcut();
+
+  @override
+  Widget build(BuildContext context) =>
+      Consumer<ProfileController>(builder: (context, profile, _) {
+        final theme = Theme.of(context);
+        final user = profile.userInfoModel;
+        if (user == null) return const SizedBox.shrink();
+        final name = '${user.fName ?? ''} ${user.lName ?? ''}'.trim();
+        final photo = user.imageFullUrl?.path ?? '';
+        final initial = Icon(Icons.storefront_outlined,
+            size: 18, color: theme.colorScheme.primary);
+        return Padding(
+            padding: const EdgeInsetsDirectional.only(end: 12),
+            child: Center(
+                child: Material(
+                    color: theme.colorScheme.primary.withValues(alpha: .09),
+                    shape: const StadiumBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                        onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const VendorAccountScreen())),
+                        child: Padding(
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                                4, 4, 12, 4),
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [
+                              CircleAvatar(
+                                  radius: 16,
+                                  backgroundColor: theme.cardColor,
+                                  child: photo.isEmpty
+                                      ? initial
+                                      : ClipOval(
+                                          child: Image.network(photo,
+                                              width: 32,
+                                              height: 32,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_, __, ___) =>
+                                                  initial))),
+                              const SizedBox(width: 8),
+                              ConstrainedBox(
+                                  constraints:
+                                      const BoxConstraints(maxWidth: 140),
+                                  child: Text(name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.titleSmall
+                                          ?.copyWith(
+                                              fontWeight: FontWeight.w700))),
+                            ]))))));
+      });
 }
