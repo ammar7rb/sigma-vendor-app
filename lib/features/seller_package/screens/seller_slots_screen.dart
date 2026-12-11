@@ -8,6 +8,7 @@ import 'package:sixvalley_vendor_app/features/seller_package/domain/models/selle
 import 'package:sixvalley_vendor_app/features/seller_package/screens/seller_package_screen.dart';
 import 'package:sixvalley_vendor_app/features/seller_package/screens/seller_extra_ads_screen.dart';
 import 'package:sixvalley_vendor_app/features/wallet/widgets/vendor_finance_ui.dart';
+import 'package:sixvalley_vendor_app/theme/app_design.dart';
 
 class SellerSlotsScreen extends StatefulWidget {
   final Future<void> Function(int slotId, String token)? openProductForm;
@@ -168,8 +169,10 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
             onRefresh: load,
             child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(20),
+                // Bottom room so the floating action never covers a card.
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 children: [
+                  if (busy) const LinearProgressIndicator(),
                   if (error != null) ...[
                     Text(error!,
                         style: TextStyle(
@@ -178,75 +181,29 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
                         onPressed: load,
                         child: Text(tr('إعادة المحاولة', 'Retry')))
                   ],
-                  Text(
-                      '${cycle?['package_name'] ?? tr('لا اشتراك مدفوع', 'No paid subscription')}',
-                      style: Theme.of(context).textTheme.titleLarge),
+                  summaryCard(cycle, capacity),
                   const SizedBox(height: 12),
-                  Text(
-                      '${tr('صلاحية المساحات', 'Slot validity')}: ${financeDate(context, cycle?['starts_at'])} — ${financeDate(context, cycle?['expires_at'])}'),
-                  Text(
-                      '${capacity['used'] ?? 0} ${tr('نشطة', 'active')} · ${capacity['reserved'] ?? 0} ${tr('قيد الإضافة', 'being added')} · ${capacity['available'] ?? 0} ${tr('متاحة', 'available')} / ${capacity['total'] ?? 0}'),
-                  TextButton(
-                      onPressed: () async {
-                        await Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const SellerPackageScreen()));
-                        await load();
-                      },
-                      child: Text(tr(
-                          'الاشتراكات والتجديد', 'Subscriptions and renewal'))),
                   for (final raw in slots)
                     slotCard(Map<String, dynamic>.from(raw)),
-                  Card(
-                      child: Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Text(tr('مساحة إضافية', 'Additional slot'),
-                                    style:
-                                        Theme.of(context).textTheme.titleLarge),
-                                const SizedBox(height: 8),
-                                Text(tr('تنتهي مع الاشتراك ولا تنتقل للتجديد.',
-                                    'Expires with this subscription and does not carry into renewal.')),
-                                if (settings['enabled'] == true &&
-                                    settings['unit_price'] != null)
-                                  Text(financeMoney(
-                                      context, settings['unit_price'])),
-                                FilledButton(
-                                    onPressed:
-                                        busy || data?['can_buy_extra'] != true
-                                            ? null
-                                            : () => perform(buyExtra),
-                                    child: Text(tr('شراء الآن', 'Buy now'))),
-                                if (settings['enabled'] != true)
-                                  Text(tr('بانتظار تفعيل الإدارة وتحديد السعر.',
-                                      'Waiting for administration to enable and set a price.'))
-                              ]))),
-                  const SizedBox(height: 28),
-                  Text(tr('إعلاناتك المحفوظة', 'Saved advertisements'),
-                      style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: 14),
-                  TextField(
-                      key: const ValueKey('saved-ad-search'),
-                      onChanged: (value) => setState(() => search = value),
-                      decoration: InputDecoration(
-                          prefixIcon: const Icon(Icons.search),
-                          hintText: tr(
-                              'ابحث باسم الإعلان…', 'Search advertisements…'),
-                          border: const OutlineInputBorder())),
-                  const SizedBox(height: 16),
-                  for (final product in saved)
-                    SavedAdvertisementTile(
-                        data: Map<String, dynamic>.from(product),
-                        onReturn: load),
-                  if (data != null && saved.isEmpty)
-                    Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 20),
-                        child: Text(tr('لا توجد إعلانات تطابق اختيارك.',
-                            'No advertisements match your selection.'))),
-                  if (busy) const LinearProgressIndicator(),
+                  if (settings['enabled'] == true) extraSlotCard(settings),
+                  if (saved.isNotEmpty || search.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    Text(tr('إعلاناتك المحفوظة', 'Saved advertisements'),
+                        style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 10),
+                    TextField(
+                        key: const ValueKey('saved-ad-search'),
+                        onChanged: (value) => setState(() => search = value),
+                        decoration: InputDecoration(
+                            isDense: true,
+                            prefixIcon: const Icon(Icons.search),
+                            hintText: tr('بحث', 'Search'))),
+                    const SizedBox(height: 10),
+                    for (final product in saved)
+                      SavedAdvertisementTile(
+                          data: Map<String, dynamic>.from(product),
+                          onReturn: load),
+                  ],
                 ]));
     if (widget.embedded) return body;
     return Scaffold(
@@ -256,113 +213,180 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
     );
   }
 
+  Widget summaryCard(Map? cycle, Map capacity) {
+    final total = (capacity['total'] as num?)?.toInt() ?? 0;
+    final used = (capacity['used'] as num?)?.toInt() ?? 0;
+    final available = (capacity['available'] as num?)?.toInt() ?? 0;
+    final muted = TextStyle(color: Theme.of(context).hintColor, fontSize: 13);
+    return Card(
+        child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(children: [
+                    Expanded(
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                          Text(
+                              '${cycle?['package_name'] ?? tr('لا اشتراك مدفوع', 'No paid subscription')}',
+                              style: Theme.of(context).textTheme.titleMedium),
+                          if (cycle?['expires_at'] != null)
+                            Text(
+                                '${tr('حتى', 'Until')} ${financeDate(context, cycle!['expires_at'])}',
+                                style: muted),
+                        ])),
+                    OutlinedButton(
+                        onPressed: () async {
+                          await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => const SellerPackageScreen()));
+                          await load();
+                        },
+                        child: Text(cycle == null
+                            ? tr('اشترك', 'Subscribe')
+                            : tr('الاشتراك', 'Subscription'))),
+                  ]),
+                  if (total > 0) ...[
+                    const SizedBox(height: 12),
+                    ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                            value: (used / total).clamp(0, 1).toDouble(),
+                            minHeight: 8)),
+                    const SizedBox(height: 6),
+                    Text(
+                        '$used ${tr('مستخدمة', 'used')} · $available ${tr('متاحة', 'free')} / $total',
+                        style: muted),
+                  ],
+                ])));
+  }
+
+  Widget extraSlotCard(Map settings) => Card(
+      margin: const EdgeInsets.only(top: 10),
+      child: ListTile(
+          leading: const Icon(Icons.add_box_outlined),
+          title: Text(tr('مساحة إضافية', 'Additional slot')),
+          subtitle: settings['unit_price'] == null
+              ? null
+              : Text(financeMoney(context, settings['unit_price'])),
+          trailing: FilledButton(
+              onPressed: busy || data?['can_buy_extra'] != true
+                  ? null
+                  : () => perform(buyExtra),
+              child: Text(tr('شراء', 'Buy')))));
+
   Widget slotCard(Map<String, dynamic> slot) {
     final state = slot['capacity_status'];
     final product = slot['product'] as Map?;
+    final stats = slot['statistics'] as Map?;
+    final editable = slot['editable'] == true;
+    final scheme = Theme.of(context).colorScheme;
+    final muted = TextStyle(color: Theme.of(context).hintColor, fontSize: 13);
     final stateLabel = {
           'available': tr('متاحة', 'Available'),
-          'reserved': tr('إضافة غير مكتملة', 'Unfinished addition'),
+          'reserved': tr('غير مكتملة', 'Unfinished'),
           'occupied': tr('نشط', 'Active'),
           'expired': tr('منتهية', 'Expired')
         }[state] ??
         '$state';
-    final stats = slot['statistics'] as Map?;
+    final stateColor = {
+          'available': scheme.primary,
+          'reserved': AppDesign.warning,
+          'occupied': AppDesign.success,
+          'expired': scheme.error,
+        }[state] ??
+        scheme.primary;
     return Card(
-        margin: const EdgeInsets.symmetric(vertical: 10),
+        margin: const EdgeInsets.only(bottom: 10),
         child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(14),
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(children: [
                     Expanded(
                         child: Text(
-                            '${tr('المساحة', 'Slot')} ${slot['position']}',
-                            style: Theme.of(context).textTheme.titleMedium)),
-                    Chip(
-                        label: Text(stateLabel),
-                        side: BorderSide.none,
-                        backgroundColor: state == 'occupied'
-                            ? const Color(0xffe7f5ed)
-                            : Theme.of(context)
-                                .colorScheme
-                                .surfaceContainerHighest,
-                        labelStyle: TextStyle(
-                            color: state == 'occupied'
-                                ? const Color(0xff11613d)
-                                : Theme.of(context).colorScheme.onSurface)),
+                            '${tr('المساحة', 'Slot')} ${slot['position']}${slot['extra_ad_purchase_id'] == null ? '' : ' · ${tr('إضافية', 'Extra')}'}',
+                            style: Theme.of(context).textTheme.titleSmall)),
+                    Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 3),
+                        decoration: BoxDecoration(
+                            color: stateColor.withValues(alpha: .1),
+                            borderRadius: BorderRadius.circular(20)),
+                        child: Text(stateLabel,
+                            style: TextStyle(
+                                color: stateColor,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700))),
                   ]),
                   Text(
-                      '${slot['extra_ad_purchase_id'] == null ? tr('ضمن الباقة', 'Included') : tr('إضافية', 'Additional')} · ${tr('حتى', 'until')} ${financeDate(context, slot['expires_at'])}'),
+                      '${tr('حتى', 'Until')} ${financeDate(context, slot['expires_at'])}',
+                      style: muted),
                   if (product != null) ...[
-                    const SizedBox(height: 16),
-                    ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: ColoredBox(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .surfaceContainerHighest,
-                            child: product['thumbnail_url'] != null
-                                ? Image.network('${product['thumbnail_url']}',
-                                    height: 180,
-                                    width: double.infinity,
-                                    fit: BoxFit.contain,
-                                    errorBuilder: (_, __, ___) =>
-                                        const SizedBox(
-                                            height: 180,
-                                            child: Icon(Icons.image_outlined,
-                                                size: 40)))
-                                : const SizedBox(
-                                    height: 180,
-                                    child:
-                                        Icon(Icons.image_outlined, size: 40)))),
-                    const SizedBox(height: 16),
-                    Text('${product['name']}',
-                        style: Theme.of(context).textTheme.titleMedium),
-                    VendorProductViews(data: Map<String, dynamic>.from(product)),
-                    const SizedBox(height: 12),
-                    Wrap(spacing: 24, runSpacing: 12, children: [
-                      Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(tr('سعر المنتج', 'Product price')),
-                            Text(financeMoney(context, product['unit_price']),
-                                style: Theme.of(context).textTheme.titleLarge),
-                          ]),
-                      Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(tr('الكمية المتبقية', 'Remaining quantity')),
-                            Text('${product['current_stock'] ?? 0}',
-                                style: Theme.of(context).textTheme.titleLarge),
-                          ]),
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: product['thumbnail_url'] != null
+                              ? Image.network('${product['thumbnail_url']}',
+                                  width: 64,
+                                  height: 64,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) =>
+                                      const SizedBox.square(
+                                          dimension: 64,
+                                          child: Icon(Icons.image_outlined)))
+                              : const SizedBox.square(
+                                  dimension: 64,
+                                  child: Icon(Icons.image_outlined))),
+                      const SizedBox(width: 12),
+                      Expanded(
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                            Text('${product['name']}',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleSmall),
+                            Text(
+                                '${financeMoney(context, product['unit_price'])} · ${tr('المخزون', 'Stock')} ${product['current_stock'] ?? 0}'),
+                            Text(
+                                '${product['product_view_count'] ?? 0} ${tr('مشاهدة', 'views')} · ${stats?['visits'] ?? '—'} ${tr('زيارة', 'visits')} · ${stats?['orders'] ?? '—'} ${tr('طلب', 'orders')}',
+                                style: muted),
+                          ])),
                     ]),
-                    const SizedBox(height: 12),
-                    Wrap(spacing: 10, children: [
-                      TextButton(
+                    Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                      IconButton(
+                          tooltip: tr('عرض الإعلان', 'View advertisement'),
+                          icon: const Icon(Icons.visibility_outlined),
                           onPressed: busy
                               ? null
                               : () => perform(() => openSavedAdvertisement(
-                                  context, Map<String, dynamic>.from(product))),
-                          child: Text(tr('عرض الإعلان', 'View advertisement'))),
-                      TextButton(
+                                  context,
+                                  Map<String, dynamic>.from(product)))),
+                      IconButton(
+                          tooltip: tr('تعديل', 'Edit'),
+                          icon: const Icon(Icons.edit_outlined),
                           onPressed: busy
                               ? null
                               : () => perform(() => openSavedAdvertisement(
                                   context, Map<String, dynamic>.from(product),
-                                  edit: true)),
-                          child: Text(tr('تعديل', 'Edit')))
+                                  edit: true))),
+                      if (editable)
+                        IconButton(
+                            tooltip:
+                                tr('حذف من المساحة', 'Remove from slot'),
+                            icon: Icon(Icons.delete_outline,
+                                color: scheme.error),
+                            onPressed: busy ? null : () => remove(slot)),
                     ]),
-                    Text(
-                        '${tr('إحصاءات المنتج خلال الاشتراك', 'Product during this subscription')}: ${stats?['visits'] ?? '—'} ${tr('زيارة', 'visits')} · ${stats?['orders'] ?? '—'} ${tr('طلب', 'orders')}')
                   ],
-                  if (slot['editable'] == true) ...[
-                    const SizedBox(height: 12),
-                    if (state == 'available')
-                      FilledButton(
-                          onPressed:
-                              busy ? null : () => perform(() => create(slot)),
-                          child: Text(tr('إضافة منتج', 'Add product'))),
+                  if (editable && (state == 'reserved' || product == null)) ...[
+                    const SizedBox(height: 10),
                     if (state == 'reserved')
                       OutlinedButton(
                           onPressed: busy
@@ -373,17 +397,23 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
                                     tokens.remove(slot['id']);
                                   }),
                           child: Text(tr('إلغاء الإضافة', 'Cancel addition')))
-                    else if (product == null)
-                      OutlinedButton(
-                          onPressed: busy ? null : () => choose(slot),
-                          child: Text(
-                              tr('اختيار منتج محفوظ', 'Choose saved product'))),
-                    if (product != null)
-                      TextButton.icon(
-                          onPressed: busy ? null : () => remove(slot),
-                          icon: const Icon(Icons.delete_outline),
-                          label:
-                              Text(tr('حذف من المساحة', 'Remove from slot'))),
+                    else
+                      Row(children: [
+                        if (state == 'available') ...[
+                          Expanded(
+                              child: FilledButton(
+                                  onPressed: busy
+                                      ? null
+                                      : () => perform(() => create(slot)),
+                                  child:
+                                      Text(tr('إضافة منتج', 'Add product')))),
+                          const SizedBox(width: 8),
+                        ],
+                        Expanded(
+                            child: OutlinedButton(
+                                onPressed: busy ? null : () => choose(slot),
+                                child: Text(tr('منتج محفوظ', 'Saved product')))),
+                      ]),
                   ],
                 ])));
   }

@@ -6,7 +6,6 @@ import 'package:sixvalley_vendor_app/features/pos/controllers/customer_controlle
 import 'package:sixvalley_vendor_app/localization/language_constrants.dart';
 import 'package:sixvalley_vendor_app/features/order/controllers/order_controller.dart';
 import 'package:sixvalley_vendor_app/utill/dimensions.dart';
-import 'package:sixvalley_vendor_app/utill/styles.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/no_data_screen.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/paginated_list_view_widget.dart';
@@ -63,7 +62,7 @@ class _OrderScreenState extends State<OrderScreen> {
           return Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(children: [
@@ -240,45 +239,24 @@ class OrderTypeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          Provider.of<OrderController>(context, listen: false)
-              .setIndex(context, index);
-        },
-        child: Consumer<OrderController>(
-          builder: (context, order, child) {
-            return Container(
-              height: 40,
-              padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeLarge,
-              ),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: order.orderTypeIndex == index
-                    ? Theme.of(context).primaryColor
-                    : Theme.of(context).cardColor,
-                border: Border.all(
-                    color: order.orderTypeIndex == index
-                        ? Theme.of(context).primaryColor
-                        : Theme.of(context).dividerColor),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Text(text!,
-                  style: order.orderTypeIndex == index
-                      ? titilliumBold.copyWith(
-                          color: order.orderTypeIndex == index
-                              ? Theme.of(context).colorScheme.secondaryContainer
-                              : Theme.of(context).textTheme.bodyLarge?.color)
-                      : robotoRegular.copyWith(
-                          color: order.orderTypeIndex == index
-                              ? Theme.of(context).colorScheme.secondaryContainer
-                              : Theme.of(context).textTheme.bodyLarge?.color)),
-            );
-          },
-        ),
-      ),
-    );
+    final scheme = Theme.of(context).colorScheme;
+    return Consumer<OrderController>(builder: (context, order, _) {
+      final selected = order.orderTypeIndex == index;
+      return ChoiceChip(
+        label: Text(text!),
+        selected: selected,
+        showCheckmark: false,
+        selectedColor: scheme.primary,
+        backgroundColor: Theme.of(context).cardColor,
+        labelStyle: TextStyle(
+            color: selected ? scheme.onPrimary : null,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w400),
+        side: BorderSide(
+            color: selected ? scheme.primary : Theme.of(context).dividerColor),
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        onSelected: (_) => order.setIndex(context, index),
+      );
+    });
   }
 }

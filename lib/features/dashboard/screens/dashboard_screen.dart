@@ -256,7 +256,10 @@ class VendorBottomNavigation extends StatelessWidget {
                       (
                         Icons.inventory_2_outlined,
                         Icons.inventory_2_rounded,
-                        getTranslated('phase5_spaces', context)
+                        // Short label: the full title does not fit a tab.
+                        Localizations.localeOf(context).languageCode == 'ar'
+                            ? 'المساحات'
+                            : 'Spaces'
                       ),
                       (
                         Icons.receipt_long_outlined,

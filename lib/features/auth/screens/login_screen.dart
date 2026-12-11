@@ -1,18 +1,12 @@
 import 'package:sixvalley_vendor_app/features/auth/screens/suspended_account_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sixvalley_vendor_app/common/basewidgets/custom_button_widget.dart';
-import 'package:sixvalley_vendor_app/common/basewidgets/textfeild/custom_text_feild_widget.dart';
-import 'package:sixvalley_vendor_app/features/more/screens/html_view_screen.dart';
-import 'package:sixvalley_vendor_app/features/splash/domain/models/business_pages_model.dart';
+import 'package:sixvalley_vendor_app/helper/egypt_phone_helper.dart';
 import 'package:sixvalley_vendor_app/helper/email_checker.dart';
 import 'package:sixvalley_vendor_app/localization/language_constrants.dart';
 import 'package:sixvalley_vendor_app/features/auth/controllers/auth_controller.dart';
 import 'package:sixvalley_vendor_app/features/splash/controllers/splash_controller.dart';
 import 'package:sixvalley_vendor_app/main.dart';
-import 'package:sixvalley_vendor_app/utill/dimensions.dart';
-import 'package:sixvalley_vendor_app/utill/images.dart';
-import 'package:sixvalley_vendor_app/utill/styles.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:sixvalley_vendor_app/features/auth/screens/registration_screen.dart';
 import 'package:sixvalley_vendor_app/features/dashboard/screens/dashboard_screen.dart';
@@ -20,6 +14,16 @@ import 'package:sixvalley_vendor_app/features/auth/screens/password_support_scre
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
+  /// One field for both: an Egyptian mobile (sent in local form) or an email.
+  /// Null when the input is neither.
+  static String? identity(String input) {
+    final value = input.trim();
+    if (EgyptPhoneHelper.isValidLocal(value)) {
+      return EgyptPhoneHelper.normalizeLocal(value);
+    }
+    return value.isEmpty || EmailChecker.isNotValid(value) ? null : value;
+  }
 
   @override
   LoginScreenState createState() => LoginScreenState();
@@ -30,13 +34,11 @@ class LoginScreenState extends State<LoginScreen> {
   final FocusNode _passwordFocus = FocusNode();
   TextEditingController? _emailController;
   TextEditingController? _passwordController;
-  GlobalKey<FormState>? _formKeyLogin;
+  bool _hidePassword = true;
 
   @override
   void initState() {
     super.initState();
-    _formKeyLogin = GlobalKey<FormState>();
-
     if (_emailController == null) {
       _emailController = TextEditingController();
       _passwordController = TextEditingController();
@@ -60,256 +62,129 @@ class LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  String _tr(String arabic, String english) =>
+      Localizations.localeOf(context).languageCode == 'ar' ? arabic : english;
+
+  void _warn(String? message) => showCustomSnackBarWidget(message, context,
+      sanckBarType: SnackBarType.warning);
+
+  Future<void> _submit(AuthController auth) async {
+    final identity = LoginScreen.identity(_emailController!.text);
+    final password = _passwordController!.text.trim();
+    if (identity == null) {
+      _warn(_tr('اكتب رقم موبايل أو إيميل صحيح',
+          'Enter a valid mobile number or email'));
+      return;
+    }
+    if (password.isEmpty) {
+      _warn(getTranslated('enter_password', context));
+      return;
+    }
+    // Any password the administration set is accepted (no length rule).
+    final status = await auth.login(context,
+        emailAddress: identity, password: password);
+    if (status.response?.statusCode != 200) return;
+    if (auth.isActiveRememberMe) {
+      auth.saveUserNumberAndPassword(identity, password);
+    } else {
+      auth.clearUserEmailAndPassword();
+    }
+    if (auth.accountSuspended) {
+      SuspendedAccountScreen.show(Get.context!);
+      return;
+    }
+    Navigator.pushAndRemoveUntil(
+        Get.context!,
+        MaterialPageRoute(
+            builder: (_) => const DashboardScreen(showWelcome: true)),
+        (route) => false);
+  }
+
   @override
   Widget build(BuildContext context) {
-    Provider.of<AuthController>(context, listen: false).isActiveRememberMe;
-
+    final canRegister = Provider.of<SplashController>(context, listen: false)
+            .configModel!
+            .sellerRegistration ==
+        "1";
     return Consumer<AuthController>(
-      builder: (context, authProvider, child) => Form(
-        key: _formKeyLogin,
-        child: Padding(
-          padding:
-              const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                Container(
-                    margin: const EdgeInsets.only(
-                        left: Dimensions.paddingSizeLarge,
-                        right: Dimensions.paddingSizeLarge,
-                        bottom: Dimensions.paddingSizeSmall),
-                    child: CustomTextFieldWidget(
-                        border: true,
-                        prefixIconImage: Images.emailIcon,
-                        hintText: getTranslated('enter_email_address', context),
-                        focusNode: _emailFocus,
-                        nextNode: _passwordFocus,
-                        textInputType: TextInputType.emailAddress,
-                        controller: _emailController)),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                Container(
-                    margin: const EdgeInsets.only(
-                        left: Dimensions.paddingSizeLarge,
-                        right: Dimensions.paddingSizeLarge,
-                        bottom: Dimensions.paddingSizeDefault),
-                    child: CustomTextFieldWidget(
-                      border: true,
-                      isPassword: true,
-                      prefixIconImage: Images.lock,
-                      hintText: getTranslated('password_hint', context),
-                      focusNode: _passwordFocus,
-                      textInputAction: TextInputAction.done,
-                      controller: _passwordController,
-                    )),
-                Container(
-                    margin: const EdgeInsets.only(
-                        left: 24, right: Dimensions.paddingSizeLarge),
-                    child: Consumer<AuthController>(
-                        builder: (context, authProvider, child) =>
-                            Row(children: [
-                              InkWell(
-                                splashColor: Colors.transparent,
-                                onTap: () => authProvider.toggleRememberMe(),
-                                child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Container(
-                                        width: Dimensions.iconSizeDefault,
-                                        height: Dimensions.iconSizeDefault,
-                                        decoration: BoxDecoration(
-                                            color: authProvider
-                                                    .isActiveRememberMe
-                                                ? Theme.of(context).primaryColor
-                                                : Theme.of(context).cardColor,
-                                            border: Border.all(
-                                                color: authProvider
-                                                        .isActiveRememberMe
-                                                    ? Theme.of(context)
-                                                        .primaryColor
-                                                    : Theme.of(context)
-                                                        .hintColor
-                                                        .withValues(alpha: .5)),
-                                            borderRadius:
-                                                BorderRadius.circular(3)),
-                                        child: authProvider.isActiveRememberMe
-                                            ? Icon(Icons.done,
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .secondaryContainer,
-                                                size: Dimensions.iconSizeSmall)
-                                            : const SizedBox.shrink(),
-                                      ),
-                                      const SizedBox(
-                                          width: Dimensions.paddingSizeSmall),
-                                      Text(
-                                        getTranslated('remember_me', context)!,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .displayMedium!
-                                            .copyWith(
-                                                fontSize:
-                                                    Dimensions.fontSizeDefault,
-                                                color: Theme.of(context)
-                                                    .hintColor),
-                                      )
-                                    ]),
-                              ),
-                              const Spacer(),
-                              InkWell(
-                                  splashColor: Colors.transparent,
-                                  onTap: () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (_) =>
-                                              const PasswordSupportScreen())),
-                                  child: Text(
-                                      getTranslated(
-                                          'forget_password', context)!,
-                                      style: robotoRegular.copyWith(
-                                          color: Theme.of(context).primaryColor,
-                                          decoration:
-                                              TextDecoration.underline)))
-                            ]))),
-                const SizedBox(height: Dimensions.paddingSizeButton),
-                !authProvider.isLoading
-                    ? Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 70),
-                        child: CustomButtonWidget(
-                          borderRadius: 100,
-                          backgroundColor: Theme.of(context).primaryColor,
-                          btnTxt: getTranslated('login', context),
-                          onTap: () async {
-                            String email = _emailController!.text.trim();
-                            String password = _passwordController!.text.trim();
-                            if (email.isEmpty) {
-                              showCustomSnackBarWidget(
-                                  getTranslated('enter_email_address', context),
-                                  context,
-                                  sanckBarType: SnackBarType.warning);
-                            } else if (EmailChecker.isNotValid(email)) {
-                              showCustomSnackBarWidget(
-                                  getTranslated('enter_valid_email', context),
-                                  context,
-                                  sanckBarType: SnackBarType.warning);
-                            } else if (password.isEmpty) {
-                              showCustomSnackBarWidget(
-                                  getTranslated('enter_password', context),
-                                  context,
-                                  sanckBarType: SnackBarType.warning);
-                            } else {
-                              // Any password the administration set is accepted (no length rule).
-                              authProvider
-                                  .login(context,
-                                      emailAddress: email, password: password)
-                                  .then((status) async {
-                                if (status.response?.statusCode == 200) {
-                                  if (authProvider.isActiveRememberMe) {
-                                    authProvider.saveUserNumberAndPassword(
-                                        email, password);
-                                  } else {
-                                    authProvider.clearUserEmailAndPassword();
-                                  }
-                                  if (authProvider.accountSuspended) {
-                                    SuspendedAccountScreen.show(Get.context!);
-                                    return;
-                                  }
-                                  Navigator.pushAndRemoveUntil(
-                                      Get.context!,
-                                      MaterialPageRoute(
-                                          builder: (_) => const DashboardScreen(
-                                              showWelcome: true)),
-                                      (route) => false);
-                                } else {}
-                              });
-                            }
-                          },
-                        ),
-                      )
-                    : Center(
-                        child: CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                            Theme.of(context).primaryColor),
-                      )),
-                Provider.of<SplashController>(context, listen: false)
-                            .configModel!
-                            .sellerRegistration ==
-                        "1"
-                    ? Padding(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: Dimensions.paddingSizeDefault),
-                        child: InkWell(
-                          onTap: () {
-                            Navigator.of(context).push(MaterialPageRoute(
-                                builder: (_) => const RegistrationScreen()));
-                          },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                  getTranslated(
-                                      'dont_have_an_account', context)!,
-                                  style: robotoRegular.copyWith(
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.color)),
-                              const SizedBox(
-                                  width: Dimensions.paddingSizeSmall),
-                              Text(getTranslated('registration_here', context)!,
-                                  style: robotoTitleRegular.copyWith(
-                                      color: Theme.of(context).primaryColor,
-                                      decoration: TextDecoration.underline)),
-                            ],
-                          ),
-                        ),
-                      )
-                    : const SizedBox(),
-                Consumer<SplashController>(
-                    builder: (context, splashController, _) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: Dimensions.paddingSizeBottomSpace),
-                    child: InkWell(
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => HtmlViewScreen(
-                                        page: getPageBySlug(
-                                            'terms-and-conditions',
-                                            splashController
-                                                .defaultBusinessPages),
-                                      )));
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(getTranslated('terms_and_condition', context)!,
-                                style: robotoMedium.copyWith(
-                                    color: Theme.of(context).primaryColor,
-                                    decoration: TextDecoration.underline)),
-                          ],
-                        )),
-                  );
-                }),
-              ],
+      builder: (context, auth, _) => AutofillGroup(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              key: const ValueKey('login-identity'),
+              controller: _emailController,
+              focusNode: _emailFocus,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.username],
+              onSubmitted: (_) => _passwordFocus.requestFocus(),
+              decoration: InputDecoration(
+                labelText:
+                    _tr('رقم الموبايل أو الإيميل', 'Mobile number or email'),
+                prefixIcon: const Icon(Icons.person_outline_rounded),
+              ),
             ),
-          ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const ValueKey('login-password'),
+              controller: _passwordController,
+              focusNode: _passwordFocus,
+              obscureText: _hidePassword,
+              autofillHints: const [AutofillHints.password],
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(auth),
+              decoration: InputDecoration(
+                labelText: _tr('كلمة المرور', 'Password'),
+                prefixIcon: const Icon(Icons.lock_outline_rounded),
+                suffixIcon: IconButton(
+                  tooltip: _tr('إظهار كلمة المرور', 'Show password'),
+                  onPressed: () =>
+                      setState(() => _hidePassword = !_hidePassword),
+                  icon: Icon(_hidePassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined),
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Row(children: [
+              Checkbox(
+                  value: auth.isActiveRememberMe,
+                  onChanged: (_) => auth.toggleRememberMe()),
+              Flexible(child: Text(getTranslated('remember_me', context)!)),
+              const Spacer(),
+              TextButton(
+                  onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const PasswordSupportScreen())),
+                  child: Text(getTranslated('forget_password', context)!)),
+            ]),
+            const SizedBox(height: 12),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14))),
+              onPressed: auth.isLoading ? null : () => _submit(auth),
+              child: auth.isLoading
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : Text(getTranslated('login', context)!),
+            ),
+            if (canRegister) ...[
+              const SizedBox(height: 12),
+              TextButton(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => const RegistrationScreen())),
+                  child: Text(_tr('إنشاء حساب جديد', 'Create an account'))),
+            ],
+          ],
         ),
       ),
     );
-  }
-
-  BusinessPageModel? getPageBySlug(
-      String slug, List<BusinessPageModel>? pagesList) {
-    BusinessPageModel? pageModel;
-    if (pagesList != null && pagesList.isNotEmpty) {
-      for (var page in pagesList) {
-        if (page.slug == slug) {
-          pageModel = page;
-        }
-      }
-    }
-    return pageModel;
   }
 }

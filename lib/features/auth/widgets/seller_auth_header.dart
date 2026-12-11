@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sixvalley_vendor_app/theme/app_design.dart';
 import 'package:sixvalley_vendor_app/utill/images.dart';
 
 class SellerAuthHeader extends StatelessWidget {
@@ -67,32 +66,7 @@ class SellerAuthPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: appBar,
-      body: Stack(
-        children: [
-          PositionedDirectional(
-            top: -110,
-            end: -90,
-            child: Container(
-              width: 260,
-              height: 260,
-              decoration: BoxDecoration(
-                  shape: BoxShape.circle, gradient: AppDesign.brandGradient),
-            ),
-          ),
-          PositionedDirectional(
-            bottom: -150,
-            start: -130,
-            child: Container(
-              width: 300,
-              height: 300,
-              decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppDesign.primary.withValues(alpha: .06)),
-            ),
-          ),
-          SafeArea(child: child),
-        ],
-      ),
+      body: SafeArea(child: child),
     );
   }
 }

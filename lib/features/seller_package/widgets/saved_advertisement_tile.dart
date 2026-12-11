@@ -43,78 +43,50 @@ class SavedAdvertisementTile extends StatelessWidget {
       }
     }
 
+    final hidden = workspace['advertising_visible'] == false;
     return Card(
-        margin: const EdgeInsets.only(bottom: 12),
-        child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+        margin: const EdgeInsets.only(bottom: 10),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+            onTap: () => open(),
+            contentPadding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 6),
+            leading: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: data['thumbnail_url'] != null
+                    ? ImageFiltered(
+                        enabled: hidden,
+                        imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+                        child: Image.network('${data['thumbnail_url']}',
+                            width: 52,
+                            height: 52,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) =>
+                                const SizedBox.square(
+                                    dimension: 52,
+                                    child: Icon(Icons.image_outlined))))
+                    : const SizedBox.square(
+                        dimension: 52, child: Icon(Icons.image_outlined))),
+            title: Text('${data['name']}',
+                maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    if (data['thumbnail_url'] != null)
-                      Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 14),
-                          child: ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: ImageFiltered(
-                                  enabled:
-                                      workspace['advertising_visible'] == false,
-                                  imageFilter:
-                                      ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-                                  child: Image.network(
-                                      '${data['thumbnail_url']}',
-                                      width: 72,
-                                      height: 72,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) =>
-                                          const SizedBox(
-                                              width: 72,
-                                              height: 72,
-                                              child: Icon(
-                                                  Icons.image_outlined)))))),
-                    Expanded(
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                          Text('${data['name']}',
-                              style: Theme.of(context).textTheme.titleMedium),
-                          const SizedBox(height: 8),
-                          Text(financeMoney(context, data['unit_price'])),
-                          VendorProductViews(data: data),
-                          if (workspace['legacy_exempt'] == true)
-                            Padding(
-                                padding: const EdgeInsets.only(top: 8),
-                                child: Text(
-                                    ar
-                                        ? 'إعلان قديم مستثنى'
-                                        : 'Legacy exempt advertisement',
-                                    style: TextStyle(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .primary))),
-                        ])),
-                  ]),
-                  const SizedBox(height: 16),
-                  Wrap(spacing: 10, runSpacing: 8, children: [
-                    OutlinedButton.icon(
-                        onPressed: () => open(),
-                        icon: const Icon(Icons.visibility_outlined),
-                        label: Text(ar ? 'عرض الإعلان' : 'View advertisement')),
-                    FilledButton.icon(
-                        onPressed: () => open(edit: true),
-                        icon: const Icon(Icons.edit_outlined),
-                        label: Text(ar ? 'تعديل' : 'Edit')),
-                  ]),
-                  if (workspace['advertising_visible'] == false)
-                    Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: Text(
-                            ar
-                                ? 'الإعلان غير متاح للعملاء. اختر مساحة سارية أو جدّد الاشتراك.'
-                                : 'Advertisement hidden. Assign a valid space or renew your subscription.',
-                            style: TextStyle(
-                                color: Theme.of(context).colorScheme.error))),
-                ])));
+                  Text(
+                      '${financeMoney(context, data['unit_price'])} · ${data['product_view_count'] ?? 0} ${ar ? 'مشاهدة' : 'views'}'),
+                  if (hidden)
+                    Text(ar ? 'مخفي عن العملاء' : 'Hidden from customers',
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                            fontSize: 12)),
+                  if (workspace['legacy_exempt'] == true)
+                    Text(
+                        ar ? 'إعلان قديم مستثنى' : 'Legacy exempt advertisement',
+                        style: const TextStyle(fontSize: 12)),
+                ]),
+            trailing: IconButton(
+                tooltip: ar ? 'تعديل' : 'Edit',
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () => open(edit: true))));
   }
 }
 

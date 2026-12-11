@@ -8,23 +8,28 @@ class VendorDebtPanel extends StatelessWidget {
   const VendorDebtPanel({super.key, required this.debt, this.deposits = const []});
 
   @override
-  Widget build(BuildContext context) => Directionality(textDirection: TextDirection.rtl, child: Card(
+  Widget build(BuildContext context) {
+    final charges = debt['charges'] as List? ?? [];
+    final allocations = deposits.where((row) => row is Map && row['debt_allocation'] is Map).toList();
+    // Nothing owed and no history: the wallet stays clean.
+    if ((double.tryParse('${debt['outstanding_debt']}') ?? 0) <= 0 && charges.isEmpty && allocations.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Directionality(textDirection: TextDirection.rtl, child: Card(
     margin: const EdgeInsets.only(bottom: 20),
     child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('الديون وسدادها', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-      Text('الدين القائم: ${debtMoney(debt['outstanding_debt'])}', style: const TextStyle(color: Color(0xFFB42318))),
-      const SizedBox(height: 8),
-      const Text('الإيداع المؤكد يسدد الدين الأقدم أولًا، ويضاف الباقي إلى رصيد المدفوعات. لا يخصم من مستحقات مبيعاتك.'),
-      for (final charge in debt['charges'] as List? ?? []) ListTile(contentPadding: EdgeInsets.zero,
+      Text('الدين القائم: ${debtMoney(debt['outstanding_debt'])}', style: const TextStyle(color: Color(0xFFB42318), fontWeight: FontWeight.bold)),
+      for (final charge in charges) ListTile(contentPadding: EdgeInsets.zero,
         leading: const Icon(Icons.receipt_long_outlined),
         title: Text('${charge['reference']} — ${charge['kind'] == 'cancellation_penalty' ? 'غرامة إلغاء' : 'رسوم مساحة إضافية'}'),
         subtitle: Text('قيمة الرسم: ${debtMoney(charge['amount'])}\nالمتبقي: ${debtMoney(charge['outstanding'])}')),
-      for (final deposit in deposits.where((row) => row is Map && row['debt_allocation'] is Map)) ExpansionTile(
+      for (final deposit in allocations) ExpansionTile(
         tilePadding: EdgeInsets.zero, title: Text('توزيع الإيداع DEP-${deposit['id']}'), children: [
           Align(alignment: Alignment.centerRight, child: DepositAllocationDetails(allocation: Map<String, dynamic>.from(deposit['debt_allocation']))),
         ]),
     ])),
   ));
+  }
 }
 
 class DepositAllocationDetails extends StatelessWidget {

@@ -45,7 +45,24 @@ class FinanceApiFixture extends DioClient {
               {'id': 12, 'method_name': 'حساب البنك المحفوظ'}
             ],
             'transactions': {'data': [], 'last_page': 1},
-            'withdrawals': {'data': [], 'last_page': 1},
+            'withdrawals': {
+              'data': [
+                {
+                  'id': 1,
+                  'approved': 0,
+                  'amount': 20,
+                  'transaction_number': 'TEST-PENDING',
+                },
+                {
+                  'id': 2,
+                  'approved': 0,
+                  'amount': 30,
+                  'transaction_number': 'TEST-REVIEWED',
+                  'reviewed_at': '2026-12-10T13:00:00Z',
+                },
+              ],
+              'last_page': 1,
+            },
             'security_deposits': {
               'summary': {
                 'total_paid': 90,
@@ -124,6 +141,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.byIcon(Icons.add_box_outlined), findsOneWidget);
+      final scrollable = find.byType(Scrollable).first;
+      final records = find.text('السحوبات');
+      await tester.scrollUntilVisible(records, 200, scrollable: scrollable);
+      await tester.tap(records);
+      await tester.pumpAndSettle();
+      for (final (reference, canCancel) in [
+        ('TEST-PENDING', true),
+        ('TEST-REVIEWED', false),
+      ]) {
+        final label = find.textContaining(reference);
+        await tester.scrollUntilVisible(label, 200, scrollable: scrollable);
+        final tile = tester.widget<ListTile>(
+            find.ancestor(of: label, matching: find.byType(ListTile)));
+        expect(tile.trailing is TextButton, canCancel);
+      }
+      tester.state<ScrollableState>(scrollable).position.jumpTo(0);
+      await tester.pumpAndSettle();
       await tester.runAsync(() async {
         final image = await (boundary.currentContext!.findRenderObject()
                 as RenderRepaintBoundary)
@@ -137,6 +171,9 @@ void main() {
         image.dispose();
       });
     }
+    await tester.tap(find.text('سحب الرصيد'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(FilledButton));
     await tester.tap(find.byType(DropdownButtonFormField<int>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('حساب البنك المحفوظ').last);
@@ -151,6 +188,12 @@ void main() {
     expect(client.submissions.length, 1);
     expect(find.text('تعذر الإرسال، حاول مرة أخرى'), findsOneWidget);
     await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    final confirmation = find.byType(AlertDialog);
+    expect(confirmation, findsOneWidget);
+    await tester.tap(
+        find.descendant(of: confirmation, matching: find.byType(FilledButton)));
     await tester.pumpAndSettle();
     expect(client.submissions.length, 2);
     expect(client.submissions[0]['request_key'],
@@ -162,7 +205,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('التأمين المحجوز'), findsNothing);
     expect(find.byType(DropdownButtonFormField<int>), findsNothing);
-    expect(find.text('سجل الإيداعات'), findsOneWidget);
+    expect(find.text('الإيداعات'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

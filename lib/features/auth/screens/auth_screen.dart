@@ -27,10 +27,9 @@ class AuthScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     SellerAuthHeader(
-                      title: tr(
-                          context, 'seller_login_title', 'تسجيل دخول التاجر'),
-                      subtitle: tr(context, 'seller_login_subtitle',
-                          'أدر منتجاتك وطلباتك وأرصدتك بسهولة من مكان واحد'),
+                      title: tr(context, 'login', 'تسجيل الدخول'),
+                      subtitle: '',
+                      compact: true,
                     ),
                     const SizedBox(height: 28),
                     const LoginScreen(),
