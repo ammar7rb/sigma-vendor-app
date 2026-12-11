@@ -187,8 +187,6 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
                                 child: Text(tr('إعادة المحاولة', 'Retry')))
                           ],
                           summaryCard(cycle, capacity),
-                          if (settings['enabled'] == true)
-                            extraSlotCard(settings),
                           const SizedBox(height: 12),
                           for (final raw in slots)
                             slotCard(Map<String, dynamic>.from(raw)),
@@ -199,14 +197,9 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  VendorBlockCell(
-                                    icon: Icons.bookmarks_outlined,
-                                    label: tr('إعلاناتك المحفوظة',
-                                        'Saved advertisements'),
-                                  ),
                                   Padding(
                                     padding: const EdgeInsets.fromLTRB(
-                                        12, 0, 12, 12),
+                                        12, 12, 12, 12),
                                     child: TextField(
                                         key: const ValueKey('saved-ad-search'),
                                         onChanged: (value) =>
@@ -226,6 +219,8 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
                                   data: Map<String, dynamic>.from(product),
                                   onReturn: load),
                           ],
+                          if (settings['enabled'] == true)
+                            extraSlotCard(settings),
                         ]))));
     if (widget.embedded) return body;
     return Scaffold(
@@ -375,21 +370,11 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 style: Theme.of(context).textTheme.titleSmall),
                             Text(
-                                '${financeMoney(context, product['unit_price'])} · ${tr('المخزون', 'Stock')} ${product['current_stock'] ?? 0}'),
-                            Text(
-                                '${product['product_view_count'] ?? 0} ${tr('مشاهدة', 'views')} · ${stats?['visits'] ?? '—'} ${tr('زيارة', 'visits')} · ${stats?['orders'] ?? '—'} ${tr('طلب', 'orders')}',
+                                '${product['product_view_count'] ?? 0} ${tr('مشاهدة', 'views')} · ${stats?['orders'] ?? '—'} ${tr('طلب', 'orders')}',
                                 style: muted),
                           ])),
                     ]),
                     Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                      IconButton(
-                          tooltip: tr('عرض الإعلان', 'View advertisement'),
-                          icon: const Icon(Icons.visibility_outlined),
-                          onPressed: busy
-                              ? null
-                              : () => perform(() => openSavedAdvertisement(
-                                  context,
-                                  Map<String, dynamic>.from(product)))),
                       IconButton(
                           tooltip: tr('تعديل', 'Edit'),
                           icon: const Icon(Icons.edit_outlined),
@@ -399,11 +384,11 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
                                   context, Map<String, dynamic>.from(product),
                                   edit: true))),
                       if (editable)
-                        IconButton(
-                            tooltip:
-                                tr('حذف من المساحة', 'Remove from slot'),
-                            icon: Icon(Icons.delete_outline,
-                                color: scheme.error),
+                        TextButton.icon(
+                            style: TextButton.styleFrom(
+                                foregroundColor: scheme.error),
+                            icon: const Icon(Icons.delete_outline),
+                            label: Text(tr('إزالة من المساحة', 'Remove from slot')),
                             onPressed: busy ? null : () => remove(slot)),
                     ]),
                   ],

@@ -24,7 +24,7 @@ void main() {
         File('lib/features/dashboard/screens/dashboard_screen.dart')
             .readAsStringSync();
     expect(dashboard, contains('List.generate(5'));
-    expect(dashboard, contains('SellerFinanceScreen()'));
+    expect(dashboard, contains('SellerFinanceScreen(embedded: true)'));
     expect(dashboard, contains('Icons.account_balance_wallet_outlined'));
     expect(dashboard, contains('ProductListMenuScreen(fromDashboard: true)'));
     expect(dashboard, contains("getTranslated('vendor_other', context)"));

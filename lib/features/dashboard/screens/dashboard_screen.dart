@@ -131,7 +131,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           setPage(3);
         });
       }),
-      const SellerFinanceScreen(),
+      const SellerFinanceScreen(embedded: true),
       const ProductListMenuScreen(fromDashboard: true),
       const OrderScreen(),
     ];

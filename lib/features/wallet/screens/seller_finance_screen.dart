@@ -13,6 +13,7 @@ import 'package:sixvalley_vendor_app/theme/app_design.dart';
 
 class SellerFinanceScreen extends StatefulWidget {
   final bool fromNotification;
+  final bool embedded;
   final String initialSection;
 
   /// Empty for the wallet itself; 'activity', 'withdrawals' or 'debts' for
@@ -21,6 +22,7 @@ class SellerFinanceScreen extends StatefulWidget {
   const SellerFinanceScreen(
       {super.key,
       this.fromNotification = false,
+      this.embedded = false,
       this.initialSection = 'balance',
       this.page = ''});
   @override
@@ -519,6 +521,7 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
     final available = double.tryParse('${summary['available']}') ?? 0;
     return Scaffold(
         appBar: VendorFinanceAppBar(
+            showLogo: widget.embedded,
             title: switch (widget.page) {
           'activity' => t('حركات المحفظة', 'Wallet activity'),
           'withdrawals' => t('السحوبات', 'Withdrawals'),

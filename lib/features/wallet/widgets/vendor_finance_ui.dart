@@ -83,13 +83,15 @@ class FinancePanel extends StatelessWidget {
 class VendorFinanceAppBar extends StatelessWidget
     implements PreferredSizeWidget {
   final String title;
-  const VendorFinanceAppBar({super.key, required this.title});
+  final bool showLogo;
+  const VendorFinanceAppBar(
+      {super.key, required this.title, this.showLogo = false});
   @override
   Size get preferredSize => const Size.fromHeight(50);
   @override
   Widget build(BuildContext context) {
     // Same header as the other tabs: logo on a root page, back arrow elsewhere.
-    final root = !(ModalRoute.of(context)?.canPop ?? false);
+    final root = showLogo || !(ModalRoute.of(context)?.canPop ?? false);
     return AppBar(
         toolbarHeight: 50,
         centerTitle: false,
