@@ -65,7 +65,9 @@ class _BarCodeGenerateScreenState extends State<BarCodeGenerateScreen> {
                 limitSet: true,
                 setLimitTitle: getTranslated('maximum_quantity_270', context),
                 customTextField: CustomTextFieldWidget(
-                    isPhoneNumber: true,
+                    isFullNumber: true,
+                    textInputType: TextInputType.number,
+                    maxSize: 3,
                     controller: quantityController),
                 title: '${getTranslated('qty', context)} (1-270)',
                 requiredField: true,
