@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:sixvalley_vendor_app/common/basewidgets/vendor_tint_block.dart';
+import 'package:sixvalley_vendor_app/theme/app_design.dart';
 import 'package:sixvalley_vendor_app/features/profile/controllers/vendor_workspace.dart';
 import 'package:sixvalley_vendor_app/features/wallet/widgets/vendor_finance_ui.dart';
 import 'package:sixvalley_vendor_app/features/order_details/screens/order_details_screen.dart';
@@ -22,16 +24,19 @@ class _VendorInvoicesState extends State<VendorInvoicesScreen> {
     load();
   }
 
-  Future<void> load() async {
+  Future<void> load({int? requestedPage}) async {
     setState(() => loading = true);
     try {
-      final r = await VendorWorkspace.instance.client
-          .get('/api/v3/seller/invoices', queryParameters: {'page': page});
-      if (mounted)
+      final r = await VendorWorkspace.instance.client.get(
+          '/api/v3/seller/invoices',
+          queryParameters: {'page': requestedPage ?? page});
+      if (mounted) {
         setState(() {
           data = Map<String, dynamic>.from(r.data);
+          page = requestedPage ?? page;
           error = null;
         });
+      }
     } catch (e) {
       if (mounted) setState(() => error = financeError(context, e));
     } finally {
@@ -49,99 +54,171 @@ class _VendorInvoicesState extends State<VendorInvoicesScreen> {
                 accessToken: int.tryParse(ref) == null ? ref : null)));
   }
 
+  String label(String ar, String en) =>
+      Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
+
+  String statusLabel(Object? status) => switch (status) {
+        'held' => label('قيد الاستحقاق', 'Awaiting settlement'),
+        'disputed' => label('قيد المراجعة', 'Under review'),
+        'released' || 'settled' => label('تمت التسوية', 'Settled'),
+        'reversed' => label('تم عكس التسوية', 'Reversed'),
+        _ => label('الحالة غير متاحة', 'Status unavailable'),
+      };
+
+  Widget invoiceCard(Map item) {
+    final locked = item['locked'] == true;
+    final scheme = Theme.of(context).colorScheme;
+    final settled = const ['released', 'settled'].contains(item['status']);
+    final reference = item['order_reference']?.toString().trim();
+    return VendorTintCard(
+      color: locked
+          ? scheme.outline
+          : settled
+              ? AppDesign.success
+              : scheme.primary,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(locked ? Icons.lock_outline : Icons.receipt_long_outlined),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    locked
+                        ? '${label('طلب', 'Order')} •••${item['order_number_suffix'] ?? '—'}'
+                        : '${label('فاتورة', 'Invoice')} ${item['invoice_number'] ?? '—'}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(locked
+                ? label('إجمالي الطلب', 'Order total')
+                : label('صافي مستحقك', 'Net receivable')),
+            Text(money(locked ? item['order_amount'] : item['receivable']),
+                style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 6),
+            if (locked)
+              Text(tr('vendor_order_waiting_for_administrative_release'))
+            else ...[
+              Text(
+                  '${statusLabel(item['status'])} · ${financeDate(context, item['due_at'])}'),
+              if (item['order_total'] != null && item['company_share'] != null)
+                Text(
+                    '${label('إجمالي الطلب', 'Order total')} ${money(item['order_total'])} · '
+                    '${label('حصة الشركة', 'Company share')} ${money(item['company_share'])}'),
+            ],
+            if (reference != null && reference.isNotEmpty)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  onPressed: () => open(item),
+                  icon: const Icon(Icons.chevron_right),
+                  label: Text(tr('view_order')),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final summary = data?['summary'] as Map? ?? {};
     final records = data?['records'] as Map? ?? {};
+    final invoices = (records['data'] as List? ?? []).whereType<Map>();
+    final lastPage = (records['last_page'] as num?)?.toInt() ?? 1;
     return Scaffold(
-        appBar: VendorFinanceAppBar(title: tr('vendor_invoices')),
-        body: loading && data == null
-            ? const Center(child: CircularProgressIndicator())
-            : RefreshIndicator(
-                onRefresh: () {
-                  page = 1;
-                  return load();
-                },
-                child: Center(
-                    child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 900),
-                        child: ListView(
-                            padding: const EdgeInsets.all(16),
+      appBar: VendorFinanceAppBar(title: tr('vendor_invoices')),
+      body: loading && data == null
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: () => load(requestedPage: 1),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      if (loading) const LinearProgressIndicator(),
+                      if (error != null) ...[
+                        Text(error!,
+                            style: TextStyle(
+                                color: Theme.of(context).colorScheme.error)),
+                        TextButton(
+                            onPressed: loading ? null : () => load(),
+                            child: Text(tr('retry'))),
+                      ],
+                      if (data != null) ...[
+                        VendorBlock(
+                          color: AppDesign.primary,
+                          children: [
+                            VendorBlockCell(
+                              icon: Icons.account_balance_wallet_outlined,
+                              label: label(
+                                  'المستحقات المعلقة', 'Pending receivables'),
+                              value: money(summary['total_receivables']),
+                            ),
+                            VendorBlockCell(
+                              icon: Icons.check_circle_outline,
+                              label: label('تمت تسويتها', 'Settled'),
+                              value: money(summary['settled_total']),
+                            ),
+                          ],
+                        ),
+                        if (summary['next_due_at'] != null) ...[
+                          const SizedBox(height: 10),
+                          VendorBlock(
+                            color: AppDesign.success,
                             children: [
-                              Text(tr('sales_invoices_hint')),
-                              if (error != null)
-                                Text(error!,
-                                    style: TextStyle(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .error)),
-                              if (data != null) ...[
-                                const SizedBox(height: 20),
-                                FinancePanel(
-                                    title: tr('total_invoice_receivables'),
-                                    amount: money(summary['total_receivables']),
-                                    hint:
-                                        '${tr('already_settled')}: ${money(summary['settled_total'])}'),
-                                const SizedBox(height: 12),
-                                FinancePanel(
-                                    title: tr('nearest_entitlement_date'),
-                                    amount: financeDate(
-                                        context, summary['next_due_at']),
-                                    hint:
-                                        '${tr('due_on_nearest_date')}: ${money(summary['next_due_amount'])}'),
-                                const SizedBox(height: 24),
-                                for (final raw
-                                    in records['data'] as List? ?? [])
-                                  Padding(
-                                      padding:
-                                          const EdgeInsets.only(bottom: 16),
-                                      child: FinancePanel(
-                                          title: raw['locked'] == true
-                                              ? '***${raw['order_number_suffix']}'
-                                              : '${tr('sales_invoice_number')} #${raw['invoice_number']}',
-                                          amount: money(raw['locked'] == true
-                                              ? raw['order_amount']
-                                              : raw['receivable']),
-                                          hint: raw['locked'] == true
-                                              ? tr(
-                                                  'vendor_order_waiting_for_administrative_release')
-                                              : '${financeDate(context, raw['due_at'])} · ${tr('settlement_${raw['status']}')}',
-                                          child: OutlinedButton.icon(
-                                              onPressed: () => open(raw),
-                                              icon: Icon(raw['locked'] == true
-                                                  ? Icons.lock_outline
-                                                  : Icons
-                                                      .receipt_long_outlined),
-                                              label: Text(tr('view_order'))))),
-                                if ((records['data'] as List? ?? []).isEmpty)
-                                  Text(tr('no_data_found')),
-                                Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      TextButton(
-                                          onPressed: page > 1 && !loading
-                                              ? () {
-                                                  page--;
-                                                  load();
-                                                }
-                                              : null,
-                                          child: Text(tr('previous'))),
-                                      Text(
-                                          '$page / ${records['last_page'] ?? 1}'),
-                                      TextButton(
-                                          onPressed: page <
-                                                      (records['last_page'] ??
-                                                          1) &&
-                                                  !loading
-                                              ? () {
-                                                  page++;
-                                                  load();
-                                                }
-                                              : null,
-                                          child: Text(tr('next')))
-                                    ])
-                              ]
-                            ])))));
+                              VendorBlockCell(
+                                icon: Icons.event_outlined,
+                                label:
+                                    '${tr('nearest_entitlement_date')} · ${financeDate(context, summary['next_due_at'])}',
+                                value: money(summary['next_due_amount']),
+                              ),
+                            ],
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        if (invoices.isEmpty)
+                          Text(label('مافيش فواتير لسه', 'No invoices yet')),
+                        for (final item in invoices)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: invoiceCard(item),
+                          ),
+                        if (lastPage > 1)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              TextButton(
+                                onPressed: page > 1 && !loading
+                                    ? () => load(requestedPage: page - 1)
+                                    : null,
+                                child: Text(tr('previous')),
+                              ),
+                              Text('$page / $lastPage'),
+                              TextButton(
+                                onPressed: page < lastPage && !loading
+                                    ? () => load(requestedPage: page + 1)
+                                    : null,
+                                child: Text(tr('next')),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+    );
   }
 }

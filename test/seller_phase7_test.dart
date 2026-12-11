@@ -36,10 +36,10 @@ void main() {
     for (final key in ['available_balance', 'payments_balance']) {
       expect(finance, contains(key));
     }
-    expect(
-        File('lib/features/wallet/screens/vendor_invoices_screen.dart')
-            .readAsStringSync(),
-        contains('sales_invoices_hint'));
+    final invoices = File('lib/features/wallet/screens/vendor_invoices_screen.dart')
+        .readAsStringSync();
+    expect(invoices, contains("summary['total_receivables']"));
+    expect(invoices, contains("summary['settled_total']"));
   });
 
   test('phase previews remove order-detail floating action and shipping note',

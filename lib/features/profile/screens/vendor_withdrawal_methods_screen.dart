@@ -22,6 +22,8 @@ class _VendorWithdrawalMethodsState
   bool loading = true, busy = false;
   String? error;
   String tr(String key) => financeText(context, key);
+  String label(String ar, String en) =>
+      Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
   static const color = Color(0xFF7C4DFF);
 
   /// Method names are translated by their key, as the website does.
@@ -111,6 +113,23 @@ class _VendorWithdrawalMethodsState
   }
 
   Future<void> disable(int method) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(label('تعطيل طريقة السحب؟', 'Disable withdrawal method?')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(tr('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(label('تعطيل', 'Disable')),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true || busy) return;
     setState(() => busy = true);
     try {
       await VendorWorkspace.instance.client
@@ -271,7 +290,7 @@ class _VendorWithdrawalMethodsState
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                  '${tr('${m['approval_status']}')} · ${tr(m['is_active'] == true ? 'active' : 'disabled')}',
+                                                  '${tr('${m['approval_status']}')} · ${m['is_active'] == true ? tr('active') : label('معطّلة', 'Disabled')}',
                                                   style: const TextStyle(
                                                       fontWeight:
                                                           FontWeight.w700)),
@@ -303,7 +322,7 @@ class _VendorWithdrawalMethodsState
                                                             disable(m['id']),
                                                     icon: const Icon(Icons
                                                         .pause_circle_outline),
-                                                    label: Text(tr('disable')))
+                                                    label: Text(label('تعطيل', 'Disable')))
                                               ])
                                             ])))
                             ])))));
