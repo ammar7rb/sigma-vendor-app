@@ -45,7 +45,7 @@ class SellerPackagePlanCard extends StatelessWidget {
                     label('ترقية الباقة', 'Upgrade'),
                     Icons.arrow_upward_rounded
                   )
-                : (label('اشتراك', 'Subscribe'), Icons.check_rounded);
+                : (label('اشتراك', 'Subscribe'), Icons.card_membership_outlined);
 
     Widget fact(IconData fact, String text) =>
         Row(mainAxisSize: MainAxisSize.min, children: [

@@ -21,7 +21,7 @@ class VendorDebtPanel extends StatelessWidget {
       Text('الدين القائم: ${debtMoney(debt['outstanding_debt'])}', style: const TextStyle(color: Color(0xFFB42318), fontWeight: FontWeight.bold)),
       for (final charge in charges) ListTile(contentPadding: EdgeInsets.zero,
         leading: const Icon(Icons.receipt_long_outlined),
-        title: Text('${charge['reference']} — ${charge['kind'] == 'cancellation_penalty' ? 'غرامة إلغاء' : 'رسوم مساحة إضافية'}'),
+        title: Text('${charge['reference']} — ${charge['kind'] == 'cancellation_penalty' ? 'غرامة إلغاء' : charge['kind'] == 'administrative' ? 'مديونية إدارية' : 'رسوم مساحة إضافية'}'),
         subtitle: Text('قيمة الرسم: ${debtMoney(charge['amount'])}\nالمتبقي: ${debtMoney(charge['outstanding'])}')),
       for (final deposit in allocations) ExpansionTile(
         tilePadding: EdgeInsets.zero, title: Text('توزيع الإيداع DEP-${deposit['id']}'), children: [

@@ -385,7 +385,7 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
     final buy = quote != null && '${quote['extra_count']}' != '0';
     return FilledButton.icon(
       onPressed: busy ? null : () => unlock(portion),
-      icon: Icon(buy ? Icons.add_shopping_cart : Icons.add_box_outlined,
+      icon: Icon(buy ? Icons.shopping_cart_outlined : Icons.grid_view_outlined,
           size: 18),
       label: Text(
           buy ? 'شراء مساحة إضافية' : 'أضف المنتج لمساحة إعلانية'),
@@ -556,18 +556,21 @@ class _Block extends StatelessWidget {
       );
 }
 
+/// The delivery stages, named exactly as on the website.
+const fulfillmentStages = {
+  'available': 'مراجعة الطلب',
+  'preparing': 'قبول وتجهيز',
+  'ready': 'جاهز للتسليم',
+  'shipping': 'قيد الشحن',
+  'delivered': 'تم التسليم',
+};
+
 class _FulfillmentSteps extends StatelessWidget {
   const _FulfillmentSteps({required this.status, this.statusLabel});
 
   final String status;
   final String? statusLabel;
-  static const steps = {
-    'available': 'مراجعة',
-    'preparing': 'تجهيز',
-    'ready': 'جاهز',
-    'shipping': 'شحن',
-    'delivered': 'تسليم',
-  };
+  static const steps = fulfillmentStages;
 
   @override
   Widget build(BuildContext context) {

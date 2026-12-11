@@ -119,6 +119,7 @@ class _AddProductTabViewState extends State<AddProductTabView>
     if (widget.product == null && !_eligibilityChecked) {
       return Scaffold(
         appBar: CustomAppBarWidget(
+            addProductButton: false,
             centerTitle: false, title: getTranslated('add_product', context)),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -127,6 +128,7 @@ class _AddProductTabViewState extends State<AddProductTabView>
     if (widget.product == null && !_canAddNewProduct) {
       return Scaffold(
         appBar: CustomAppBarWidget(
+            addProductButton: false,
             centerTitle: false, title: getTranslated('add_product', context)),
         body: _AddProductEligibilityBlocked(
           reason:
@@ -141,6 +143,7 @@ class _AddProductTabViewState extends State<AddProductTabView>
       length: productTabs.length,
       child: Scaffold(
         appBar: CustomAppBarWidget(
+          addProductButton: false,
           centerTitle: false,
           title: widget.product != null
               ? getTranslated('update_product', context)

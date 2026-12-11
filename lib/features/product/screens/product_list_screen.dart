@@ -40,13 +40,13 @@ class ProductListMenuScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14)),
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => const AddProductTabView(fromHome: false))),
-                icon: const Icon(Icons.add),
                 label: Text(Localizations.localeOf(context).languageCode == 'ar'
-                    ? 'إضافة منتج دون مساحة'
-                    : 'Submit product without a slot')),
+                    ? 'إضافة منتج'
+                    : 'Add product')),
             appBar: CustomAppBarWidget(
                 title: getTranslated('phase5_spaces', context),
                 isBackButtonExist: !fromDashboard,
+                addProductButton: false,
                 onBackPressed: back),
             body: const SellerSlotsScreen(embedded: true)));
   }

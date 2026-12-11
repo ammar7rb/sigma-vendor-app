@@ -140,10 +140,12 @@ void main() {
                   key: boundary, child: const SellerFinanceScreen()))));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.byIcon(Icons.add_box_outlined), findsOneWidget);
+      expect(find.text('إضافة منتج'), findsOneWidget);
       final scrollable = find.byType(Scrollable).first;
       final records = find.text('السحوبات');
       await tester.scrollUntilVisible(records, 200, scrollable: scrollable);
+      await tester.ensureVisible(records);
+      await tester.pumpAndSettle();
       await tester.tap(records);
       await tester.pumpAndSettle();
       for (final (reference, canCancel) in [
@@ -156,6 +158,8 @@ void main() {
             find.ancestor(of: label, matching: find.byType(ListTile)));
         expect(tile.trailing is TextButton, canCancel);
       }
+      Navigator.of(tester.element(find.textContaining('TEST-REVIEWED'))).pop();
+      await tester.pumpAndSettle();
       tester.state<ScrollableState>(scrollable).position.jumpTo(0);
       await tester.pumpAndSettle();
       await tester.runAsync(() async {
@@ -171,7 +175,7 @@ void main() {
         image.dispose();
       });
     }
-    await tester.tap(find.text('سحب الرصيد'));
+    await tester.tap(find.text('طلب سحب'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byType(FilledButton));
     await tester.tap(find.byType(DropdownButtonFormField<int>));

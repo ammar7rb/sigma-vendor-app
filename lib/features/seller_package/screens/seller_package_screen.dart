@@ -185,36 +185,34 @@ class _SellerPackageScreenState extends State<SellerPackageScreen> {
                         label('الدورة القادمة مدفوعة', 'Next cycle is paid'),
                         '${next['package_name']} — ${financeDate(context, next['starts_at'])}'),
                   if (active != null) ...[
-                    const SizedBox(height: 10),
-                    VendorTintCard(
-                        color: const Color(0xFF00897B),
-                        child: SwitchListTile(
-                            secondary: const Icon(Icons.autorenew_rounded,
-                                color: Color(0xFF00897B)),
-                            title: Text(
-                                label('التجديد التلقائي', 'Auto renewal'),
-                                style: Theme.of(context).textTheme.titleSmall),
-                            subtitle: autoRenewalEnabled
-                                ? Text(label('لإيقافه تواصل مع الإدارة',
-                                    'Contact support to stop it'))
-                                : autoRenewalAvailable
-                                    ? null
-                                    : Text(label(
-                                        'غير متاح حاليًا', 'Not available')),
-                            value: autoRenewalEnabled,
-                            // There is no vendor endpoint to switch it off.
-                            onChanged: autoRenewalEnabled ||
-                                    !autoRenewalAvailable ||
-                                    enabling ||
-                                    currentPrice == null
-                                ? null
-                                : (_) =>
-                                    enableAutoRenewal(active, currentPrice))),
+                    if (!autoRenewalEnabled) ...[
+                      const SizedBox(height: 10),
+                      VendorTintCard(
+                          color: const Color(0xFF00897B),
+                          child: SwitchListTile(
+                              secondary: const Icon(Icons.autorenew_rounded,
+                                  color: Color(0xFF00897B)),
+                              title: Text(
+                                  label('التجديد التلقائي', 'Auto renewal'),
+                                  style:
+                                      Theme.of(context).textTheme.titleSmall),
+                              subtitle: autoRenewalAvailable
+                                  ? null
+                                  : Text(label(
+                                      'غير متاح حاليًا', 'Not available')),
+                              value: false,
+                              onChanged: !autoRenewalAvailable ||
+                                      enabling ||
+                                      currentPrice == null
+                                  ? null
+                                  : (_) =>
+                                      enableAutoRenewal(active, currentPrice))),
+                    ],
                     const SizedBox(height: 10),
                     VendorTintCard(
                         color: const Color(0xFFEF6C00),
                         child: VendorBlockCell(
-                            icon: Icons.add_box_outlined,
+                            icon: Icons.dashboard_outlined,
                             label: label(
                                 'شراء مساحة إضافية', 'Buy extra space'),
                             trailing:

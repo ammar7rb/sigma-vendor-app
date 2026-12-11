@@ -266,7 +266,7 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
       child: VendorTintCard(
           color: const Color(0xFFEF6C00),
           child: VendorBlockCell(
-              icon: Icons.add_box_outlined,
+              icon: Icons.dashboard_outlined,
               label: tr('مساحة إضافية', 'Additional slot'),
               value: settings['unit_price'] == null
                   ? null

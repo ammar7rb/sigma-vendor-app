@@ -91,7 +91,7 @@ void main() {
                       appBar: AppBar(
                           title: Image.asset(Images.sigmaLogoTransparent,
                               width: 110, height: 48),
-                          actions: const [VendorNavigationActions()]),
+                          actions: const [VendorAddProductButton()]),
                       bottomNavigationBar: VendorBottomNavigation(
                           selectedIndex: 0,
                           onSelected: (index) => selected = index),
@@ -123,7 +123,7 @@ void main() {
         for (final icon in [Icons.mail_outline, Icons.notifications_outlined]) {
           await tester.tap(find
               .ancestor(
-                  of: find.byIcon(icon), matching: find.byType(IconButton))
+                  of: find.byIcon(icon), matching: find.byType(InkWell))
               .first);
           await tester.pumpAndSettle();
           expect(find.byType(VendorInboxScreen), findsOneWidget);

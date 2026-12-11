@@ -1,3 +1,4 @@
+import 'package:sixvalley_vendor_app/features/order_details/widgets/vendor_fulfillment_view.dart' show fulfillmentStages;
 import 'package:sixvalley_vendor_app/features/order/controllers/order_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_image_widget.dart';
@@ -245,13 +246,15 @@ class _OrderWidgetState extends State<OrderWidget> {
                 !const ['rejected', 'canceled', 'reassigned'].contains(s))
             .firstOrNull ??
         statuses.firstOrNull;
-    const labels = {
-      'available': 'بانتظار قرارك',
-      'accepted': 'جارٍ التجهيز',
-      'preparing': 'جارٍ التجهيز',
-      'ready': 'جاهز للتسليم',
-      'shipping': 'في الطريق',
-      'delivered': 'تم التسليم',
+    // Portion or whole-order status, mapped to one of the delivery stages.
+    const stageOf = {
+      'accepted': 'preparing',
+      'pending': 'available',
+      'confirmed': 'available',
+      'processing': 'preparing',
+      'out_for_delivery': 'shipping',
+    };
+    const closed = {
       'rejected': 'مرفوض',
       'canceled': 'ملغي',
       'reassigned': 'أُعيد تعيينه',
@@ -263,8 +266,9 @@ class _OrderWidgetState extends State<OrderWidget> {
       'available' || 'pending' => const Color(0xFFEF6C00),
       _ => Theme.of(context).colorScheme.primary,
     };
-    final text = arabic && labels[portion] != null
-        ? labels[portion]!
+    final stage = fulfillmentStages[stageOf[key] ?? key] ?? closed[key];
+    final text = arabic && stage != null
+        ? stage
         : getTranslated(order.orderStatus, context) ??
             (order.orderStatus ?? '');
     return (text, color);

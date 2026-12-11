@@ -5,6 +5,8 @@ import 'package:sixvalley_vendor_app/features/wallet/widgets/vendor_debt_panel.d
 import 'package:sixvalley_vendor_app/features/profile/controllers/vendor_workspace.dart';
 import 'package:sixvalley_vendor_app/features/profile/screens/vendor_withdrawal_methods_screen.dart';
 import 'package:sixvalley_vendor_app/features/wallet/screens/seller_balance_funding_screen.dart';
+import 'package:sixvalley_vendor_app/features/wallet/screens/vendor_dues_screen.dart';
+import 'package:sixvalley_vendor_app/features/wallet/screens/vendor_invoices_screen.dart';
 import 'package:sixvalley_vendor_app/features/wallet/widgets/vendor_finance_ui.dart';
 import 'package:sixvalley_vendor_app/features/wallet/widgets/withdrawal_details_sheet.dart';
 import 'package:sixvalley_vendor_app/theme/app_design.dart';
@@ -12,10 +14,15 @@ import 'package:sixvalley_vendor_app/theme/app_design.dart';
 class SellerFinanceScreen extends StatefulWidget {
   final bool fromNotification;
   final String initialSection;
+
+  /// Empty for the wallet itself; 'activity', 'withdrawals' or 'debts' for
+  /// the page behind each of its blocks.
+  final String page;
   const SellerFinanceScreen(
       {super.key,
       this.fromNotification = false,
-      this.initialSection = 'balance'});
+      this.initialSection = 'balance',
+      this.page = ''});
   @override
   State<SellerFinanceScreen> createState() => _SellerFinanceState();
 }
@@ -313,7 +320,7 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
       onTap: () => showWithdrawalDetailsSheet(context, row, money: money),
       title: Text(money(row['amount'])),
       subtitle: Text(
-          '${withdrawalStatusLabel(context, row)} · ${financeDate(context, row['created_at'])}\n${row['transaction_number'] ?? 'MP${row['id']}'}'),
+          '${withdrawalStatusLabel(context, row)} · ${financeDate(context, row['created_at'])}\n${row['transaction_number'] ?? 'MP${row['id']}'}${row['withdrawal_method_fields'] is Map && row['withdrawal_method_fields']['method_name'] != null ? ' · ${row['withdrawal_method_fields']['method_name']}' : ''}'),
       isThreeLine: true,
       trailing: row['approved'] == 0 && row['reviewed_at'] == null
           ? TextButton(
@@ -327,6 +334,181 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
           builder: (_) =>
               const SellerFinanceScreen(initialSection: 'operating')));
 
+  void push(Widget screen) => Navigator.push(
+          context, MaterialPageRoute(builder: (_) => screen))
+      .then((_) {
+        if (mounted) load();
+      });
+
+  Widget tile(String label, IconData icon, Color color,
+          {String? value, required Widget screen}) =>
+      Expanded(
+          child: VendorTintCard(
+              color: color,
+              child: InkWell(
+                  onTap: () => push(screen),
+                  child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(icon, size: 28),
+                            const SizedBox(height: 8),
+                            Text(label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w700)),
+                            Text(value ?? '',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall),
+                          ])))));
+
+  Widget tileRow(Widget first, Widget second) => Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(children: [first, const SizedBox(width: 10), second]));
+
+  /// The website wallet's sections, each opening its own page.
+  List<Widget> sections(Map summary) => [
+        tileRow(
+            tile(t('حركات المحفظة', 'Wallet activity'),
+                Icons.swap_vert_rounded, const Color(0xFF3F51B5),
+                screen: const SellerFinanceScreen(page: 'activity')),
+            tile(t('السحوبات', 'Withdrawals'), Icons.outbox_outlined,
+                const Color(0xFFEF6C00),
+                value: money(summary['pending_withdraw']),
+                screen: const SellerFinanceScreen(page: 'withdrawals'))),
+        tileRow(
+            tile(t('المستحقات', 'Dues'), Icons.event_available_outlined,
+                const Color(0xFF00897B),
+                value: money(summary['pending']),
+                screen: const VendorDuesScreen()),
+            tile(t('المديونيات', 'Debts'), Icons.error_outline_rounded,
+                AppDesign.danger,
+                value: debtMoney(
+                    (data?['vendor_debt'] as Map?)?['outstanding_debt']),
+                screen: const SellerFinanceScreen(page: 'debts'))),
+        tileRow(
+            tile(t('طرق السحب', 'Withdrawal methods'),
+                Icons.account_balance_outlined, const Color(0xFF7C4DFF),
+                screen: const VendorWithdrawalMethodsScreen()),
+            tile(t('الفواتير', 'Invoices'), Icons.receipt_long_outlined,
+                const Color(0xFF546E7A),
+                screen: const VendorInvoicesScreen())),
+      ];
+
+  Widget debtFact(String label, String value) => Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        Text(value,
+            style: Theme.of(context)
+                .textTheme
+                .titleSmall
+                ?.copyWith(fontWeight: FontWeight.w800)),
+      ]));
+
+  List<Widget> debtRecords(Map debt, List deposits) {
+    final charges = (debt['charges'] as List? ?? []).whereType<Map>().toList();
+    final repaid = deposits
+        .whereType<Map>()
+        .where((row) => row['debt_allocation'] is Map)
+        .toList();
+    const kinds = {
+      'cancellation_penalty': 'رسوم إلغاء طلب',
+      'extra_ad': 'مساحة إعلانية إضافية',
+      'administrative': 'مديونية إدارية',
+    };
+    return [
+      VendorBlock(color: AppDesign.danger, children: [
+        VendorBlockCell(
+            icon: Icons.error_outline_rounded,
+            label: t('إجمالي المديونيات المستحقة', 'Outstanding debts'),
+            value: debtMoney(debt['outstanding_debt'])),
+      ]),
+      const SizedBox(height: 10),
+      for (final charge in charges)
+        Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Builder(builder: (context) {
+              final amount = double.tryParse('${charge['amount']}') ?? 0;
+              final left = double.tryParse('${charge['outstanding']}') ?? 0;
+              final color = left > 0 ? AppDesign.danger : AppDesign.success;
+              return VendorTintCard(
+                  color: color,
+                  child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(children: [
+                              Expanded(
+                                  child: Text(
+                                      kinds[charge['kind']] ??
+                                          '${charge['kind']}',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall
+                                          ?.copyWith(
+                                              fontWeight: FontWeight.w800))),
+                              Text(
+                                  left > 0
+                                      ? t('مستحقة', 'Open')
+                                      : t('مسددة', 'Paid'),
+                                  style: TextStyle(
+                                      color: color,
+                                      fontWeight: FontWeight.w700)),
+                            ]),
+                            Text(
+                                '${charge['reference']} · ${financeDate(context, charge['assessed_at'])}',
+                                style: Theme.of(context).textTheme.bodySmall),
+                            const SizedBox(height: 8),
+                            Row(children: [
+                              debtFact(t('القيمة', 'Amount'),
+                                  debtMoney(amount)),
+                              debtFact(t('المسدد', 'Paid'),
+                                  debtMoney(amount > left ? amount - left : 0)),
+                              debtFact(t('المتبقي', 'Remaining'),
+                                  debtMoney(left)),
+                            ]),
+                          ])));
+            })),
+      if (charges.isEmpty) rows(const []),
+      for (final deposit in repaid)
+        Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: VendorTintCard(
+                color: const Color(0xFF0288D1),
+                child: ExpansionTile(
+                    shape: const Border(),
+                    title: Text(
+                        '${t('سداد من إيداع', 'Repaid from deposit')} ${deposit['transaction_number'] ?? deposit['id']}'),
+                    childrenPadding: const EdgeInsets.all(12),
+                    children: [
+                      DepositAllocationDetails(
+                          allocation: Map<String, dynamic>.from(
+                              deposit['debt_allocation']))
+                    ]))),
+    ];
+  }
+
+  List<Widget> activity(Map transactions) => [
+        rows([
+          for (final row in (transactions['data'] as List? ?? []).where(
+              (row) => !isOverview || row['bucket'] == 'available'))
+            transactionTile(row as Map)
+        ]),
+        pager(transactions, transactionsPage, () {
+          transactionsPage--;
+          load();
+        }, () {
+          transactionsPage++;
+          load();
+        }),
+      ];
+
   @override
   Widget build(BuildContext context) {
     final summary = data?['financial_summary'] as Map? ?? {};
@@ -338,7 +520,12 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
     final pending = double.tryParse('${summary['pending_withdraw']}') ?? 0;
     return Scaffold(
         appBar: VendorFinanceAppBar(
-            title: tr(isPayments ? 'payments_balance' : 'finance_my_wallet')),
+            title: switch (widget.page) {
+          'activity' => t('حركات المحفظة', 'Wallet activity'),
+          'withdrawals' => t('السحوبات', 'Withdrawals'),
+          'debts' => t('المديونيات', 'Debts'),
+          _ => tr(isPayments ? 'payments_balance' : 'finance_my_wallet'),
+        }),
         body: loading && data == null
             ? const Center(child: CircularProgressIndicator())
             : RefreshIndicator(
@@ -358,11 +545,12 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
                                             color: Theme.of(context)
                                                 .colorScheme
                                                 .error))),
-                              if (data != null) ...[
-                                VendorDebtPanel(
-                                    debt: data?['vendor_debt'] as Map? ?? {},
-                                    deposits:
-                                        deposits['data'] as List? ?? []),
+                              if (data != null && widget.page.isEmpty) ...[
+                                if (isPayments)
+                                  VendorDebtPanel(
+                                      debt: data?['vendor_debt'] as Map? ?? {},
+                                      deposits:
+                                          deposits['data'] as List? ?? []),
                                 if (isOverview) ...[
                                   balanceBlock(
                                       tr('available_balance'),
@@ -373,7 +561,7 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
                                           ? '${tr('pending_withdrawal_amount')}: ${money(pending)}'
                                           : null,
                                       action: blockButton(
-                                          t('سحب الرصيد', 'Withdraw'),
+                                          t('طلب سحب', 'Request withdrawal'),
                                           withdrawOpen
                                               ? Icons.expand_less_rounded
                                               : Icons.outbox_outlined,
@@ -395,7 +583,7 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
                                       onTap: openPayments,
                                       action: blockButton(
                                           t('شحن', 'Top up'),
-                                          Icons.add_rounded,
+                                          Icons.account_balance_wallet_outlined,
                                           paymentsColor,
                                           () => fund('operating'))),
                                 ] else
@@ -405,76 +593,73 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
                                       color: paymentsColor,
                                       action: blockButton(
                                           t('شحن الرصيد', 'Top up'),
-                                          Icons.add_rounded,
+                                          Icons.account_balance_wallet_outlined,
                                           paymentsColor,
                                           () => fund('operating'))),
-                                const SizedBox(height: 20),
-                                SegmentedButton<bool>(
-                                    showSelectedIcon: false,
-                                    style: SegmentedButton.styleFrom(
-                                        selectedBackgroundColor:
-                                            AppDesign.primary,
-                                        selectedForegroundColor: Colors.white),
-                                    segments: [
-                                      ButtonSegment(
-                                          value: false,
-                                          label:
-                                              Text(t('الحركات', 'Activity'))),
-                                      ButtonSegment(
-                                          value: true,
-                                          label: Text(isOverview
-                                              ? t('السحوبات', 'Withdrawals')
-                                              : t('الإيداعات', 'Deposits'))),
-                                    ],
-                                    selected: {showRecords},
-                                    onSelectionChanged: (value) => setState(
-                                        () => showRecords = value.first)),
-                                const SizedBox(height: 12),
-                                if (!showRecords) ...[
-                                  rows([
-                                    for (final row
-                                        in (transactions['data'] as List? ??
-                                                [])
-                                            .where((row) =>
-                                                !isOverview ||
-                                                row['bucket'] == 'available'))
-                                      transactionTile(row as Map)
-                                  ]),
-                                  pager(transactions, transactionsPage, () {
-                                    transactionsPage--;
-                                    load();
-                                  }, () {
-                                    transactionsPage++;
-                                    load();
-                                  }),
-                                ] else if (isOverview) ...[
-                                  rows([
-                                    for (final row
-                                        in withdrawals['data'] as List? ?? [])
-                                      withdrawalTile(row as Map)
-                                  ]),
-                                  pager(withdrawals, withdrawalsPage, () {
-                                    withdrawalsPage--;
-                                    load();
-                                  }, () {
-                                    withdrawalsPage++;
-                                    load();
-                                  }),
-                                ] else ...[
-                                  rows([
-                                    for (final row
-                                        in deposits['data'] as List? ?? [])
-                                      depositTile(row as Map)
-                                  ]),
-                                  pager(deposits, depositsPage, () {
-                                    depositsPage--;
-                                    load();
-                                  }, () {
-                                    depositsPage++;
-                                    load();
-                                  }),
+                                if (isOverview)
+                                  ...sections(summary)
+                                else ...[
+                                  const SizedBox(height: 20),
+                                  SegmentedButton<bool>(
+                                      showSelectedIcon: false,
+                                      style: SegmentedButton.styleFrom(
+                                          selectedBackgroundColor:
+                                              AppDesign.primary,
+                                          selectedForegroundColor:
+                                              Colors.white),
+                                      segments: [
+                                        ButtonSegment(
+                                            value: false,
+                                            label: Text(
+                                                t('الحركات', 'Activity'))),
+                                        ButtonSegment(
+                                            value: true,
+                                            label: Text(
+                                                t('الإيداعات', 'Deposits'))),
+                                      ],
+                                      selected: {showRecords},
+                                      onSelectionChanged: (value) => setState(
+                                          () => showRecords = value.first)),
+                                  const SizedBox(height: 12),
+                                  if (!showRecords)
+                                    ...activity(transactions)
+                                  else ...[
+                                    rows([
+                                      for (final row
+                                          in deposits['data'] as List? ?? [])
+                                        depositTile(row as Map)
+                                    ]),
+                                    pager(deposits, depositsPage, () {
+                                      depositsPage--;
+                                      load();
+                                    }, () {
+                                      depositsPage++;
+                                      load();
+                                    }),
+                                  ],
                                 ],
-                              ]
+                              ],
+                              if (data != null && widget.page == 'activity')
+                                ...activity(transactions),
+                              if (data != null &&
+                                  widget.page == 'withdrawals') ...[
+                                rows([
+                                  for (final row
+                                      in withdrawals['data'] as List? ?? [])
+                                    withdrawalTile(row as Map)
+                                ]),
+                                pager(withdrawals, withdrawalsPage, () {
+                                  withdrawalsPage--;
+                                  load();
+                                }, () {
+                                  withdrawalsPage++;
+                                  load();
+                                }),
+                              ],
+                              if (data != null && widget.page == 'debts')
+                                ...debtRecords(
+                                    data?['vendor_debt'] as Map? ?? {},
+                                    deposits['data'] as List? ?? []),
                             ])))));
   }
 }

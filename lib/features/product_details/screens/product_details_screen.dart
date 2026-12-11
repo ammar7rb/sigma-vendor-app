@@ -152,7 +152,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         flex: 2,
                         child: FilledButton.icon(
                           onPressed: () => _openRestockDialog(product),
-                          icon: const Icon(Icons.add_box_outlined),
+                          icon: const Icon(Icons.inventory_outlined),
                           label: Text(getTranslated('restock', context) ?? ''),
                         ),
                       ),

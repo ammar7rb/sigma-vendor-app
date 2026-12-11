@@ -129,8 +129,8 @@ class VendorEligibilityView extends StatelessWidget {
                       child: Wrap(spacing: 12, runSpacing: 8, children: [
                         for (final stage in const {
                           'confirmed': 'استلام الطلب',
-                          'processing': 'جاري التجهيز',
-                          'out_for_delivery': 'جاري الشحن',
+                          'processing': 'قبول وتجهيز',
+                          'out_for_delivery': 'قيد الشحن',
                           'delivered': 'تم التسليم'
                         }.entries)
                           Chip(

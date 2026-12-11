@@ -150,11 +150,10 @@ class SellerDashboardOverviewWidget extends StatelessWidget {
                       const SizedBox(height: 12),
                       Row(children: [
                         Expanded(
-                            child: FilledButton.icon(
+                            child: FilledButton(
                                 onPressed: () => open(
                                     const AddProductTabView(fromHome: true)),
-                                icon: const Icon(Icons.add, size: 18),
-                                label: Text(tr('add_new_product')))),
+                                child: Text(label('إضافة منتج', 'Add product')))),
                         const SizedBox(width: 8),
                         Expanded(
                             child: OutlinedButton.icon(

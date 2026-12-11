@@ -8,6 +8,9 @@ import 'package:sixvalley_vendor_app/features/profile/controllers/vendor_workspa
 import 'package:sixvalley_vendor_app/localization/language_constrants.dart';
 import 'package:sixvalley_vendor_app/helper/price_converter.dart';
 import 'package:sixvalley_vendor_app/features/profile/widgets/vendor_navigation_actions.dart';
+import 'package:sixvalley_vendor_app/utill/dimensions.dart';
+import 'package:sixvalley_vendor_app/utill/images.dart';
+import 'package:sixvalley_vendor_app/utill/styles.dart';
 
 String financeText(BuildContext context, String key) =>
     getTranslated(key, context) ?? key;
@@ -82,11 +85,30 @@ class VendorFinanceAppBar extends StatelessWidget
   final String title;
   const VendorFinanceAppBar({super.key, required this.title});
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(50);
   @override
-  Widget build(BuildContext context) => AppBar(
-      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      actions: const [VendorAddProductAction()]);
+  Widget build(BuildContext context) {
+    // Same header as the other tabs: logo on a root page, back arrow elsewhere.
+    final root = !(ModalRoute.of(context)?.canPop ?? false);
+    return AppBar(
+        toolbarHeight: 50,
+        centerTitle: false,
+        titleSpacing: root ? 0 : null,
+        backgroundColor: Theme.of(context).highlightColor,
+        surfaceTintColor: Theme.of(context).highlightColor,
+        leading: root
+            ? Padding(
+                padding: const EdgeInsets.all(10),
+                child: Image.asset(Images.sigmaIcon))
+            : null,
+        title: Text(title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: titilliumSemiBold.copyWith(
+                fontSize: Dimensions.fontSizeLarge,
+                color: Theme.of(context).textTheme.bodyLarge!.color)),
+        actions: const [VendorAddProductButton()]);
+  }
 }
 
 class VendorInvoiceDocumentScreen extends StatefulWidget {

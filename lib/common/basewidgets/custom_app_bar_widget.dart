@@ -36,8 +36,8 @@ class CustomAppBarWidget extends StatelessWidget
   final bool isFilter;
   final bool? centerTitle;
 
-  /// Root tabs keep one labelled action; inbox shortcuts live on home.
-  final bool? addProductOnly;
+  /// Off where adding a product is the page itself or already on screen.
+  final bool addProductButton;
   const CustomAppBarWidget(
       {super.key,
       required this.title,
@@ -61,11 +61,11 @@ class CustomAppBarWidget extends StatelessWidget
       this.titleTextStyle,
       this.isFilter = false,
       this.centerTitle = true,
-      this.addProductOnly});
+      this.addProductButton = true});
 
   @override
   Widget build(BuildContext context) {
-    final rootTab = addProductOnly ?? !isBackButtonExist;
+    final rootTab = !isBackButtonExist;
     return PreferredSize(
       preferredSize: preferredSize,
       child: Container(
@@ -106,10 +106,7 @@ class CustomAppBarWidget extends StatelessWidget
           backgroundColor: Theme.of(context).highlightColor,
           elevation: 0,
           actions: [
-            if (rootTab)
-              const VendorAddProductButton()
-            else
-              const VendorNavigationActions(),
+            if (addProductButton) const VendorAddProductButton(),
             if (isAction)
               isSwitch
                   ? Consumer<ProductDetailsController>(

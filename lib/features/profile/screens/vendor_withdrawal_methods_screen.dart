@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:sixvalley_vendor_app/common/basewidgets/vendor_tint_block.dart';
+import 'package:sixvalley_vendor_app/localization/language_constrants.dart';
+import 'package:sixvalley_vendor_app/theme/app_design.dart';
 import 'package:sixvalley_vendor_app/features/profile/controllers/vendor_workspace.dart';
 import 'package:sixvalley_vendor_app/features/wallet/widgets/vendor_finance_ui.dart';
 
@@ -19,6 +22,14 @@ class _VendorWithdrawalMethodsState
   bool loading = true, busy = false;
   String? error;
   String tr(String key) => financeText(context, key);
+  static const color = Color(0xFF7C4DFF);
+
+  /// Method names are translated by their key, as the website does.
+  String methodName(String name) {
+    final key = name.toLowerCase().replaceAll(' ', '_');
+    final translated = getTranslated(key, context);
+    return translated == null || translated == key ? name : translated;
+  }
   @override
   void initState() {
     super.initState();
@@ -112,6 +123,28 @@ class _VendorWithdrawalMethodsState
     }
   }
 
+  Widget section(Color tint, IconData icon, String title, Widget child) =>
+      VendorTintCard(
+          color: tint,
+          child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(children: [
+                      Icon(icon, color: tint),
+                      const SizedBox(width: 8),
+                      Expanded(
+                          child: Text(title,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w800))),
+                    ]),
+                    const SizedBox(height: 12),
+                    child,
+                  ])));
+
   @override
   Widget build(BuildContext context) {
     final current = definitions.where((v) => v['id'] == definition).firstOrNull;
@@ -138,11 +171,13 @@ class _VendorWithdrawalMethodsState
                                                 .colorScheme
                                                 .error))),
                               const SizedBox(height: 20),
-                              FinancePanel(
-                                  title: tr(id == null
+                              section(
+                                  color,
+                                  Icons.account_balance_outlined,
+                                  tr(id == null
                                       ? 'add_withdrawal_method'
                                       : 'edit'),
-                                  child: Form(
+                                  Form(
                                       key: form,
                                       child: Column(children: [
                                         TextFormField(
@@ -168,7 +203,8 @@ class _VendorWithdrawalMethodsState
                                                 DropdownMenuItem(
                                                     value: d['id'] as int,
                                                     child: Text(
-                                                        '${d['method_name']}',
+                                                        methodName(
+                                                            '${d['method_name']}'),
                                                         overflow: TextOverflow
                                                             .ellipsis))
                                             ],
@@ -224,14 +260,21 @@ class _VendorWithdrawalMethodsState
                               for (final m in methods)
                                 Padding(
                                     padding: const EdgeInsets.only(top: 16),
-                                    child: FinancePanel(
-                                        title: '${m['method_name']}',
-                                        hint:
-                                            '${tr('${m['approval_status']}')} · ${tr(m['is_active'] == true ? 'active' : 'disabled')}',
-                                        child: Column(
+                                    child: section(
+                                        m['is_active'] == true
+                                            ? AppDesign.success
+                                            : AppDesign.warning,
+                                        Icons.credit_card_outlined,
+                                        '${m['method_name']}',
+                                        Column(
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             children: [
+                                              Text(
+                                                  '${tr('${m['approval_status']}')} · ${tr(m['is_active'] == true ? 'active' : 'disabled')}',
+                                                  style: const TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.w700)),
                                               for (final e in (m['method_info']
                                                           as Map? ??
                                                       {})
