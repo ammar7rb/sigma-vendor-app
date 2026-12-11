@@ -9,6 +9,8 @@ import 'vendor_finance_widget_test.dart' show FinanceApiFixture;
 
 class FulfillmentApiFixture extends FinanceApiFixture {
   FulfillmentApiFixture(super.prefs);
+  bool subscribed = true;
+  int extraCount = 1;
   @override
   Future<Response> get(String uri,
           {Map<String, dynamic>? queryParameters,
@@ -19,9 +21,12 @@ class FulfillmentApiFixture extends FinanceApiFixture {
           requestOptions: RequestOptions(path: uri),
           statusCode: 200,
           data: {
+            'account_overview': {
+              'subscription': {'active': subscribed}
+            },
             'quote': {
               'token': 'confirmed-cost-only',
-              'extra_count': 1,
+              'extra_count': extraCount,
               'unit_price': 100,
               'total': 100,
               'wallet_debit': 30,
@@ -102,7 +107,8 @@ void main() {
                     refreshes++;
                   }))));
       expect(find.text('منتج التاجر الأصلي'), findsNothing);
-      final allocate = find.text('أضف المنتج لمساحة إعلانية');
+      await tester.pumpAndSettle();
+      final allocate = find.textContaining('شراء مساحة إضافية');
       await tester.ensureVisible(allocate);
       await tester.tap(allocate);
       await tester.pump();
@@ -174,7 +180,7 @@ void main() {
         ),
       ),
     ));
-    final accept = find.text('قبول الطلب وبدء التجهيز');
+    final accept = find.text('قبول الطلب');
     await tester.ensureVisible(accept);
     await tester.tap(accept);
     await tester.pump();
@@ -217,5 +223,35 @@ void main() {
     expect(api.submissions.single['data'],
         {'action': 'cancel', 'reason': 'تعذر التنفيذ', 'penalty_revision': 9});
     expect(tester.takeException(), isNull);
+  });
+
+  Widget restrictedView() => MaterialApp(
+      home: Scaffold(
+          body: VendorFulfillmentView(
+              order: order(
+                  {'id': 1, 'status': 'locked', 'can_request_unlock': true},
+                  locked: true),
+              onRefresh: () async {})));
+
+  testWidgets('without a package only the amount and subscribing are offered',
+      (tester) async {
+    api.subscribed = false;
+    await tester.pumpWidget(restrictedView());
+    await tester.pumpAndSettle();
+    expect(find.text('160.00 ج.م'), findsOneWidget);
+    expect(find.text('اشترك واقبل'), findsOneWidget);
+    expect(find.textContaining('مساحة'), findsNothing);
+    expect(api.submissions, isEmpty);
+  });
+
+  testWidgets('a free space places the product in one tap', (tester) async {
+    api.extraCount = 0;
+    await tester.pumpWidget(restrictedView());
+    await tester.pumpAndSettle();
+    expect(find.text('اشترك واقبل'), findsNothing);
+    await tester.tap(find.text('أضف المنتج لمساحة إعلانية'));
+    await tester.pumpAndSettle();
+    expect(api.submissions.single['path'],
+        '/api/v3/seller/fulfillment-requests/1/unlock');
   });
 }

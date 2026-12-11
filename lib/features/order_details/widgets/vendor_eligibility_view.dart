@@ -1,15 +1,22 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sixvalley_vendor_app/features/seller_package/screens/seller_package_screen.dart';
 
+/// A restricted order shows its amount only. Without a package the single
+/// action is subscribing; with one, [action] places the product in a space.
 class VendorEligibilityLockCard extends StatelessWidget {
   final Map<String, dynamic> summary;
   final VoidCallback? onRefresh;
   final EdgeInsetsGeometry margin;
+  final bool subscribed;
+  final Widget? action;
+  final VoidCallback? onTap;
   const VendorEligibilityLockCard(
       {super.key,
       required this.summary,
       this.onRefresh,
+      this.subscribed = false,
+      this.action,
+      this.onTap,
       this.margin = const EdgeInsets.symmetric(horizontal: 12, vertical: 6)});
 
   @override
@@ -25,144 +32,65 @@ class VendorEligibilityLockCard extends StatelessWidget {
         textDirection: TextDirection.rtl,
         child: Card(
           margin: margin,
-          child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(children: [
-                    const Icon(Icons.lock_outline,
-                        size: 18, color: Color(0xFFB42318)),
-                    const SizedBox(width: 6),
-                    Expanded(
-                        child: Text(
-                            summary['pending_on_vendor_side'] == true
-                                ? 'طلبات معلقة من جهة التاجر'
-                                : 'لديك طلب جديد بانتظارك',
-                            style:
-                                const TextStyle(fontWeight: FontWeight.bold))),
-                  ]),
-                  const SizedBox(height: 8),
-                  _LockedAmount(
-                      label: summary['details_locked'] == true
-                          ? 'مستحقاتك من الطلب'
-                          : 'الجزء المقيد',
-                      amount: total,
-                      dueAt: _earliestDue(summary)),
-                  const SizedBox(height: 8),
-                  Row(children: [
-                    Expanded(
-                        child: OutlinedButton(
-                            child: const Text('عرض التفاصيل'),
-                            onPressed: () => showDialog<void>(
-                                context: context,
-                                builder: (dialogContext) => AlertDialog(
-                                        title: const Text(
-                                            'برجاء اختيار إحدى الباقات',
-                                            textDirection: TextDirection.rtl),
-                                        actions: [
-                                          TextButton(
-                                              onPressed: () =>
-                                                  Navigator.pop(dialogContext),
-                                              child: const Text('إغلاق')),
-                                          TextButton(
-                                              onPressed: () {
-                                                Navigator.pop(dialogContext);
-                                                packages();
-                                              },
-                                              child:
-                                                  const Text('اختيار باقة')),
-                                        ])))),
-                    const SizedBox(width: 8),
-                    Expanded(
-                        child: FilledButton(
-                            onPressed: packages,
-                            child: const Text('اشترك واقبل'))),
-                  ]),
-                ],
-              )),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                          color: const Color(0xFF1A428A),
+                          borderRadius: BorderRadius.circular(12)),
+                      child: Row(children: [
+                        const Icon(Icons.lock_outline,
+                            color: Colors.white, size: 20),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                    summary['details_locked'] == true
+                                        ? 'مستحقاتك من الطلب'
+                                        : 'الجزء المقيد',
+                                    style: const TextStyle(
+                                        color: Colors.white70, fontSize: 12)),
+                                Text('${total.toStringAsFixed(2)} ج.م',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w800)),
+                              ]),
+                        ),
+                        if (!subscribed)
+                          FilledButton(
+                              style: FilledButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: const Color(0xFF1A428A)),
+                              onPressed: packages,
+                              child: const Text('اشترك واقبل')),
+                      ]),
+                    ),
+                    if (subscribed) ...[
+                      const SizedBox(height: 8),
+                      const Text(
+                          'الطلب غير متاح لأن المنتج غير موجود في مساحة إعلانية',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      if (action != null) ...[
+                        const SizedBox(height: 8),
+                        action!,
+                      ],
+                    ],
+                  ],
+                )),
+          ),
         ));
-  }
-}
-
-DateTime? _earliestDue(Map<String, dynamic> summary) {
-  DateTime? earliest;
-  for (final portion in (summary['portions'] as List? ?? [])) {
-    if (portion is! Map || portion['status'] != 'locked') continue;
-    final due = DateTime.tryParse('${portion['pending_due_at']}');
-    if (due != null && (earliest == null || due.isBefore(earliest))) {
-      earliest = due;
-    }
-  }
-  return earliest;
-}
-
-/// Restricted amount with the time left before the order moves to pending.
-class _LockedAmount extends StatefulWidget {
-  final String label;
-  final double amount;
-  final DateTime? dueAt;
-  const _LockedAmount({required this.label, required this.amount, this.dueAt});
-
-  @override
-  State<_LockedAmount> createState() => _LockedAmountState();
-}
-
-class _LockedAmountState extends State<_LockedAmount> {
-  Timer? _ticker;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.dueAt != null) {
-      _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
-        if (mounted) setState(() {});
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _ticker?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final left = widget.dueAt?.toLocal().difference(DateTime.now());
-    final countdown = left == null
-        ? null
-        : left.isNegative
-            ? 'انتهت المهلة'
-            : 'متبقٍ ${left.inHours} س ${left.inMinutes.remainder(60)} د';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-          color: const Color(0xFF1A428A),
-          borderRadius: BorderRadius.circular(12)),
-      child: Row(children: [
-        Expanded(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(widget.label,
-                style: const TextStyle(color: Colors.white70, fontSize: 12)),
-            if (countdown != null)
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.timer_outlined,
-                    color: Colors.white, size: 14),
-                const SizedBox(width: 4),
-                Text(countdown,
-                    style: const TextStyle(color: Colors.white, fontSize: 12)),
-              ]),
-          ]),
-        ),
-        Text('${widget.amount.toStringAsFixed(2)} ج.م',
-            style: const TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.w800)),
-      ]),
-    );
   }
 }
 

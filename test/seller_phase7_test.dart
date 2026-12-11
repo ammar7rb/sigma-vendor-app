@@ -81,8 +81,8 @@ void main() {
         File('lib/features/dashboard/screens/dashboard_screen.dart')
             .readAsStringSync(),
         contains('SellerFinanceScreen'));
-    expect(source, isNot(contains('SellerFinanceScreen')));
-    expect(source, isNot(contains("balances['operating']")));
+    // The home wallet block shows both balances; invoices stay in the menu.
+    expect(source, contains("money('operating')"));
     expect(source, isNot(contains('seller_wallet_total')));
   });
 
@@ -109,13 +109,13 @@ void main() {
     expect(finance, isNot(contains("totals['next_return_amount']")));
   });
 
-  test('home header exposes language switch beside notifications', () {
+  test('home header keeps only the language switch', () {
     final home = File('lib/features/home/screens/home_page_screen.dart')
         .readAsStringSync();
     expect(home, contains('PopupMenuButton<int>'));
     expect(home, contains('Icons.translate_rounded'));
-    expect(home.indexOf('Icons.translate_rounded'),
-        lessThan(home.indexOf('VendorNavigationActions()')));
+    // Notifications and messages are blocks on the home page, not header icons.
+    expect(home, isNot(contains('VendorNavigationActions')));
   });
 
   test('vendor navigation uses unified vector icons', () {

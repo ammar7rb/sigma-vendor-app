@@ -1,5 +1,6 @@
 import 'package:sixvalley_vendor_app/features/order/controllers/order_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:sixvalley_vendor_app/features/wallet/controllers/wallet_controller.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:sixvalley_vendor_app/features/order_details/widgets/vendor_eligibility_view.dart';
 import 'package:just_the_tooltip/just_the_tooltip.dart';
@@ -27,17 +28,23 @@ class _OrderWidgetState extends State<OrderWidget> {
   @override
   Widget build(BuildContext context) {
     if (widget.orderModel.fulfillmentEligibility?['has_restrictions'] == true) {
-      return Column(children: [
-        VendorEligibilityLockCard(
-            summary: widget.orderModel.fulfillmentEligibility!),
-        TextButton(
-            onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) =>
-                        OrderDetailsScreen(orderId: widget.orderModel.id))),
-            child: const Text('فتح طلب التنفيذ'))
-      ]);
+      final summary = widget.orderModel.fulfillmentEligibility!;
+      final overview = context.watch<WalletController?>()?.dashboardOverview;
+      final subscribed =
+          overview?['account_overview']?['subscription']?['active'] == true;
+      void open() => Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) =>
+                  OrderDetailsScreen(orderId: widget.orderModel.id)));
+      return VendorEligibilityLockCard(
+        summary: summary,
+        subscribed: subscribed,
+        // A fully restricted order has nothing to open without a space.
+        onTap: summary['details_locked'] == true ? null : open,
+        action: FilledButton(
+            onPressed: open, child: const Text('إضافة المنتج لمساحة')),
+      );
     }
     if (widget.orderModel.detailsLocked) {
       return _lockedOrderCard(context);

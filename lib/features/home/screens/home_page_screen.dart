@@ -1,4 +1,3 @@
-import 'package:sixvalley_vendor_app/features/profile/widgets/vendor_navigation_actions.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -117,7 +116,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
                               color: Theme.of(context).primaryColor,
                               size: 20)));
                 }),
-                const VendorNavigationActions(),
+                const SizedBox(width: 12),
               ],
             ),
             SliverToBoxAdapter(
@@ -125,7 +124,8 @@ class _HomePageScreenState extends State<HomePageScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 4),
-                  const SellerDashboardOverviewWidget(),
+                  SellerDashboardOverviewWidget(
+                      onOrders: () => widget.callback?.call()),
                   const SizedBox(height: 24),
                 ],
               ),

@@ -124,7 +124,12 @@ void main() {
                         order: fixture(partial: partial, pending: true),
                         onRefresh: () {})))));
         await tester.pumpAndSettle();
-        expect(find.text('طلبات معلقة من جهة التاجر'), findsOneWidget);
+        expect(find.text(partial ? 'الجزء المقيد' : 'مستحقاتك من الطلب'),
+            findsOneWidget);
+        // Without a package there is one action and no way into the details.
+        expect(find.text('اشترك واقبل'), findsOneWidget);
+        expect(find.text('عرض التفاصيل'), findsNothing);
+        expect(find.textContaining('متبقٍ'), findsNothing);
         expect(find.text('160.00 ج.م'), findsOneWidget);
         expect(find.text('المنتج المتاح'),
             partial ? findsOneWidget : findsNothing);
@@ -146,11 +151,6 @@ void main() {
                 .writeAsBytesSync(bytes!.buffer.asUint8List());
           });
         }
-        await tester.tap(find.text('عرض التفاصيل'));
-        await tester.pumpAndSettle();
-        expect(find.text('برجاء اختيار إحدى الباقات'), findsOneWidget);
-        await tester.tap(find.text('إغلاق'));
-        await tester.pumpAndSettle();
       }
     }
   });

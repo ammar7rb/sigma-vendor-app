@@ -1,8 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:sixvalley_vendor_app/common/basewidgets/custom_image_widget.dart';
+import 'package:sixvalley_vendor_app/features/splash/controllers/splash_controller.dart';
+import 'package:sixvalley_vendor_app/utill/app_constants.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:sixvalley_vendor_app/features/profile/controllers/vendor_workspace.dart';
-import 'package:sixvalley_vendor_app/features/seller_package/screens/seller_package_screen.dart';
 import 'package:sixvalley_vendor_app/features/order_details/widgets/vendor_eligibility_view.dart';
 import 'package:sixvalley_vendor_app/theme/app_design.dart';
 
@@ -25,8 +28,61 @@ class VendorFulfillmentView extends StatefulWidget {
 
 class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
   bool busy = false;
+  // Only needed for a restricted order: whether a package is running, and the
+  // cost of placing each restricted portion in a space.
+  bool? subscribed;
+  final Map<Object?, Map<String, dynamic>> quotes = {};
+
+  @override
+  void initState() {
+    super.initState();
+    loadAccess();
+  }
+
+  @override
+  void didUpdateWidget(covariant VendorFulfillmentView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.order, widget.order)) loadAccess();
+  }
+
+  Future<void> loadAccess() async {
+    final summary = widget.order['fulfillment_eligibility'] as Map;
+    if (summary['has_restrictions'] != true) return;
+    final client = VendorWorkspace.instance.client;
+    var active = false;
+    try {
+      final response =
+          await client.get(AppConstants.sellerDashboardOverviewUri);
+      active =
+          response.data['account_overview']?['subscription']?['active'] == true;
+    } catch (error) {
+      message(error);
+    }
+    final found = <Object?, Map<String, dynamic>>{};
+    if (active) {
+      for (final portion in summary['portions'] as List? ?? []) {
+        if (portion['can_request_unlock'] != true) continue;
+        try {
+          final response = await client.get(
+              '/api/v3/seller/fulfillment-requests/${portion['id']}/unlock-quote');
+          found[portion['id']] =
+              Map<String, dynamic>.from(response.data['quote']);
+        } catch (_) {
+          // The button still works and shows the server's reason on tap.
+        }
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      subscribed = active;
+      quotes
+        ..clear()
+        ..addAll(found);
+    });
+  }
+
   static const labels = {
-    'accept': 'قبول الطلب وبدء التجهيز',
+    'accept': 'قبول الطلب',
     'reject': 'رفض الطلب',
     'preparing': 'بدء التجهيز',
     'ready': 'جاهز للتسليم للشحن',
@@ -71,38 +127,32 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
           return;
         }
         if (!mounted) return;
-        final confirmed = await showDialog<bool>(
-          context: context,
-          builder: (dialogContext) => Directionality(
-            textDirection: TextDirection.rtl,
-            child: AlertDialog(
-              title: const Text('إضافة المنتج لمساحة إعلانية'),
-              content: SingleChildScrollView(
-                child: Text(
-                  '${quote['extra_count']}' == '0'
-                      ? 'عندك مساحة فاضية؛ المنتج هيتحط فيها من غير أي رسوم، وتفاصيل الطلب هتظهر لك كاملة.'
-                      : 'مساحاتك كلها مشغولة، فهتتضاف مساحة إضافية لحد نهاية باقتك.\n\n'
-                          'المساحات الإضافية: ${quote['extra_count']}\n'
-                          'سعر المساحة: ${money(quote['unit_price'])}\nالإجمالي: ${money(quote['total'])}\n'
-                          'يُخصم من رصيد المدفوعات: ${money(quote['wallet_debit'])}\nيُسجَّل مديونية: ${money(quote['debt'])}\n\n'
-                          'المديونية بتتسدد من الإيداع الجاي.',
+        final confirmed = '${quote['extra_count']}' == '0'
+            ? true
+            : await showDialog<bool>(
+                context: context,
+                builder: (dialogContext) => Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: AlertDialog(
+                    title: const Text('شراء مساحة إضافية'),
+                    content: Text(
+                      'السعر: ${money(quote['total'])}\n'
+                      'يُخصم من رصيد المدفوعات: ${money(quote['wallet_debit'])}\n'
+                      'يُسجَّل مديونية: ${money(quote['debt'])}',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, false),
+                        child: const Text('رجوع'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(dialogContext, true),
+                        child: const Text('أضف المساحة وافتح الطلب'),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('رجوع'),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(dialogContext, true),
-                  child: Text('${quote['extra_count']}' == '0'
-                      ? 'أضف المنتج وافتح الطلب'
-                      : 'أضف المساحة وافتح الطلب'),
-                ),
-              ],
-            ),
-          ),
-        );
+              );
         if (confirmed != true) return;
         await VendorWorkspace.instance.client.post(
           '/api/v3/seller/fulfillment-requests/${portion['id']}/unlock',
@@ -245,10 +295,15 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
     final summary = Map<String, dynamic>.from(
       widget.order['fulfillment_eligibility'],
     );
+    final restricted = summary['has_restrictions'] == true;
     final portions = summary['portions'] as List? ?? [];
+    final open = portions
+        .where((portion) => portion['can_request_unlock'] != true)
+        .toList();
     final lines = widget.order['order_details'] as List? ?? [];
-    final address = widget.order['shipping_address_data'] as Map? ?? {};
     final theme = Theme.of(context);
+    // With one portion its buttons sit under the delivery details.
+    final single = open.length == 1 && summary['details_locked'] != true;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: RefreshIndicator(
@@ -257,188 +312,244 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(12),
           children: [
-            if (busy) const LinearProgressIndicator(),
-            if (summary['has_restrictions'] == true)
+            if (busy || (restricted && subscribed == null))
+              const LinearProgressIndicator(),
+            if (restricted && subscribed != null)
               VendorEligibilityLockCard(
                 summary: summary,
-                onRefresh: widget.onRefresh,
+                subscribed: subscribed!,
+                onRefresh: () async {
+                  await widget.onRefresh();
+                  await loadAccess();
+                },
                 margin: const EdgeInsets.only(bottom: 10),
+                action: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final portion in portions.where(
+                        (portion) => portion['can_request_unlock'] == true))
+                      _unlockButton(portion),
+                  ],
+                ),
               ),
-            // Same order as the website: products and quantities, then the
-            // decision and status, then the delivery stages, then delivery details.
-            for (final portion in portions)
+            for (final portion in open)
               _Block(
                 children: [
                   for (final line in lines.where(
                     (line) => (portion['line_ids'] as List? ?? [])
                         .contains(line['id']),
                   ))
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(children: [
-                        Icon(Icons.inventory_2_outlined,
-                            size: 18, color: theme.hintColor),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            '${line['product_details']?['name'] ?? 'منتجك'}',
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          line['price_available'] == false
-                              ? 'الكمية: ${line['qty']}'
-                              : '${line['qty']} × ${money(line['price'])}',
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ]),
-                    ),
-                  // The lock card above already shows the amount.
-                  if (summary['details_locked'] != true)
-                    Row(children: [
-                      const Expanded(child: Text('مستحقك')),
-                      Text(
-                        money(portion['amount']),
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: AppDesign.foregroundAccent(theme.brightness),
-                        ),
-                      ),
-                    ]),
-                  if ((double.tryParse(
-                              '${portion['vendor_shipping_amount']}') ??
-                          0) >
-                      0)
+                    _ProductLine(line: line as Map),
+                  Row(children: [
+                    const Expanded(
+                        child: Text('مستحقك',
+                            style: TextStyle(fontWeight: FontWeight.w700))),
                     Text(
-                      '${money(portion['vendor_merchandise_amount'])} منتجات + ${money(portion['vendor_shipping_amount'])} شحن',
-                      textAlign: TextAlign.end,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  if (portion['can_request_unlock'] == true) ...[
-                    const SizedBox(height: 8),
-                    FilledButton.icon(
-                      onPressed: busy ? null : () => unlock(portion),
-                      icon: const Icon(Icons.lock_open, size: 18),
-                      label: const Text('أضف المنتج لمساحة إعلانية'),
-                    ),
-                    if (summary['has_restrictions'] != true)
-                      TextButton(
-                        onPressed: busy
-                            ? null
-                            : () async {
-                                await Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => const SellerPackageScreen(),
-                                  ),
-                                );
-                                await widget.onRefresh();
-                              },
-                        child: const Text('اختيار باقة'),
+                      money(portion['amount']),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: AppDesign.foregroundAccent(theme.brightness),
                       ),
-                  ] else ...[
-                    const SizedBox(height: 12),
+                    ),
+                  ]),
+                  if (portion['vendor_merchandise_amount'] != null) ...[
+                    _amountRow('المنتج', portion['vendor_merchandise_amount']),
+                    _amountRow('الشحن', portion['vendor_shipping_amount']),
+                  ],
+                  if (portion['status'] != 'available') ...[
+                    const SizedBox(height: 10),
                     _FulfillmentSteps(
                       status: '${portion['status']}',
                       statusLabel: portion['status_label']?.toString(),
                     ),
-                    if (portion['decision_reason'] != null)
-                      Text('السبب: ${portion['decision_reason']}'),
-                    if (portion['penalty'] is Map)
-                      Text(
-                        'الغرامة المسجلة: ${money(portion['penalty']['assessed_amount'])}',
-                      ),
-                    if (portion['delivery_proof_required'] == true) ...[
-                      const SizedBox(height: 10),
-                      FilledButton.icon(
-                        onPressed: busy ? null : () => proof(portion),
-                        icon: const Icon(Icons.attach_file, size: 18),
-                        label: const Text('إرفاق إثبات التسليم'),
-                      ),
-                      Text(
-                        'صورة أو PDF أو MP4 حتى 10 ميجابايت',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                    _actions(portion),
                   ],
-                ],
-              ),
-            if (summary['details_locked'] != true)
-              _Block(
-                children: [
-                  Row(children: [
-                    Icon(Icons.person_outline,
-                        size: 18, color: theme.hintColor),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${address['contact_person_name'] ?? ''}',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
+                  if (portion['decision_reason'] != null)
+                    Text('السبب: ${portion['decision_reason']}'),
+                  if (portion['penalty'] is Map)
+                    Text(
+                      'الغرامة المسجلة: ${money(portion['penalty']['assessed_amount'])}',
+                    ),
+                  if (portion['delivery_proof_required'] == true) ...[
+                    const SizedBox(height: 10),
+                    FilledButton.icon(
+                      onPressed: busy ? null : () => proof(portion),
+                      icon: const Icon(Icons.attach_file, size: 18),
+                      label: const Text('إرفاق إثبات التسليم'),
                     ),
                     Text(
-                      '${address['phone'] ?? ''}',
-                      textDirection: TextDirection.ltr,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      'صورة أو PDF أو MP4 حتى 10 ميجابايت',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall,
                     ),
-                  ]),
-                  const SizedBox(height: 6),
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Icon(Icons.location_on_outlined,
-                        size: 18, color: theme.hintColor),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text('${address['address'] ?? ''}')),
-                  ]),
+                  ],
+                  if (!single) _actions(portion),
                 ],
               ),
+            if (summary['details_locked'] != true) _delivery(),
+            if (single) _actions(open.first),
           ],
         ),
       ),
     );
   }
 
+  Widget _unlockButton(Map portion) {
+    final quote = quotes[portion['id']];
+    final buy = quote != null && '${quote['extra_count']}' != '0';
+    return FilledButton.icon(
+      onPressed: busy ? null : () => unlock(portion),
+      icon: Icon(buy ? Icons.add_shopping_cart : Icons.add_box_outlined,
+          size: 18),
+      label: Text(buy
+          ? 'شراء مساحة إضافية · ${money(quote['total'])}'
+          : 'أضف المنتج لمساحة إعلانية'),
+    );
+  }
+
+  Widget _amountRow(String label, dynamic amount) => Row(children: [
+        Expanded(
+            child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
+        Text(money(amount), style: Theme.of(context).textTheme.bodySmall),
+      ]);
+
+  Widget _delivery() {
+    final theme = Theme.of(context);
+    final address = widget.order['shipping_address_data'] as Map? ?? {};
+    final date = widget.order['shipping_assignment']?['expected_delivery_date'];
+    const parts = {
+      'city': '',
+      'area': '',
+      'district': '',
+      'street': '',
+      'building_number': 'مبنى ',
+      'floor': 'دور ',
+      'unit_number': 'وحدة ',
+      'landmark': 'علامة مميزة: ',
+    };
+    final extra = [
+      for (final part in parts.entries)
+        if ('${address[part.key] ?? ''}'.trim().isNotEmpty)
+          '${part.value}${address[part.key]}'
+    ].join('، ');
+    Widget row(IconData icon, String text, {bool bold = false}) => Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(icon, size: 18, color: theme.hintColor),
+            const SizedBox(width: 8),
+            Expanded(
+                child: Text(text,
+                    style: bold
+                        ? const TextStyle(fontWeight: FontWeight.w700)
+                        : null)),
+          ]),
+        );
+    return _Block(
+      children: [
+        row(Icons.event_outlined, 'ميعاد التسليم: ${date ?? 'غير محدد'}',
+            bold: true),
+        Divider(height: 14, color: theme.dividerColor),
+        row(Icons.person_outline, '${address['contact_person_name'] ?? ''}',
+            bold: true),
+        row(Icons.phone_outlined, '\u200E${address['phone'] ?? ''}',
+            bold: true),
+        row(Icons.location_on_outlined, '${address['address'] ?? ''}'),
+        if (extra.isNotEmpty) row(Icons.map_outlined, extra),
+      ],
+    );
+  }
+
   Widget _actions(Map portion) {
     final actions = portion['actions'] as List? ?? [];
     if (actions.isEmpty) return const SizedBox.shrink();
-    final others = actions.where((action) => action != 'accept').map(
-      (action) {
-        final destructive = action == 'reject' || action == 'cancel';
-        return OutlinedButton(
-          style: destructive
-              ? OutlinedButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.error)
-              : null,
-          onPressed: busy ? null : () => decide(portion, '$action'),
-          child: Text(labels[action] ?? '$action'),
-        );
-      },
-    ).toList();
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: actions.contains('accept')
-          ? Row(children: [
-              Expanded(
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                      backgroundColor: AppDesign.success,
-                      foregroundColor: Colors.white),
-                  onPressed: busy ? null : () => decide(portion, 'accept'),
-                  child: Text(labels['accept']!, textAlign: TextAlign.center),
-                ),
-              ),
-              for (final button in others) ...[
-                const SizedBox(width: 8),
-                button,
-              ],
-            ])
-          : Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 8,
-              children: others,
-            ),
+      padding: const EdgeInsets.only(top: 6, bottom: 6),
+      child: Row(children: [
+        for (final (index, action) in actions.indexed) ...[
+          if (index > 0) const SizedBox(width: 8),
+          Expanded(
+            child: action == 'reject' || action == 'cancel'
+                ? OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        side: BorderSide(
+                            color: Theme.of(context).colorScheme.error),
+                        foregroundColor: Theme.of(context).colorScheme.error),
+                    onPressed: busy ? null : () => decide(portion, '$action'),
+                    child: Text(labels[action] ?? '$action',
+                        textAlign: TextAlign.center),
+                  )
+                : FilledButton(
+                    style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        backgroundColor: AppDesign.success,
+                        foregroundColor: Colors.white),
+                    onPressed: busy ? null : () => decide(portion, '$action'),
+                    child: Text(labels[action] ?? '$action',
+                        textAlign: TextAlign.center),
+                  ),
+          ),
+        ]
+      ]),
+    );
+  }
+}
+
+class _ProductLine extends StatelessWidget {
+  const _ProductLine({required this.line});
+  final Map line;
+
+  /// Full URL when the server sends one, otherwise the stored file name under
+  /// the configured product folders.
+  String? _image(BuildContext context) {
+    final product = line['product_details'] as Map? ?? {};
+    final full = product['thumbnail_full_url'];
+    if (full is Map && '${full['path'] ?? ''}'.isNotEmpty) {
+      return '${full['path']}';
+    }
+    final base = context.read<SplashController?>()?.configModel?.baseUrls;
+    final thumbnail = '${product['thumbnail'] ?? ''}';
+    if (thumbnail.isNotEmpty && thumbnail != 'def.png' && base != null) {
+      return '${base.productThumbnailUrl}/$thumbnail';
+    }
+    final images = product['images'] as List? ?? [];
+    if (images.isNotEmpty && images.first != 'def.png' && base != null) {
+      return '${base.productImageUrl}/${images.first}';
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final image = _image(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            width: 64,
+            height: 64,
+            color: theme.hintColor.withValues(alpha: .1),
+            child: image == null
+                ? Icon(Icons.image_outlined, color: theme.hintColor)
+                : CustomImageWidget(image: image, width: 64, height: 64),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${line['product_details']?['name'] ?? 'منتجك'}',
+                style:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text('الكمية المطلوبة: ${line['qty']}',
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      ]),
     );
   }
 }
