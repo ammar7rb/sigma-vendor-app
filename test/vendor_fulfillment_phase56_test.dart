@@ -87,7 +87,7 @@ void main() {
 
   for (final width in [360.0, 768.0]) {
     testWidgets(
-        'allocation requires reviewing wallet/debt and explicit confirmation at $width',
+        'buying a space charges the wallet and records debt at $width',
         (tester) async {
       tester.view.physicalSize = Size(width, 1200);
       tester.view.devicePixelRatio = 1;
@@ -110,16 +110,13 @@ void main() {
       await tester.pumpAndSettle();
       final allocate = find.textContaining('شراء مساحة إضافية');
       await tester.ensureVisible(allocate);
-      await tester.tap(allocate);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.textContaining('يُسجَّل مديونية: 70.00 ج.م'), findsOneWidget);
-      expect(find.textContaining('يُخصم من رصيد المدفوعات: 30.00 ج.م'),
-          findsOneWidget);
       expect(api.submissions, isEmpty);
-      await tester.tap(find.text('أضف المساحة وافتح الطلب'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(allocate);
+      await tester.pumpAndSettle();
+      // One tap buys the space; the result states what was charged.
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.textContaining('خُصم 30.00 ج.م من المدفوعات و70.00 ج.م مديونية'),
+          findsOneWidget);
       expect(api.submissions.single['path'],
           '/api/v3/seller/fulfillment-requests/1/unlock');
       expect(api.submissions.single['data'], {'token': 'confirmed-cost-only'});

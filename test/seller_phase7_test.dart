@@ -109,13 +109,12 @@ void main() {
     expect(finance, isNot(contains("totals['next_return_amount']")));
   });
 
-  test('home header keeps only the language switch', () {
+  test('home header holds the logo only', () {
     final home = File('lib/features/home/screens/home_page_screen.dart')
         .readAsStringSync();
-    expect(home, contains('PopupMenuButton<int>'));
-    expect(home, contains('Icons.translate_rounded'));
     // Notifications and messages are blocks on the home page, not header icons.
     expect(home, isNot(contains('VendorNavigationActions')));
+    expect(home, isNot(contains('Icons.translate_rounded')));
   });
 
   test('vendor navigation uses unified vector icons', () {

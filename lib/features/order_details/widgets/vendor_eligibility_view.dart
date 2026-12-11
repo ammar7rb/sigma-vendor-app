@@ -10,6 +10,7 @@ class VendorEligibilityLockCard extends StatelessWidget {
   final bool subscribed;
   final Widget? action;
   final VoidCallback? onTap;
+  final String? title;
   const VendorEligibilityLockCard(
       {super.key,
       required this.summary,
@@ -17,6 +18,7 @@ class VendorEligibilityLockCard extends StatelessWidget {
       this.subscribed = false,
       this.action,
       this.onTap,
+      this.title,
       this.margin = const EdgeInsets.symmetric(horizontal: 12, vertical: 6)});
 
   @override
@@ -40,6 +42,13 @@ class VendorEligibilityLockCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (title != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(title!,
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w800)),
+                      ),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 10),

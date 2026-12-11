@@ -8,9 +8,6 @@ import 'package:sixvalley_vendor_app/utill/images.dart';
 import 'package:sixvalley_vendor_app/features/home/widgets/seller_dashboard_overview_widget.dart';
 import 'package:sixvalley_vendor_app/features/wallet/controllers/wallet_controller.dart';
 
-import 'package:sixvalley_vendor_app/localization/controllers/localization_controller.dart';
-import 'package:sixvalley_vendor_app/localization/language_constrants.dart';
-import 'package:sixvalley_vendor_app/utill/app_constants.dart';
 
 class HomePageScreen extends StatefulWidget {
   final Function? callback;
@@ -77,47 +74,6 @@ class _HomePageScreenState extends State<HomePageScreen> {
                         child: image)
                     : image;
               }),
-              actions: [
-                Consumer<LocalizationController>(
-                    builder: (context, localization, _) {
-                  return PopupMenuButton<int>(
-                      tooltip: getTranslated('language', context),
-                      onSelected: (index) {
-                        final language = AppConstants.languages[index];
-                        localization.setLanguage(
-                            Locale(
-                                language.languageCode!, language.countryCode),
-                            index);
-                      },
-                      itemBuilder: (_) => [
-                            for (var index = 0;
-                                index < AppConstants.languages.length;
-                                index++)
-                              PopupMenuItem<int>(
-                                  value: index,
-                                  child: Row(children: [
-                                    Icon(index == localization.languageIndex
-                                        ? Icons.radio_button_checked
-                                        : Icons.radio_button_off),
-                                    const SizedBox(width: 8),
-                                    Text(AppConstants
-                                        .languages[index].languageName!)
-                                  ]))
-                          ],
-                      child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                              color: Theme.of(context).cardColor,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                  color: Theme.of(context).dividerColor)),
-                          child: Icon(Icons.translate_rounded,
-                              color: Theme.of(context).primaryColor,
-                              size: 20)));
-                }),
-                const SizedBox(width: 12),
-              ],
             ),
             SliverToBoxAdapter(
               child: Column(

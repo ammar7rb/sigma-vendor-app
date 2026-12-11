@@ -127,37 +127,23 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
           return;
         }
         if (!mounted) return;
-        final confirmed = '${quote['extra_count']}' == '0'
-            ? true
-            : await showDialog<bool>(
-                context: context,
-                builder: (dialogContext) => Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: AlertDialog(
-                    title: const Text('شراء مساحة إضافية'),
-                    content: Text(
-                      'السعر: ${money(quote['total'])}\n'
-                      'يُخصم من رصيد المدفوعات: ${money(quote['wallet_debit'])}\n'
-                      'يُسجَّل مديونية: ${money(quote['debt'])}',
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(dialogContext, false),
-                        child: const Text('رجوع'),
-                      ),
-                      FilledButton(
-                        onPressed: () => Navigator.pop(dialogContext, true),
-                        child: const Text('أضف المساحة وافتح الطلب'),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-        if (confirmed != true) return;
+        // The server takes what the payments balance covers and records the
+        // rest as extra-space debt; the vendor asked for no confirmation step.
         await VendorWorkspace.instance.client.post(
           '/api/v3/seller/fulfillment-requests/${portion['id']}/unlock',
           data: {'token': quote['token']},
         );
+        if (mounted && '${quote['extra_count']}' != '0') {
+          final debt = double.tryParse('${quote['debt']}') ?? 0;
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(
+            [
+              'خُصم ${money(quote['wallet_debit'])} من المدفوعات',
+              if (debt > 0) 'و${money(debt)} مديونية',
+            ].join(' '),
+            textDirection: TextDirection.rtl,
+          )));
+        }
         await widget.onRefresh();
       });
 
@@ -401,9 +387,8 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
       onPressed: busy ? null : () => unlock(portion),
       icon: Icon(buy ? Icons.add_shopping_cart : Icons.add_box_outlined,
           size: 18),
-      label: Text(buy
-          ? 'شراء مساحة إضافية · ${money(quote['total'])}'
-          : 'أضف المنتج لمساحة إعلانية'),
+      label: Text(
+          buy ? 'شراء مساحة إضافية' : 'أضف المنتج لمساحة إعلانية'),
     );
   }
 

@@ -81,7 +81,7 @@ class SellerDashboardOverviewWidget extends StatelessWidget {
                           index: 1,
                           child: _Block(color: AppDesign.success, children: [
                             _Cell(
-                                icon: Icons.savings_outlined,
+                                icon: Icons.sell_outlined,
                                 label: label('رصيد المبيعات', 'Sales balance'),
                                 value: money('available'),
                                 onTap: () => open(const SellerFinanceScreen())),
@@ -106,9 +106,13 @@ class SellerDashboardOverviewWidget extends StatelessWidget {
                                 onTap: () => open(const SellerPackageScreen())),
                             _Cell(
                                 icon: Icons.grid_view_outlined,
-                                label: label(
-                                    'المساحات المتاحة', 'Available spaces'),
-                                value: '${capacity['available'] ?? '—'}',
+                                label:
+                                    label('المساحات المستخدمة', 'Used spaces'),
+                                value: capacity['total'] == null
+                                    ? '—'
+                                    : label(
+                                        '${capacity['used'] ?? 0} من ${capacity['total']}',
+                                        '${capacity['used'] ?? 0} of ${capacity['total']}'),
                                 onTap: () => open(const ProductListMenuScreen(
                                     showAdvertisingSlots: true))),
                           ])),
