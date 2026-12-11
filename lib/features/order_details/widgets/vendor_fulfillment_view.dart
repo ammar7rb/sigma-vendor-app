@@ -95,7 +95,9 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(dialogContext, true),
-                  child: Text('${quote['extra_count']}' == '0' ? 'أضف المنتج وافتح الطلب' : 'أضف المساحة وافتح الطلب'),
+                  child: Text('${quote['extra_count']}' == '0'
+                      ? 'أضف المنتج وافتح الطلب'
+                      : 'أضف المساحة وافتح الطلب'),
                 ),
               ],
             ),
@@ -246,147 +248,216 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
     final portions = summary['portions'] as List? ?? [];
     final lines = widget.order['order_details'] as List? ?? [];
     final address = widget.order['shipping_address_data'] as Map? ?? {};
+    final theme = Theme.of(context);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: RefreshIndicator(
         onRefresh: widget.onRefresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
           children: [
-            Text(
-              'طلب #${widget.order['id']}',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
             if (busy) const LinearProgressIndicator(),
             if (summary['has_restrictions'] == true)
               VendorEligibilityLockCard(
                 summary: summary,
                 onRefresh: widget.onRefresh,
+                margin: const EdgeInsets.only(bottom: 10),
               ),
             // Same order as the website: products and quantities, then the
             // decision and status, then the delivery stages, then delivery details.
             for (final portion in portions)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final line in lines.where(
-                        (line) => (portion['line_ids'] as List? ?? [])
-                            .contains(line['id']),
-                      ))
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.inventory_2_outlined),
-                          title: Text(
-                            '${line['product_details']?['name'] ?? 'منتجك'}',
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                          ),
-                          subtitle: Text(
-                            'الكمية: ${line['qty']}'
-                            '${line['price_available'] == false ? '' : ' — سعر التوريد: ${money(line['price'])}'}',
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                      const Divider(),
-                      Row(children: [
+              _Block(
+                children: [
+                  for (final line in lines.where(
+                    (line) => (portion['line_ids'] as List? ?? [])
+                        .contains(line['id']),
+                  ))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(children: [
+                        Icon(Icons.inventory_2_outlined,
+                            size: 18, color: theme.hintColor),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            portion['vendor_merchandise_amount'] != null
-                                ? 'مستحقك: ${money(portion['amount'])} (${money(portion['vendor_merchandise_amount'])} منتجات + ${money(portion['vendor_shipping_amount'])} شحن)'
-                                : 'مستحقك: ${money(portion['amount'])}',
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            '${line['product_details']?['name'] ?? 'منتجك'}',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          line['price_available'] == false
+                              ? 'الكمية: ${line['qty']}'
+                              : '${line['qty']} × ${money(line['price'])}',
+                          style: theme.textTheme.bodySmall,
                         ),
                       ]),
-                      if (portion['can_request_unlock'] == true) ...[
-                        FilledButton.icon(
-                          onPressed: busy ? null : () => unlock(portion),
-                          icon: const Icon(Icons.lock_open),
-                          label: const Text('أضف المنتج لمساحة إعلانية'),
+                    ),
+                  // The lock card above already shows the amount.
+                  if (summary['details_locked'] != true)
+                    Row(children: [
+                      const Expanded(child: Text('مستحقك')),
+                      Text(
+                        money(portion['amount']),
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: AppDesign.foregroundAccent(theme.brightness),
                         ),
-                        OutlinedButton(
-                          onPressed: busy
-                              ? null
-                              : () async {
-                                  await Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) =>
-                                          const SellerPackageScreen(),
-                                    ),
-                                  );
-                                  await widget.onRefresh();
-                                },
-                          child: const Text('اختيار باقة'),
-                        ),
-                      ] else ...[
-                        if ((portion['actions'] as List? ?? [])
-                            .contains('accept'))
-                          _AcceptOrderPrompt(
-                            amount: money(portion['amount']),
-                            label: labels['accept']!,
-                            onAccept:
-                                busy ? null : () => decide(portion, 'accept'),
-                          ),
-                        for (final action in (portion['actions'] as List? ?? [])
-                            .where((action) => action != 'accept'))
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: OutlinedButton(
-                              onPressed: busy
-                                  ? null
-                                  : () => decide(portion, '$action'),
-                              child: Text(labels[action] ?? '$action'),
-                            ),
-                          ),
-                        const SizedBox(height: 10),
-                        _FulfillmentSteps(
-                          status: '${portion['status']}',
-                          statusLabel: portion['status_label']?.toString(),
-                        ),
-                        if (portion['delivery_proof_required'] == true) ...[
-                          const SizedBox(height: 12),
-                          const Text('إثبات التسليم: صورة أو PDF أو فيديو MP4 حتى 10 ميجابايت.'),
-                          FilledButton.icon(
-                            onPressed: busy ? null : () => proof(portion),
-                            icon: const Icon(Icons.attach_file),
-                            label: const Text('إرفاق إثبات التسليم'),
-                          ),
-                        ],
-                        if (portion['decision_reason'] != null)
-                          Text('السبب: ${portion['decision_reason']}'),
-                        if (portion['penalty'] is Map)
-                          Text(
-                            'الغرامة المسجلة: ${money(portion['penalty']['assessed_amount'])}',
-                          ),
-                      ],
+                      ),
+                    ]),
+                  if ((double.tryParse(
+                              '${portion['vendor_shipping_amount']}') ??
+                          0) >
+                      0)
+                    Text(
+                      '${money(portion['vendor_merchandise_amount'])} منتجات + ${money(portion['vendor_shipping_amount'])} شحن',
+                      textAlign: TextAlign.end,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  if (portion['can_request_unlock'] == true) ...[
+                    const SizedBox(height: 8),
+                    FilledButton.icon(
+                      onPressed: busy ? null : () => unlock(portion),
+                      icon: const Icon(Icons.lock_open, size: 18),
+                      label: const Text('أضف المنتج لمساحة إعلانية'),
+                    ),
+                    if (summary['has_restrictions'] != true)
+                      TextButton(
+                        onPressed: busy
+                            ? null
+                            : () async {
+                                await Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const SellerPackageScreen(),
+                                  ),
+                                );
+                                await widget.onRefresh();
+                              },
+                        child: const Text('اختيار باقة'),
+                      ),
+                  ] else ...[
+                    const SizedBox(height: 12),
+                    _FulfillmentSteps(
+                      status: '${portion['status']}',
+                      statusLabel: portion['status_label']?.toString(),
+                    ),
+                    if (portion['decision_reason'] != null)
+                      Text('السبب: ${portion['decision_reason']}'),
+                    if (portion['penalty'] is Map)
+                      Text(
+                        'الغرامة المسجلة: ${money(portion['penalty']['assessed_amount'])}',
+                      ),
+                    if (portion['delivery_proof_required'] == true) ...[
+                      const SizedBox(height: 10),
+                      FilledButton.icon(
+                        onPressed: busy ? null : () => proof(portion),
+                        icon: const Icon(Icons.attach_file, size: 18),
+                        label: const Text('إرفاق إثبات التسليم'),
+                      ),
+                      Text(
+                        'صورة أو PDF أو MP4 حتى 10 ميجابايت',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall,
+                      ),
                     ],
-                  ),
-                ),
+                    _actions(portion),
+                  ],
+                ],
               ),
             if (summary['details_locked'] != true)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Text('بيانات التسليم', style: TextStyle(fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 6),
-                      Text('${address['contact_person_name'] ?? ''}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                      Text('${address['phone'] ?? ''}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                      Text('${address['address'] ?? ''}', style: const TextStyle(fontSize: 15, height: 1.6)),
-                    ],
-                  ),
-                ),
+              _Block(
+                children: [
+                  Row(children: [
+                    Icon(Icons.person_outline,
+                        size: 18, color: theme.hintColor),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${address['contact_person_name'] ?? ''}',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    Text(
+                      '${address['phone'] ?? ''}',
+                      textDirection: TextDirection.ltr,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ]),
+                  const SizedBox(height: 6),
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Icon(Icons.location_on_outlined,
+                        size: 18, color: theme.hintColor),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text('${address['address'] ?? ''}')),
+                  ]),
+                ],
               ),
           ],
         ),
       ),
     );
   }
+
+  Widget _actions(Map portion) {
+    final actions = portion['actions'] as List? ?? [];
+    if (actions.isEmpty) return const SizedBox.shrink();
+    final others = actions.where((action) => action != 'accept').map(
+      (action) {
+        final destructive = action == 'reject' || action == 'cancel';
+        return OutlinedButton(
+          style: destructive
+              ? OutlinedButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error)
+              : null,
+          onPressed: busy ? null : () => decide(portion, '$action'),
+          child: Text(labels[action] ?? '$action'),
+        );
+      },
+    ).toList();
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: actions.contains('accept')
+          ? Row(children: [
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                      backgroundColor: AppDesign.success,
+                      foregroundColor: Colors.white),
+                  onPressed: busy ? null : () => decide(portion, 'accept'),
+                  child: Text(labels['accept']!, textAlign: TextAlign.center),
+                ),
+              ),
+              for (final button in others) ...[
+                const SizedBox(width: 8),
+                button,
+              ],
+            ])
+          : Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              children: others,
+            ),
+    );
+  }
+}
+
+class _Block extends StatelessWidget {
+  const _Block({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        margin: const EdgeInsets.only(bottom: 10),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        ),
+      );
 }
 
 class _FulfillmentSteps extends StatelessWidget {
@@ -395,107 +466,54 @@ class _FulfillmentSteps extends StatelessWidget {
   final String status;
   final String? statusLabel;
   static const steps = {
-    'available': 'مراجعة الطلب',
-    'preparing': 'قبول وتجهيز',
-    'ready': 'جاهز للتسليم',
-    'shipping': 'قيد الشحن',
-    'delivered': 'تم التسليم',
+    'available': 'مراجعة',
+    'preparing': 'تجهيز',
+    'ready': 'جاهز',
+    'shipping': 'شحن',
+    'delivered': 'تسليم',
   };
 
   @override
   Widget build(BuildContext context) {
     final current = steps.keys.toList().indexOf(
-      status == 'accepted' ? 'preparing' : status,
-    );
+          status == 'accepted' ? 'preparing' : status,
+        );
     if (current < 0) return Text(statusLabel ?? status);
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final active = AppDesign.foregroundAccent(theme.brightness);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('مراحل تنفيذ الطلب', style: TextStyle(fontWeight: FontWeight.w700)),
         for (final (index, label) in steps.values.indexed)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
+          Expanded(
             child: Semantics(
               selected: index == current,
-              child: Row(
-                children: [
-                  ExcludeSemantics(
-                    child: Icon(
-                      index < current
-                          ? Icons.check_circle_outline
-                          : index == current
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_unchecked,
-                      size: 18,
-                      color: index <= current
-                          ? AppDesign.foregroundAccent(theme.brightness)
-                          : theme.colorScheme.onSurfaceVariant,
-                    ),
+              child: Column(children: [
+                ExcludeSemantics(
+                  child: Icon(
+                    index < current
+                        ? Icons.check_circle
+                        : index == current
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_unchecked,
+                    size: 20,
+                    color:
+                        index <= current ? active : theme.colorScheme.outline,
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: index == current
-                          ? const TextStyle(fontWeight: FontWeight.w700)
-                          : null,
-                    ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: index == current ? FontWeight.w800 : null,
+                    color: index == current ? active : null,
                   ),
-                ],
-              ),
+                ),
+              ]),
             ),
           ),
       ],
     );
   }
-}
-
-
-/// Call to action shown while a portion waits for the vendor's acceptance.
-class _AcceptOrderPrompt extends StatelessWidget {
-  final String amount;
-  final String label;
-  final VoidCallback? onAccept;
-  const _AcceptOrderPrompt(
-      {required this.amount, required this.label, this.onAccept});
-
-  @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(top: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: const Color(0xFF11875D).withValues(alpha: .08),
-          border: Border.all(
-              color: const Color(0xFF11875D).withValues(alpha: .35)),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(
-            'قم بقبول الطلب لإضافة مستحقاته إلى حسابك',
-            textAlign: TextAlign.center,
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 4),
-          Text(amount,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  color: Color(0xFF11875D),
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900)),
-          const SizedBox(height: 10),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF11875D),
-                minimumSize: const Size.fromHeight(50)),
-            onPressed: onAccept,
-            icon: const Icon(Icons.check_circle_rounded),
-            label: Text(label,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-          ),
-        ]),
-      );
 }

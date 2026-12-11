@@ -57,7 +57,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
               pinned: true,
               floating: true,
               elevation: 0,
-              toolbarHeight: 72,
+              toolbarHeight: 60,
               centerTitle: false,
               titleSpacing: 16,
               automaticallyImplyLeading: false,
@@ -67,8 +67,8 @@ class _HomePageScreenState extends State<HomePageScreen> {
               title: Builder(builder: (context) {
                 final dark = Theme.of(context).brightness == Brightness.dark;
                 final image = Image.asset(Images.sigmaLogoTransparent,
-                    width: 110,
-                    height: 48,
+                    width: 100,
+                    height: 40,
                     fit: BoxFit.contain,
                     alignment: AlignmentDirectional.centerStart);
                 return dark
@@ -106,8 +106,8 @@ class _HomePageScreenState extends State<HomePageScreen> {
                                   ]))
                           ],
                       child: Container(
-                          width: 48,
-                          height: 48,
+                          width: 38,
+                          height: 38,
                           decoration: BoxDecoration(
                               color: Theme.of(context).cardColor,
                               shape: BoxShape.circle,
@@ -115,7 +115,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
                                   color: Theme.of(context).dividerColor)),
                           child: Icon(Icons.translate_rounded,
                               color: Theme.of(context).primaryColor,
-                              size: 22)));
+                              size: 20)));
                 }),
                 const VendorNavigationActions(),
               ],

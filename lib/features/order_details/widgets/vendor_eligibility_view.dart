@@ -1,19 +1,20 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:sixvalley_vendor_app/features/seller_package/screens/seller_package_screen.dart';
 
 class VendorEligibilityLockCard extends StatelessWidget {
   final Map<String, dynamic> summary;
   final VoidCallback? onRefresh;
+  final EdgeInsetsGeometry margin;
   const VendorEligibilityLockCard(
-      {super.key, required this.summary, this.onRefresh});
+      {super.key,
+      required this.summary,
+      this.onRefresh,
+      this.margin = const EdgeInsets.symmetric(horizontal: 12, vertical: 6)});
 
   @override
   Widget build(BuildContext context) {
     final total = (summary['restricted_amount'] as num? ?? 0).toDouble();
-    final at = DateTime.tryParse('${summary['forwarded_at']}');
     Future<void> packages() async {
       await Navigator.of(context)
           .push(MaterialPageRoute(builder: (_) => const SellerPackageScreen()));
@@ -23,16 +24,16 @@ class VendorEligibilityLockCard extends StatelessWidget {
     return Directionality(
         textDirection: TextDirection.rtl,
         child: Card(
-          margin: const EdgeInsets.all(16),
-          clipBehavior: Clip.antiAlias,
+          margin: margin,
           child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(children: [
-                    const Icon(Icons.lock_outline, color: Color(0xFFB42318)),
-                    const SizedBox(width: 8),
+                    const Icon(Icons.lock_outline,
+                        size: 18, color: Color(0xFFB42318)),
+                    const SizedBox(width: 6),
                     Expanded(
                         child: Text(
                             summary['pending_on_vendor_side'] == true
@@ -40,58 +41,44 @@ class VendorEligibilityLockCard extends StatelessWidget {
                                 : 'لديك طلب جديد بانتظارك',
                             style:
                                 const TextStyle(fontWeight: FontWeight.bold))),
-                    const Badge(
-                        backgroundColor: Color(0xFFB42318), label: Text('!'))
                   ]),
-                  const SizedBox(height: 16),
-                  _LockedAmountHero(
+                  const SizedBox(height: 8),
+                  _LockedAmount(
                       label: summary['details_locked'] == true
-                          ? 'إجمالي مستحقاتك من هذا الطلب'
-                          : 'قيمة الجزء المقيد من الطلب',
+                          ? 'مستحقاتك من الطلب'
+                          : 'الجزء المقيد',
                       amount: total,
                       dueAt: _earliestDue(summary)),
-                  if (at != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Text(
-                          'تحويل الإدارة: ${DateFormat('yyyy/MM/dd HH:mm').format(at.toLocal())}',
-                          style: Theme.of(context).textTheme.bodySmall),
-                    ),
-                  const SizedBox(height: 16),
-                  ClipRect(
-                      child: ImageFiltered(
-                          imageFilter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-                          child: const ExcludeSemantics(
-                              child: IgnorePointer(
-                                  child: Padding(
-                                      padding: EdgeInsets.all(16),
-                                      child: Text(
-                                          'تفاصيل المنتجات والتنفيذ\nـــــــــــــــــــــــــــــــــــ',
-                                          textAlign: TextAlign.center)))))),
-                  OutlinedButton.icon(
-                      icon: const Icon(Icons.lock_outline),
-                      label: const Text('عرض التفاصيل'),
-                      onPressed: () => showDialog<void>(
-                          context: context,
-                          builder: (dialogContext) => AlertDialog(
-                                  title: const Text('برجاء اختيار إحدى الباقات',
-                                      textDirection: TextDirection.rtl),
-                                  actions: [
-                                    TextButton(
-                                        onPressed: () =>
-                                            Navigator.pop(dialogContext),
-                                        child: const Text('إغلاق')),
-                                    TextButton(
-                                        onPressed: () {
-                                          Navigator.pop(dialogContext);
-                                          packages();
-                                        },
-                                        child: const Text('اختيار باقة')),
-                                  ]))),
-                  FilledButton.icon(
-                      onPressed: packages,
-                      icon: const Icon(Icons.workspace_premium_rounded),
-                      label: const Text('اشترك الآن واقبل الطلب')),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Expanded(
+                        child: OutlinedButton(
+                            child: const Text('عرض التفاصيل'),
+                            onPressed: () => showDialog<void>(
+                                context: context,
+                                builder: (dialogContext) => AlertDialog(
+                                        title: const Text(
+                                            'برجاء اختيار إحدى الباقات',
+                                            textDirection: TextDirection.rtl),
+                                        actions: [
+                                          TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(dialogContext),
+                                              child: const Text('إغلاق')),
+                                          TextButton(
+                                              onPressed: () {
+                                                Navigator.pop(dialogContext);
+                                                packages();
+                                              },
+                                              child:
+                                                  const Text('اختيار باقة')),
+                                        ])))),
+                    const SizedBox(width: 8),
+                    Expanded(
+                        child: FilledButton(
+                            onPressed: packages,
+                            child: const Text('اشترك واقبل'))),
+                  ]),
                 ],
               )),
         ));
@@ -103,25 +90,25 @@ DateTime? _earliestDue(Map<String, dynamic> summary) {
   for (final portion in (summary['portions'] as List? ?? [])) {
     if (portion is! Map || portion['status'] != 'locked') continue;
     final due = DateTime.tryParse('${portion['pending_due_at']}');
-    if (due != null && (earliest == null || due.isBefore(earliest))) earliest = due;
+    if (due != null && (earliest == null || due.isBefore(earliest))) {
+      earliest = due;
+    }
   }
   return earliest;
 }
 
-/// Large amount with the subscription prompt and the time left before the
-/// order moves to pending orders.
-class _LockedAmountHero extends StatefulWidget {
+/// Restricted amount with the time left before the order moves to pending.
+class _LockedAmount extends StatefulWidget {
   final String label;
   final double amount;
   final DateTime? dueAt;
-  const _LockedAmountHero(
-      {required this.label, required this.amount, this.dueAt});
+  const _LockedAmount({required this.label, required this.amount, this.dueAt});
 
   @override
-  State<_LockedAmountHero> createState() => _LockedAmountHeroState();
+  State<_LockedAmount> createState() => _LockedAmountState();
 }
 
-class _LockedAmountHeroState extends State<_LockedAmountHero> {
+class _LockedAmountState extends State<_LockedAmount> {
   Timer? _ticker;
 
   @override
@@ -146,68 +133,34 @@ class _LockedAmountHeroState extends State<_LockedAmountHero> {
     final countdown = left == null
         ? null
         : left.isNegative
-            ? 'انتهت المهلة وتم تحويل الطلب إلى الطلبات المعلقة'
-            : 'متبقٍ ${left.inHours} ساعة و${left.inMinutes.remainder(60)} دقيقة قبل تحويل الطلب إلى الطلبات المعلقة';
+            ? 'انتهت المهلة'
+            : 'متبقٍ ${left.inHours} س ${left.inMinutes.remainder(60)} د';
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-          gradient: const LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [Color(0xFF59C9FA), Color(0xFF1A428A)]),
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [
-            BoxShadow(
-                color: const Color(0xFF1A428A).withValues(alpha: .3),
-                blurRadius: 18,
-                offset: const Offset(0, 8))
+          color: const Color(0xFF1A428A),
+          borderRadius: BorderRadius.circular(12)),
+      child: Row(children: [
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(widget.label,
+                style: const TextStyle(color: Colors.white70, fontSize: 12)),
+            if (countdown != null)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.timer_outlined,
+                    color: Colors.white, size: 14),
+                const SizedBox(width: 4),
+                Text(countdown,
+                    style: const TextStyle(color: Colors.white, fontSize: 12)),
+              ]),
           ]),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(widget.label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white70, fontSize: 14)),
-        const SizedBox(height: 6),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: widget.amount),
-            duration: Duration(
-                milliseconds:
-                    MediaQuery.of(context).disableAnimations ? 0 : 900),
-            curve: Curves.easeOutCubic,
-            builder: (context, v, _) => Text('${v.toStringAsFixed(2)} ج.م',
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 38,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: .5)),
-          ),
         ),
-        const SizedBox(height: 10),
-        const Text('اشترك في باقة لتقبل هذا الطلب وتُضاف مستحقاته إلى حسابك',
-            textAlign: TextAlign.center,
-            style: TextStyle(
+        Text('${widget.amount.toStringAsFixed(2)} ج.م',
+            style: const TextStyle(
                 color: Colors.white,
-                fontWeight: FontWeight.w700,
-                fontSize: 15)),
-        if (countdown != null) ...[
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .16),
-                borderRadius: BorderRadius.circular(12)),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const Icon(Icons.timer_outlined, color: Colors.white, size: 18),
-              const SizedBox(width: 6),
-              Flexible(
-                  child: Text(countdown,
-                      textAlign: TextAlign.center,
-                      style:
-                          const TextStyle(color: Colors.white, fontSize: 12.5))),
-            ]),
-          ),
-        ],
+                fontSize: 22,
+                fontWeight: FontWeight.w800)),
       ]),
     );
   }
@@ -230,10 +183,7 @@ class VendorEligibilityView extends StatelessWidget {
           child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
-                Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                    child: Text('طلب #${order['id']}',
-                        style: Theme.of(context).textTheme.titleLarge)),
+                const SizedBox(height: 6),
                 VendorEligibilityLockCard(
                     summary: summary, onRefresh: onRefresh),
                 if (summary['partially_locked'] == true) ...[
@@ -247,6 +197,7 @@ class VendorEligibilityView extends StatelessWidget {
                           'delivered': 'تم التسليم'
                         }.entries)
                           Chip(
+                              visualDensity: VisualDensity.compact,
                               avatar: Icon(
                                   order['order_status'] == stage.key
                                       ? Icons.radio_button_checked
@@ -255,10 +206,10 @@ class VendorEligibilityView extends StatelessWidget {
                               label: Text(stage.value)),
                       ])),
                   Padding(
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(12),
                       child: Text(
                           'الجزء المتاح: ${(summary['accessible_amount'] as num).toStringAsFixed(2)} ج.م',
-                          style: Theme.of(context).textTheme.titleLarge)),
+                          style: Theme.of(context).textTheme.titleMedium)),
                   for (final line in lines)
                     Card(
                         margin: const EdgeInsets.symmetric(
@@ -287,10 +238,6 @@ class VendorEligibilityView extends StatelessWidget {
                                   Text(
                                       '${order['shipping_address_data']['address'] ?? ''}'),
                                 ]))),
-                  const Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Text(
-                          'الجزء المقيد منفصل عن المنتجات المتاحة أعلاه.')),
                 ],
               ]),
         ));

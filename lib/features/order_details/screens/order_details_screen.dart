@@ -114,7 +114,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
         appBar: AppBar(
           elevation: 1,
           backgroundColor: Theme.of(context).cardColor,
-          toolbarHeight: 80,
+          toolbarHeight: 60,
           leadingWidth: 0,
           automaticallyImplyLeading: false,
           surfaceTintColor: Theme.of(context).highlightColor,
@@ -131,7 +131,13 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                         builder: (_) => const DashboardScreen()));
                   }
                 }),
-                Expanded(child: Text(getTranslated('order', context) ?? '')),
+                Expanded(
+                    child: Text([
+                  getTranslated('order', context) ?? '',
+                  if (orderDetailsController.restrictedFulfillment?['id'] !=
+                      null)
+                    '#${orderDetailsController.restrictedFulfillment!['id']}'
+                ].join(' '))),
               ]);
             }
             return OrderTopSectionWidget(
