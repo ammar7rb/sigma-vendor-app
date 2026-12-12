@@ -194,9 +194,10 @@ class AuthRepository implements AuthRepositoryInterface{
       var part = http.MultipartFile('bottom_banner', secondaryBanner.readAsBytes().asStream(), list.length, filename: basename(secondaryBanner.path));
       request.files.add(part);
     }
+    final email = registerModel.email?.trim();
     final fields = <String, String>{
       'phone': registerModel.phone!,
-      'email': registerModel.email!,
+      if (email != null && email.isNotEmpty) 'email': email,
       'password': registerModel.password!,
       'confirm_password': registerModel.confirmPassword!,
     };

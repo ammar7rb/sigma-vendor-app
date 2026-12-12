@@ -10,7 +10,6 @@ import 'package:sixvalley_vendor_app/features/dashboard/screens/dashboard_screen
 import 'package:sixvalley_vendor_app/features/auth/widgets/seller_auth_header.dart';
 import 'package:sixvalley_vendor_app/features/auth/screens/registration_policy_screen.dart';
 import 'package:sixvalley_vendor_app/features/splash/controllers/splash_controller.dart';
-import 'package:sixvalley_vendor_app/helper/email_checker.dart';
 import 'package:sixvalley_vendor_app/helper/egypt_phone_helper.dart';
 import 'package:sixvalley_vendor_app/localization/language_constrants.dart';
 import 'package:sixvalley_vendor_app/main.dart';
@@ -47,21 +46,17 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   void _submit(AuthController auth) {
     final phone = EgyptPhoneHelper.normalizeLocal(auth.phoneController.text);
-    final email = auth.emailController.text.trim();
     final errors = <String, String?>{
-      'email': email.isNotEmpty && EmailChecker.isNotValid(email)
-          ? _t('بريد غير صحيح', 'Enter a valid email')
-          : null,
       'phone': !EgyptPhoneHelper.isValidLocal(phone)
           ? _t('رقم موبايل مصري غير صحيح', 'Enter a valid Egyptian mobile')
           : null,
       'password': auth.passwordController.text.length < 6
           ? _t('6 أحرف على الأقل', 'At least 6 characters')
           : null,
-      'confirm': auth.passwordController.text !=
-              auth.confirmPasswordController.text
-          ? _t('كلمتا المرور غير متطابقتين', 'Passwords do not match')
-          : null,
+      'confirm':
+          auth.passwordController.text != auth.confirmPasswordController.text
+              ? _t('كلمتا المرور غير متطابقتين', 'Passwords do not match')
+              : null,
     };
     setState(() => _errors
       ..clear()
@@ -73,7 +68,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     } else {
       final model = RegisterModel(
         phone: EgyptPhoneHelper.toInternational(phone),
-        email: auth.emailController.text.trim(),
         password: auth.passwordController.text,
         confirmPassword: auth.confirmPasswordController.text,
         policyVersionIds: auth.requiredRegistrationPolicies
@@ -148,35 +142,39 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     ];
   }
 
-  // 0 = empty, 1..4 = weak to strong.
-  int _strength(String value) {
-    if (value.isEmpty) return 0;
-    var level = 0;
-    if (value.length >= 6) level++;
-    if (value.length >= 8 && RegExp(r'[A-Za-z]').hasMatch(value) &&
-        RegExp(r'\d').hasMatch(value)) {
-      level++;
-    }
-    if (value.length >= 10 && RegExp(r'[A-Z]').hasMatch(value) &&
-        RegExp(r'[a-z]').hasMatch(value)) {
-      level++;
-    }
-    if (value.length >= 12 && RegExp(r'[^A-Za-z0-9]').hasMatch(value)) level++;
-    return level < 1 ? 1 : level;
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SellerAuthPage(
       appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
       child: Consumer<AuthController>(builder: (context, auth, _) {
-        final phone = EgyptPhoneHelper.normalizeLocal(auth.phoneController.text);
+        final phone =
+            EgyptPhoneHelper.normalizeLocal(auth.phoneController.text);
         final phoneOk = EgyptPhoneHelper.isValidLocal(phone);
         final confirmOk = auth.confirmPasswordController.text.isNotEmpty &&
-            auth.confirmPasswordController.text ==
-                auth.passwordController.text;
-        final level = _strength(auth.passwordController.text);
+            auth.confirmPasswordController.text == auth.passwordController.text;
+        final isRtl = Directionality.of(context) == TextDirection.rtl;
+        final dialCode = Center(
+          widthFactor: 1,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.only(right: 12),
+            decoration: BoxDecoration(
+              border: Border(right: BorderSide(color: theme.dividerColor)),
+            ),
+            child: Text(
+              '+20',
+              textDirection: TextDirection.ltr,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        );
+        final verifiedIcon = phoneOk
+            ? const Icon(Icons.check_circle_rounded, color: Color(0xFF0E8F7E))
+            : null;
         final policies = _displayPolicies(auth);
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
@@ -193,30 +191,13 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         subtitle: ''),
                     const SizedBox(height: 22),
                     TextField(
-                      key: const ValueKey('reg-email'),
-                      controller: auth.emailController,
-                      focusNode: auth.emailNode,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.email],
-                      onChanged: (_) => _clear('email'),
-                      onSubmitted: (_) => auth.phoneNode.requestFocus(),
-                      decoration: InputDecoration(
-                        labelText: _t('البريد الإلكتروني (اختياري)',
-                            'Email (optional)'),
-                        errorText: _errors['email'],
-                        prefixIcon: const Icon(Icons.mail_outline_rounded),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    TextField(
                       key: const ValueKey('reg-phone'),
                       controller: auth.phoneController,
                       focusNode: auth.phoneNode,
                       keyboardType: TextInputType.phone,
                       textInputAction: TextInputAction.next,
                       textDirection: TextDirection.ltr,
-                      textAlign: TextAlign.right,
+                      textAlign: TextAlign.left,
                       autofillHints: const [AutofillHints.telephoneNumber],
                       inputFormatters: [
                         FilteringTextInputFormatter.digitsOnly,
@@ -231,31 +212,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         labelText: _t('رقم الموبايل', 'Mobile number'),
                         hintText: '01xxxxxxxxx',
                         errorText: _errors['phone'],
-                        prefixIcon: Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                              start: 12, end: 6),
-                          child: Center(
-                            widthFactor: 1,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 9, vertical: 5),
-                              decoration: BoxDecoration(
-                                  color: theme.primaryColor
-                                      .withValues(alpha: .1),
-                                  borderRadius: BorderRadius.circular(8)),
-                              child: Text('+20',
-                                  textDirection: TextDirection.ltr,
-                                  style: TextStyle(
-                                      color: theme.primaryColor,
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 13)),
-                            ),
-                          ),
-                        ),
-                        suffixIcon: phoneOk
-                            ? const Icon(Icons.check_circle_rounded,
-                                color: Color(0xFF0E8F7E))
-                            : null,
+                        prefixIcon: isRtl ? verifiedIcon : dialCode,
+                        suffixIcon: isRtl ? dialCode : verifiedIcon,
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -266,14 +224,16 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                       obscureText: _hidePassword,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.newPassword],
-                      onChanged: (v) {
+                      onChanged: (_) {
                         _clear('password');
-                        auth.validPassCheck(v);
                         setState(() {});
                       },
-                      onSubmitted: (_) => auth.confirmPasswordNode.requestFocus(),
+                      onSubmitted: (_) =>
+                          auth.confirmPasswordNode.requestFocus(),
                       decoration: InputDecoration(
                         labelText: _t('كلمة المرور', 'Password'),
+                        helperText: _t('6 أحرف أو أرقام على الأقل',
+                            'At least 6 characters'),
                         errorText: _errors['password'],
                         prefixIcon: const Icon(Icons.lock_outline_rounded),
                         suffixIcon: IconButton(
@@ -284,33 +244,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_outlined),
                         ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-                      child: Row(
-                        children: List.generate(4, (i) {
-                          const colors = [
-                            Color(0xFFC0392B),
-                            Color(0xFFD98B1F),
-                            Color(0xFF5AA05A),
-                            Color(0xFF0E8F7E),
-                          ];
-                          final on = i < level;
-                          return Expanded(
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              height: 4,
-                              margin: EdgeInsetsDirectional.only(
-                                  end: i == 3 ? 0 : 5),
-                              decoration: BoxDecoration(
-                                  color: on
-                                      ? colors[level - 1]
-                                      : theme.dividerColor,
-                                  borderRadius: BorderRadius.circular(4)),
-                            ),
-                          );
-                        }),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -333,7 +266,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                             ? const Icon(Icons.check_circle_rounded,
                                 color: Color(0xFF0E8F7E))
                             : IconButton(
-                                tooltip: _t('إظهار كلمة المرور', 'Show password'),
+                                tooltip:
+                                    _t('إظهار كلمة المرور', 'Show password'),
                                 onPressed: () => setState(
                                     () => _hideConfirm = !_hideConfirm),
                                 icon: Icon(_hideConfirm
@@ -348,8 +282,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         spacing: 6,
                         children: [
-                          Text(_t('بإنشاء الحساب توافق على',
-                              'By creating an account you accept'),
+                          Text(
+                              _t('بإنشاء الحساب توافق على',
+                                  'By creating an account you accept'),
                               style: theme.textTheme.bodySmall),
                           for (final policy in policies)
                             Semantics(
@@ -388,9 +323,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                           minimumSize: const Size.fromHeight(54),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14))),
-                      onPressed: auth.isLoading || !auth.registrationPoliciesLoaded
-                          ? null
-                          : () => _submit(auth),
+                      onPressed:
+                          auth.isLoading || !auth.registrationPoliciesLoaded
+                              ? null
+                              : () => _submit(auth),
                       child: auth.isLoading || !auth.registrationPoliciesLoaded
                           ? const SizedBox(
                               width: 22,

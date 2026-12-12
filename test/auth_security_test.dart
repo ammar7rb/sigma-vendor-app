@@ -1,9 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sixvalley_vendor_app/data/datasource/remote/dio/dio_client.dart';
 import 'package:sixvalley_vendor_app/data/datasource/remote/dio/logging_interceptor.dart';
+import 'package:sixvalley_vendor_app/features/auth/domain/models/register_model.dart';
 import 'package:sixvalley_vendor_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:sixvalley_vendor_app/utill/app_constants.dart';
 
@@ -28,6 +31,31 @@ void main() {
   });
 
   tearDown(() => client.dio!.close(force: true));
+
+  test('registration sends the phone and password without an email', () async {
+    for (final password in ['123456', 'abcdef']) {
+      final result = await http.runWithClient(
+        () => repository.registration(
+          null,
+          null,
+          null,
+          null,
+          RegisterModel(
+            phone: '+201000000000',
+            password: password,
+            confirmPassword: password,
+          ),
+        ),
+        () => MockClient((request) async {
+          expect(request.body, contains('name="phone"\r\n\r\n+201000000000'));
+          expect(request.body, contains('name="password"\r\n\r\n$password'));
+          expect(request.body, isNot(contains('name="email"')));
+          return http.Response('{}', 201);
+        }),
+      );
+      expect(result.response?.statusCode, 201);
+    }
+  });
 
   test('legacy passwords are purged without changing the saved session', () async {
     expect(repository.getUserPassword(), isEmpty);
