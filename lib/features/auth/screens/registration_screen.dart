@@ -2,16 +2,13 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:sixvalley_vendor_app/common/basewidgets/custom_button_widget.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_snackbar_widget.dart';
-import 'package:sixvalley_vendor_app/common/basewidgets/textfeild/custom_pass_textfeild_widget.dart';
-import 'package:sixvalley_vendor_app/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 import 'package:sixvalley_vendor_app/features/auth/controllers/auth_controller.dart';
 import 'package:sixvalley_vendor_app/features/auth/domain/models/register_model.dart';
 import 'package:sixvalley_vendor_app/features/auth/screens/seller_registration_verification_screen.dart';
 import 'package:sixvalley_vendor_app/features/dashboard/screens/dashboard_screen.dart';
 import 'package:sixvalley_vendor_app/features/auth/widgets/seller_auth_header.dart';
-import 'package:sixvalley_vendor_app/features/auth/widgets/required_registration_policy_links.dart';
+import 'package:sixvalley_vendor_app/features/auth/screens/registration_policy_screen.dart';
 import 'package:sixvalley_vendor_app/features/splash/controllers/splash_controller.dart';
 import 'package:sixvalley_vendor_app/helper/email_checker.dart';
 import 'package:sixvalley_vendor_app/helper/egypt_phone_helper.dart';
@@ -37,21 +34,42 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     auth.loadRequiredRegistrationPolicies();
   }
 
+  final Map<String, String?> _errors = {};
+  bool _hidePassword = true;
+  bool _hideConfirm = true;
+
+  String _t(String arabic, String english) =>
+      Localizations.localeOf(context).languageCode == 'ar' ? arabic : english;
+
+  void _clear(String field) {
+    if (_errors[field] != null) setState(() => _errors[field] = null);
+  }
+
   void _submit(AuthController auth) {
     final phone = EgyptPhoneHelper.normalizeLocal(auth.phoneController.text);
+    final email = auth.emailController.text.trim();
+    final errors = <String, String?>{
+      'email': email.isNotEmpty && EmailChecker.isNotValid(email)
+          ? _t('بريد غير صحيح', 'Enter a valid email')
+          : null,
+      'phone': !EgyptPhoneHelper.isValidLocal(phone)
+          ? _t('رقم موبايل مصري غير صحيح', 'Enter a valid Egyptian mobile')
+          : null,
+      'password': auth.passwordController.text.length < 6
+          ? _t('6 أحرف على الأقل', 'At least 6 characters')
+          : null,
+      'confirm': auth.passwordController.text !=
+              auth.confirmPasswordController.text
+          ? _t('كلمتا المرور غير متطابقتين', 'Passwords do not match')
+          : null,
+    };
+    setState(() => _errors
+      ..clear()
+      ..addAll(errors));
     if (!auth.registrationPoliciesLoaded) {
       _warning('registration_policies_loading', 'جاري تحميل السياسات');
-    } else if (auth.emailController.text.trim().isNotEmpty &&
-        EmailChecker.isNotValid(auth.emailController.text.trim())) {
-      _warning('email_is_ot_valid', 'أدخل بريدًا إلكترونيًا صحيحًا');
-    } else if (!EgyptPhoneHelper.isValidLocal(phone)) {
-      _warning('phone_number_is_not_valid', 'أدخل رقم هاتف مصري صحيحًا');
-    } else if (auth.passwordController.text.length < 6) {
-      _warning(
-          'password_minimum_length_is_6', 'كلمة المرور يجب ألا تقل عن 6 أحرف');
-    } else if (auth.passwordController.text !=
-        auth.confirmPasswordController.text) {
-      _warning('password_is_mismatch', 'كلمتا المرور غير متطابقتين');
+    } else if (errors.values.any((e) => e != null)) {
+      return;
     } else {
       final model = RegisterModel(
         phone: EgyptPhoneHelper.toInternational(phone),
@@ -130,119 +148,270 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     ];
   }
 
+  // 0 = empty, 1..4 = weak to strong.
+  int _strength(String value) {
+    if (value.isEmpty) return 0;
+    var level = 0;
+    if (value.length >= 6) level++;
+    if (value.length >= 8 && RegExp(r'[A-Za-z]').hasMatch(value) &&
+        RegExp(r'\d').hasMatch(value)) {
+      level++;
+    }
+    if (value.length >= 10 && RegExp(r'[A-Z]').hasMatch(value) &&
+        RegExp(r'[a-z]').hasMatch(value)) {
+      level++;
+    }
+    if (value.length >= 12 && RegExp(r'[^A-Za-z0-9]').hasMatch(value)) level++;
+    return level < 1 ? 1 : level;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return SellerAuthPage(
       appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
       child: Consumer<AuthController>(builder: (context, auth, _) {
+        final phone = EgyptPhoneHelper.normalizeLocal(auth.phoneController.text);
+        final phoneOk = EgyptPhoneHelper.isValidLocal(phone);
+        final confirmOk = auth.confirmPasswordController.text.isNotEmpty &&
+            auth.confirmPasswordController.text ==
+                auth.passwordController.text;
+        final level = _strength(auth.passwordController.text);
+        final policies = _displayPolicies(auth);
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
           child: Center(
-              child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Column(children: [
-              SellerAuthHeader(
-                  compact: true,
-                  title: tr('seller_registration_title', 'إنشاء حساب تاجر'),
-                  subtitle: tr('seller_registration_subtitle',
-                      'ابدأ شراكتك مع سيجما وأدر نشاطك بسهولة')),
-              const SizedBox(height: 24),
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: Theme.of(context).dividerColor)),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: AutofillGroup(
                 child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _label('${tr('email', 'البريد الإلكتروني')} (اختياري)'),
-                      CustomTextFieldWidget(
-                          border: true,
-                          prefixIconImage: 'assets/images/email_icon.png',
-                          hintText: tr('email_hint', 'name@example.com'),
-                          controller: auth.emailController,
-                          focusNode: auth.emailNode,
-                          nextNode: auth.phoneNode,
-                          textInputType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next),
-                      const SizedBox(height: 16),
-                      _label(tr('phone', 'رقم الهاتف')),
-                      Row(children: [
-                        Container(
-                            height: 56,
-                            alignment: Alignment.center,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            decoration: BoxDecoration(
-                                color:
-                                    Theme.of(context).scaffoldBackgroundColor,
-                                border: Border.all(
-                                    color: Theme.of(context).dividerColor),
-                                borderRadius: BorderRadius.circular(18)),
-                            child: const Text('+20',
-                                textDirection: TextDirection.ltr)),
-                        const SizedBox(width: 10),
-                        Expanded(
-                            child: CustomTextFieldWidget(
-                                border: true,
-                                hintText: '01xxxxxxxxx',
-                                controller: auth.phoneController,
-                                focusNode: auth.phoneNode,
-                                nextNode: auth.passwordNode,
-                                isPhoneNumber: true,
-                                textInputType: TextInputType.phone,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                  LengthLimitingTextInputFormatter(11),
-                                ],
-                                textInputAction: TextInputAction.next)),
-                      ]),
-                      const SizedBox(height: 16),
-                      _label(tr('new_password', 'كلمة المرور')),
-                      CustomPasswordTextFieldWidget(
-                          border: true,
-                          hintTxt:
-                              tr('enter_your_password', 'أدخل كلمة مرور قوية'),
-                          controller: auth.passwordController,
-                          focusNode: auth.passwordNode,
-                          nextNode: auth.confirmPasswordNode,
-                          textInputAction: TextInputAction.next,
-                          onChanged: (v) => auth.validPassCheck(v ?? '')),
-                      const SizedBox(height: 16),
-                      _label(tr('confirm_password', 'تأكيد كلمة المرور')),
-                      CustomPasswordTextFieldWidget(
-                          border: true,
-                          hintTxt:
-                              tr('confirm_password', 'أعد كتابة كلمة المرور'),
-                          controller: auth.confirmPasswordController,
-                          focusNode: auth.confirmPasswordNode,
-                          textInputAction: TextInputAction.done),
-                      const SizedBox(height: 10),
-                      RequiredRegistrationPolicyLinks(
-                        policies: _displayPolicies(auth),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SellerAuthHeader(
+                        compact: true,
+                        title: _t('إنشاء حساب تاجر', 'Create a vendor account'),
+                        subtitle: ''),
+                    const SizedBox(height: 22),
+                    TextField(
+                      key: const ValueKey('reg-email'),
+                      controller: auth.emailController,
+                      focusNode: auth.emailNode,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.email],
+                      onChanged: (_) => _clear('email'),
+                      onSubmitted: (_) => auth.phoneNode.requestFocus(),
+                      decoration: InputDecoration(
+                        labelText: _t('البريد الإلكتروني (اختياري)',
+                            'Email (optional)'),
+                        errorText: _errors['email'],
+                        prefixIcon: const Icon(Icons.mail_outline_rounded),
                       ),
-                      const SizedBox(height: 14),
-                      auth.isLoading || !auth.registrationPoliciesLoaded
-                          ? const Center(child: CircularProgressIndicator())
-                          : CustomButtonWidget(
-                              borderRadius: 18,
-                              btnTxt:
-                                  tr('create_an_account', 'إنشاء حساب التاجر'),
-                              onTap: () => _submit(auth)),
-                    ]),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      key: const ValueKey('reg-phone'),
+                      controller: auth.phoneController,
+                      focusNode: auth.phoneNode,
+                      keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.next,
+                      textDirection: TextDirection.ltr,
+                      textAlign: TextAlign.right,
+                      autofillHints: const [AutofillHints.telephoneNumber],
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(11),
+                      ],
+                      onChanged: (_) {
+                        _clear('phone');
+                        setState(() {});
+                      },
+                      onSubmitted: (_) => auth.passwordNode.requestFocus(),
+                      decoration: InputDecoration(
+                        labelText: _t('رقم الموبايل', 'Mobile number'),
+                        hintText: '01xxxxxxxxx',
+                        errorText: _errors['phone'],
+                        prefixIcon: Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                              start: 12, end: 6),
+                          child: Center(
+                            widthFactor: 1,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 9, vertical: 5),
+                              decoration: BoxDecoration(
+                                  color: theme.primaryColor
+                                      .withValues(alpha: .1),
+                                  borderRadius: BorderRadius.circular(8)),
+                              child: Text('+20',
+                                  textDirection: TextDirection.ltr,
+                                  style: TextStyle(
+                                      color: theme.primaryColor,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 13)),
+                            ),
+                          ),
+                        ),
+                        suffixIcon: phoneOk
+                            ? const Icon(Icons.check_circle_rounded,
+                                color: Color(0xFF0E8F7E))
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      key: const ValueKey('reg-password'),
+                      controller: auth.passwordController,
+                      focusNode: auth.passwordNode,
+                      obscureText: _hidePassword,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.newPassword],
+                      onChanged: (v) {
+                        _clear('password');
+                        auth.validPassCheck(v);
+                        setState(() {});
+                      },
+                      onSubmitted: (_) => auth.confirmPasswordNode.requestFocus(),
+                      decoration: InputDecoration(
+                        labelText: _t('كلمة المرور', 'Password'),
+                        errorText: _errors['password'],
+                        prefixIcon: const Icon(Icons.lock_outline_rounded),
+                        suffixIcon: IconButton(
+                          tooltip: _t('إظهار كلمة المرور', 'Show password'),
+                          onPressed: () =>
+                              setState(() => _hidePassword = !_hidePassword),
+                          icon: Icon(_hidePassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                      child: Row(
+                        children: List.generate(4, (i) {
+                          const colors = [
+                            Color(0xFFC0392B),
+                            Color(0xFFD98B1F),
+                            Color(0xFF5AA05A),
+                            Color(0xFF0E8F7E),
+                          ];
+                          final on = i < level;
+                          return Expanded(
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              height: 4,
+                              margin: EdgeInsetsDirectional.only(
+                                  end: i == 3 ? 0 : 5),
+                              decoration: BoxDecoration(
+                                  color: on
+                                      ? colors[level - 1]
+                                      : theme.dividerColor,
+                                  borderRadius: BorderRadius.circular(4)),
+                            ),
+                          );
+                        }),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      key: const ValueKey('reg-confirm'),
+                      controller: auth.confirmPasswordController,
+                      focusNode: auth.confirmPasswordNode,
+                      obscureText: _hideConfirm,
+                      textInputAction: TextInputAction.done,
+                      onChanged: (_) {
+                        _clear('confirm');
+                        setState(() {});
+                      },
+                      onSubmitted: (_) => _submit(auth),
+                      decoration: InputDecoration(
+                        labelText: _t('تأكيد كلمة المرور', 'Confirm password'),
+                        errorText: _errors['confirm'],
+                        prefixIcon: const Icon(Icons.lock_reset_rounded),
+                        suffixIcon: confirmOk
+                            ? const Icon(Icons.check_circle_rounded,
+                                color: Color(0xFF0E8F7E))
+                            : IconButton(
+                                tooltip: _t('إظهار كلمة المرور', 'Show password'),
+                                onPressed: () => setState(
+                                    () => _hideConfirm = !_hideConfirm),
+                                icon: Icon(_hideConfirm
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined),
+                              ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    if (policies.isNotEmpty)
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 6,
+                        children: [
+                          Text(_t('بإنشاء الحساب توافق على',
+                              'By creating an account you accept'),
+                              style: theme.textTheme.bodySmall),
+                          for (final policy in policies)
+                            Semantics(
+                              button: true,
+                              link: true,
+                              label: '${policy['title']}',
+                              child: InkWell(
+                                onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                        builder: (_) =>
+                                            RegistrationPolicyScreen(
+                                              title: '${policy['title'] ?? ''}',
+                                              content:
+                                                  '${policy['content'] ?? ''}',
+                                              version:
+                                                  '${policy['version'] ?? ''}',
+                                            ))),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 6, horizontal: 2),
+                                  child: Text('${policy['title'] ?? ''}',
+                                      style: TextStyle(
+                                          fontSize: 12.5,
+                                          color: theme.primaryColor,
+                                          fontWeight: FontWeight.w700,
+                                          decoration:
+                                              TextDecoration.underline)),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    const SizedBox(height: 14),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(54),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14))),
+                      onPressed: auth.isLoading || !auth.registrationPoliciesLoaded
+                          ? null
+                          : () => _submit(auth),
+                      child: auth.isLoading || !auth.registrationPoliciesLoaded
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2))
+                          : Text(_t('إنشاء الحساب', 'Create account'),
+                              style: const TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.w800)),
+                    ),
+                    const SizedBox(height: 6),
+                    TextButton(
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        child: Text(_t('لديك حساب؟ تسجيل الدخول',
+                            'Have an account? Sign in'))),
+                  ],
+                ),
               ),
-            ]),
-          )),
+            ),
+          ),
         );
       }),
     );
   }
-
-  Widget _label(String value) => Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(value,
-          style: Theme.of(context)
-              .textTheme
-              .titleSmall
-              ?.copyWith(fontWeight: FontWeight.w700)));
 }
