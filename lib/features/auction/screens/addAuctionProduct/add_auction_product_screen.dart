@@ -11,7 +11,6 @@ import 'package:sixvalley_vendor_app/features/auction/widgets/auction_ai_generat
 import 'package:sixvalley_vendor_app/features/auction/widgets/auction_product_video_widget.dart';
 import 'package:sixvalley_vendor_app/features/auction/widgets/auction_shipping_return_widget.dart';
 import 'package:sixvalley_vendor_app/features/auction/widgets/basic_setup_widget.dart';
-import 'package:sixvalley_vendor_app/features/auction/widgets/auction_title_description_widget.dart';
 import 'package:sixvalley_vendor_app/features/auction/widgets/general_setup_widget.dart';
 import 'package:sixvalley_vendor_app/features/auction/widgets/product_additional_image_widget.dart';
 import 'package:sixvalley_vendor_app/features/product/controllers/category_controller.dart';

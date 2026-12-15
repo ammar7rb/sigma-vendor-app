@@ -12,7 +12,6 @@ import 'package:sixvalley_vendor_app/features/shop/domain/models/payment_informa
 import 'package:sixvalley_vendor_app/features/shop/domain/models/withdrawal_method_model.dart';
 import 'package:sixvalley_vendor_app/features/shop/screens/vacation_mode_setup_screen.dart';
 import 'package:sixvalley_vendor_app/features/shop/widgets/shop_details_widget.dart';
-import 'package:sixvalley_vendor_app/features/splash/controllers/splash_controller.dart';
 import 'package:sixvalley_vendor_app/helper/country_code_helper.dart';
 import 'package:sixvalley_vendor_app/helper/date_converter.dart';
 import 'package:sixvalley_vendor_app/localization/language_constrants.dart';

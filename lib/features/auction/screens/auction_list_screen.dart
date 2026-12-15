@@ -17,10 +17,8 @@ import 'package:sixvalley_vendor_app/features/auction/widgets/auction_filter_wid
 import 'package:sixvalley_vendor_app/features/auction/widgets/auction_action_sheet_widget.dart';
 import 'package:sixvalley_vendor_app/features/auction/widgets/auction_tab_bar_widget.dart';
 import 'package:sixvalley_vendor_app/features/dashboard/screens/dashboard_screen.dart';
-import 'package:sixvalley_vendor_app/features/shop/widgets/animated_floating_button_widget.dart';
 import 'package:sixvalley_vendor_app/features/splash/controllers/splash_controller.dart';
 import 'package:sixvalley_vendor_app/helper/date_converter.dart';
-import 'package:sixvalley_vendor_app/localization/controllers/localization_controller.dart';
 import 'package:sixvalley_vendor_app/localization/language_constrants.dart';
 import 'package:sixvalley_vendor_app/utill/dimensions.dart';
 import 'package:sixvalley_vendor_app/utill/images.dart';

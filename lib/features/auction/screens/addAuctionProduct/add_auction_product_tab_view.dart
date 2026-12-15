@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:sixvalley_vendor_app/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:sixvalley_vendor_app/data/model/response/base/api_response.dart';
 import 'package:sixvalley_vendor_app/features/ai/widgets/genertate_count_widget.dart';
 import 'package:sixvalley_vendor_app/features/auction/controllers/add_auction_product_contoller.dart';
 import 'package:sixvalley_vendor_app/features/auction/controllers/add_auction_product_media_controller.dart';
-import 'package:sixvalley_vendor_app/features/auction/controllers/auction_product_controller.dart';
 import 'package:sixvalley_vendor_app/features/auction/controllers/auction_ai_controller.dart';
 import 'package:sixvalley_vendor_app/features/auction/domain/models/auction_product_model.dart';
 import 'package:sixvalley_vendor_app/features/auction/screens/addAuctionProduct/add_auction_product_screen.dart';
