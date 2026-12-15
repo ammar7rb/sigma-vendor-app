@@ -1,8 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sixvalley_vendor_app/data/model/response/base/api_response.dart';
-import 'package:sixvalley_vendor_app/data/model/response/base/error_response.dart';
 import 'package:sixvalley_vendor_app/features/auth/controllers/auth_controller.dart';
 import 'package:sixvalley_vendor_app/features/shipping/domain/models/category_wise_shipping_model.dart';
 import 'package:sixvalley_vendor_app/features/shipping/domain/models/shipping_model.dart';
@@ -46,59 +44,29 @@ class ShippingController extends ChangeNotifier {
   }
 
 
-  Future addShippingMethod(ShippingModel? shipping, Function callback) async {
+  Future addShippingMethod(ShippingModel? shipping, Function callback) =>
+      _saveShipping(() => shippingServiceInterface.addShipping(shipping), callback);
+
+  Future updateShippingMethod(String? title, String? duration, double? cost,
+      int? id, Function callback) =>
+      _saveShipping(() => shippingServiceInterface.updateShipping(title, duration, cost, id), callback);
+
+  Future<void> _saveShipping(Future<dynamic> Function() save, Function callback) async {
     _isLoading = true;
     notifyListeners();
-    ApiResponse apiResponse = await shippingServiceInterface.addShipping(shipping);
-
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      callback(true, '');
+    try {
+      final ApiResponse result = await save();
+      if (result.response?.statusCode == 200) {
+        callback(true, '');
+      } else {
+        callback(false, ApiChecker.failureMessage(result.error));
+      }
+    } finally {
+      _isLoading = false;
       notifyListeners();
-    } else {
-      String? errorMessage;
-      if (apiResponse.error is String) {
-        if (kDebugMode) {
-          print(apiResponse.error.toString());
-        }
-        errorMessage = apiResponse.error.toString();
-      } else {
-        ErrorResponse errorResponse = apiResponse.error;
-        if (kDebugMode) {
-          print(errorResponse.errors![0].message);
-        }
-        errorMessage = errorResponse.errors![0].message;
-      }
-      callback(false, errorMessage);
     }
-    _isLoading = false;
-    notifyListeners();
   }
-  Future updateShippingMethod( String? title,String? duration,double? cost, int? id, Function callback) async {
-    _isLoading = true;
-    notifyListeners();
-    ApiResponse apiResponse = await shippingServiceInterface.updateShipping(title,duration,cost,id);
 
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      callback(true, '');
-    } else {
-      String? errorMessage;
-      if (apiResponse.error is String) {
-        if (kDebugMode) {
-          print(apiResponse.error.toString());
-        }
-        errorMessage = apiResponse.error.toString();
-      } else {
-        ErrorResponse errorResponse = apiResponse.error;
-        if (kDebugMode) {
-          print(errorResponse.errors![0].message);
-        }
-        errorMessage = errorResponse.errors![0].message;
-      }
-      callback(false, errorMessage);
-    }
-    _isLoading = false;
-    notifyListeners();
-  }
   Future<void> deleteShipping(int? id) async {
     _isLoading = true;
     notifyListeners();

@@ -29,6 +29,13 @@ class ApiChecker {
         sanckBarType: SnackBarType.error);
   }
 
+  static String failureMessage(dynamic error) {
+    final message = _message(error);
+    return message == null || message.trim().isEmpty
+        ? 'Unexpected server response'
+        : message;
+  }
+
   static String? _message(dynamic error) {
     if (error is String || error == null) return error;
     final parsed = error is ErrorResponse ? error : ErrorResponse.fromJson(error);

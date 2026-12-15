@@ -1,8 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:sixvalley_vendor_app/data/model/response/base/api_response.dart';
-import 'package:sixvalley_vendor_app/data/model/response/base/error_response.dart';
+import 'package:sixvalley_vendor_app/helper/api_checker.dart';
 import 'package:sixvalley_vendor_app/data/model/response/response_model.dart';
 import 'package:sixvalley_vendor_app/features/auth/domain/models/register_model.dart';
 import 'package:sixvalley_vendor_app/features/auth/domain/repositories/auth_repository_interface.dart';
@@ -30,20 +29,7 @@ class AuthService implements AuthServiceInterface{
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       return ResponseModel(true, apiResponse.response!.data["message"]);
     } else {
-      String? errorMessage;
-      if (apiResponse.error is String) {
-        if (kDebugMode) {
-          print(apiResponse.error.toString());
-        }
-        errorMessage = apiResponse.error.toString();
-      } else {
-        ErrorResponse errorResponse = apiResponse.error;
-        if (kDebugMode) {
-          print(errorResponse.errors![0].message);
-        }
-        errorMessage = errorResponse.errors![0].message;
-      }
-     return ResponseModel(false, errorMessage);
+      return ResponseModel(false, ApiChecker.failureMessage(apiResponse.error));
     }
   }
 
@@ -122,15 +108,7 @@ class AuthService implements AuthServiceInterface{
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       return ResponseModel(true, apiResponse.response!.data["message"]);
     } else {
-      String? errorMessage;
-      if (apiResponse.error is String) {
-
-        errorMessage = apiResponse.error.toString();
-      } else {
-        ErrorResponse errorResponse = apiResponse.error;
-        errorMessage = errorResponse.errors![0].message;
-      }
-      return ResponseModel(false ,errorMessage);
+      return ResponseModel(false, ApiChecker.failureMessage(apiResponse.error));
     }
   }
 
@@ -165,20 +143,7 @@ class AuthService implements AuthServiceInterface{
    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
      return ResponseModel(true, apiResponse.response!.data["message"]);
    } else {
-     String? errorMessage;
-     if (apiResponse.error is String) {
-       if (kDebugMode) {
-         print(apiResponse.error.toString());
-       }
-       errorMessage = apiResponse.error.toString();
-     } else {
-       ErrorResponse errorResponse = apiResponse.error;
-       if (kDebugMode) {
-         print(errorResponse.errors![0].message);
-       }
-       errorMessage = errorResponse.errors![0].message;
-     }
-     return ResponseModel(false, errorMessage);
+     return ResponseModel(false, ApiChecker.failureMessage(apiResponse.error));
    }
   }
 
