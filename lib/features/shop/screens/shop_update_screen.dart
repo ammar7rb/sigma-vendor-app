@@ -58,7 +58,7 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
         context: context
     );
 
-    if (pickedFile != null) {
+    if (mounted && pickedFile != null) {
       setState(() {
         file = File(pickedFile.path);
       });
@@ -67,36 +67,34 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
 
 
   Future<void> _updateShop() async {
-    String shopName = _shopNameController.text.trim();
-    String contactNumber = _contactNumberController.text.trim();
-    String address = _addressController.text.trim();
-
-    if(Provider.of<ShopController>(context, listen: false).shopModel?.name == _shopNameController.text
-        && _localEgyptianMobile(Provider.of<ShopController>(context, listen: false).shopModel?.contact ?? '') == _localEgyptianMobile(_contactNumberController.text)
-        && Provider.of<ShopController>(context, listen: false).shopModel?.address == _addressController.text && file == null &&
-    Provider.of<AuthController>(context, listen: false).shopBanner == null &&
-        Provider.of<AuthController>(context, listen: false).secondaryBanner == null &&
-        Provider.of<AuthController>(context, listen: false).offerBanner == null) {
-      showCustomSnackBarWidget(getTranslated('change_something_to_update', context), context, sanckBarType: SnackBarType.warning);
-    }else if (shopName.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_first_name', context), context, sanckBarType: SnackBarType.warning );
-    }else if (contactNumber.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_contact_number', context), context, sanckBarType: SnackBarType.warning);
-    } else if (!RegExp(r'^1[0-25][0-9]{8}$').hasMatch(_localEgyptianMobile(contactNumber))) {
-      showCustomSnackBarWidget(getTranslated('input_valid_phone_number', context), context, sanckBarType: SnackBarType.warning);
-    }else if (address.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_address', context), context, sanckBarType: SnackBarType.warning);
-    }else {
-      if(Provider.of<ShopController>(context, listen: false).shopModel?.setupGuideApp != null && Provider.of<ShopController>(context, listen: false).shopModel?.setupGuideApp?['shop_setup'] != 1) {
-        Provider.of<ShopController>(context, listen: false).updateTutorialFlow('shop_setup');
-        Provider.of<ShopController>(context, listen: false).updateSetupGuideApp('shop_setup', 1);
-      }
-      ShopModel updateShopModel = Provider.of<ShopController>(context, listen: false).shopModel!;
-      updateShopModel.name = _shopNameController.text;
-      updateShopModel.contact = '$_egyptDialCode${_localEgyptianMobile(_contactNumberController.text)}';
-      updateShopModel.address = _addressController.text;
-      await Provider.of<ShopController>(context, listen: false).updateShopInfo(updateShopModel : updateShopModel, file : file);
+    final shop = context.read<ShopController>();
+    final auth = context.read<AuthController>();
+    final current = shop.shopModel;
+    if (current == null || shop.isLoading) return;
+    final name = _shopNameController.text.trim();
+    final address = _addressController.text.trim();
+    final contact = _localEgyptianMobile(_contactNumberController.text);
+    if ((current.name ?? '') == name && (current.address ?? '') == address &&
+        _localEgyptianMobile(current.contact ?? '') == contact && file == null &&
+        auth.shopBanner == null && auth.secondaryBanner == null && auth.offerBanner == null) {
+      _warn('change_something_to_update');
+      return;
     }
+    if (!RegExp(r'^1[0125][0-9]{8}$').hasMatch(contact)) {
+      _warn(contact.isEmpty ? 'enter_contact_number' : 'input_valid_phone_number');
+      return;
+    }
+    if (current.setupGuideApp != null && current.setupGuideApp?['shop_setup'] != 1) {
+      shop.updateTutorialFlow('shop_setup');
+      shop.updateSetupGuideApp('shop_setup', 1);
+    }
+    final draft = ShopModel(name: name, address: address, contact: '$_egyptDialCode$contact');
+    await shop.updateShopInfo(updateShopModel: draft, file: file);
+  }
+
+  void _warn(String key) {
+    showCustomSnackBarWidget(getTranslated(key, context), context,
+        sanckBarType: SnackBarType.warning);
   }
 
   Future<void> _resetShop() async {
@@ -107,10 +105,17 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
   }
 
 
-  @override
-  void initState() {
-    super.initState();
+  ShopModel? _loadedShop;
 
+  @override
+  void dispose() {
+    _sNameFocus.dispose();
+    _cNumberFocus.dispose();
+    _addressFocus.dispose();
+    _shopNameController.dispose();
+    _contactNumberController.dispose();
+    _addressController.dispose();
+    super.dispose();
   }
 
   @override
@@ -123,9 +128,13 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
       key: _scaffoldKey,
       body: Consumer<ShopController>(
         builder: (context, shop, child) {
-          _shopNameController.text = shop.shopModel?.name ?? '';
-          _contactNumberController.text = _localEgyptianMobile(shop.shopModel?.contact ?? '');
-          _addressController.text = shop.shopModel?.address ?? '';
+          final model = shop.shopModel;
+          if (model != null && !identical(model, _loadedShop)) {
+            _loadedShop = model;
+            _shopNameController.text = model.name ?? '';
+            _contactNumberController.text = _localEgyptianMobile(model.contact ?? '');
+            _addressController.text = model.address ?? '';
+          }
 
           return Consumer<AuthController>(
             builder: (context, authProvider, _) {
@@ -259,7 +268,7 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
                             nextNode: _cNumberFocus,
                             hintText: getTranslated('shop_name', context),
                             controller: _shopNameController,
-                            required: true,
+                            required: false,
                             showIconDecorationColor: false,
                           ),
 
@@ -295,7 +304,7 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
                           const SizedBox(height: Dimensions.paddingSizeDefault),
 
                           CustomTextFieldWidget(
-                            required: true,
+                            required: false,
                             prefixIconImage: Images.storeAddressIcon,
                             formProduct: true,
                             border: true,

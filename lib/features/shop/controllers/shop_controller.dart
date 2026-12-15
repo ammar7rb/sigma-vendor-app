@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -184,39 +185,66 @@ class ShopController extends ChangeNotifier {
     }
   }
 
+  @visibleForTesting
+  static bool shopUpdateSucceeded(int status, dynamic body) =>
+      status == 200 && (body is String && body.isNotEmpty ||
+          body is Map && !body.containsKey('errors') && body['message'] is String);
+
   Future<void> updateShopInfo({ShopModel? updateShopModel, File? file,String? minimumOrderAmount,
     String? freeDeliveryStatus,
     String? freeDeliveryOverAmount, String? taxIdentificationNumber, String? tinExpireDate, XFile? tinCertificate, String? stockLimit, bool fromOnOff = false}) async {
+    final model = updateShopModel ?? shopModel;
+    final context = Get.context;
+    if (_isLoading || model == null || context == null) return;
+    final auth = context.read<AuthController>();
     _isLoading = true;
     notifyListeners();
-
-    http.StreamedResponse response = await shopServiceInterface.updateShop(shopModel!, file,
-      Provider.of<AuthController>(Get.context!, listen: false).shopBanner,
-      Provider.of<AuthController>(Get.context!, listen: false).secondaryBanner,
-      Provider.of<AuthController>(Get.context!, listen: false).offerBanner,minimumOrderAmount: minimumOrderAmount,
-      freeDeliveryOverAmount: freeDeliveryOverAmount, freeDeliveryStatus: freeDeliveryStatus,
-      taxIdentificationNumber: taxIdentificationNumber, tinExpireDate: tinExpireDate, tinCertificate: tinCertificate,
-      stockLimit: stockLimit,
-    );
-
-    if (response.statusCode == 200) {
-      if(fromOnOff){
-        Provider.of<ProfileController>(Get.context!, listen: false).setFreeDeliveryStatus(freeDeliveryStatus!);
+    try {
+      final http.StreamedResponse response = await shopServiceInterface.updateShop(
+          model, file, auth.shopBanner, auth.secondaryBanner, auth.offerBanner,
+          minimumOrderAmount: minimumOrderAmount,
+          freeDeliveryOverAmount: freeDeliveryOverAmount,
+          freeDeliveryStatus: freeDeliveryStatus,
+          taxIdentificationNumber: taxIdentificationNumber,
+          tinExpireDate: tinExpireDate, tinCertificate: tinCertificate,
+          stockLimit: stockLimit);
+      final body = jsonDecode(await response.stream.bytesToString());
+      if (!context.mounted) return;
+      if (!shopUpdateSucceeded(response.statusCode, body)) {
+        _shopError(context, body);
+        return;
       }
-      showCustomSnackBarWidget(getTranslated('shop_info_updated_successfully', Get.context!), Get.context!, isError: false, sanckBarType: SnackBarType.success);
-      _tinCertificateFile = null;
-      if(_shopModel?.reorderLevel != int.tryParse(stockLimit ?? '0')) {
-        Provider.of<ProductController>(Get.context!, listen: false).getStockOutProductList(1, 'en');
-      }
-      getShopInfo();
-      Provider.of<ProfileController>(Get.context!, listen: false).getSellerInfo();
+      _shopUpdated(context, fromOnOff ? freeDeliveryStatus : null, stockLimit);
+    } catch (error) {
+      debugPrint('Shop update failed (${error.runtimeType})');
+      if (context.mounted) _shopError(context, null);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
-
-    _isLoading = false;
-    notifyListeners();
   }
 
+  void _shopError(BuildContext context, dynamic body) {
+    final errors = body is Map ? body['errors'] : null;
+    final first = errors is List && errors.isNotEmpty ? errors.first : null;
+    final message = first is Map ? first['message'] : null;
+    showCustomSnackBarWidget(
+        message is String ? message : getTranslated('vendor_save_error', context),
+        context, sanckBarType: SnackBarType.error);
+  }
 
+  void _shopUpdated(BuildContext context, String? deliveryStatus, String? stockLimit) {
+    final profile = context.read<ProfileController>();
+    if (deliveryStatus != null) profile.setFreeDeliveryStatus(deliveryStatus);
+    showCustomSnackBarWidget(getTranslated('shop_info_updated_successfully', context),
+        context, isError: false, sanckBarType: SnackBarType.success);
+    _tinCertificateFile = null;
+    if (stockLimit != null && _shopModel?.reorderLevel != int.tryParse(stockLimit)) {
+      context.read<ProductController>().getStockOutProductList(1, 'en');
+    }
+    getShopInfo();
+    profile.getSellerInfo();
+  }
 
   Future<void> shopTemporaryClose(BuildContext context, int status) async {
     Navigator.of(context).pop();
