@@ -1,0 +1,46 @@
+{
+  "vendorSnapshots": [
+    {
+      "total_size": 1,
+      "limit": 10,
+      "offset": 1,
+      "orders": [
+        {
+          "id": 100015,
+          "order_status": "confirmed",
+          "order_amount": 147.5
+        }
+      ]
+    },
+    {
+      "total_size": 1,
+      "limit": 10,
+      "offset": 1,
+      "orders": [
+        {
+          "id": 100016,
+          "order_status": "confirmed",
+          "order_amount": 162.5
+        }
+      ]
+    }
+  ],
+  "balances": [
+    {
+      "financial_summary": {
+        "sales_total": 147.5,
+        "available": 147.5,
+        "pending": 0,
+        "operating": 990
+      }
+    },
+    {
+      "financial_summary": {
+        "sales_total": 162.5,
+        "available": 162.5,
+        "pending": 0,
+        "operating": 990
+      }
+    }
+  ]
+}
