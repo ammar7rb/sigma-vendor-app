@@ -89,6 +89,16 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
     'shipping': 'بدء الشحن',
     'cancel': 'إلغاء الطلب',
   };
+  String _penaltyBasis(Map penalty) {
+    if (penalty['enabled'] == false) return '';
+    if (penalty['mode'] == 'fixed') return ' (مبلغ ثابت بالجنيه)';
+    if (penalty['mode'] != 'percentage') return '';
+    final rate = num.tryParse('${penalty['percentage']}');
+    if (rate == null || !rate.isFinite || rate < 0 || rate > 100) return '';
+    final label = rate == rate.truncate() ? rate.toInt() : rate;
+    return ' (النسبة $label٪)';
+  }
+
   String money(dynamic amount) =>
       '${(double.tryParse('$amount') ?? 0).toStringAsFixed(2)} ج.م';
 
@@ -180,7 +190,7 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
                             ),
                           if (action == 'cancel')
                             Text(
-                              'غرامة الإلغاء: ${money(penalty['assessed_amount'])}.\n'
+                              'غرامة الإلغاء: ${money(penalty['assessed_amount'])}${_penaltyBasis(penalty)}.\n'
                               'تُخصم من رصيد المدفوعات، وأي عجز يُسجَّل مديونية عليك.',
                             ),
                           if (needsReason)

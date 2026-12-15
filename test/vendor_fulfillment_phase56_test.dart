@@ -210,7 +210,7 @@ void main() {
     await tester.tap(find.text('إلغاء الطلب'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.textContaining('الغرامة الحالية: 14.00 ج.م'), findsOneWidget);
+    expect(find.textContaining('غرامة الإلغاء: 14.00 ج.م'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'تعذر التنفيذ');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
