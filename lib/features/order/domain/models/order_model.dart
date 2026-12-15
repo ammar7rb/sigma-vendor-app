@@ -11,9 +11,9 @@ class OrderModel {
   OrderModel({this.totalSize, this.limit, this.offset, this.orders});
 
   OrderModel.fromJson(Map<String, dynamic> json) {
-    totalSize = json['total_size'];
-    limit = json['limit'];
-    offset = json['offset'];
+    totalSize = int.tryParse(json['total_size'].toString());
+    limit = int.tryParse(json['limit'].toString());
+    offset = int.tryParse(json['offset'].toString());
     if (json['orders'] != null) {
       orders = <Order>[];
       json['orders'].forEach((v) {
@@ -249,7 +249,7 @@ class Order {
     maskedOrderReference = json['order_reference']?.toString();
     commerceFlowStatus = json['flow_status']?.toString() ??
         json['commerce_flow_status']?.toString();
-    _customerId = json['customer_id'];
+    _customerId = int.tryParse(json['customer_id'].toString());
     _customerType = json['customer_type'];
     _paymentStatus = json['payment_status'];
     orderStatus = json['order_status'];
@@ -257,30 +257,19 @@ class Order {
     _transactionRef = json['transaction_ref'];
     paymentBy = json['payment_by'];
     paymentNote = json['payment_note'];
-    if (json['order_amount'] != null) {
-      try {
-        _orderAmount = json['order_amount'].toDouble();
-      } catch (e) {
-        _orderAmount = double.parse(json['order_amount'].toString());
-      }
-    }
+    _orderAmount = _amount(json['order_amount']);
+    _paidAmount = _amount(json['paid_amount']);
+    _shippingCost = _amount(json['shipping_cost']);
 
-    if (json['paid_amount'] != null) {
-      try {
-        _paidAmount = json['paid_amount'].toDouble();
-      } catch (e) {
-        _paidAmount = double.parse(json['paid_amount'].toString());
-      }
-    }
-    if (json['shipping_cost'] != null) {
-      _shippingCost = json['shipping_cost'].toDouble();
-    }
+    _readShipping(json);
+  }
 
-    if (json['shipping_address_data'] != null) {
+  void _readShipping(Map<String, dynamic> json) {
+    if (json['shipping_address_data'] is Map<String, dynamic>) {
       _shippingAddressData =
           BillingAddressData.fromJson(json['shipping_address_data']);
     }
-    if (json['billing_address_data'] != null) {
+    if (json['billing_address_data'] is Map<String, dynamic>) {
       _billingAddressData =
           BillingAddressData.fromJson(json['billing_address_data']);
     }
@@ -292,7 +281,7 @@ class Order {
     }
 
     if (json['discount_amount'] != null) {
-      _discountAmount = json['discount_amount'].toDouble();
+      _discountAmount = _amount(json['discount_amount']);
     }
 
     _discountType = json['discount_type'];
@@ -303,9 +292,13 @@ class Order {
     _shipping =
         json['shipping'] != null ? Shipping.fromJson(json['shipping']) : null;
     if (json['extra_discount'] != null) {
-      _extraDiscount = json['extra_discount'].toDouble();
+      _extraDiscount = _amount(json['extra_discount']);
     }
 
+    _readDelivery(json);
+  }
+
+  void _readDelivery(Map<String, dynamic> json) {
     _extraDiscountType = json['extra_discount_type'];
     if (json['delivery_type'] != null && json['delivery_type'] != "") {
       _deliveryType = json['delivery_type'];
@@ -318,15 +311,7 @@ class Order {
         json['third_party_delivery_tracking_id'] != "") {
       _thirdPartyTrackingId = json['third_party_delivery_tracking_id'];
     }
-    if (json['deliveryman_charge'] != null) {
-      try {
-        _deliverymanCharge = json['deliveryman_charge'].toDouble();
-      } catch (e) {
-        _deliverymanCharge =
-            double.parse(json['deliveryman_charge'].toString());
-      }
-    }
-
+    _deliverymanCharge = _amount(json['deliveryman_charge']);
     _expectedDeliveryDate = json['expected_delivery_date'];
     deliveryMan = json['delivery_man'] != null
         ? DeliveryMan.fromJson(json['delivery_man'])
@@ -334,21 +319,17 @@ class Order {
     _offlinePayments = json['offline_payments'] != null
         ? OfflinePayments.fromJson(json['offline_payments'])
         : null;
-    isGuest = json['is_guest'] ?? false;
+    final guest = json['is_guest'];
+    isGuest = guest == true || guest == 1 || guest == '1';
     verificationCode = json['verification_code'];
-    if (json['total_product_price'] != null) {
-      totalProductPrice = double.parse(json['total_product_price'].toString());
-    }
+    _readTotals(json);
+  }
 
-    if (json['total_product_discount'] != null) {
-      totalProductDiscount =
-          double.parse(json['total_product_discount'].toString());
-    }
-
-    if (json['total_tax_amount'] != null) {
-      totalTaxAmount = double.parse(json['total_tax_amount'].toString());
-    }
-    if (json['order_details'] != null) {
+  void _readTotals(Map<String, dynamic> json) {
+    totalProductPrice = _amount(json['total_product_price']);
+    totalProductDiscount = _amount(json['total_product_discount']);
+    totalTaxAmount = _amount(json['total_tax_amount']);
+    if (json['order_details'] is List) {
       orderDetails = <OrderDetailsModel>[];
       json['order_details'].forEach((v) {
         orderDetails!.add(OrderDetailsModel.fromJson(v));
@@ -370,6 +351,10 @@ class Order {
     _initOrderAmount = json['init_order_amount'] != null
         ? double.tryParse(json['init_order_amount'].toString())
         : null;
+    _readQueueAndShipment(json);
+  }
+
+  void _readQueueAndShipment(Map<String, dynamic> json) {
     final queue = json['queue_state'] is Map
         ? Map<String, dynamic>.from(json['queue_state'])
         : <String, dynamic>{};
@@ -396,6 +381,11 @@ class Order {
     shippingAssignment = json['shipping_assignment'] is Map
         ? Map<String, dynamic>.from(json['shipping_assignment'])
         : null;
+  }
+
+  static double? _amount(Object? value) {
+    final amount = double.tryParse(value.toString());
+    return amount != null && amount.isFinite ? amount : null;
   }
 }
 

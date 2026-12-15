@@ -73,39 +73,46 @@ class OrderController extends ChangeNotifier {
       OrderListFilterModel? filter,
       {bool reload = true}) async {
     final request = ++_orderListRequest;
-    if (reload) {
-      _orderModel = null;
-    }
+    if (reload && offset == 1) _orderModel = null;
     _isLoading = true;
     _isFilterActive = false;
-    ApiResponse apiResponse =
-        await orderServiceInterface.getOrderList(offset, status, filter);
-    if (request != _orderListRequest) return;
-    _isLoading = false;
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
+    try {
+      final ApiResponse result =
+          await orderServiceInterface.getOrderList(offset, status, filter);
+      if (request != _orderListRequest) return;
+      if (result.response?.statusCode != 200) {
+        ApiChecker.checkApi(result);
+        return;
+      }
+      final page = OrderModel.fromJson(result.response!.data);
       if (offset == 1) {
-        _orderModel = OrderModel.fromJson(apiResponse.response!.data);
+        _orderModel = page;
       } else {
-        _orderModel!.totalSize =
-            OrderModel.fromJson(apiResponse.response!.data).totalSize;
-        _orderModel!.offset =
-            OrderModel.fromJson(apiResponse.response!.data).offset;
-        _orderModel!.orders!
-            .addAll(OrderModel.fromJson(apiResponse.response!.data).orders!);
+        _appendPage(_orderModel, page, offset);
       }
-
-      for (Order order in _orderModel!.orders!) {
-        _paymentStatus = order.paymentStatus;
+      final orders = _orderModel?.orders;
+      _paymentStatus = orders == null || orders.isEmpty ? null : orders.last.paymentStatus;
+      _isFilterActive = filter != null && ValidationHelper.canOrderFilter(filter);
+    } finally {
+      if (request == _orderListRequest) {
+        _isLoading = false;
+        notifyListeners();
       }
-
-      if (filter != null && ValidationHelper.canOrderFilter(filter)) {
-        _isFilterActive = true;
-      }
-    } else {
-      ApiChecker.checkApi(apiResponse);
     }
-    notifyListeners();
+  }
+
+  void _appendPage(OrderModel? current, OrderModel page, int offset) {
+    if (current == null || page.orders == null) return;
+    final previous = int.tryParse(current.offset.toString());
+    if (previous != null && offset != previous + 1) return;
+    final orders = current.orders ??= [];
+    final seen = orders.map((order) => order.id).whereType<int>().toSet();
+    for (final order in page.orders!) {
+      final id = order.id;
+      if (id == null || seen.add(id)) orders.add(order);
+    }
+    current.offset = page.offset;
+    current.totalSize = page.totalSize;
   }
 
   void setIndex(BuildContext context, int index, {bool notify = true}) {
