@@ -94,7 +94,16 @@ void main() {
     expect(preferences.containsKey(AppConstants.userPassword), isFalse);
     expect(repository.getUserToken(), isEmpty);
     expect(repository.isLoggedIn(), isFalse);
+    expect(client.token, isNull);
+    expect(client.dio!.options.headers.containsKey('Authorization'), isFalse);
     expect(repository.getUserEmail(), 'vendor@example.com');
+  });
+
+  test('empty and placeholder sessions cannot authorize a vendor', () async {
+    for (final invalid in ['', '  ', 'null']) {
+      await preferences.setString(AppConstants.token, invalid);
+      expect(repository.isLoggedIn(), isFalse);
+    }
   });
 
   test('login still sends the supplied password without persisting it', () async {

@@ -128,21 +128,26 @@ class AuthRepository implements AuthRepositoryInterface{
 
   @override
   bool isLoggedIn() {
-    return sharedPreferences!.containsKey(AppConstants.token);
+    final token = getUserToken().trim();
+    return token.isNotEmpty && token != 'null';
   }
 
   @override
   Future<bool> clearSharedData() async {
-    try{
-      await FirebaseMessaging.instance.unsubscribeFromTopic(AppConstants.topic);
-      await FirebaseMessaging.instance.unsubscribeFromTopic(AppConstants.maintenanceModeTopic);
-    }catch(e) {
-      if (kDebugMode) {
-        print("====Execption====>>$e");
-      }
-    }
+    dioClient?.token = null;
+    dioClient?.dio?.options.headers
+        .removeWhere((key, _) => key.toLowerCase() == 'authorization');
     final tokenRemoved = await sharedPreferences!.remove(AppConstants.token);
     await sharedPreferences!.remove(AppConstants.userPassword);
+    if (!kIsWeb) {
+      for (final topic in [AppConstants.topic, AppConstants.maintenanceModeTopic]) {
+        try {
+          await FirebaseMessaging.instance.unsubscribeFromTopic(topic);
+        } catch (error) {
+          debugPrint('Topic unsubscribe failed (${error.runtimeType})');
+        }
+      }
+    }
     return tokenRemoved;
   }
 
