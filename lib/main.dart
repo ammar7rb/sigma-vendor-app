@@ -1,3 +1,4 @@
+import 'package:provider/single_child_widget.dart';
 import 'package:sixvalley_vendor_app/features/auth/screens/suspended_account_screen.dart';
 import 'package:sixvalley_vendor_app/data/datasource/remote/dio/dio_client.dart';
 import 'dart:async';
@@ -95,30 +96,34 @@ Future<void> main() async {
     if (context != null) SuspendedAccountScreen.show(context);
   };
 
-  NotificationBody? body;
-  if (!kIsWeb) {
-    await Permission.notification.isDenied.then((value) {
-      if (value) {
-        Permission.notification.request();
-      }
-    });
-    try {
-      final RemoteMessage? remoteMessage =
-          await FirebaseMessaging.instance.getInitialMessage();
-      if (remoteMessage != null) {
-        body = NotificationBody.fromJson(remoteMessage.data);
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        print(e);
-      }
-    }
-    await MyNotification.initialize(flutterLocalNotificationsPlugin);
-    FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
-  }
-
+  final body = kIsWeb ? null : await _initializeNotifications();
   runApp(MultiProvider(
     providers: [
+      ..._accountAndShopProviders(),
+      ..._operationsProviders(),
+      ..._catalogAndSalesProviders(),
+    ],
+    child: _GlobalScrollListener(child: MyApp(body: body)),
+  ));
+}
+
+Future<NotificationBody?> _initializeNotifications() async {
+  if (await Permission.notification.isDenied) {
+    await Permission.notification.request();
+  }
+  NotificationBody? body;
+  try {
+    final message = await FirebaseMessaging.instance.getInitialMessage();
+    if (message != null) body = NotificationBody.fromJson(message.data);
+  } catch (error) {
+    debugPrint('Initial notification unavailable (${error.runtimeType})');
+  }
+  await MyNotification.initialize(flutterLocalNotificationsPlugin);
+  FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
+  return body;
+}
+
+List<SingleChildWidget> _accountAndShopProviders() => [
       ChangeNotifierProvider(create: (context) => di.sl<ThemeController>()),
       ChangeNotifierProvider(create: (context) => di.sl<SplashController>()),
       ChangeNotifierProvider(create: (context) => di.sl<LanguageController>()),
@@ -133,6 +138,9 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (context) => di.sl<BusinessController>()),
       ChangeNotifierProvider(
           create: (context) => di.sl<TransactionController>()),
+    ];
+
+List<SingleChildWidget> _operationsProviders() => [
       ChangeNotifierProvider(
           create: (context) => di.sl<AddProductController>()),
       ChangeNotifierProvider(create: (context) => di.sl<ProductController>()),
@@ -162,6 +170,9 @@ Future<void> main() async {
           create: (context) => di.sl<OrderDetailsController>()),
       ChangeNotifierProvider(
           create: (context) => di.sl<ProductDetailsController>()),
+    ];
+
+List<SingleChildWidget> _catalogAndSalesProviders() => [
       ChangeNotifierProvider(create: (context) => di.sl<BarcodeController>()),
       ChangeNotifierProvider(create: (context) => di.sl<RestockController>()),
       ChangeNotifierProvider(
@@ -193,11 +204,7 @@ Future<void> main() async {
       ChangeNotifierProvider(
           create: (context) => di.sl<AuctionProductController>()),
       ChangeNotifierProvider(
-          create: (context) => di.sl<AuctionTransactionController>()),
-    ],
-    child: _GlobalScrollListener(child: MyApp(body: body)),
-  ));
-}
+          create: (context) => di.sl<AuctionTransactionController>()),    ];
 
 class MyApp extends StatelessWidget {
   final NotificationBody? body;
