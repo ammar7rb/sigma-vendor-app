@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart';
+import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
+import 'package:sixvalley_vendor_app/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
@@ -80,7 +83,11 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
                           child: InkWell(
                             onTap: () {
                               _allowPermission().then((access) {
-                                if(access && context.mounted && identical(cartController.invoice, invoice)) {
+                                if (!context.mounted || !identical(cartController.invoice, invoice)) return;
+                                if (!access) {
+                                  showCustomSnackBarWidget(getTranslated('no_thermal_printer_connected', context)!,
+                                      context, sanckBarType: SnackBarType.warning);
+                                } else {
                                   showDialog(context: context, builder: (BuildContext context){
                                     return Dialog(
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
@@ -323,24 +330,10 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
 
 
 Future<bool> _allowPermission() async {
-  if (!await _requestAndCheckPermission(Permission.location)) {
-    return false;
-  }
-  if (!await _requestAndCheckPermission(Permission.bluetooth)) {
-    return false;
-  }
-  if (!await _requestAndCheckPermission(Permission.bluetoothConnect)) {
-    return false;
-  }
-  if (!await _requestAndCheckPermission(Permission.bluetoothScan)) {
-    return false;
-  }
-
-  return true;
-}
-
-Future<bool> _requestAndCheckPermission(Permission permission) async {
-  await permission.request();
-  var status = await permission.status;
-  return status.isGranted;
+  if (kIsWeb) return false;
+  if (await PrintBluetoothThermal.isPermissionBluetoothGranted) return true;
+  if (defaultTargetPlatform != TargetPlatform.android) return false;
+  // The installed plugin checks BLUETOOTH_CONNECT only on Android 12+.
+  final status = await Permission.bluetoothConnect.request();
+  return status.isGranted && await PrintBluetoothThermal.isPermissionBluetoothGranted;
 }

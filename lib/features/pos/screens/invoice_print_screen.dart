@@ -48,73 +48,95 @@ class _InVoicePrintScreenState extends State<InVoicePrintScreen> {
   String? _warningMessage;
   bool _printLoading = false;
 
+  bool _connecting = false;
+
   Future<void> getBluetooth() async {
-    setState(() {
-      _isLoading = true;
-    });
-
-    final List<BluetoothInfo> bluetoothDevices = await PrintBluetoothThermal.pairedBluetooths;
-    if (kDebugMode) {
-      print("Bluetooth list: $bluetoothDevices");
+    if (_isLoading || _connecting) return;
+    setState(() => _isLoading = true);
+    try {
+      final devices = await PrintBluetoothThermal.pairedBluetooths;
+      if (!mounted) return;
+      final online = await PrintBluetoothThermal.connectionStatus;
+      if (!mounted) return;
+      availableBluetoothDevices = devices;
+      connected = online;
+      _warningMessage = devices.isEmpty
+          ? getTranslated('no_thermal_printer_connected', context)
+          : null;
+      if (!online) context.read<CartController>().setBluetoothMacAddress('');
+    } catch (error) {
+      _failure(error);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
-    connected = await PrintBluetoothThermal.connectionStatus;
-
-    if(!connected) {
-      _warningMessage = null;
-      Provider.of<CartController>(Get.context!, listen: false).setBluetoothMacAddress('');
-    } else {
-      _warningMessage =  getTranslated('please_enable_your_location_and_bluetooth_in_your_system',  Get.context!)!;
-    }
-
-    setState(() {
-      availableBluetoothDevices = bluetoothDevices;
-      _isLoading = false;
-    });
   }
 
   Future<void> setConnect(String mac) async {
-    final bool result = await PrintBluetoothThermal.connect(macPrinterAddress: mac);
-
-    if (result) {
-      setState(() {
-        connected = true;
-      });
+    if (_connecting || _isLoading || _printLoading || mac.isEmpty) return;
+    _connecting = true;
+    try {
+      final result = await PrintBluetoothThermal.connect(macPrinterAddress: mac);
+      if (!mounted) return;
+      if (!result) {
+        _warning('no_thermal_printer_connected');
+        return;
+      }
+      context.read<CartController>().setBluetoothMacAddress(mac);
+      setState(() => connected = true);
+    } catch (error) {
+      _failure(error);
+    } finally {
+      _connecting = false;
     }
+  }
+
+  void _failure(Object error) {
+    debugPrint('Printer operation failed (${error.runtimeType})');
+    if (mounted) _warning('failed_title');
+  }
+
+  void _warning(String key) {
+    showCustomSnackBarWidget(getTranslated(key, context)!, context,
+        sanckBarType: SnackBarType.warning);
   }
 
   @override
   void initState() {
     super.initState();
-
     getBluetooth();
   }
 
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
-  /// method to scan devices according PrinterType
-  Future _printReceipt(Uint8List screenshot) async {
-    bool connectionStatus = await PrintBluetoothThermal.connectionStatus;
-    if (connectionStatus) {
-      List<int> ticket = await testTicket(screenshot);
-      final result = await PrintBluetoothThermal.writeBytes(ticket);
-      if (kDebugMode) {
-        print("print result: $result");
+  Future<void> _printReceipt() async {
+    if (_printLoading) return;
+    if (_connecting || _isLoading) return;
+    setState(() => _printLoading = true);
+    try {
+      final online = await PrintBluetoothThermal.connectionStatus;
+      if (!mounted) return;
+      if (!online) {
+        _warning('no_thermal_printer_connected');
+        return;
       }
-    } else {
-      showCustomSnackBarWidget(getTranslated('no_thermal_printer_connected',  Get.context!,)!, Get.context!, sanckBarType: SnackBarType.warning);
+      final image = await screenshotController.capture(delay: const Duration(milliseconds: 10));
+      if (!mounted) return;
+      if (image == null) throw StateError('Receipt capture failed');
+      final ticket = await testTicket(image);
+      if (!mounted) return;
+      if (!await PrintBluetoothThermal.writeBytes(ticket)) {
+        throw StateError('Printer did not accept receipt');
+      }
+    } catch (error) {
+      _failure(error);
+    } finally {
+      if (mounted) setState(() => _printLoading = false);
     }
-    setState(() {
-      _printLoading = false;
-    });
   }
 
   Future<List<int>> testTicket(Uint8List screenshot) async {
     List<int> bytes = [];
     final img.Image? image = img.decodeImage(screenshot);
-    img.Image resized = img.copyResize(image!, width: _selectedSize == 80 ? 500 : 365);
+    if (image == null) throw const FormatException('Invalid receipt image');
+    img.Image resized = img.copyResize(image, width: _selectedSize == 80 ? 500 : 365);
     final profile = await CapabilityProfile.load();
     final generator = Generator(_selectedSize == 80 ? PaperSize.mm80 : PaperSize.mm58, profile);
 
@@ -189,9 +211,6 @@ class _InVoicePrintScreenState extends State<InVoicePrintScreen> {
                           selected: isConnected,
                           onTap: () {
                             if(availableBluetoothDevices?[index].macAdress.isNotEmpty ?? false) {
-                              if(!connected) {
-                                cartController.setBluetoothMacAddress(availableBluetoothDevices?[index].macAdress);
-                              }
                               setConnect(availableBluetoothDevices?[index].macAdress ?? '');
                             }
                           },
@@ -239,23 +258,7 @@ class _InVoicePrintScreenState extends State<InVoicePrintScreen> {
           padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
           child: CustomButtonWidget(
             btnTxt: _printLoading ? getTranslated('printing',  Get.context!)! : getTranslated('print_invoice',  Get.context!)!,
-            onTap : _printLoading ? null : () {
-              setState(() {
-                _printLoading = true;
-              });
-              screenshotController.capture(delay: const Duration(milliseconds: 10)).then((Uint8List? capturedImage) {
-                //Capture Done
-                if (kDebugMode) {
-                  print('its calling :  $capturedImage');
-                }
-                _printReceipt(capturedImage!);
-
-              }).catchError((onError) {
-                if (kDebugMode) {
-                  print(onError);
-                }
-              });
-            },
+            onTap: _printLoading ? null : _printReceipt,
           ),
         ),
 
