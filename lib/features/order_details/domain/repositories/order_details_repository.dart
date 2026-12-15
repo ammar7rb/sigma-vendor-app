@@ -123,7 +123,7 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
             '${AppConstants.baseUrl}${AppConstants.digitalProductUploadAfterSell}'));
     request.headers.addAll(<String, String>{'Authorization': 'Bearer $token'});
     if (kDebugMode) {
-      print('Here is ===>$filePath');
+      print('Order attachment selected');
     }
     if (filePath != null) {
       Uint8List list = await filePath.readAsBytes();
@@ -138,13 +138,13 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
 
     request.fields.addAll(fields);
     if (kDebugMode) {
-      print('=====> ${request.url.path}\n${request.fields}');
+      print('Order details repository request prepared');
     }
 
     http.StreamedResponse response = await request.send();
     var res = await http.Response.fromStream(response);
     if (kDebugMode) {
-      print('=====Response body is here==>${res.body}');
+      print('Order details repository response received');
     }
 
     try {

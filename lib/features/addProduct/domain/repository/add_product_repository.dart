@@ -89,7 +89,7 @@ class AddProductRepository implements AddProductRepositoryInterface {
           '${AppConstants.baseUrl}${AppConstants.uploadProductImageUri}',
         ));
     if (kDebugMode) {
-      print('==image is exist or not=${imageForUpload.image!.path}');
+      print('Product upload prepared');
     }
     request.headers.addAll(<String, String>{
       'Authorization':
@@ -109,13 +109,13 @@ class AddProductRepository implements AddProductRepositoryInterface {
     });
     request.fields.addAll(fields);
     if (kDebugMode) {
-      print('=====> ${request.url.path}\n${request.fields}');
+      print('Add product repository request prepared');
     }
 
     http.StreamedResponse response = await request.send();
     var res = await http.Response.fromStream(response);
     if (kDebugMode) {
-      print('=====Response body is here==>${res.body}');
+      print('Add product repository response received');
     }
 
     try {
@@ -451,13 +451,13 @@ class AddProductRepository implements AddProductRepositoryInterface {
 
     request.fields.addAll(fields);
     if (kDebugMode) {
-      print('=====> ${request.url.path}\n${request.fields}');
+      print('Add product repository request prepared');
     }
 
     http.StreamedResponse response = await request.send();
     var res = await http.Response.fromStream(response);
     if (kDebugMode) {
-      print('=====Response body is here==>${res.body}');
+      print('Add product repository response received');
     }
 
     try {

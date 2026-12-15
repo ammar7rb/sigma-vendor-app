@@ -517,7 +517,7 @@ class AiController extends ChangeNotifier {
     if (compressedImageFile == null){
       throw ("Image compression failed! Please try again.");
     }
-    debugPrint("Compressed image saved to: ${compressedImageFile.path}");
+    debugPrint('Product image processed');
     return compressedImageFile;
   }
 

@@ -80,13 +80,13 @@ class ShippingRepository implements ShippingRepositoryInterface{
     Map<String,dynamic> data = {'ids' : ids, 'cost' : cost, 'multiply_qty' : multiPly};
 
     if (kDebugMode) {
-      print("===010203===>>$data===");
+      print('Shipping request prepared');
     }
 
 
     try {
       final response = await dioClient!.post(AppConstants.setCategoryWiseShippingCost,
-          data: {'ids' : ids, 'cost' : cost, 'multiply_qty' : multiPly});
+          data: data);
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));

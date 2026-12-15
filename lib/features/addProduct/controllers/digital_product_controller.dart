@@ -486,7 +486,7 @@ class DigitalProductController extends ChangeNotifier {
   void setSelectedFileName(File? fileName){
     selectedDigitalProductFile = fileName;
     if (kDebugMode) {
-      debugPrint('Here is your file ===>$selectedDigitalProductFile');
+      debugPrint('Digital file selection changed');
     }
     notifyListeners();
   }
@@ -504,7 +504,7 @@ class DigitalProductController extends ChangeNotifier {
       Map map = jsonDecode(response.response!.data);
       _digitalProductFileName = map["digital_file_ready_name"];
       if (kDebugMode) {
-        debugPrint('-----digital product uploaded---->$_digitalProductFileName');
+        debugPrint('Digital file selection changed');
       }
 
     }else {

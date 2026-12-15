@@ -327,7 +327,7 @@ class DeliveryManController extends ChangeNotifier {
 
   void setIdentityType (String? setValue){
     if (kDebugMode) {
-      print('------$setValue====$_identityType');
+      print('Courier details updated');
     }
     _identityType = setValue;
 
@@ -337,7 +337,7 @@ class DeliveryManController extends ChangeNotifier {
 
   void setCountryDialCode (String? setValue){
     if (kDebugMode) {
-      print('------$setValue====$_identityType');
+      print('Courier details updated');
     }
     _countryDialCode = setValue;
 
@@ -374,7 +374,7 @@ class DeliveryManController extends ChangeNotifier {
   Future<void> getDeliveryManWithdrawDetails(BuildContext context, int? id) async {
     _isLoading = true;
     _details = await deliveryServiceInterface.deliveryManWithdrawDetails(id);
-    log("===response==>${_details?.toJson()}");
+    log('Courier details updated');
     _isLoading = false;
     notifyListeners();
   }

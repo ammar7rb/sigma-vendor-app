@@ -143,7 +143,7 @@ class ChatController extends ChangeNotifier {
 
   Future<http.StreamedResponse> sendMessage(MessageBody messageBody,) async {
     if(kDebugMode){
-      print("===api call===id = ${messageBody.userId}");
+      print('Chat attachment or message processed');
     }
     _isLoading = true;
     notifyListeners();

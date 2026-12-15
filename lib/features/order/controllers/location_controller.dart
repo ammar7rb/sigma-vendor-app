@@ -132,7 +132,7 @@ class LocationController with ChangeNotifier {
     _position = _pickPosition;
     _address = _pickAddress!;
     if(_pickAddress != null && _pickAddress!.isNotEmpty) {
-      print("Save Address Data: $_pickAddress");
+      print('Delivery location selection changed');
       _locationTextEditingController.text = _address ?? '';
     }
     _updateAddAddressData = false;

@@ -47,7 +47,7 @@ class BankInfoService implements BankInfoServiceInterface{
       return ResponseModel(true, '');
     } else {
       if (kDebugMode) {
-        print('${response.statusCode} ${response.reasonPhrase}');
+        print('Bank info service response received');
       }
       return ResponseModel(false, '${response.statusCode} ${response.reasonPhrase}');
     }
