@@ -15,7 +15,6 @@ import 'package:sixvalley_vendor_app/features/product/screens/product_list_scree
 import 'package:sixvalley_vendor_app/features/refund/domain/models/refund_model.dart';
 import 'package:sixvalley_vendor_app/features/refund/screens/refund_details_screen.dart';
 import 'package:sixvalley_vendor_app/features/splash/controllers/splash_controller.dart';
-import 'package:sixvalley_vendor_app/features/splash/domain/models/config_model.dart';
 import 'package:sixvalley_vendor_app/features/wallet/screens/wallet_screen.dart';
 import 'package:sixvalley_vendor_app/notification/models/notification_body.dart';
 import 'package:sixvalley_vendor_app/utill/app_constants.dart';
@@ -28,184 +27,130 @@ import '../main.dart';
 
 class MyNotification {
 
-  static Future<void> initialize(FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin) async {
-    var androidInitialize = const AndroidInitializationSettings('notification_icon');
-    var iOSInitialize = const DarwinInitializationSettings();
-    var initializationsSettings = InitializationSettings(android: androidInitialize, iOS: iOSInitialize);
-    flutterLocalNotificationsPlugin.initialize(settings: initializationsSettings, onDidReceiveNotificationResponse: (NotificationResponse data) async {
-
-
-
-
-
-      try{
-        NotificationBody payload;
-        if(data.payload != null && data.payload!.isNotEmpty) {
-          payload = NotificationBody.fromJson(jsonDecode(data.payload!));
-          if(payload.type == 'chatting'){
-            Get.navigator!.push(MaterialPageRoute(builder: (context) => const NotificationScreen()));
-          } else if(payload.type == 'Theme'){
-            Get.navigator!.push(MaterialPageRoute(builder: (context) => const NotificationScreen( )));
-          } else if(payload.orderId != null && payload.type != 'refund'){
-            Get.navigator!.push(MaterialPageRoute(builder: (context) => OrderDetailsScreen(orderId: payload.orderId, fromNotification: true)));
-          } else if(payload.type  == 'wallet_withdraw'){
-            Get.navigator!.push(MaterialPageRoute(builder: (context) => const WalletScreen(fromNotification: true)));
-          } else if(payload.type == 'product_request_approved_message'){
-            Get.navigator!.push(MaterialPageRoute(builder: (context) => const ProductListMenuScreen(fromNotification: true)));
-          }else if(payload.type == 'refund'){
-            Get.navigator!.push(MaterialPageRoute(builder: (context) => RefundDetailsScreen(fromNotification: true, refundModel: RefundModel(id: payload.refundId), orderDetailsId: payload.orderDetailsId)));
-          } else if(payload.type?.startsWith('auction') == true && payload.auctionId != null){
-            Get.navigator!.push(MaterialPageRoute(builder: (context) => AuctionDetailsScreen(fromNotification: false, auctionId: payload.auctionId!)));
-          }
-        }
-      } catch (e) {
-        if (kDebugMode) {
-          print(e);
-        }
-      }
-      return;
-    });
-
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
-      debugPrint("onMessageOutDebugPrint: ${message.toMap()}");
-      if (kDebugMode) {
-        debugPrint("onMessage: ${message.notification?.title}/${message.notification?.body}/${message.notification?.titleLocKey}");
-      }
-      if(message.notification!.title!.contains('chatting')){
-        // Legacy direct-chat notifications no longer open customer or delivery-person conversations.
-      }else if(message.notification!.title!.contains('Theme')){
-        Get.navigator!.push(MaterialPageRoute(builder: (context) => const NotificationScreen( )));
-      }
-
-
-      if(message.data['type'] == 'maintenance_mode') {
-        final SplashController splashProvider = Provider.of<SplashController>(Get.context!,listen: false);
-        await splashProvider.initConfig();
-
-        ConfigModel? config = Provider.of<SplashController>(Get.context!,listen: false).configModel;
-
-        bool isMaintenanceRoute = Provider.of<SplashController>(Get.context!,listen: false).isMaintenanceModeScreen();
-
-        debugPrint("--------(NOTIFICATION HELPER)-----------${Provider.of<SplashController>(Get.context!, listen: false).isMaintenanceModeScreen()}-------");
-
-        if(config?.maintenanceModeData?.maintenanceStatus == 1 && (config?.maintenanceModeData?.selectedMaintenanceSystem?.vendorApp == 1)) {
-          Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(
-            builder: (_) => const MaintenanceScreen(),
-            settings: const RouteSettings(name: 'MaintenanceScreen'),
-          ));
-        }else if (config?.maintenanceModeData?.maintenanceStatus == 0 && isMaintenanceRoute) {
-          final AuthController authController = Provider.of<AuthController>(Get.context!, listen: false);
-          if(authController.isLoggedIn()) {
-            Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (_) => const DashboardScreen()));
-          } else {
-            Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
-          }
-        }
-      }
-
-      if(message.data['type'] != 'maintenance_mode') {
-        if (message.data['type'] == 'auction_new_bid') {
-          debugPrint('IS_AUCTION_NEW_BID ${message.data}');
-          final NotificationBody body = NotificationBody.fromJson(message.data);
-          if (body.auctionId != null && AuctionDetailsScreen.activeAuctionId == body.auctionId && Get.context != null) {
-            Provider.of<AuctionProductController>(Get.context!, listen: false).getBidList(body.auctionId!, 1);
-          } else {
-            showNotification(message, flutterLocalNotificationsPlugin, false);
-          }
-        } else {
-          showNotification(message, flutterLocalNotificationsPlugin, false);
-        }
-      }
-    });
-
-
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message)  async {
-      if (kDebugMode) {
-        debugPrint("onOpenApp: ${message.notification!.title}/${message.toMap()}/${message.notification!.titleLocKey}");
-      }
-      NotificationBody? payload;
-      if(message.data.isNotEmpty) {
-        payload = NotificationBody.fromJson(message.data);
-      }
-      if(message.notification!.title!.contains('chatting')) {
-        Get.navigator!.push(MaterialPageRoute(builder: (context) => const NotificationScreen()));
-
-      } else if(message.notification!.title!.contains('Theme')){
-        Get.navigator!.push(MaterialPageRoute(builder: (context) => const NotificationScreen( )));
-      } else if (message.notification!.title!.contains('Order') && payload != null && payload.orderId != null && payload.type != 'refund') {
-        Get.navigator!.push(
-          MaterialPageRoute(builder: (context) => OrderDetailsScreen(orderId: int.parse(payload!.orderId.toString()), fromNotification: true)));
-      } else if(payload?.type == 'wallet_withdraw'){
-        Get.navigator!.push(MaterialPageRoute(builder: (context) => const WalletScreen(fromNotification: true)));
-      } else if(payload?.type == 'product_request_approved_message'){
-        Get.navigator!.push(MaterialPageRoute(builder: (context) => const ProductListMenuScreen(fromNotification: true)));
-      }else if(payload?.type == 'refund'){
-        Get.navigator!.push(MaterialPageRoute(builder: (context) => RefundDetailsScreen(fromNotification: true, refundModel: RefundModel(id: payload?.refundId), orderDetailsId: payload?.orderDetailsId)));
-      } else if(payload?.type?.startsWith('auction') == true && payload?.auctionId != null){
-        Get.navigator!.push(MaterialPageRoute(builder: (context) => AuctionDetailsScreen(fromNotification: false, auctionId: payload!.auctionId!)));
-      }
-      try{
-        if(message.notification!.titleLocKey != null && message.notification!.titleLocKey!.isNotEmpty) {
-          Get.navigator!.push(
-              MaterialPageRoute(builder: (context) => OrderDetailsScreen(orderId: int.parse(message.notification!.titleLocKey!), fromNotification: true,)));
-        }
-      }catch (e) {
-        if (kDebugMode) {
-          print(e);
-        }
-      }
-
-
-      if(message.data['type'] == 'maintenance_mode') {
-        final SplashController splashProvider = Provider.of<SplashController>(Get.context!,listen: false);
-        await splashProvider.initConfig();
-
-        ConfigModel? config = Provider.of<SplashController>(Get.context!,listen: false).configModel;
-
-        bool isMaintenanceRoute = Provider.of<SplashController>(Get.context!,listen: false).isMaintenanceModeScreen();
-
-        debugPrint("--------(NOTIFICATION HELPER)-----------${Provider.of<SplashController>(Get.context!, listen: false).isMaintenanceModeScreen()}-------");
-
-        if(config?.maintenanceModeData?.maintenanceStatus == 1 && (config?.maintenanceModeData?.selectedMaintenanceSystem?.vendorApp == 1)) {
-          Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(
-            builder: (_) => const MaintenanceScreen(),
-            settings: const RouteSettings(name: 'MaintenanceScreen'),
-          ));
-        }else if (config?.maintenanceModeData?.maintenanceStatus == 0 && isMaintenanceRoute) {
-          final AuthController authController = Provider.of<AuthController>(Get.context!, listen: false);
-          if(authController.isLoggedIn()) {
-            Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (_) => const DashboardScreen()));
-          } else {
-            Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
-          }
-        }
-      }
-
-    });
+  static Future<void> initialize(FlutterLocalNotificationsPlugin plugin) async {
+    const settings = InitializationSettings(
+      android: AndroidInitializationSettings('notification_icon'),
+      iOS: DarwinInitializationSettings(),
+    );
+    await plugin.initialize(settings: settings, onDidReceiveNotificationResponse: _tap);
+    FirebaseMessaging.onMessage.listen((message) => _receive(message, plugin));
+    FirebaseMessaging.onMessageOpenedApp.listen(_opened);
   }
 
-  static Future<void> showNotification(RemoteMessage message, FlutterLocalNotificationsPlugin fln, bool data) async {
-    String? title;
-    String? body;
-    String? image;
-    title = message.data['title'];
-    body = message.data['body'];
-    image = (message.data['image'] != null && message.data['image'].isNotEmpty)
-        ? message.data['image'].startsWith('http') ? message.data['image']
-        : '${AppConstants.baseUrl}/storage/app/public/notification/${message.data['image']}' : null;
-
-
-    if(image != null && image.isNotEmpty) {
-      try{
-        await showBigPictureNotificationHiddenLargeIcon(title, body, message.data, image, fln);
-      }catch(e) {
-        await showBigTextNotification(title, body!, message.data, fln);
-      }
-    }else {
-      await showBigTextNotification(title, body!, message.data, fln);
+  static void _tap(NotificationResponse response) {
+    final raw = response.payload;
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final data = jsonDecode(raw);
+      if (data is! Map<String, dynamic>) throw const FormatException();
+      _open(NotificationBody.fromJson(data));
+    } on FormatException {
+      debugPrint('Invalid local notification encoding');
     }
   }
 
+  static Future<void> _opened(RemoteMessage message) async {
+    if (message.data['type'] == 'maintenance_mode') return _maintenance();
+    _open(NotificationBody.fromJson(message.data),
+        title: message.notification?.title, legacyId: message.notification?.titleLocKey);
+  }
+
+  static void _open(NotificationBody payload, {String? title, String? legacyId}) {
+    final navigator = Get.navigator;
+    final context = Get.context;
+    if (navigator == null || !navigator.mounted || context == null || !context.mounted) return;
+    final auctions = context.read<SplashController>().configModel?.isAuctionFeatureEnabled == true;
+    final screen = destination(payload, title: title, legacyId: legacyId, auctions: auctions);
+    navigator.push(MaterialPageRoute(builder: (_) => screen));
+  }
+
+  @visibleForTesting
+  static Widget destination(NotificationBody payload,
+      {String? title, String? legacyId, required bool auctions}) {
+    final type = payload.type;
+    if (type == 'chatting' || type == 'Theme' ||
+        title?.contains('chatting') == true || title?.contains('Theme') == true) {
+      return const NotificationScreen();
+    }
+    if (type == 'refund') {
+      if (payload.refundId == null || payload.orderDetailsId == null) {
+        return const NotificationScreen();
+      }
+      return RefundDetailsScreen(fromNotification: true,
+          refundModel: RefundModel(id: payload.refundId), orderDetailsId: payload.orderDetailsId);
+    }
+    if (type == 'wallet_withdraw') return const WalletScreen(fromNotification: true);
+    if (type == 'product_request_approved_message') {
+      return const ProductListMenuScreen(fromNotification: true);
+    }
+    if (type?.startsWith('auction') == true) {
+      if (!auctions || (payload.auctionId ?? 0) <= 0) return const NotificationScreen();
+      return AuctionDetailsScreen(fromNotification: false, auctionId: payload.auctionId!);
+    }
+    final order = payload.orderId ?? int.tryParse(legacyId ?? '');
+    if (order != null && order > 0) {
+      return OrderDetailsScreen(orderId: order, fromNotification: true);
+    }
+    return const NotificationScreen();
+  }
+
+  static Future<void> _maintenance() async {
+    final context = Get.context;
+    if (context == null || !context.mounted) return;
+    final splash = context.read<SplashController>();
+    await splash.initConfig();
+    if (!context.mounted) return;
+    final maintenance = splash.configModel?.maintenanceModeData;
+    if (maintenance?.maintenanceStatus == 1 &&
+        maintenance?.selectedMaintenanceSystem?.vendorApp == 1) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute(
+        builder: (_) => const MaintenanceScreen(),
+        settings: const RouteSettings(name: 'MaintenanceScreen'),
+      ));
+    } else if (maintenance?.maintenanceStatus == 0 && splash.isMaintenanceModeScreen()) {
+      final loggedIn = context.read<AuthController>().isLoggedIn();
+      Navigator.of(context).pushReplacement(MaterialPageRoute(
+          builder: (_) => loggedIn ? const DashboardScreen() : const LoginScreen()));
+    }
+  }
+
+  static Future<void> _receive(RemoteMessage message, FlutterLocalNotificationsPlugin plugin) async {
+    final type = message.data['type'];
+    if (type == 'maintenance_mode') return _maintenance();
+    final context = Get.context;
+    if (message.notification?.title?.contains('Theme') == true) {
+      _open(NotificationBody(type: 'Theme'));
+    }
+    if (type == 'auction_new_bid' && context != null && context.mounted &&
+        context.read<SplashController>().configModel?.isAuctionFeatureEnabled == true) {
+      final id = NotificationBody.fromJson(message.data).auctionId;
+      if (id != null && id > 0 && AuctionDetailsScreen.activeAuctionId == id) {
+        await context.read<AuctionProductController>().getBidList(id, 1);
+        return;
+      }
+    }
+    await showNotification(message, plugin, false);
+  }
+
+  static Future<void> showNotification(RemoteMessage message, FlutterLocalNotificationsPlugin fln, bool data) async {
+    final rawTitle = message.data['title'];
+    final title = rawTitle is String ? rawTitle : message.notification?.title;
+    final body = message.data['body'] ?? message.notification?.body ?? message.data['description'];
+    if (body is! String || body.isEmpty) return;
+    final image = message.data['image'];
+    final payload = NotificationBody.fromJson(message.data).toJson();
+    if (image is String && image.isNotEmpty) {
+      final url = image.startsWith('http') ? image :
+          '${AppConstants.baseUrl}/storage/app/public/notification/$image';
+      try {
+        await showBigPictureNotificationHiddenLargeIcon(title, body, payload, url, fln);
+        return;
+      } catch (error) {
+        debugPrint('Notification image unavailable (${error.runtimeType})');
+      }
+    }
+    await showBigTextNotification(title, body, payload, fln);
+  }
 
   static Future<void> showBigTextNotification(String? title, String body, Map<String, dynamic> data, FlutterLocalNotificationsPlugin fln) async {
     BigTextStyleInformation bigTextStyleInformation = BigTextStyleInformation(
@@ -250,8 +195,7 @@ class MyNotification {
 
 }
 
+@pragma('vm:entry-point')
 Future<dynamic> myBackgroundMessageHandler(RemoteMessage message) async {
-  if (kDebugMode) {
-    debugPrint("onBackground: ${message.notification?.title}/${message.notification?.body}/${message.notification?.toMap()}");
-  }
+  if (kDebugMode) debugPrint('Vendor background notification received');
 }

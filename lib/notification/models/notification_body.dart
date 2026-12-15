@@ -25,8 +25,12 @@ class NotificationBody {
     if(json['order_details_id'] != null && json['order_details_id'] != ''){
       orderDetailsId = int.tryParse(json['order_details_id'].toString());
     }
-    type = json['type'];
-    messageKey = json['message_key'];
+    type = json['type'] is String ? json['type'] : null;
+    if ((orderId ?? 0) <= 0) {
+      orderId = null;
+      if (type?.toLowerCase() == 'order') type = 'notification';
+    }
+    messageKey = json['message_key'] is String ? json['message_key'] : null;
     if(json['refund_id'] != null && json['refund_id'] != ''){
       refundId = int.tryParse(json['refund_id'].toString());
     }
