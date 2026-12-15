@@ -276,86 +276,75 @@ class ChatController extends ChangeNotifier {
   bool _isMediaCrossMaxLen() => pickedMediaFileModelList!.length > AppConstants.maxLimitOfTotalFileSent;
 
   Future<bool> _isCrossMediaMaxLimit() async =>
-      _pickedMediaFiles.length == AppConstants.maxLimitOfTotalFileSent
-        && await ImageValidationHelper.getMultipleImageSizeFromXFile(getXFileFromMediaFileModel(pickedMediaFileModelList ?? []) ?? [])
+      await ImageValidationHelper.getMultipleImageSizeFromXFile(getXFileFromMediaFileModel(pickedMediaFileModelList ?? []) ?? [])
         > (Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.maxLimitOfFileSentINConversation);
 
 
 
 
   Future<void> pickOtherFile(bool isRemove, {int? index}) async {
-    _pickedFIleCrossMaxLength = false;
-    _pickedFIleCrossMaxLimit = false;
-
-    if(isRemove){
-      if(_pickedFiles != null){
-        _pickedFiles!.removeAt(index!);
-      }else if(_pickedFiles!.isEmpty){
-        _pickedFIleCrossMaxLength = false;
+    final existing = pickedFiles;
+    if (isRemove) {
+      if (existing == null || index == null || index < 0 || index >= existing.length) {
+        return;
       }
-    }else{
-      List<String> documentExtensions = [];
-      documentExtensions.addAll(AppConstants.documentExtensions);
-
-      if(!AppConstants.demo) {
-        documentExtensions.addAll(['rar', 'tar', 'targz', 'zip']);
-      }
-
-      List<PlatformFile>? platformFile = (await FilePicker.pickFiles(
+      existing.removeAt(index);
+    } else {
+      final allowed = <String>[
+        ...AppConstants.documentExtensions,
+        if (!AppConstants.demo) ...['rar', 'tar', 'targz', 'zip'],
+      ];
+      final selection = await FilePicker.pickFiles(
         type: FileType.custom,
-        allowedExtensions: documentExtensions,
+        allowedExtensions: allowed,
         allowMultiple: true,
         withReadStream: true,
-      ))?.files ;
-
-      _pickedFiles = [];
-      List<PlatformFile> validatedFiles = [];
-      bool hasInvalidFile = false;
-
-
-      if(platformFile != null) {
-        for (var file in platformFile) {
-          double fileSize =  ImageValidationHelper.getFileSizeFromPlatformFileToDouble(file);
-
-          if(!hasInvalidFile && fileSize > (Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.maxSizeOfASingleFile)) {
-            showCustomSnackBarWidget('${getTranslated('maximum_file_size', Get.context!)} ${(Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.maxSizeOfASingleFile)}MB', Get.context!, sanckBarType: SnackBarType.warning);
-          } else if (
-          documentExtensions.contains(file.extension?.toLowerCase())) {
-            validatedFiles.add(file);
-          } else {
-            hasInvalidFile = true;
-          }
-        }
-      }
-
-      if(hasInvalidFile) {
-        showCustomSnackBarWidget('${getTranslated('invalid_file_type', Get.context!)} ', Get.context!, sanckBarType: SnackBarType.error);
-      }
-
-      for (var element in validatedFiles) {
-        if(ImageValidationHelper.getFileSizeFromPlatformFileToDouble(element) > (Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.maxSizeOfASingleFile)  ) {
-          _singleFIleCrossMaxLimit = true;
-        } else{
-          _pickedFiles!.add(element);
-        }
-      }
+      );
+      if (selection == null) return;
+      final context = Get.context;
+      if (context == null || !context.mounted) return;
+      _pickedFiles = _validatedDocuments(context, selection.files, allowed);
     }
-
-
-    _pickedFIleCrossMaxLength = _isFileCrossMaxLen();
-    _pickedFIleCrossMaxLimit = _isFileMediaMaxLimit();
-
-
+    final files = pickedFiles ?? <PlatformFile>[];
+    _singleFIleCrossMaxLimit = false;
+    _pickedFIleCrossMaxLength = files.length > AppConstants.maxLimitOfTotalFileSent;
+    _pickedFIleCrossMaxLimit = exceedsDocumentLimit(
+        ImageValidationHelper.getMultipleFileSizeFromPlatformFiles(files));
     toggleMediaSendingButtonActive();
-
     notifyListeners();
   }
 
-  bool _isFileCrossMaxLen() => _pickedFiles!.length > AppConstants.maxLimitOfTotalFileSent;
+  static bool exceedsDocumentLimit(double sizeInMiB) =>
+      !sizeInMiB.isFinite || sizeInMiB > AppConstants.maxLimitOfFileSentINConversation;
 
-  bool _isFileMediaMaxLimit()  => _pickedFiles?.length == AppConstants.maxLimitOfTotalFileSent && pickedFiles != null &&
-      ImageValidationHelper.getMultipleFileSizeFromPlatformFiles(pickedFiles!) > AppConstants.maxLimitOfFileSentINConversation;
-
+  List<PlatformFile> _validatedDocuments(BuildContext context,
+      List<PlatformFile> selection, List<String> allowed) {
+    final limit = context.read<SplashController>().configModel
+        ?.systemGeneralFileUploadMaxSize ?? AppConstants.maxSizeOfASingleFile;
+    final valid = <PlatformFile>[];
+    var invalidExtension = false;
+    var tooLarge = false;
+    for (final file in selection) {
+      final size = ImageValidationHelper.getFileSizeFromPlatformFileToDouble(file);
+      if (!size.isFinite || size > limit) {
+        tooLarge = true;
+      } else if (!allowed.contains(file.extension?.toLowerCase())) {
+        invalidExtension = true;
+      } else {
+        valid.add(file);
+      }
+    }
+    if (tooLarge) {
+      showCustomSnackBarWidget(
+          '${getTranslated('maximum_file_size', context)} ${limit}MB',
+          context, sanckBarType: SnackBarType.warning);
+    }
+    if (invalidExtension) {
+      showCustomSnackBarWidget('${getTranslated('invalid_file_type', context)} ',
+          context, sanckBarType: SnackBarType.error);
+    }
+    return valid;
+  }
 
   double? getExtractSizeInMB(String sizeString) {
     final regex = RegExp(r'^(\d+(\.\d+)?)\s*([kKmMgG])[bB]?$');
@@ -561,7 +550,6 @@ class ChatController extends ChangeNotifier {
   void _emptyAllPickedData() {
     _pickedMediaFiles = [];
     pickedMediaFileModelList = [];
-    _pickedFiles = [];
     _pickedFiles = [];
   }
 
