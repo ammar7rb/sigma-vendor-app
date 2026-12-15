@@ -65,7 +65,7 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
   }
 
   Future<void> load() async {
-    if (loading) return;
+    if (loading || !mounted) return;
     setState(() => loading = true);
     try {
       final r = await VendorWorkspace.instance.client
@@ -99,18 +99,20 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
     if (mounted) load();
   }
 
+  double? _availableForWithdrawal() {
+    final summary = data?['financial_summary'];
+    if (summary is! Map) return null;
+    final available = double.tryParse('${summary['available']}');
+    if (available == null || !available.isFinite) return null;
+    return double.tryParse(PriceConverter.convertPriceWithoutSymbol(context, available));
+  }
+
   Future<void> withdraw() async {
+    if (submitting || !mounted) return;
     final value = double.tryParse(amount.text);
-    final available = double.tryParse(PriceConverter.convertPriceWithoutSymbol(
-            context,
-            double.tryParse('${data?['financial_summary']?['available']}') ??
-                0)) ??
-        0;
-    if (methodId == null ||
-        value == null ||
-        !value.isFinite ||
-        value <= 0 ||
-        value > available) {
+    final available = _availableForWithdrawal();
+    if (methodId == null || available == null || !available.isFinite ||
+        value == null || !value.isFinite || value < 0.01 || value > available) {
       setState(() => error = tr('invalid_withdraw_request'));
       return;
     }
@@ -148,7 +150,7 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
   }
 
   Future<void> cancel(Map row) async {
-    if (submitting) return;
+    if (submitting || !mounted) return;
     setState(() => submitting = true);
     try {
       await VendorWorkspace.instance.client.dio!.delete(

@@ -186,8 +186,14 @@ void main() {
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
     expect(client.submissions, isEmpty);
-    await tester.enterText(find.byType(TextField), '40');
+    await tester.enterText(find.byType(TextField), '0.001');
     await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(client.submissions, isEmpty);
+    await tester.enterText(find.byType(TextField), '40');
+    final submit = tester.widget<FilledButton>(find.byType(FilledButton)).onPressed!;
+    submit();
+    submit(); // A second pointer event before the disabled button is rebuilt.
     await tester.pumpAndSettle();
     expect(client.submissions.length, 1);
     expect(find.text('تعذر الإرسال، حاول مرة أخرى'), findsOneWidget);
