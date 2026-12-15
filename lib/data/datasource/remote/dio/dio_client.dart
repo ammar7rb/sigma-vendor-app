@@ -8,6 +8,11 @@ class DioClient {
   /// Called when the server answers that the signed-in vendor is suspended.
   static void Function()? onAccountSuspended;
 
+  static bool _hasToken(String? value) {
+    final trimmed = value?.trim();
+    return trimmed != null && trimmed.isNotEmpty && trimmed != 'null';
+  }
+
   final String baseUrl;
   final LoggingInterceptor loggingInterceptor;
   final SharedPreferences sharedPreferences;
@@ -29,10 +34,15 @@ class DioClient {
       ..httpClientAdapter
       ..options.headers = {
         'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': 'Bearer $token'
+        if (_hasToken(token)) 'Authorization': 'Bearer $token'
       };
     dio!.interceptors.add(loggingInterceptor);
     dio!.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      final api = Uri.parse(baseUrl);
+      final uri = options.uri;
+      if (uri.scheme != api.scheme || uri.host != api.host || uri.port != api.port) {
+        options.headers.removeWhere((key, _) => key.toLowerCase() == 'authorization');
+      }
       // The server writes notices, messages and errors in the requested language.
       options.headers.putIfAbsent(AppConstants.langKey,
           () => sharedPreferences.getString(AppConstants.languageCode) ?? 'ar');
@@ -40,7 +50,11 @@ class DioClient {
     }));
     dio!.interceptors.add(InterceptorsWrapper(onError: (error, handler) {
       final body = error.response?.data;
-      if (error.response?.statusCode == 403 && body is Map && body['account_suspended'] == true) {
+      if (_hasToken(token) &&
+          error.requestOptions.headers['Authorization'] == 'Bearer $token' &&
+          error.response?.statusCode == 403 &&
+          body is Map &&
+          body['account_suspended'] == true) {
         onAccountSuspended?.call();
       }
       handler.next(error);
