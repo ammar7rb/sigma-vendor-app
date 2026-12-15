@@ -30,7 +30,7 @@ class ActivationServiceFake implements AuthServiceInterface {
 
 void main() {
   testWidgets(
-      'red activation banner becomes green and remains green after refresh',
+      'retired activation banner stays hidden across legacy status changes',
       (tester) async {
     final service = ActivationServiceFake();
     final auth = AuthController(authServiceInterface: service);
@@ -39,16 +39,20 @@ void main() {
         child: const MaterialApp(
             home: Scaffold(body: SellerActivationBannerWidget()))));
     await tester.pump();
-    expect(find.text('seller_activation_required'), findsOneWidget);
+    expect(find.text('seller_activation_required'), findsNothing);
+    await auth.loadActivationStatus();
+    await tester.pump();
+    expect(auth.activationJustApproved, isFalse);
+    expect(find.text('seller_activation_required'), findsNothing);
     service.status = 'active';
     await auth.loadActivationStatus();
     await tester.pump();
-    expect(find.text('seller_account_activated'), findsOneWidget);
+    expect(find.text('seller_account_activated'), findsNothing);
     expect(find.text('seller_activation_required'), findsNothing);
     await auth.loadActivationStatus();
     await tester.pump();
     expect(auth.activationJustApproved, isTrue);
-    await tester.tap(find.byIcon(Icons.close));
+    expect(find.byIcon(Icons.close), findsNothing);
     await tester.pump();
     await auth.loadActivationStatus();
     await tester.pump();

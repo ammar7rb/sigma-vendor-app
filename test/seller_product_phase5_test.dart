@@ -71,21 +71,25 @@ void main() {
   test('backend keeps approval internal while seller product starts active',
       () {
     final backend = File(
-      'E:/xampp/htdocs/ba/app/Http/Controllers/RestAPI/v3/seller/ProductController.php',
+      '../site/app/Http/Controllers/RestAPI/v3/seller/ProductController.php',
     ).readAsStringSync();
     expect(backend, contains("'request_status' => 0"));
     expect(backend, contains("'status' => 1"));
     expect(backend, contains('SellerProductReviewService::SUBMITTED'));
     expect(backend, contains('resolveSellerBrandId'));
     expect(backend, contains("'unit' => 'nullable|string|max:50'"));
-    expect(backend, contains(r'$submittedImageCount < 5'));
+    expect(backend, contains("'images' => 'nullable|json'"));
+    expect(backend, contains("'thumbnail' => 'nullable|string'"));
+    expect(backend, isNot(contains(r'$submittedImageCount < 5')));
   });
 
-  test('product details expose active toggle and restock action', () {
+  test('product details respect advertising visibility and expose restock action', () {
     final details = File(
       'lib/features/product_details/screens/product_details_screen.dart',
     ).readAsStringSync();
-    expect(details, matches(RegExp(r'Switch\(\s*value:\s*isActive')));
+    expect(details, contains('product.advertisingVisible != false'));
+    expect(details, contains("isActive ? 'active' : 'inactive'"));
+    expect(details, contains('product.requestStatus == 1'));
     expect(details, contains('_openRestockDialog'));
     expect(details, contains('LimitedStockQuantityUpdateDialogWidget'));
     expect(details, contains('updateProductQuantity'));
@@ -111,7 +115,9 @@ void main() {
     expect(pricing, contains('seller_product_sale_unit_'));
     expect(pricing, matches(RegExp(r"==\s*'package'")));
     expect(pricing, contains("'seller_product_package_price'"));
-    expect(validation, contains('productImageCount < 5'));
+    expect(validation, isNot(contains('productImageCount < 5')));
+    expect(validation, contains("media['thumbnail_file']"));
+    expect(validation, contains("media['product_images["));
     expect(validation, isNot(contains("getTranslated('select_a_unit'")));
   });
 }

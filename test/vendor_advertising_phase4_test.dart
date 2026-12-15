@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:sixvalley_vendor_app/features/seller_package/screens/seller_slots_screen.dart';
 import 'dart:ui' as ui;
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +25,8 @@ class AdvertisingFixture extends FinanceApiFixture {
   @override
   Future<Response> get(String uri, {Map<String, dynamic>? queryParameters, Options? options, CancelToken? cancelToken, ProgressCallback? onReceiveProgress}) async {
     return Response(requestOptions: RequestOptions(path: uri), statusCode: 200, data: uri.endsWith('/slots') ? {
-      'slots': [{'id': 7, 'position': 1, 'product_id': selected, 'expires_at': '2026-11-14', 'product': selected == null ? null : {'id': selected, 'name': selected == 1 ? 'منتج قائم' : 'منتج بديل', 'request_status': 0}}],
+      'slots': [{'id': 7, 'position': 1, 'editable': true, 'assignment_revision': submissions.length,
+        'capacity_status': selected == null ? 'available' : 'occupied', 'product_id': selected, 'expires_at': '2026-11-14', 'product': selected == null ? null : {'id': selected, 'name': selected == 1 ? 'منتج قائم' : 'منتج بديل', 'request_status': 0}}],
       'products': [{'id': 1, 'name': 'منتج قائم'}, {'id': 2, 'name': 'منتج بديل'}]
     } : {
       'packages': [for (final entry in [(5,3000), (10,5000), (20,8000)]) {'id': entry.$1, 'name': 'باقة ${entry.$1}', 'product_limit': entry.$1, 'package_price': entry.$2, 'duration_unit': 'days', 'duration_value': 30}],
@@ -75,13 +77,29 @@ void main() {
         Directory(capture).createSync(recursive: true);
         File('$capture/advertising-${size.width.toInt()}.png').writeAsBytesSync(bytes!.buffer.asUint8List());
       });
-      await tester.scrollUntilVisible(find.byType(DropdownButtonFormField<int>).hitTestable(), 200);
+      client.selected = 1;
+      client.submissions.clear();
+      final context = tester.element(find.byType(SellerPackageScreen));
+      Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => const SellerSlotsScreen()));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButtonFormField<int>));
+      final remove = find.text('إزالة من المساحة');
+      await tester.ensureVisible(remove);
+      await tester.tap(remove);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('إزالة'));
+      await tester.pumpAndSettle();
+      expect(client.submissions.single, {'product_id': null, 'slot_revision': 0});
+      final saved = find.text('منتج محفوظ');
+      await tester.ensureVisible(saved);
+      await tester.tap(saved);
       await tester.pumpAndSettle();
       await tester.tap(find.text('منتج بديل').last);
       await tester.pumpAndSettle();
-      expect(client.submissions.last['product_id'], 2);
+      expect(client.submissions.last, {'product_id': 2, 'slot_revision': 1});
+      expect(client.submissions, hasLength(2));
+      Navigator.of(context).pop();
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }
   });

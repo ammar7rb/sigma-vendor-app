@@ -106,6 +106,7 @@ void main() {
           'status': 'assigned',
           'responsible_party': 'seller',
           'seller_entitlement': 85,
+          'allowed_seller_statuses': status == 'processing' ? ['delivered'] : [],
           'seller_shipping_response': {'required': false}
         }
       });
@@ -138,10 +139,11 @@ void main() {
     }
 
     await render(Brightness.dark, 'processing');
-    expect(find.text('إرسال الإثبات وإتمام الطلب'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'تم التوصيل'), findsOneWidget);
     await render(Brightness.light, 'processing');
+    expect(find.widgetWithText(FilledButton, 'تم التوصيل'), findsOneWidget);
     await render(Brightness.dark, 'delivered');
-    expect(find.text('إرسال الإثبات وإتمام الطلب'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'تم التوصيل'), findsNothing);
     expect(find.textContaining('تم حفظ إثبات التسليم'), findsOneWidget);
   });
 }
