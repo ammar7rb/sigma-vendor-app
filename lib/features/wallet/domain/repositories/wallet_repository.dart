@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'dart:convert';
 import 'package:image_picker/image_picker.dart';
-import 'package:flutter/foundation.dart';
 import 'package:sixvalley_vendor_app/data/datasource/remote/dio/dio_client.dart';
 import 'package:sixvalley_vendor_app/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:sixvalley_vendor_app/data/model/response/base/api_response.dart';
@@ -103,9 +102,6 @@ class WalletRepository implements WalletRepositoryInterface {
         'amount': balance,
         'withdraw_method_id': id.toString()
       });
-      if (kDebugMode) {
-        print('--here is type key =$id');
-      }
 
       Response response =
           await dioClient.post(AppConstants.balanceWithdraw, data: fields);
@@ -152,9 +148,6 @@ class WalletRepository implements WalletRepositoryInterface {
         'amount': balance,
         'id': id.toString()
       });
-      if (kDebugMode) {
-        print('--here is type key =$id');
-      }
 
       Response response =
           await dioClient.post(AppConstants.cancelBalanceRequest, data: fields);
