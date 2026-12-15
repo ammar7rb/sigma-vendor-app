@@ -6,13 +6,11 @@ import 'package:sixvalley_vendor_app/features/pos/widgets/invoice_element_widget
 import 'package:sixvalley_vendor_app/helper/date_converter.dart';
 import 'package:sixvalley_vendor_app/helper/price_converter.dart';
 import 'package:sixvalley_vendor_app/localization/language_constrants.dart';
-import 'package:sixvalley_vendor_app/main.dart';
 import 'package:sixvalley_vendor_app/features/shop/controllers/shop_controller.dart';
 import 'package:sixvalley_vendor_app/utill/dimensions.dart';
 import 'package:sixvalley_vendor_app/utill/styles.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_divider_widget.dart';
-import '../../product/domain/models/product_model.dart';
 import 'invoice_print_screen.dart';
 
 
@@ -27,18 +25,14 @@ class InVoiceScreen extends StatefulWidget {
 
 class _InVoiceScreenState extends State<InVoiceScreen> {
   Future<void> _loadData() async {
-    await Provider.of<CartController>(Get.context!, listen: false).getInvoiceData(widget.orderId);
-    Provider.of<ShopController>(Get.context!, listen: false).getShopInfo();
+    await context.read<CartController>().getInvoiceData(widget.orderId);
+    if (mounted) context.read<ShopController>().getShopInfo();
   }
-  double totalPayableAmount = 0;
-  double couponDiscount = 0;
-  double extraDiscountAmount = 0;
-  double changeAmount = 0;
 
   @override
   void initState() {
-    _loadData();
     super.initState();
+    _loadData();
   }
 
   @override
@@ -53,66 +47,21 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
             child: Consumer<CartController>(
               builder: (context, cartController, _) {
 
-                // if(widget.orderDetailsModel!.productDetails != null && widget.orderDetailsModel!.variant != null && widget.orderDetailsModel!.variant!.isNotEmpty && widget.orderDetailsModel!.productDetails?.productType == 'digital') {
-                //   for(DigitalVariation dv in widget.orderDetailsModel!.productDetails!.digitalVariation!) {
-                //     if(dv.variantKey == widget.orderDetailsModel!.variant){
-                //       digitalVariation = dv;
-                //     }
-                //   }
-                // }
-
-                DigitalVariation? digitalVariation;
-
-                double includeTax = 0;
-                double orderAmount = 0;
-                double subTotal= 0;
-                double discountAmount = 0;
-                couponDiscount = cartController.invoice?.discountAmount ?? 0;
-
-                if(cartController.invoice != null &&  cartController.invoice!.orderAmount != null) {
-                  orderAmount = 0;
-                  for (int i= 0; i < cartController.invoice!.details!.length; i++) {
-                    digitalVariation = null;
-                    if(cartController.invoice!.details![i].taxModel == 'include') {
-                      if(cartController.invoice!.details![i].productDetails?.productType == 'digital') {
-                        // Include  Digital
-                        if(cartController.invoice!.details![i].variant != null && cartController.invoice!.details![i].variant!.isNotEmpty && cartController.invoice!.details![i].productDetails?.productType == 'digital') {
-                          for(DigitalVariation dv in cartController.invoice!.details![i].productDetails!.digitalVariation ?? []) {
-                            if(dv.variantKey == cartController.invoice!.details![i].variant){
-                              digitalVariation = dv;
-                              orderAmount = orderAmount + ((digitalVariation.price! * cartController.invoice!.details![i].qty!) - cartController.invoice!.details![i].tax!);
-                            }
-                          }
-                        } else {
-                          orderAmount = orderAmount + ((cartController.invoice!.details![i].productDetails!.unitPrice! * cartController.invoice!.details![i].qty!)) - cartController.invoice!.details![i].tax!;
-                        }
-
-                      }else {
-                        // Include Physical
-                        orderAmount = orderAmount + ((cartController.invoice!.details![i].price! * cartController.invoice!.details![i].qty!));
-                      }
-                    } else {
-
-                      if(cartController.invoice!.details![i].productDetails?.productType == 'physical') {
-                        orderAmount = orderAmount + ((cartController.invoice!.details![i].price! * cartController.invoice!.details![i].qty!));
-                      } else {
-                        orderAmount = orderAmount + ((cartController.invoice!.details![i].price! * cartController.invoice!.details![i].qty!));
-                      }
-
-                    }
-
-
-                    subTotal += cartController.calculateInvoiceProductPrice(cartController.invoice!.details![i]);
-
-                    discountAmount += cartController.calculateInvoiceProductDiscount(cartController.invoice!.details![i]);
-                  }
-
-                  extraDiscountAmount = double.parse(PriceConverter.discountCalculationWithOutSymbol(context, orderAmount - couponDiscount - discountAmount, cartController.invoice!.extraDiscount!, cartController.invoice!.extraDiscountType));
-
-                  totalPayableAmount = (double.tryParse(PriceConverter.convertPriceWithoutSymbol(context , orderAmount + (cartController.invoice?.totalTaxAmount ?? 0) - (discountAmount) - cartController.invoice!.discountAmount! + includeTax)) ?? 0) - extraDiscountAmount;
-
-                  changeAmount = double.parse(PriceConverter.convertPriceWithoutSymbol(context, (cartController.invoice!.paidAmount!))) - totalPayableAmount;
+                final invoice = cartController.invoice;
+                if (invoice == null) {
+                  return Center(child: cartController.isLoading
+                      ? const CircularProgressIndicator()
+                      : Text(getTranslated('no_data_found', context)!));
                 }
+                final subTotal = invoice.details!.fold<double>(0, (sum, line) =>
+                    sum + cartController.calculateInvoiceProductPrice(line));
+                final extraDiscountAmount = double.parse(
+                    PriceConverter.discountCalculationWithOutSymbol(context,
+                        subTotal - (invoice.discountAmount ?? 0) - cartController.discountOnProduct,
+                        invoice.extraDiscount ?? 0, invoice.extraDiscountType));
+                final totalPayableAmount = double.parse(
+                    PriceConverter.convertPriceWithoutSymbol(context, invoice.orderAmount));
+
                 return Column(children: [
 
                   Padding(
@@ -125,20 +74,20 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                            color: cartController.invoice == null ? Theme.of(context).hintColor : Theme.of(context).primaryColor,
+                            color: Theme.of(context).primaryColor,
                           ),
 
                           child: InkWell(
-                            onTap: cartController.invoice == null ? null : () {
+                            onTap: () {
                               _allowPermission().then((access) {
-                                if(context.mounted) {
+                                if(access && context.mounted && identical(cartController.invoice, invoice)) {
                                   showDialog(context: context, builder: (BuildContext context){
                                     return Dialog(
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
                                       insetPadding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                                       child: InVoicePrintScreen(
                                         shopModel: shopController.shopModel,
-                                        invoice : cartController.invoice,
+                                        invoice : invoice,
                                         orderId: widget.orderId,
                                         discountProduct: cartController.discountOnProduct,
                                         couponDiscountProduct: cartController.invoice?.discountAmount ?? 0,
@@ -208,7 +157,7 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
                           const SizedBox(height: Dimensions.paddingSizeSmall),
 
                           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                            Text(DateConverter.dateTimeStringToMonthAndTime(cartController.invoice!.createdAt!),
+                            Text(invoice.createdAt == null ? '' : DateConverter.dateTimeStringToMonthAndTime(invoice.createdAt!),
                                 style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
 
                               Text('${getTranslated('paid_by', context)} ${getTranslated(cartController.invoice!.paymentMethod??'cash', context)}',
@@ -242,10 +191,10 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
 
                                         cartController.invoice!.details![index].variant != null ?
                                         Expanded(
-                                          child: Text('${cartController.invoice!.details![index].productDetails!.name} (${cartController.invoice!.details![index].variant??''})',
+                                          child: Text('${cartController.invoice!.details![index].productDetails?.name ?? getTranslated('no_data_found', context)} (${cartController.invoice!.details![index].variant??''})',
                                             maxLines: 2,overflow: TextOverflow.ellipsis, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))) :
                                         Expanded(
-                                          child: Text('${cartController.invoice!.details![index].productDetails!.name}',
+                                          child: Text('${cartController.invoice!.details![index].productDetails?.name ?? getTranslated('no_data_found', context)}',
                                             maxLines: 2,overflow: TextOverflow.ellipsis, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)))
 
                                       ],)
@@ -283,7 +232,6 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
 
                             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
                               Text(getTranslated('subtotal', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                              // Text("${orderAmount}" , style: robotoRegular.copyWith(),),
                               Text(PriceConverter.convertPrice(context, subTotal),  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
                             ],),
                             const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -344,7 +292,7 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
                             Text(getTranslated('change_amount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
 
                             Text(
-                              PriceConverter.convertPrice(context, changeAmount < 1  && changeAmount > -1  ? 0 : changeAmount),
+                              PriceConverter.convertPrice(context, invoice.change),
                               style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
                             ),
                           ]),
@@ -394,5 +342,5 @@ Future<bool> _allowPermission() async {
 Future<bool> _requestAndCheckPermission(Permission permission) async {
   await permission.request();
   var status = await permission.status;
-  return !status.isDenied;
+  return status.isGranted;
 }

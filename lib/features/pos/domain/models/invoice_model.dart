@@ -27,61 +27,27 @@ class InvoiceModel {
   );
 
   InvoiceModel.fromJson(Map<String, dynamic> json) {
-
-
-    if(json['order_amount'] != null){
-      try{
-        orderAmount = json['order_amount'].toDouble();
-      }catch(e){
-        orderAmount = double.parse(json['order_amount'].toString());
-      }
-    }
-
-    if(json['paid_amount'] != null){
-      try{
-        paidAmount = json['paid_amount'].toDouble();
-      }catch(e) {
-        paidAmount = double.parse(json['paid_amount'].toString());
-      }
-    }
-
-    createdAt = json['created_at'];
-    paymentMethod = json['payment_method'];
-
-    if(json['discount_amount'] != null){
-      try{
-        discountAmount = json['discount_amount'].toDouble();
-      }catch(e){
-        discountAmount = double.parse(json['discount_amount'].toString());
-      }
-    }
-    if(json['extra_discount'] != null){
-      try{
-        extraDiscount = json['extra_discount'].toDouble();
-      }catch(e){
-        extraDiscount = double.parse(json['extra_discount'].toString());
-      }
-    }
-
-    if(json['extra_discount_type'] != null){
-      try{
-        extraDiscountType = json['extra_discount_type'];
-      }catch(e){
-        extraDiscountType = json['extra_discount_type'];
-      }
-    }
-
-    if (json['details'] != null) {
-      details = <Details>[];
-      json['details'].forEach((v) {
-        details!.add(Details.fromJson(v));
-      });
-    }
-
-    if (json['total_tax_amount'] != null) {
-      totalTaxAmount = double.tryParse(json['total_tax_amount'].toString())  ;
+    orderAmount = _money(json['order_amount']);
+    paidAmount = _money(json['paid_amount']);
+    createdAt = json['created_at']?.toString();
+    paymentMethod = json['payment_method']?.toString();
+    discountAmount = _money(json['discount_amount']);
+    extraDiscount = _money(json['extra_discount']);
+    extraDiscountType = json['extra_discount_type']?.toString();
+    totalTaxAmount = _money(json['total_tax_amount']);
+    final lines = json['details'];
+    if (lines is List && lines.every((row) => row is Map<String, dynamic>)) {
+      details = lines.cast<Map<String, dynamic>>().map(Details.fromJson).toList();
     }
   }
+
+  double? get change => paidAmount != null && orderAmount != null
+      ? paidAmount! - orderAmount!
+      : null;
+
+  bool get hasAmounts => orderAmount != null && details?.isNotEmpty == true &&
+      details!.every((line) => line.price != null && (line.qty ?? 0) > 0 &&
+          line.discount != null);
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
@@ -90,6 +56,7 @@ class InvoiceModel {
     data['created_at'] = createdAt;
     data['discount_amount'] = discountAmount;
     data['extra_discount'] = extraDiscount;
+    data['extra_discount_type'] = extraDiscountType;
     data['payment_method'] = paymentMethod;
     data['total_tax_amount'] = totalTaxAmount;
     if (details != null) {
@@ -124,40 +91,18 @@ class Details {
         });
 
   Details.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    productDetails = json['product_details'] != null
-        ? ProductDetails.fromJson(json['product_details'])
-        : null;
-    qty = json['qty'];
-    if(json['price'] != null){
-      try{
-        price = json['price'].toDouble();
-      }catch(e){
-        price = double.parse(json['price'].toString());
-      }
+    id = int.tryParse(json['id'].toString());
+    final product = json['product_details'];
+    if (product is Map<String, dynamic>) {
+      productDetails = ProductDetails.fromJson(product);
     }
-
-    if(json['tax'] != null){
-      try{
-        tax = json['tax'].toDouble();
-      }catch(e){
-        tax = double.parse(json['tax'].toString());
-      }
-    }
-
-    if(json['discount'] != null){
-      try{
-        discount = json['discount'].toDouble();
-      }catch(e){
-        discount = double.parse(json['discount'].toString());
-      }
-    }
-    discountType = json['discount_type'];
-
-    variant = json['variant'];
-
-    taxModel = json['tax_model'];
-
+    qty = int.tryParse(json['qty'].toString());
+    price = _money(json['price']);
+    tax = _money(json['tax']);
+    discount = _money(json['discount']);
+    discountType = json['discount_type']?.toString();
+    variant = json['variant']?.toString();
+    taxModel = json['tax_model']?.toString();
   }
 
   Map<String, dynamic> toJson() {
@@ -172,6 +117,7 @@ class Details {
     data['discount'] = discount;
     data['discount_type'] = discountType;
     data['variant'] = variant;
+    data['tax_model'] = taxModel;
     return data;
   }
 }
@@ -204,41 +150,41 @@ class ProductDetails {
     });
 
   ProductDetails.fromJson(Map<String, dynamic> json) {
-
-    name = json['name'];
-    taxModel = json['tax_model'];
-    discount = json['discount'] != null?
-    json['discount'].toDouble() : 0;
-    discountType = json['discount_type'];
-    productType = json['product_type'];
-    unitPrice = double.parse(json['unit_price'].toString());
-
-    if (json['variation'] != null && json['category_ids'] is !String) {
-      variation = [];
-      json['variation'].forEach((v) {
-        variation!.add(Variation.fromJson(v));
-      });
+    name = json['name']?.toString();
+    taxModel = json['tax_model']?.toString();
+    discount = _money(json['discount']);
+    discountType = json['discount_type']?.toString();
+    productType = json['product_type']?.toString();
+    unitPrice = _money(json['unit_price']);
+    final variants = json['variation'];
+    if (variants is List) {
+      variation = variants.whereType<Map<String, dynamic>>().map(Variation.fromJson).toList();
     }
-
-    if (json['digital_variation'] != null) {
-      digitalVariation = <DigitalVariation>[];
-      json['digital_variation'].forEach((v) {
-        digitalVariation!.add(DigitalVariation.fromJson(v));
-      });
+    final digital = json['digital_variation'];
+    if (digital is List) {
+      digitalVariation = digital.whereType<Map<String, dynamic>>().map(DigitalVariation.fromJson).toList();
     }
-
-    clearanceSale = json['clearance_sale'] != null ? ClearanceSale.fromJson(json['clearance_sale']) : null;
-    tax =  json['tax'] != null ? double.tryParse(json['tax'].toString()) : 0;
-
+    final sale = json['clearance_sale'];
+    if (sale is Map<String, dynamic>) clearanceSale = ClearanceSale.fromJson(sale);
+    tax = _money(json['tax']);
   }
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['name'] = name;
-    data['discount'] = taxModel;
-    data['tax_model'] = taxModel;
-
-    return data;
-  }
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'discount': discount,
+    'tax_model': taxModel,
+    'discount_type': discountType,
+    'unit_price': unitPrice,
+    'tax': tax,
+    'product_type': productType,
+    if (variation != null) 'variation': variation!.map((v) => v.toJson()).toList(),
+    if (digitalVariation != null)
+      'digital_variation': digitalVariation!.map((v) => v.toJson()).toList(),
+    if (clearanceSale != null) 'clearance_sale': clearanceSale!.toJson(),
+  };
 }
 
+double? _money(Object? input) {
+  final value = double.tryParse(input.toString());
+  return value != null && value.isFinite ? value : null;
+}

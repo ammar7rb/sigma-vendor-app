@@ -153,7 +153,7 @@ class InvoiceDialogWidget extends StatelessWidget {
                           Expanded(
                             flex: 7,
                             child: Text(
-                                '${detail.productDetails!.name}',
+                                detail.productDetails?.name ?? getTranslated('no_data_found', context)!,
                                 style: robotoRegular.copyWith(fontSize: fontSize)
                             ),
                           ),

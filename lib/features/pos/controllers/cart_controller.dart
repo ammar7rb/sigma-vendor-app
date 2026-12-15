@@ -575,27 +575,46 @@ class CartController extends ChangeNotifier{
   }
 
 
+  int _invoiceGeneration = 0;
+
   Future<void> getInvoiceData(int? orderId) async {
+    final generation = ++_invoiceGeneration;
+    _invoice = null;
+    _discountOnProduct = 0;
+    _totalTaxAmount = 0;
     _isLoading = true;
-    ApiResponse response = await cartServiceInterface.getInvoiceData(orderId);
-    if(response.response != null && response.response!.statusCode == 200) {
-      _discountOnProduct = 0;
-      _totalTaxAmount = 0;
-      _invoice = InvoiceModel.fromJson(response.response!.data);
-      for(int i=0; i< _invoice!.details!.length; i++ ){
-        _discountOnProduct += invoice!.details![i].discount!;
-        // if(invoice!.details![i].productDetails!.taxModel == "exclude"){
-        //   _totalTaxAmount += invoice!.details![i].tax!;
-        // }
+    try {
+      final ApiResponse result = await cartServiceInterface.getInvoiceData(orderId);
+      if (generation != _invoiceGeneration) return;
+      if (result.response?.statusCode != 200) {
+        ApiChecker.checkApi(result);
+        return;
       }
-      _isLoading = false;
-    }else {
-      _isLoading = false;
-      ApiChecker.checkApi(response);
+      final data = result.response!.data;
+      if (data is! Map<String, dynamic>) return;
+      final snapshot = InvoiceModel.fromJson(data);
+      if (!snapshot.hasAmounts) return;
+      _discountOnProduct = snapshot.details!.fold<double>(
+          0, (sum, line) => sum + calculateInvoiceProductDiscount(line));
+      _totalTaxAmount = snapshot.totalTaxAmount ?? 0;
+      _invoice = snapshot;
+    } finally {
+      if (generation == _invoiceGeneration) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
-    notifyListeners();
   }
 
+  @override
+  void dispose() {
+    _invoiceGeneration++;
+    _collectedCashController.dispose();
+    _customerWalletController.dispose();
+    _extraDiscountController.dispose();
+    _searchCustomerController.dispose();
+    super.dispose();
+  }
 
   String? getBluetoothMacAddress() => cartServiceInterface.getBluetoothAddress();
 
@@ -652,145 +671,12 @@ class CartController extends ChangeNotifier{
   }
 
 
-  double calculateInvoiceProductPrice(Details cartItem) {
-    double productPrice = 0.0;
-    double productDiscount = 0.0;
-    double includeTax = 0.0;
+  // POS stores a unit price and a discount for the entire line.
+  double calculateInvoiceProductPrice(Details cartItem) =>
+      cartItem.price! * cartItem.qty!;
 
-    var productDetails = cartItem.productDetails;
-    var variant = cartItem.variant;
-    var qty = cartItem.qty;
-    var discountType = productDetails?.discountType;
-    var discount = productDetails?.discount;
-    var taxModel = productDetails?.taxModel;
-
-
-
-    // Check for variant and product type
-    if (variant != null && variant.isNotEmpty && productDetails?.productType == 'physical') {
-
-      Variation? variantMatch = productDetails?.variation?.where((v) => v.type == variant).isNotEmpty == true
-          ? productDetails!.variation!.firstWhere((v) => v.type == variant) : null;
-
-      if (variantMatch != null) {
-        productPrice = variantMatch.price ?? 0;
-      }
-
-    } else if (variant != null && variant.isNotEmpty && productDetails?.productType == 'digital') {
-
-      DigitalVariation? digitalVariation = productDetails?.digitalVariation?.where((v) => v.variantKey == variant).isNotEmpty == true
-        ? productDetails!.digitalVariation!.firstWhere((v) => v.variantKey == variant) : null;
-
-      if (digitalVariation != null) {
-        productPrice = digitalVariation.price ?? 0;
-      }
-    } else {
-      // If no variant or empty, use unit_price
-      productPrice = productDetails?.unitPrice ?? 0;
-    }
-
-    // Calculate discount
-    if (productDetails?.clearanceSale != null && productDetails?.clearanceSale?.isActive == 1) {
-      if (productDetails?.clearanceSale?.discountType == 'flat') {
-        productDiscount = (productDetails!.clearanceSale!.discountAmount! * qty!);
-      } else {
-        productDiscount = ((productDetails!.clearanceSale!.discountAmount! / 100) * productPrice * qty!);
-      }
-    } else {
-      // Apply regular discount based on the type
-      if (discountType == 'flat') {
-        productDiscount = discount! * qty!;
-      } else {
-        productDiscount = (discount! / 100) * productPrice * qty!;
-      }
-    }
-
-    // Apply tax if applicable
-    //double priceAfterDiscount = (productPrice * qty) - productDiscount;
-    double priceAfterDiscount = (productPrice * qty);
-
-    if (taxModel == 'include') {
-      includeTax = calculateIncludedTax(productPrice, productDetails!.tax!) * qty; // Tax is already included
-    } else {
-      // If tax is not included, apply tax
-      // finalPrice = priceAfterDiscount + (productDetails['tax'] / 100) * priceAfterDiscount;
-    }
-
-    // Multiply by quantity and return final price
-    //priceAfterDiscount *= qty;
-    return priceAfterDiscount;
-  }
-
-
-  double calculateInvoiceProductDiscount(Details cartItem) {
-    double productPrice = 0.0;
-    double productDiscount = 0.0;
-    double includeTax = 0.0;
-
-    var productDetails = cartItem.productDetails;
-    var variant = cartItem.variant;
-    var qty = cartItem.qty;
-    var discountType = productDetails?.discountType;
-    var discount = productDetails?.discount;
-    var taxModel = productDetails?.taxModel;
-
-
-
-    // Check for variant and product type
-    if (variant != null && variant.isNotEmpty && productDetails?.productType == 'physical') {
-
-      Variation? variantMatch = productDetails?.variation?.where((v) => v.type == variant).isNotEmpty == true
-          ? productDetails!.variation!.firstWhere((v) => v.type == variant) : null;
-
-      if (variantMatch != null) {
-        productPrice = variantMatch.price ?? 0;
-      }
-
-    } else if (variant != null && variant.isNotEmpty && productDetails?.productType == 'digital') {
-
-      DigitalVariation? digitalVariation = productDetails?.digitalVariation?.where((v) => v.variantKey == variant).isNotEmpty == true
-          ? productDetails!.digitalVariation!.firstWhere((v) => v.variantKey == variant) : null;
-
-      if (digitalVariation != null) {
-        productPrice = digitalVariation.price ?? 0;
-      }
-    } else {
-      // If no variant or empty, use unit_price
-      productPrice = productDetails?.unitPrice ?? 0;
-    }
-
-    // Calculate discount
-    if (productDetails?.clearanceSale != null && productDetails?.clearanceSale?.isActive == 1) {
-      if (productDetails?.clearanceSale?.discountType == 'flat') {
-        productDiscount = (productDetails!.clearanceSale!.discountAmount! * qty!);
-      } else {
-        productDiscount = ((productDetails!.clearanceSale!.discountAmount! / 100) * productPrice * qty!);
-      }
-    } else {
-      // Apply regular discount based on the type
-      if (discountType == 'flat') {
-        productDiscount = discount! * qty!;
-      } else {
-        productDiscount = (discount! / 100) * productPrice * qty!;
-      }
-    }
-
-    // Apply tax if applicable
-    //double priceAfterDiscount = (productPrice * qty) - productDiscount;
-
-    if (taxModel == 'include') {
-      includeTax = calculateIncludedTax(productPrice, productDetails!.tax!) * qty; // Tax is already included
-    } else {
-      // If tax is not included, apply tax
-      // finalPrice = priceAfterDiscount + (productDetails['tax'] / 100) * priceAfterDiscount;
-    }
-
-    // Multiply by quantity and return final price
-    //priceAfterDiscount *= qty;
-    return productDiscount;
-  }
-
-
+  double calculateInvoiceProductDiscount(Details cartItem) =>
+      cartItem.discount!;
 
   void initTempCartData({bool isUpdate = true}){
     _currentCartModel = getInitialTempCartData();
