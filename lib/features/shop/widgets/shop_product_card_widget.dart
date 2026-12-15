@@ -53,12 +53,9 @@ class _ShopProductWidgetState extends State<ShopProductWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final productController = Provider.of<ProductController>(context, listen: false);
-    String? filterStatus = productController.filterModel.isApproved;
     final String reviewStatus = widget.productModel?.sellerReviewStatus ?? _legacyReviewStatus(widget.productModel?.requestStatus);
     final String? reviewReason = widget.productModel?.sellerReviewReason ?? widget.productModel?.deniedNote;
 
-    //bool showStatusTag = filterStatus == null || filterStatus == '' || filterStatus == 'all';
 
     return Stack(
       children: [

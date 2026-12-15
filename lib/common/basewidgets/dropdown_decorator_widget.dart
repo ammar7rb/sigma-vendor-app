@@ -105,7 +105,6 @@ class GapBorderPainter extends CustomPainter {
       ..strokeWidth = strokeWidth;
 
     final r = radius;
-    final rect = Rect.fromLTWH(0, 0, size.width, size.height);
     final path = Path();
 
     // Left side

@@ -28,8 +28,6 @@ import 'package:sixvalley_vendor_app/features/auction/widgets/withdrawal_card_wi
 import 'package:sixvalley_vendor_app/features/chat/domain/models/chat_model.dart';
 import 'package:sixvalley_vendor_app/features/chat/screens/chat_screen.dart';
 import 'package:sixvalley_vendor_app/features/dashboard/screens/dashboard_screen.dart';
-import 'package:sixvalley_vendor_app/features/splash/controllers/splash_controller.dart';
-import 'package:sixvalley_vendor_app/features/splash/domain/models/config_model.dart';
 import 'package:sixvalley_vendor_app/helper/price_converter.dart';
 import 'package:sixvalley_vendor_app/localization/language_constrants.dart';
 import 'package:sixvalley_vendor_app/utill/dimensions.dart';
@@ -138,7 +136,6 @@ class _BiddingDetailsScreenState extends State<BiddingDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
 
     final isLive = AuctionStatus.fromLabel(_detailsProduct?.auctionStatus ?? '').isLive;
     final isReadyToClaim = AuctionStatus.fromLabel(_detailsProduct?.auctionStatus ?? '').isReadyToClaim;

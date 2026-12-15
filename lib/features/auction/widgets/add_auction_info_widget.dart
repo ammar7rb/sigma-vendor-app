@@ -472,14 +472,12 @@ class AuctionDateTimeField extends StatelessWidget {
 class _ShimmerOverlayWrapper extends StatelessWidget {
   final Widget child;
   final bool isActive;
-  final double opacity;
   final Color? baseColor;
   final Color? highlightColor;
 
   const _ShimmerOverlayWrapper({
     required this.child,
     this.isActive = false,
-    this.opacity = 0.3,
     this.baseColor,
     this.highlightColor,
   });
@@ -491,7 +489,7 @@ class _ShimmerOverlayWrapper extends StatelessWidget {
       if (isActive)
         Positioned.fill(
           child: Opacity(
-            opacity: opacity,
+            opacity: 0.3,
             child: Shimmer.fromColors(
               baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
               highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
