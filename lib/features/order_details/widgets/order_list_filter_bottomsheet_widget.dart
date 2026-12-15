@@ -10,7 +10,6 @@ import 'package:sixvalley_vendor_app/features/pos/controllers/cart_controller.da
 import 'package:sixvalley_vendor_app/features/pos/controllers/customer_controller.dart';
 import 'package:sixvalley_vendor_app/features/pos/screens/customer_search_screen.dart';
 import 'package:sixvalley_vendor_app/features/product/controllers/product_controller.dart';
-import 'package:sixvalley_vendor_app/features/product/domain/enums/product_type_enum.dart';
 import 'package:sixvalley_vendor_app/features/splash/controllers/splash_controller.dart';
 import 'package:sixvalley_vendor_app/features/splash/domain/models/config_model.dart';
 import 'package:sixvalley_vendor_app/helper/price_converter.dart';
@@ -843,32 +842,6 @@ class _CheckboxItem extends StatelessWidget {
   }
 }
 
-class _ViewMoreWidget extends StatelessWidget {
-  final Function() onTap;
-  final bool isMore;
-  final bool isActive;
-  final String count;
-  const _ViewMoreWidget(
-      {required this.onTap,
-      required this.isMore,
-      required this.isActive,
-      required this.count});
-
-  @override
-  Widget build(BuildContext context) {
-    return isActive
-        ? Center(
-            child: TextButton(
-            onPressed: () => onTap(),
-            child: Text(
-                '${getTranslated(isMore ? 'see_less' : 'see_more', context)!}${!isMore ? '($count)' : ''}',
-                style: robotoMedium.copyWith(
-                  color: Theme.of(context).primaryColor,
-                )),
-          ))
-        : const SizedBox();
-  }
-}
 
 class TitleWidget extends StatelessWidget {
   final String title;
@@ -1018,18 +991,6 @@ class _ButtonWidget extends StatelessWidget {
     });
   }
 
-  bool _areCategoriesEqual(
-      List<CategoryModel>? categoryList, List<int>? currentCategoryIds) {
-    final Set<int> selectedCategoryIds = (categoryList?.isEmpty ?? true)
-        ? {}
-        : categoryList!
-            .where((category) => category.checked == true)
-            .map((category) => category.id!)
-            .toSet();
-    final Set<int> currentCategorySet = currentCategoryIds?.toSet() ?? {};
-    return selectedCategoryIds.length == currentCategorySet.length &&
-        selectedCategoryIds.containsAll(currentCategorySet);
-  }
 
   bool areSubCategoriesEqual(
     List<CategoryModel>? categoryList,
@@ -1064,26 +1025,6 @@ class _ButtonWidget extends StatelessWidget {
         selectedSet.containsAll(currentSet);
   }
 
-  bool _areAuthorsEqual(
-      Set<int> authorIds, Set<int> currentAuthorIds, ProductTypeEnum? type) {
-    if (type == ProductTypeEnum.physical) return true;
-    return authorIds.length == currentAuthorIds.length &&
-        authorIds.containsAll(currentAuthorIds);
-  }
-
-  bool _arePublishersEqual(Set<int> publisherIds, Set<int> currentPublisherIds,
-      ProductTypeEnum? type) {
-    if (type == ProductTypeEnum.physical) return true;
-    return publisherIds.length == currentPublisherIds.length &&
-        publisherIds.containsAll(currentPublisherIds);
-  }
-
-  bool _areBrandsEqual(
-      Set<int> brandIds, Set<int> currentBrandIds, ProductTypeEnum? type) {
-    if (type == ProductTypeEnum.digital) return true;
-    return brandIds.length == currentBrandIds.length &&
-        brandIds.containsAll(currentBrandIds);
-  }
 }
 
 void _onCloseKeyboard(
@@ -1092,9 +1033,6 @@ void _onCloseKeyboard(
   FocusManager.instance.primaryFocus?.unfocus();
 }
 
-bool _areSortFilterEqual(String productSort, String filterSort) {
-  return productSort == filterSort;
-}
 
 void _onCheckPriceRangeValidity(
     TextEditingController minController, TextEditingController maxController) {

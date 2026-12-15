@@ -34,7 +34,6 @@ import 'package:sixvalley_vendor_app/utill/dimensions.dart';
 import 'package:sixvalley_vendor_app/utill/images.dart';
 import 'package:sixvalley_vendor_app/utill/styles.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_snackbar_widget.dart';
-import 'package:sixvalley_vendor_app/features/addProduct/widgets/digital_product_widget.dart';
 import 'package:sixvalley_vendor_app/features/addProduct/widgets/select_category_widget.dart';
 import 'package:sixvalley_vendor_app/features/addProduct/widgets/title_and_description_widget.dart';
 
@@ -1777,17 +1776,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                                         ]),
                                                   )
                                                 : const SizedBox(),
-                                            false &&
-                                                    Provider.of<SplashController>(
-                                                                context,
-                                                                listen: false)
-                                                            .configModel!
-                                                            .digitalProductSetting ==
-                                                        "1"
-                                                ? DigitalProductWidget(
-                                                    resProvider: resProvider,
-                                                    product: widget.product)
-                                                : const SizedBox(),
+                                            const SizedBox(),
                                             Consumer<DigitalProductController>(
                                                 builder: (context,
                                                     digitalProductController,
@@ -2478,40 +2467,6 @@ class AddProductScreenState extends State<AddProductScreen>
                                       const SizedBox(
                                           height:
                                               Dimensions.paddingSizeDefault),
-                                      if (false)
-                                        AddProductSectionWidget(
-                                          title: getTranslated(
-                                              'product_video_link', context)!,
-                                          subTitle: getTranslated(
-                                              'add_the_youtube_video_link_here',
-                                              context)!,
-                                          childrens: <Widget>[
-                                            const SizedBox(
-                                                height: Dimensions
-                                                    .paddingSizeSmall),
-                                            Padding(
-                                              padding: EdgeInsets.symmetric(
-                                                  horizontal: Dimensions
-                                                      .paddingSizeSmall),
-                                              child: CustomTextFieldWidget(
-                                                border: true,
-                                                maxLine: 1,
-                                                textInputType:
-                                                    TextInputType.text,
-                                                controller: resProvider
-                                                    .youtubeLinkController,
-                                                textInputAction:
-                                                    TextInputAction.done,
-                                                hintText: getTranslated(
-                                                    'youtube_video_link',
-                                                    context)!,
-                                              ),
-                                            ),
-                                            const SizedBox(
-                                                height: Dimensions
-                                                    .paddingSizeDefault),
-                                          ],
-                                        ),
                                       const SizedBox(
                                           height:
                                               Dimensions.paddingSizeDefault),
