@@ -260,7 +260,21 @@ class AiController extends ChangeNotifier {
   }
 
 
-  Future<void> generatePricing ({
+  int _pricingGeneration = 0;
+  int _variationGeneration = 0;
+  int _metadataGeneration = 0;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _pricingGeneration++;
+    _variationGeneration++;
+    _metadataGeneration++;
+    super.dispose();
+  }
+
+  Future<void> generatePricing({
     required String title,
     required String langCode,
     required TextEditingController uniPriceController,
@@ -268,126 +282,135 @@ class AiController extends ChangeNotifier {
     required TextEditingController stockQuantityController,
     required TextEditingController minQuantityController,
     required TextEditingController shippingCostController,
+    bool Function()? isActive,
   }) async {
+    final request = ++_pricingGeneration;
     _pricingLoading = true;
     notifyListeners();
-
-    ApiResponse apiResponse = await aiServiceInterface.generatePricing(title: title, langCode: langCode);
-
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      _pricingModel = PricingModel.fromJson(apiResponse.response?.data);
-    } else {
-      _pricingModel = null;
-      ApiChecker.checkApi(apiResponse);
-    }
-
-    if(_pricingModel != null) {
-      if(_pricingModel?.data?.unitPrice != null) {
-        uniPriceController.text = _pricingModel?.data?.unitPrice.toString() ?? '0';
+    try {
+      final ApiResponse result = await aiServiceInterface.generatePricing(
+          title: title, langCode: langCode);
+      if (request != _pricingGeneration || isActive?.call() == false) return;
+      if (result.response?.statusCode == 200) {
+        _pricingModel = PricingModel.fromJson(result.response!.data);
+        final data = _pricingModel?.data;
+        if (data != null) {
+          _setAmount(uniPriceController, data.unitPrice);
+          _setAmount(discountController, data.discountAmount);
+          _setAmount(stockQuantityController, data.currentStock);
+          _setAmount(minQuantityController, data.minimumOrderQuantity);
+          _setAmount(shippingCostController, data.shippingCost);
+          _applyPricingOptions(_pricingModel!);
+        }
+      } else {
+        _pricingModel = null;
+        ApiChecker.checkApi(result);
       }
-      if(_pricingModel?.data?.discountAmount != null) {
-        discountController.text = _pricingModel?.data?.discountAmount.toString() ?? '0';
-      }
-      if(_pricingModel?.data?.currentStock != null) {
-        stockQuantityController.text = _pricingModel?.data?.currentStock.toString() ?? '0';
-      }
-      if(_pricingModel?.data?.minimumOrderQuantity != null) {
-        minQuantityController.text = _pricingModel?.data?.minimumOrderQuantity.toString() ?? '0';
-      }
-
-      if(_pricingModel?.data?.shippingCost != null) {
-        shippingCostController.text = _pricingModel?.data?.shippingCost.toString() ?? '0';
+      generateLimitCheck();
+    } finally {
+      if (request == _pricingGeneration) {
+        _pricingLoading = false;
+        notifyListeners();
       }
     }
-
-    if(_pricingModel?.data?.vatTax != null && _pricingModel!.data!.vatTax!.isNotEmpty) {
-      Provider.of<AddProductTaxController>(Get.context!,listen: false).setAIProductVatTax(_pricingModel?.data?.vatTax);
-    }
-
-    if(_pricingModel?.data?.discountType != null) {
-      Provider.of<AddProductController>(Get.context!,listen: false).setDiscountTypeIndex(_pricingModel?.data?.discountType == 'percent' ? 0 : 1, true);
-    }
-
-    if(_pricingModel?.data?.isShippingCostMultil != null) {
-      if((_pricingModel?.data?.isShippingCostMultil == 0 ? false : true) !=  Provider.of<AddProductController>(Get.context!,listen: false).isMultiply) {
-        Provider.of<AddProductController>(Get.context!,listen: false).toggleMultiply(Get.context!);
-      }
-    }
-    generateLimitCheck();
-
-    _pricingLoading = false;
-    notifyListeners();
   }
 
+  void _setAmount(TextEditingController field, num? value) {
+    if (value != null && value.isFinite) field.text = value.toString();
+  }
 
-  Future<void> generateVariationSetup({required String title, required String description, Product? product}) async {
+  void _applyPricingOptions(PricingModel model) {
+    final data = model.data;
+    final context = Get.context;
+    if (context == null || !context.mounted || data == null) return;
+    if (data.vatTax?.isNotEmpty == true) {
+      context.read<AddProductTaxController>().setAIProductVatTax(data.vatTax);
+    }
+    if (data.discountType != null) {
+      context.read<AddProductController>().setDiscountTypeIndex(
+          data.discountType == 'percent' ? 0 : 1, true);
+    }
+    if (data.isShippingCostMultil != null) {
+      final product = context.read<AddProductController>();
+      if ((data.isShippingCostMultil != 0) != product.isMultiply) {
+        product.toggleMultiply(context);
+      }
+    }
+  }
+
+  Future<void> generateVariationSetup({
+    required String title,
+    required String description,
+    Product? product,
+    bool Function()? isActive,
+  }) async {
+    final request = ++_variationGeneration;
     _variationLoading = true;
     notifyListeners();
-
-    ApiResponse apiResponse = await aiServiceInterface.generateVariationData(title: title, description: description);
-
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      _aiVariationModel = AiVariationModel.fromJson(apiResponse.response?.data);
-    } else {
-      _aiVariationModel = null;
-      ApiChecker.checkApi(apiResponse);
+    try {
+      final ApiResponse result = await aiServiceInterface.generateVariationData(
+          title: title, description: description);
+      if (request != _variationGeneration || isActive?.call() == false) return;
+      if (result.response?.statusCode == 200) {
+        _aiVariationModel = AiVariationModel.fromJson(result.response!.data);
+        final context = Get.context;
+        if (context == null || !context.mounted) return;
+        final variations = context.read<VariationController>();
+        final data = _aiVariationModel?.data;
+        variations.addAiColorVariation(data?.colorsActive, data?.colors ?? [], product);
+        variations.addAiAttribute(data?.choiceAttributes, product, data?.genereateVariation);
+      } else {
+        _aiVariationModel = null;
+        ApiChecker.checkApi(result);
+      }
+      generateLimitCheck();
+    } finally {
+      if (request == _variationGeneration) {
+        _variationLoading = false;
+        notifyListeners();
+      }
     }
-
-    if(apiResponse.response?.statusCode == 200) {
-      VariationController variationController = Provider.of<VariationController>(Get.context!, listen: false);
-
-      variationController.addAiColorVariation(_aiVariationModel?.data?.colorsActive, _aiVariationModel?.data?.colors ?? [], product);
-
-      variationController.addAiAttribute(_aiVariationModel?.data?.choiceAttributes, product, _aiVariationModel?.data?.genereateVariation);
-    }
-    generateLimitCheck();
-
-    _variationLoading = false;
-    notifyListeners();
   }
-
 
   Future<void> generateMetaSeoSetup({
     required String title,
     required String description,
     required TextEditingController seoTitleController,
     required TextEditingController seoDescriptionController,
-    bool formInit = false
+    bool formInit = false,
+    bool Function()? isActive,
   }) async {
+    final request = ++_metadataGeneration;
     _metaSeoLoading = true;
-    if(formInit) {
-      _addProductMetaScreenLoading = true;
-    }
+    _addProductMetaScreenLoading = formInit;
     notifyListeners();
-
-    ApiResponse apiResponse = await aiServiceInterface.generateMetaSeoData(title: title, description: description);
-
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      _metaSeoInfo = AiMetaSEOModel.fromJson(apiResponse.response?.data);
-    } else {
-      _metaSeoInfo = null;
-      ApiChecker.checkApi(apiResponse);
-    }
-
-    if(_metaSeoInfo != null) {
-      if(_metaSeoInfo?.data?.metaTitle != null && _metaSeoInfo!.data!.metaTitle!.isNotEmpty) {
-        seoTitleController.text = _metaSeoInfo?.data?.metaTitle ?? '';
+    try {
+      final ApiResponse result = await aiServiceInterface.generateMetaSeoData(
+          title: title, description: description);
+      if (request != _metadataGeneration || isActive?.call() == false) return;
+      if (result.response?.statusCode == 200) {
+        _metaSeoInfo = AiMetaSEOModel.fromJson(result.response!.data);
+        final name = _metaSeoInfo?.data?.metaTitle;
+        final summary = _metaSeoInfo?.data?.metaDescription;
+        if (name != null && name.isNotEmpty) seoTitleController.text = name;
+        if (summary != null && summary.isNotEmpty) seoDescriptionController.text = summary;
+        final context = Get.context;
+        if (context != null && context.mounted) {
+          context.read<AddProductController>().updateMetaSeoInfo(_metaSeoInfo);
+        }
+      } else {
+        _metaSeoInfo = null;
+        ApiChecker.checkApi(result);
       }
-      if(_metaSeoInfo?.data?.metaDescription  != null && _metaSeoInfo!.data!.metaDescription!.isNotEmpty) {
-        seoDescriptionController.text = _metaSeoInfo?.data?.metaDescription ?? '';
+      generateLimitCheck();
+    } finally {
+      if (request == _metadataGeneration) {
+        _metaSeoLoading = false;
+        _addProductMetaScreenLoading = false;
+        notifyListeners();
       }
-      Provider.of<AddProductController>(Get.context!,listen: false).updateMetaSeoInfo(_metaSeoInfo);
     }
-    generateLimitCheck();
-
-    _metaSeoLoading = false;
-
-    if(formInit) {
-      _addProductMetaScreenLoading = false;
-    }
-    notifyListeners();
   }
-
 
   void setKeyWord(String? name, {bool willUpdate = true}) {
     _keyWordList.add(name);
@@ -465,6 +488,7 @@ class AiController extends ChangeNotifier {
 
   Future<ApiResponse> generateLimitCheck() async {
     ApiResponse apiResponse = await aiServiceInterface.generateLimitCheck();
+    if (_disposed) return apiResponse;
 
     if(apiResponse.response?.statusCode == 200) {
       if(apiResponse.response?.data['message'] == 'Success') {
@@ -579,6 +603,7 @@ class AiController extends ChangeNotifier {
 
 
   void setNextProductNextScreen (bool value, {bool isUpdate = true}) {
+    if (_disposed) return;
     _addProductNextScreenLoading = value;
 
     if(isUpdate) {

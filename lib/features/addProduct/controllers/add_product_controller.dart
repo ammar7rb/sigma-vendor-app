@@ -858,7 +858,6 @@ class AddProductController extends ChangeNotifier {
     required bool isUpdate,
   }) {
     bool digitalProductVariationEmpty = false;
-    bool isTitleEmpty = false;
     bool isFileEmpty = false;
     bool isPriceEmpty = false;
     bool isSKUEmpty = false;
@@ -896,11 +895,6 @@ class AddProductController extends ChangeNotifier {
                 .trim() ==
             '') {
           isSKUEmpty = true;
-          break;
-        }
-        if (digitalProductController.variationFileList[index][i].fileName ==
-            null) {
-          isTitleEmpty = true;
           break;
         }
       }

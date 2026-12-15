@@ -27,7 +27,6 @@ import 'package:sixvalley_vendor_app/features/splash/domain/models/config_model.
 import 'package:sixvalley_vendor_app/helper/color_helper.dart';
 import 'package:sixvalley_vendor_app/helper/price_converter.dart';
 import 'package:sixvalley_vendor_app/localization/language_constrants.dart';
-import 'package:sixvalley_vendor_app/localization/controllers/localization_controller.dart';
 import 'package:sixvalley_vendor_app/features/addProduct/controllers/add_product_controller.dart';
 import 'package:sixvalley_vendor_app/features/splash/controllers/splash_controller.dart';
 import 'package:sixvalley_vendor_app/main.dart';
@@ -100,27 +99,17 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
 
   List<String> taxModelList = ['include', 'exclude'];
 
-  Future<void> _load() async {
-    String languageCode =
-        Provider.of<LocalizationController>(context, listen: false)
-                    .locale
-                    .countryCode ==
-                'US'
-            ? 'en'
-            : Provider.of<LocalizationController>(context, listen: false)
-                .locale
-                .countryCode!
-                .toLowerCase();
-  }
-
   @override
   void dispose() {
+    _discountController.dispose();
+    _taxController.dispose();
     _colorVariationController.dispose();
     super.dispose();
   }
 
   @override
   void initState() {
+    super.initState();
     Provider.of<AddProductImageController>(context, listen: false)
         .colorImageObject = [];
     Provider.of<AddProductImageController>(context, listen: false)
@@ -180,53 +169,52 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
       resProvider.minimumOrderQuantityController.text = '1';
       resProvider.shippingCostController.text = '0';
     }
-    super.initState();
   }
 
   @override
   bool get wantKeepAlive => true;
 
   Future<void> _loadData() async {
-    await _load();
-    if (Provider.of<AiController>(Get.context!, listen: false)
-        .requestTypeImage) {
-      Provider.of<AiController>(Get.context!, listen: false)
-          .setNextProductNextScreen(true);
-
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final ai = context.read<AiController>();
+    if (!ai.requestTypeImage) return;
+    ai.setNextProductNextScreen(true);
+    try {
       await Future.delayed(const Duration(milliseconds: 500));
-
-      await Provider.of<AiController>(Get.context!, listen: false)
-          .generatePricing(
-              title: widget.title ?? '',
-              langCode: widget.description ?? '',
-              uniPriceController: resProvider.unitPriceController,
-              discountController: _discountController,
-              stockQuantityController:
-                  Provider.of<VariationController>(Get.context!, listen: false)
-                      .totalQuantityController,
-              minQuantityController: resProvider.minimumOrderQuantityController,
-              shippingCostController: resProvider.shippingCostController);
-
-      await Provider.of<AiController>(Get.context!, listen: false)
-          .generateVariationSetup(
-              title: widget.title ?? '',
-              description: widget.description ?? '',
-              product: widget.product);
-      Provider.of<AiController>(Get.context!, listen: false)
-          .setNextProductNextScreen(false);
+      if (!mounted) return;
+      await ai.generatePricing(
+          isActive: () => mounted,
+          title: widget.title ?? '',
+          // The repository maps this legacy argument to description.
+          langCode: widget.description ?? '',
+          uniPriceController: resProvider.unitPriceController,
+          discountController: _discountController,
+          stockQuantityController: context.read<VariationController>().totalQuantityController,
+          minQuantityController: resProvider.minimumOrderQuantityController,
+          shippingCostController: resProvider.shippingCostController);
+      if (!mounted) return;
+      await ai.generateVariationSetup(
+          isActive: () => mounted,
+          title: widget.title ?? '',
+          description: widget.description ?? '',
+          product: widget.product);
+      if (!mounted) return;
       showCustomSnackBarWidget(
-          getTranslated('tap_next_to_automatically_generate', Get.context!),
-          Get.context!,
-          sanckBarType: SnackBarType.warning);
+          getTranslated('tap_next_to_automatically_generate', context),
+          context, sanckBarType: SnackBarType.warning);
+    } finally {
+      ai.setNextProductNextScreen(false);
     }
   }
 
   Future<void> _asyncMethod() async {
-    Future.delayed(const Duration(milliseconds: 800), () async {
-      Provider.of<AddProductImageController>(Get.context!, listen: false)
-          .getProductImage(widget.product!.id.toString(),
-              isStorePreviousImage: true);
-    });
+    final id = widget.product?.id;
+    if (id == null) return;
+    await Future.delayed(const Duration(milliseconds: 800));
+    if (!mounted || widget.product?.id != id) return;
+    await context.read<AddProductImageController>()
+        .getProductImage(id.toString(), isStorePreviousImage: true);
   }
 
   ProductCombinedData getCurrentFormData() {
@@ -389,6 +377,7 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                                                 context);
                                                           } else {
                                                             aiController.generatePricing(
+                                                                isActive: () => mounted,
                                                                 title: widget
                                                                         .title ??
                                                                     '',
@@ -772,6 +761,7 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                                     } else {
                                                       aiController
                                                           .generateVariationSetup(
+                                                              isActive: () => mounted,
                                                               title: widget
                                                                       .title ??
                                                                   '',

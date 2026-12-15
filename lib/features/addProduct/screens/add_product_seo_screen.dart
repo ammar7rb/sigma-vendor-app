@@ -22,7 +22,6 @@ import 'package:sixvalley_vendor_app/theme/controllers/theme_controller.dart';
 import 'package:sixvalley_vendor_app/utill/dimensions.dart';
 import 'package:sixvalley_vendor_app/utill/styles.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_snackbar_widget.dart';
-import 'package:textfield_tags/textfield_tags.dart';
 
 class AddProductSeoScreen extends StatefulWidget {
   final ValueChanged<bool>? isSelected;
@@ -76,15 +75,10 @@ class AddProductSeoScreen extends StatefulWidget {
 class AddProductSeoScreenState extends State<AddProductSeoScreen>
     with AutomaticKeepAliveClientMixin {
   bool isSelected = false;
-  final FocusNode _seoTitleNode = FocusNode();
-  final FocusNode _seoDescriptionNode = FocusNode();
   final TextEditingController _seoTitleController = TextEditingController();
   final TextEditingController _seoDescriptionController =
       TextEditingController();
-  final TextEditingController _youtubeLinkController = TextEditingController();
   AutoCompleteTextField? searchTextField;
-  late double _distanceToField;
-  TextfieldTagsController? _controller;
   GlobalKey<AutoCompleteTextFieldState<String>> key = GlobalKey();
   SimpleAutoCompleteTextField? textField;
   bool showWhichErrorText = false;
@@ -98,15 +92,10 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
       Provider.of<CategoryController>(Get.context!, listen: false);
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _distanceToField = MediaQuery.of(context).size.width;
-  }
-
-  @override
   void dispose() {
+    _seoTitleController.dispose();
+    _seoDescriptionController.dispose();
     super.dispose();
-    _controller!.dispose();
   }
 
   @override
@@ -129,7 +118,6 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
           : _product!.metaDescription ?? '';
       thumbnailImage = _product!.thumbnail;
       metaImage = _product!.metaImage;
-      _youtubeLinkController.text = _product?.videoUrl ?? '';
 
       if (_product?.imagesFullUrl != null) {
         List<Map<String, dynamic>>? productImages = [];
@@ -151,7 +139,6 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
       Provider.of<AddProductController>(Get.context!, listen: false)
           .resetMetaSeoInfo();
     }
-    _controller = TextfieldTagsController();
 
     if ((Provider.of<AiController>(context, listen: false)
                 .generalSetupModel
@@ -186,21 +173,19 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
   }
 
   Future<void> _loadData() async {
-    if (Provider.of<AiController>(Get.context!, listen: false)
-        .requestTypeImage) {
-      await Provider.of<AiController>(Get.context!, listen: false)
-          .generateMetaSeoSetup(
-              title: widget.title ?? '',
-              description: widget.description ?? '',
-              seoTitleController: _seoTitleController,
-              seoDescriptionController: _seoDescriptionController,
-              formInit: true);
-    }
-    Provider.of<AiController>(Get.context!, listen: false)
-        .setRequestType(false, willUpdate: false);
+    final ai = context.read<AiController>();
+    if (!ai.requestTypeImage) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    await ai.generateMetaSeoSetup(
+        title: widget.title ?? '',
+        description: widget.description ?? '',
+        seoTitleController: _seoTitleController,
+        seoDescriptionController: _seoDescriptionController,
+        isActive: () => mounted,
+        formInit: true);
+    if (mounted) ai.setRequestType(false, willUpdate: false);
   }
-
-
 
   // @override
   // void didUpdateWidget(AddProductSeoScreen oldWidget) {
