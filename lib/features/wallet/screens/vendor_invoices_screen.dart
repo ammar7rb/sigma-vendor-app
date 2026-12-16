@@ -162,20 +162,24 @@ class _VendorInvoicesState extends State<VendorInvoicesScreen> {
               ),
             ],
             if (documentOrderId != null && documentOrderId > 0)
-              TextButton.icon(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        VendorInvoiceDocumentScreen(order: '$documentOrderId'),
-                  ),
-                ),
-                icon: const Icon(Icons.picture_as_pdf_outlined),
-                label: Text(label('عرض الفاتورة PDF', 'View invoice PDF')),
-              ),
+              _buildPictureAsPdfOutlinedTextButton(documentOrderId),
           ],
         ),
       ),
+    );
+  }
+
+  TextButton _buildPictureAsPdfOutlinedTextButton(int? documentOrderId) {
+    return TextButton.icon(
+      onPressed: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              VendorInvoiceDocumentScreen(order: '$documentOrderId'),
+        ),
+      ),
+      icon: const Icon(Icons.picture_as_pdf_outlined),
+      label: Text(label('عرض الفاتورة PDF', 'View invoice PDF')),
     );
   }
 
@@ -258,30 +262,34 @@ class _VendorInvoicesState extends State<VendorInvoicesScreen> {
                             child: invoiceCard(item),
                           ),
                         if (lastPage > 1)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              TextButton(
-                                onPressed: page > 1 && !loading
-                                    ? () => load(requestedPage: page - 1)
-                                    : null,
-                                child: Text(tr('previous')),
-                              ),
-                              Text('$page / $lastPage'),
-                              TextButton(
-                                onPressed: page < lastPage && !loading
-                                    ? () => load(requestedPage: page + 1)
-                                    : null,
-                                child: Text(tr('next')),
-                              ),
-                            ],
-                          ),
+                          _buildPageRow(lastPage),
                       ],
                     ],
                   ),
                 ),
               ),
             ),
+    );
+  }
+
+  Row _buildPageRow(int lastPage) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        TextButton(
+          onPressed: page > 1 && !loading
+              ? () => load(requestedPage: page - 1)
+              : null,
+          child: Text(tr('previous')),
+        ),
+        Text('$page / $lastPage'),
+        TextButton(
+          onPressed: page < lastPage && !loading
+              ? () => load(requestedPage: page + 1)
+              : null,
+          child: Text(tr('next')),
+        ),
+      ],
     );
   }
 }

@@ -83,54 +83,62 @@ class _VendorDuesState extends State<VendorDuesScreen> {
             ? const Center(child: CircularProgressIndicator())
             : RefreshIndicator(
                 onRefresh: load,
-                child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      if (error != null)
-                        Text(error!,
-                            style: TextStyle(color: theme.colorScheme.error)),
-                      VendorBlock(color: color, children: [
-                        VendorBlockCell(
-                            icon: Icons.event_available_outlined,
-                            label: t('معلقة حتى الاستحقاق', 'Held until due'),
-                            value: financeMoney(
-                                context, summary['total_receivables'])),
-                        VendorBlockCell(
-                            icon: Icons.calendar_month_outlined,
-                            label: t('أقرب استحقاق', 'Next due'),
-                            value:
-                                financeDate(context, summary['next_due_at'])),
-                      ]),
-                      const SizedBox(height: 10),
-                      for (final row in dues)
-                        Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: VendorTintCard(
-                                color: row['status'] == 'disputed'
-                                    ? AppDesign.warning
-                                    : color,
-                                child: ListTile(
-                                    onTap: () => open(row),
-                                    leading:
-                                        const Icon(Icons.receipt_long_outlined),
-                                    title: Text(
-                                        '${t('طلب', 'Order')} #${row['order_reference']}'),
-                                    subtitle: Text(
-                                        '${t('تستحق', 'Due')} ${financeDate(context, row['due_at'])}\n${row['status'] == 'disputed' ? t('قيد مراجعة الإدارة', 'Under review') : t('معلق حتى الاستحقاق', 'Held until due')}'),
-                                    isThreeLine: true,
-                                    trailing: Text(
-                                        financeMoney(context, row['receivable']),
-                                        style: theme.textTheme.titleMedium
-                                            ?.copyWith(
-                                                fontWeight:
-                                                    FontWeight.w800))))),
-                      if (dues.isEmpty && error == null)
-                        Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 32),
-                            child: Center(
-                                child: Text(t('لا توجد مستحقات معلقة',
-                                    'No pending dues')))),
-                    ])));
+                child: _buildReceiptLongOutlinedListView(theme, context)));
+  }
+
+  ListView _buildReceiptLongOutlinedListView(ThemeData theme, BuildContext context) {
+    return ListView(
+    physics: const AlwaysScrollableScrollPhysics(),
+    padding: const EdgeInsets.all(16),
+    children: [
+      if (error != null)
+        Text(error!,
+            style: TextStyle(color: theme.colorScheme.error)),
+      _buildEventAvailableOutlinedVendorBlock(context),
+      const SizedBox(height: 10),
+      for (final row in dues)
+        Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: VendorTintCard(
+                color: row['status'] == 'disputed'
+                    ? AppDesign.warning
+                    : color,
+                child: ListTile(
+                    onTap: () => open(row),
+                    leading:
+                        const Icon(Icons.receipt_long_outlined),
+                    title: Text(
+                        '${t('طلب', 'Order')} #${row['order_reference']}'),
+                    subtitle: Text(
+                        '${t('تستحق', 'Due')} ${financeDate(context, row['due_at'])}\n${row['status'] == 'disputed' ? t('قيد مراجعة الإدارة', 'Under review') : t('معلق حتى الاستحقاق', 'Held until due')}'),
+                    isThreeLine: true,
+                    trailing: Text(
+                        financeMoney(context, row['receivable']),
+                        style: theme.textTheme.titleMedium
+                            ?.copyWith(
+                                fontWeight:
+                                    FontWeight.w800))))),
+      if (dues.isEmpty && error == null)
+        Padding(
+            padding: const EdgeInsets.symmetric(vertical: 32),
+            child: Center(
+                child: Text(t('لا توجد مستحقات معلقة',
+                    'No pending dues')))),
+    ]);
+  }
+
+  VendorBlock _buildEventAvailableOutlinedVendorBlock(BuildContext context) {
+    return VendorBlock(color: color, children: [
+      VendorBlockCell(
+          icon: Icons.event_available_outlined,
+          label: t('معلقة حتى الاستحقاق', 'Held until due'),
+          value: financeMoney(
+              context, summary['total_receivables'])),
+      VendorBlockCell(
+          icon: Icons.calendar_month_outlined,
+          label: t('أقرب استحقاق', 'Next due'),
+          value:
+              financeDate(context, summary['next_due_at'])),
+    ]);
   }
 }

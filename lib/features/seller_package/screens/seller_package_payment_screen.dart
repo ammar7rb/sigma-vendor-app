@@ -88,66 +88,7 @@ class _PackagePaymentState extends State<SellerPackagePaymentScreen> {
     final price = widget.plan.packagePrice;
     final enough = balance != null && balance! >= price;
     final shortfall = balance == null ? null : (price - balance!).clamp(0.0, double.infinity);
-    final body = ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.all(20),
-        children: [
-          Row(children: [
-            Expanded(
-                child: Text(
-                    tr('الاشتراك في ${widget.plan.name}',
-                        'Subscribe to ${widget.plan.name}'),
-                    style: Theme.of(context).textTheme.titleLarge)),
-            IconButton(
-                tooltip: tr('إغلاق', 'Close'),
-                onPressed: loading ? null : () => Navigator.pop(context),
-                icon: const Icon(Icons.close)),
-          ]),
-          const SizedBox(height: 12),
-          _PackageAmountCard(plan: widget.plan),
-          const SizedBox(height: 16),
-          _BalanceReceipt(balance: balance, price: price),
-          if (error != null) ...[
-            const SizedBox(height: 12),
-            Text(error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ],
-          if (balance != null && !enough) ...[
-            const SizedBox(height: 16),
-            Text(
-                tr(
-                    '1. اشحن رصيد المدفوعات بمبلغ ${financeMoney(context, shortfall)} على الأقل عن طريق إنستا باي أو المحفظة الإلكترونية.\n2. بعد تأكيد الشحن ارجع هنا وادفع الباقة من الرصيد.',
-                    '1. Top up your payments balance by at least ${financeMoney(context, shortfall)} via InstaPay or e-wallet.\n2. Once the top-up is confirmed, come back and pay from the balance.'),
-                style: const TextStyle(height: 1.8)),
-          ],
-          const SizedBox(height: 20),
-          SizedBox(
-            height: 52,
-            child: balance == null
-                ? const Center(child: CircularProgressIndicator())
-                : enough
-                    ? FilledButton(
-                        onPressed: loading ? null : purchase,
-                        child: Text(loading
-                            ? tr('جارٍ الدفع…', 'Paying…')
-                            : tr(
-                                'ادفع ${financeMoney(context, price)} من رصيد المدفوعات',
-                                'Pay ${financeMoney(context, price)} from payments balance')))
-                    : FilledButton.icon(
-                        onPressed: loading ? null : topUp,
-                        icon: const Icon(Icons.add_card_outlined),
-                        label: Text(
-                            tr('شحن رصيد المدفوعات', 'Top up payments balance'))),
-          ),
-          if (enough) ...[
-            const SizedBox(height: 10),
-            Text(
-                tr('يتم خصم المبلغ وتفعيل الباقة فورًا.',
-                    'The amount is deducted and the package activates immediately.'),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ]);
+    final body = _buildPlanListView(context, price, enough, shortfall);
     return PopScope(
         canPop: !loading,
         child: widget.embedded
@@ -155,6 +96,77 @@ class _PackagePaymentState extends State<SellerPackagePaymentScreen> {
             : Scaffold(
                 appBar: VendorFinanceAppBar(title: tr('الدفع', 'Payment')),
                 body: body));
+  }
+
+  ListView _buildPlanListView(BuildContext context, double price, bool enough, double? shortfall) {
+    return ListView(
+    shrinkWrap: true,
+    padding: const EdgeInsets.all(20),
+    children: [
+      _buildPlanRow(context),
+      const SizedBox(height: 12),
+      _PackageAmountCard(plan: widget.plan),
+      const SizedBox(height: 16),
+      _BalanceReceipt(balance: balance, price: price),
+      if (error != null) ...[
+        const SizedBox(height: 12),
+        Text(error!,
+            style: TextStyle(color: Theme.of(context).colorScheme.error)),
+      ],
+      if (balance != null && !enough) ...[
+        const SizedBox(height: 16),
+        Text(
+            tr(
+                '1. اشحن رصيد المدفوعات بمبلغ ${financeMoney(context, shortfall)} على الأقل عن طريق إنستا باي أو المحفظة الإلكترونية.\n2. بعد تأكيد الشحن ارجع هنا وادفع الباقة من الرصيد.',
+                '1. Top up your payments balance by at least ${financeMoney(context, shortfall)} via InstaPay or e-wallet.\n2. Once the top-up is confirmed, come back and pay from the balance.'),
+            style: const TextStyle(height: 1.8)),
+      ],
+      const SizedBox(height: 20),
+      _buildAddCardOutlinedSizedBox(enough, context, price),
+      if (enough) ...[
+        const SizedBox(height: 10),
+        Text(
+            tr('يتم خصم المبلغ وتفعيل الباقة فورًا.',
+                'The amount is deducted and the package activates immediately.'),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall),
+      ],
+    ]);
+  }
+
+  Row _buildPlanRow(BuildContext context) {
+    return Row(children: [
+      Expanded(
+          child: Text(
+              tr('الاشتراك في ${widget.plan.name}',
+                  'Subscribe to ${widget.plan.name}'),
+              style: Theme.of(context).textTheme.titleLarge)),
+      IconButton(
+          tooltip: tr('إغلاق', 'Close'),
+          onPressed: loading ? null : () => Navigator.pop(context),
+          icon: const Icon(Icons.close)),
+    ]);
+  }
+
+  SizedBox _buildAddCardOutlinedSizedBox(bool enough, BuildContext context, double price) {
+    return SizedBox(
+      height: 52,
+      child: balance == null
+          ? const Center(child: CircularProgressIndicator())
+          : enough
+              ? FilledButton(
+                  onPressed: loading ? null : purchase,
+                  child: Text(loading
+                      ? tr('جارٍ الدفع…', 'Paying…')
+                      : tr(
+                          'ادفع ${financeMoney(context, price)} من رصيد المدفوعات',
+                          'Pay ${financeMoney(context, price)} from payments balance')))
+              : FilledButton.icon(
+                  onPressed: loading ? null : topUp,
+                  icon: const Icon(Icons.add_card_outlined),
+                  label: Text(
+                      tr('شحن رصيد المدفوعات', 'Top up payments balance'))),
+    );
   }
 }
 

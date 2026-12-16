@@ -101,34 +101,12 @@ class _WithdrawalDetailsSheetState extends State<_WithdrawalDetailsSheet> {
                 for (final item in rows)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                              child: Text(item.$1,
-                                  style: TextStyle(
-                                      color: Theme.of(context).hintColor))),
-                          const SizedBox(width: 12),
-                          Flexible(
-                              child: Text(item.$2,
-                                  textAlign: TextAlign.end,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w700))),
-                        ]),
+                    child: _buildItemRow(item, context),
                   ),
                 if (row['has_payout_proof'] == true) ...[
                   const SizedBox(height: 12),
                   if (proof == null)
-                    OutlinedButton.icon(
-                        onPressed: loading ? null : loadProof,
-                        icon: loading
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2))
-                            : const Icon(Icons.receipt_long_outlined),
-                        label: Text(tr('view_transfer_proof')))
+                    _buildReceiptLongOutlinedOutlinedButton()
                   else if (proofIsPdf)
                     SizedBox(
                       height: MediaQuery.sizeOf(context).height * .5,
@@ -151,5 +129,35 @@ class _WithdrawalDetailsSheetState extends State<_WithdrawalDetailsSheet> {
         ),
       ),
     );
+  }
+
+  Row _buildItemRow((String, String) item, BuildContext context) {
+    return Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(
+          child: Text(item.$1,
+              style: TextStyle(
+                  color: Theme.of(context).hintColor))),
+      const SizedBox(width: 12),
+      Flexible(
+          child: Text(item.$2,
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                  fontWeight: FontWeight.w700))),
+    ]);
+  }
+
+  OutlinedButton _buildReceiptLongOutlinedOutlinedButton() {
+    return OutlinedButton.icon(
+    onPressed: loading ? null : loadProof,
+    icon: loading
+        ? const SizedBox(
+            width: 18,
+            height: 18,
+            child:
+                CircularProgressIndicator(strokeWidth: 2))
+        : const Icon(Icons.receipt_long_outlined),
+    label: Text(tr('view_transfer_proof')));
   }
 }

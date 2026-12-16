@@ -106,17 +106,21 @@ class SellerPackagePlanCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall)),
                       const SizedBox(height: 10),
-                      FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                              backgroundColor: color,
-                              foregroundColor: Colors.white,
-                              minimumSize: const Size.fromHeight(40)),
-                          onPressed: onSubscribe,
-                          icon: Icon(actionIcon,
-                              size: 18,
-                              color:
-                                  onSubscribe == null ? null : Colors.white),
-                          label: Text(action)),
+                      _buildOnSubscribeFilledButton(actionIcon, action),
                     ]))));
+  }
+
+  FilledButton _buildOnSubscribeFilledButton(IconData actionIcon, String action) {
+    return FilledButton.icon(
+    style: FilledButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+        minimumSize: const Size.fromHeight(40)),
+    onPressed: onSubscribe,
+    icon: Icon(actionIcon,
+        size: 18,
+        color:
+            onSubscribe == null ? null : Colors.white),
+    label: Text(action));
   }
 }

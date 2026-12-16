@@ -131,22 +131,26 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
       if (!mounted) return;
       await showDialog<void>(
           context: context,
-          builder: (dialogContext) => AlertDialog(
-                icon: const Icon(Icons.hourglass_top_rounded, size: 40),
-                title: Text(tr('withdraw_request_submitted')),
-                content: Text(tr('withdraw_review_message'),
-                    textAlign: TextAlign.center),
-                actions: [
-                  FilledButton(
-                      onPressed: () => Navigator.pop(dialogContext),
-                      child: Text(tr('close')))
-                ],
-              ));
+          builder: (dialogContext) => _buildHourglassTopRoundedAlertDialog(dialogContext));
     } catch (e) {
       if (mounted) setState(() => error = financeError(context, e));
     } finally {
       if (mounted) setState(() => submitting = false);
     }
+  }
+
+  AlertDialog _buildHourglassTopRoundedAlertDialog(BuildContext dialogContext) {
+    return AlertDialog(
+      icon: const Icon(Icons.hourglass_top_rounded, size: 40),
+      title: Text(tr('withdraw_request_submitted')),
+      content: Text(tr('withdraw_review_message'),
+          textAlign: TextAlign.center),
+      actions: [
+        FilledButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(tr('close')))
+      ],
+    );
   }
 
   Future<void> cancel(Map row) async {
@@ -601,26 +605,7 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
                                   ...sections(summary)
                                 else ...[
                                   const SizedBox(height: 20),
-                                  SegmentedButton<bool>(
-                                      showSelectedIcon: false,
-                                      style: SegmentedButton.styleFrom(
-                                          selectedBackgroundColor:
-                                              AppDesign.primary,
-                                          selectedForegroundColor:
-                                              Colors.white),
-                                      segments: [
-                                        ButtonSegment(
-                                            value: false,
-                                            label: Text(
-                                                t('الحركات', 'Activity'))),
-                                        ButtonSegment(
-                                            value: true,
-                                            label: Text(
-                                                t('الإيداعات', 'Deposits'))),
-                                      ],
-                                      selected: {showRecords},
-                                      onSelectionChanged: (value) => setState(
-                                          () => showRecords = value.first)),
+                                  _buildFirstSegmentedButton(),
                                   const SizedBox(height: 12),
                                   if (!showRecords)
                                     ...activity(transactions)
@@ -662,5 +647,28 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
                                     data?['vendor_debt'] as Map? ?? {},
                                     deposits['data'] as List? ?? []),
                             ])))));
+  }
+
+  SegmentedButton<bool> _buildFirstSegmentedButton() {
+    return SegmentedButton<bool>(
+    showSelectedIcon: false,
+    style: SegmentedButton.styleFrom(
+        selectedBackgroundColor:
+            AppDesign.primary,
+        selectedForegroundColor:
+            Colors.white),
+    segments: [
+      ButtonSegment(
+          value: false,
+          label: Text(
+              t('الحركات', 'Activity'))),
+      ButtonSegment(
+          value: true,
+          label: Text(
+              t('الإيداعات', 'Deposits'))),
+    ],
+    selected: {showRecords},
+    onSelectionChanged: (value) => setState(
+        () => showRecords = value.first));
   }
 }

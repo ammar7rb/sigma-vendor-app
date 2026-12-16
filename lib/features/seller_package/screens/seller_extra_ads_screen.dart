@@ -113,18 +113,7 @@ class _ExtraAdsState extends State<SellerExtraAdsScreen> {
     }
     final confirmed = await showDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-                title: Text(t('تأكيد شراء الإضافات', 'Confirm extra slots')),
-                content: Text(
-                    '${t('العدد', 'Quantity')}: $count\n${t('الإجمالي النهائي', 'Final total')}: ${financeMoney(context, price * count)}\n${t('تنتهي مع الاشتراك', 'Expires with subscription')}: ${widget.subscription?['expires_at']}'),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(ctx, false),
-                      child: Text(t('رجوع', 'Back'))),
-                  FilledButton(
-                      onPressed: () => Navigator.pop(ctx, true),
-                      child: Text(t('تأكيد', 'Confirm')))
-                ]));
+        builder: (ctx) => _buildSubscriptionAlertDialog(ctx));
     if (confirmed != true || !mounted) return;
     setState(() {
       busy = true;
@@ -164,6 +153,21 @@ class _ExtraAdsState extends State<SellerExtraAdsScreen> {
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+
+  AlertDialog _buildSubscriptionAlertDialog(BuildContext ctx) {
+    return AlertDialog(
+    title: Text(t('تأكيد شراء الإضافات', 'Confirm extra slots')),
+    content: Text(
+        '${t('العدد', 'Quantity')}: $count\n${t('الإجمالي النهائي', 'Final total')}: ${financeMoney(context, price * count)}\n${t('تنتهي مع الاشتراك', 'Expires with subscription')}: ${widget.subscription?['expires_at']}'),
+    actions: [
+      TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(t('رجوع', 'Back'))),
+      FilledButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(t('تأكيد', 'Confirm')))
+    ]);
   }
 
   String status(Map<String, dynamic> p) {
@@ -217,58 +221,17 @@ class _ExtraAdsState extends State<SellerExtraAdsScreen> {
                       Text(
                           '${t('النهاية', 'Expires')}: ${widget.subscription?['expires_at']}'),
                       const SizedBox(height: 16),
-                      TextFormField(
-                          controller: quantity,
-                          enabled: !busy,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                              labelText: t('عدد المساحات', 'Quantity'),
-                              border: const OutlineInputBorder()),
-                          onChanged: (_) => setState(
-                              () => requestKey = withdrawalRequestKey()),
-                          validator: (_) => count < 1 ||
-                                  count >
-                                      (settings?['max_slots'] as int? ?? 100)
-                              ? t('أدخل عددًا ضمن الحد المسموح.',
-                                  'Enter a quantity within the allowed limit.')
-                              : null),
+                      _buildTextFormField(),
                       const SizedBox(height: 12),
                       Text(
                           '${t('الإجمالي النهائي', 'Final total')}: ${financeMoney(context, price * count)}',
                           style: Theme.of(context).textTheme.titleLarge),
                       const SizedBox(height: 16),
-                      DropdownButtonFormField<int>(
-                          initialValue: method?.id ?? 0,
-                          isExpanded: true,
-                          decoration: InputDecoration(
-                              labelText: t('طريقة الدفع', 'Payment method')),
-                          items: [
-                            DropdownMenuItem(
-                                value: 0,
-                                child: Text(
-                                    t('رصيد المدفوعات', 'Payments balance'))),
-                            // Extra ad slots are paid from the payments balance only.
-                          ],
-                          onChanged: busy
-                              ? null
-                              : (id) => choose(id == null || id == 0
-                                  ? null
-                                  : widget.overview.offlinePaymentMethods
-                                      .firstWhere((m) => m.id == id))),
+                      _buildOverviewDropdownButtonFormField(),
                       if (method != null) ...[
                         const SizedBox(height: 16),
                         TransferAccountDetails(fields: method!.methodFields),
-                        TextFormField(
-                            controller: transferReference,
-                            enabled: !busy,
-                            maxLength: 191,
-                            decoration: InputDecoration(
-                                labelText: t(
-                                    'رقم عملية التحويل', 'Transfer reference')),
-                            validator: (value) => (value ?? '').trim().isEmpty
-                                ? t('أدخل رقم التحويل.',
-                                    'Enter transfer reference.')
-                                : null),
+                        _buildTextFormField2(),
                         for (final f
                             in method!.methodInformations.where((f) => !const [
                                   'payment_screenshot',
@@ -280,52 +243,20 @@ class _ExtraAdsState extends State<SellerExtraAdsScreen> {
                                 ].contains(f.inputName)))
                           Padding(
                               padding: const EdgeInsets.only(top: 12),
-                              child: TextFormField(
-                                  controller: fields[f.inputName],
-                                  enabled: !busy,
-                                  maxLength: 1000,
-                                  decoration: InputDecoration(
-                                      labelText: f.placeholder.isEmpty
-                                          ? f.inputName
-                                          : f.placeholder),
-                                  validator: (v) => f.isRequired &&
-                                          (v == null || v.trim().isEmpty)
-                                      ? t('هذا الحقل مطلوب.',
-                                          'This field is required.')
-                                      : null)),
+                              child: _buildPlaceholderTextFormField(f)),
                         TextFormField(
                             controller: note,
                             enabled: !busy,
                             maxLength: 1000,
                             decoration: InputDecoration(
                                 labelText: t('ملاحظة', 'Note'))),
-                        OutlinedButton.icon(
-                            onPressed: busy
-                                ? null
-                                : () async {
-                                    final file = await ImagePicker()
-                                        .pickImage(source: ImageSource.gallery);
-                                    if (file != null && mounted) {
-                                      setState(() => proof = file);
-                                    }
-                                  },
-                            icon: const Icon(Icons.attach_file),
-                            label: Text(proof?.name ??
-                                t('إرفاق إثبات التحويل', 'Attach proof'))),
+                        _buildAttachFileOutlinedButton(),
                         Text(t(
                             'إذا انتهى الاشتراك قبل اعتماد التحويل يبقى المبلغ معلقًا لتسوية يدوية، دون رصيد أو مساحات تلقائية.',
                             'If your subscription expires before payment approval, the transfer stays pending for manual settlement. No credit or slots are added automatically.')),
                       ],
                       const SizedBox(height: 16),
-                      FilledButton(
-                          onPressed: busy ? null : purchase,
-                          child: Text(busy
-                              ? t('جارٍ الإرسال…', 'Submitting…')
-                              : method == null
-                                  ? t('شراء من رصيد المدفوعات',
-                                      'Buy with payments balance')
-                                  : t('إرسال التحويل للمراجعة',
-                                      'Submit transfer'))),
+                      _buildBusyFilledButton(),
                     ] else
                       Padding(
                           padding: const EdgeInsets.symmetric(vertical: 20),
@@ -359,4 +290,101 @@ class _ExtraAdsState extends State<SellerExtraAdsScreen> {
                           onPressed: busy ? null : () => load(more: true),
                           child: Text(t('عرض المزيد', 'Load more'))),
                   ]))));
+
+  TextFormField _buildTextFormField() {
+    return TextFormField(
+    controller: quantity,
+    enabled: !busy,
+    keyboardType: TextInputType.number,
+    decoration: InputDecoration(
+        labelText: t('عدد المساحات', 'Quantity'),
+        border: const OutlineInputBorder()),
+    onChanged: (_) => setState(
+        () => requestKey = withdrawalRequestKey()),
+    validator: (_) => count < 1 ||
+            count >
+                (settings?['max_slots'] as int? ?? 100)
+        ? t('أدخل عددًا ضمن الحد المسموح.',
+            'Enter a quantity within the allowed limit.')
+        : null);
+  }
+
+  DropdownButtonFormField<int> _buildOverviewDropdownButtonFormField() {
+    return DropdownButtonFormField<int>(
+    initialValue: method?.id ?? 0,
+    isExpanded: true,
+    decoration: InputDecoration(
+        labelText: t('طريقة الدفع', 'Payment method')),
+    items: [
+      DropdownMenuItem(
+          value: 0,
+          child: Text(
+              t('رصيد المدفوعات', 'Payments balance'))),
+      // Extra ad slots are paid from the payments balance only.
+    ],
+    onChanged: busy
+        ? null
+        : (id) => choose(id == null || id == 0
+            ? null
+            : widget.overview.offlinePaymentMethods
+                .firstWhere((m) => m.id == id)));
+  }
+
+  TextFormField _buildTextFormField2() {
+    return TextFormField(
+    controller: transferReference,
+    enabled: !busy,
+    maxLength: 191,
+    decoration: InputDecoration(
+        labelText: t(
+            'رقم عملية التحويل', 'Transfer reference')),
+    validator: (value) => (value ?? '').trim().isEmpty
+        ? t('أدخل رقم التحويل.',
+            'Enter transfer reference.')
+        : null);
+  }
+
+  TextFormField _buildPlaceholderTextFormField(SellerOfflineMethodField f) {
+    return TextFormField(
+    controller: fields[f.inputName],
+    enabled: !busy,
+    maxLength: 1000,
+    decoration: InputDecoration(
+        labelText: f.placeholder.isEmpty
+            ? f.inputName
+            : f.placeholder),
+    validator: (v) => f.isRequired &&
+            (v == null || v.trim().isEmpty)
+        ? t('هذا الحقل مطلوب.',
+            'This field is required.')
+        : null);
+  }
+
+  OutlinedButton _buildAttachFileOutlinedButton() {
+    return OutlinedButton.icon(
+    onPressed: busy
+        ? null
+        : () async {
+            final file = await ImagePicker()
+                .pickImage(source: ImageSource.gallery);
+            if (file != null && mounted) {
+              setState(() => proof = file);
+            }
+          },
+    icon: const Icon(Icons.attach_file),
+    label: Text(proof?.name ??
+        t('إرفاق إثبات التحويل', 'Attach proof')));
+  }
+
+  FilledButton _buildBusyFilledButton() {
+    return FilledButton(
+    onPressed: busy ? null : purchase,
+    child: Text(busy
+        ? t('جارٍ الإرسال…', 'Submitting…')
+        : method == null
+            ? t('شراء من رصيد المدفوعات',
+                'Buy with payments balance')
+            : t('إرسال التحويل للمراجعة',
+                'Submit transfer')));
+  }
 }

@@ -192,27 +192,7 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
                             slotCard(Map<String, dynamic>.from(raw)),
                           if (saved.isNotEmpty || search.isNotEmpty) ...[
                             const SizedBox(height: 20),
-                            VendorTintCard(
-                              color: Theme.of(context).colorScheme.primary,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                        12, 12, 12, 12),
-                                    child: TextField(
-                                        key: const ValueKey('saved-ad-search'),
-                                        onChanged: (value) =>
-                                            setState(() => search = value),
-                                        decoration: InputDecoration(
-                                            isDense: true,
-                                            prefixIcon:
-                                                const Icon(Icons.search),
-                                            hintText: tr('بحث', 'Search'))),
-                                  ),
-                                ],
-                              ),
-                            ),
+                            _buildSearchVendorTintCard(context),
                             const SizedBox(height: 10),
                             for (final product in saved)
                               SavedAdvertisementTile(
@@ -227,6 +207,30 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
       appBar: VendorFinanceAppBar(
           title: tr('المساحات الإعلانية', 'Advertising slots')),
       body: body,
+    );
+  }
+
+  VendorTintCard _buildSearchVendorTintCard(BuildContext context) {
+    return VendorTintCard(
+      color: Theme.of(context).colorScheme.primary,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                12, 12, 12, 12),
+            child: TextField(
+                key: const ValueKey('saved-ad-search'),
+                onChanged: (value) =>
+                    setState(() => search = value),
+                decoration: InputDecoration(
+                    isDense: true,
+                    prefixIcon:
+                        const Icon(Icons.search),
+                    hintText: tr('بحث', 'Search'))),
+          ),
+        ],
+      ),
     );
   }
 
@@ -264,17 +268,21 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
                 icon: Icons.grid_view_outlined,
                 label: tr('المساحات المستخدمة', 'Used spaces'),
                 value: tr('$used من $total', '$used of $total')),
-            Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                        color: packageColor,
-                        backgroundColor: packageColor.withValues(alpha: .18),
-                        value: (used / total).clamp(0, 1).toDouble(),
-                        minHeight: 8))),
+            _buildLinearProgressIndicatorPadding(used, total),
           ],
         ]));
+  }
+
+  Padding _buildLinearProgressIndicatorPadding(int used, int total) {
+    return Padding(
+    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+    child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: LinearProgressIndicator(
+            color: packageColor,
+            backgroundColor: packageColor.withValues(alpha: .18),
+            value: (used / total).clamp(0, 1).toDouble(),
+            minHeight: 8)));
   }
 
   Widget extraSlotCard(Map settings) => Padding(
@@ -328,17 +336,7 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
                         child: Text(
                             '${tr('المساحة', 'Slot')} ${slot['position']}${slot['extra_ad_purchase_id'] == null ? '' : ' · ${tr('إضافية', 'Extra')}'}',
                             style: Theme.of(context).textTheme.titleSmall)),
-                    Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 3),
-                        decoration: BoxDecoration(
-                            color: stateColor.withValues(alpha: .1),
-                            borderRadius: BorderRadius.circular(20)),
-                        child: Text(stateLabel,
-                            style: TextStyle(
-                                color: stateColor,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700))),
+                    _buildStateColorContainer(stateColor, stateLabel),
                   ]),
                   Text(
                       '${tr('حتى', 'Until')} ${financeDate(context, slot['expires_at'])}',
@@ -423,5 +421,19 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
                       ]),
                   ],
                 ]))));
+  }
+
+  Container _buildStateColorContainer(Color stateColor, String stateLabel) {
+    return Container(
+    padding: const EdgeInsets.symmetric(
+        horizontal: 10, vertical: 3),
+    decoration: BoxDecoration(
+        color: stateColor.withValues(alpha: .1),
+        borderRadius: BorderRadius.circular(20)),
+    child: Text(stateLabel,
+        style: TextStyle(
+            color: stateColor,
+            fontSize: 12,
+            fontWeight: FontWeight.w700)));
   }
 }

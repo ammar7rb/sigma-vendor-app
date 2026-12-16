@@ -43,36 +43,40 @@ class TransferAccountDetails extends StatelessWidget {
                       ? (getTranslated('transfer_instapay_account', context) ??
                           'حساب إنستا باي')
                       : field.inputName.replaceAll('_', ' ');
-          return Card(
-            margin: const EdgeInsets.only(bottom: 8),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label, style: Theme.of(context).textTheme.labelLarge),
-                    const SizedBox(height: 6),
-                    Row(children: [
-                      Expanded(
-                          child: SelectableText(field.inputData,
-                              textDirection: RegExp(r'^[+\d\s-]+$')
-                                      .hasMatch(field.inputData)
-                                  ? TextDirection.ltr
-                                  : null,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.bold))),
-                      IconButton(
-                        tooltip: getTranslated('copy', context) ?? 'نسخ',
-                        icon: const Icon(Icons.copy_outlined),
-                        onPressed: () => Clipboard.setData(
-                            ClipboardData(text: field.inputData)),
-                      ),
-                    ]),
-                  ]),
-            ),
-          );
+          return _buildCopyCard(label, context, field);
         }).toList(),
       );
+
+  Card _buildCopyCard(String label, BuildContext context, SellerOfflineMethodField field) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: Theme.of(context).textTheme.labelLarge),
+              const SizedBox(height: 6),
+              Row(children: [
+                Expanded(
+                    child: SelectableText(field.inputData,
+                        textDirection: RegExp(r'^[+\d\s-]+$')
+                                .hasMatch(field.inputData)
+                            ? TextDirection.ltr
+                            : null,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold))),
+                IconButton(
+                  tooltip: getTranslated('copy', context) ?? 'نسخ',
+                  icon: const Icon(Icons.copy_outlined),
+                  onPressed: () => Clipboard.setData(
+                      ClipboardData(text: field.inputData)),
+                ),
+              ]),
+            ]),
+      ),
+    );
+  }
 }

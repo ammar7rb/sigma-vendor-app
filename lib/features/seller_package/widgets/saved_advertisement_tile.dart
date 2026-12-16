@@ -50,22 +50,7 @@ class SavedAdvertisementTile extends StatelessWidget {
         child: ListTile(
             onTap: () => open(),
             contentPadding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 6),
-            leading: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: data['thumbnail_url'] != null
-                    ? ImageFiltered(
-                        enabled: hidden,
-                        imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-                        child: Image.network('${data['thumbnail_url']}',
-                            width: 52,
-                            height: 52,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
-                                const SizedBox.square(
-                                    dimension: 52,
-                                    child: Icon(Icons.image_outlined))))
-                    : const SizedBox.square(
-                        dimension: 52, child: Icon(Icons.image_outlined))),
+            leading: _buildImageOutlinedClipRRect(hidden),
             title: Text('${data['name']}',
                 maxLines: 1, overflow: TextOverflow.ellipsis),
             subtitle: Column(
@@ -87,6 +72,25 @@ class SavedAdvertisementTile extends StatelessWidget {
                 tooltip: ar ? 'تعديل' : 'Edit',
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () => open(edit: true))));
+  }
+
+  ClipRRect _buildImageOutlinedClipRRect(bool hidden) {
+    return ClipRRect(
+    borderRadius: BorderRadius.circular(10),
+    child: data['thumbnail_url'] != null
+        ? ImageFiltered(
+            enabled: hidden,
+            imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+            child: Image.network('${data['thumbnail_url']}',
+                width: 52,
+                height: 52,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    const SizedBox.square(
+                        dimension: 52,
+                        child: Icon(Icons.image_outlined))))
+        : const SizedBox.square(
+            dimension: 52, child: Icon(Icons.image_outlined)));
   }
 }
 
