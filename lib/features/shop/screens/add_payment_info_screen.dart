@@ -110,18 +110,7 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
                             children: [
 
                               const SizedBox(height: Dimensions.paddingSizeDefault),
-                              CustomTextFieldWidget(
-                                formProduct: true,
-                                border: true,
-                                isDescription: true,
-                                textInputType: TextInputType.name,
-                                focusNode: _methodNameFocus,
-                                nextNode: _cNumberFocus,
-                                hintText: getTranslated('method_name', context),
-                                controller: _methodNameController,
-                                required: true,
-                                showIconDecorationColor: false,
-                              ),
+                              _buildMethodNameCustomTextFieldWidget(context),
 
                               DropdownDecoratorWidget(
                                 child: DropdownButton<String>(
@@ -151,79 +140,13 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
                               const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
 
-                              TitledBorder(
-                                title: getTranslated('payment_status', context) ?? '',
-                                content: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                                  child: ShopSettingWidget(
-                                    showBorder: false,
-                                    title: 'statuss',
-                                    mode: shopInfo.selectedPaymentStatus,
-                                    onTap: (value) {
-                                      shopInfo.setPaymentStatus(value);
-                                    }
-                                  ),
-                                ),
-                              ),
+                              _buildPaymentStatusTitledBorder(context, shopInfo),
 
 
                               if(shopInfo.paymentMethodFields.isNotEmpty)
                               const SizedBox(height: Dimensions.paddingSizeDefault),
 
-                              ListView.separated(
-                                physics: const NeverScrollableScrollPhysics(),
-                                shrinkWrap: true,
-                                itemCount: shopInfo.paymentMethodFields.length,
-                                itemBuilder: (context, index){
-                                  if(!widget.formUpdate && shopInfo.paymentMethodFields[index].inputType == 'phone' && shopInfo.paymentMethodFields[index].countryCode == null) {
-                                    shopInfo.setMethodCountryCode(index, '+20');
-                                  }
-                                  return shopInfo.paymentMethodFields[index].inputType != 'date' ?  CustomTextFieldWidget(
-                                    formProduct: true,
-                                    prefixIconImage: null,
-                                    border: true,
-                                    controller: shopInfo.paymentMethodFields[index].textEditingController,
-                                    isPhoneNumber: shopInfo.paymentMethodFields[index].inputType == 'phone',
-                                    countryDialCode: '+20',
-                                    hintText: formatField(shopInfo.paymentMethodFields[index].inputName ?? ''),
-                                    showCodePicker: shopInfo.paymentMethodFields[index].inputType == 'phone',
-                                    onCountryChanged: (CountryCode countryCode) {
-                                      shopInfo.setMethodCountryCode(index, countryCode.code ?? '');
-                                    },
-                                    textInputType : shopInfo.paymentMethodFields[index].inputType == 'email' ? TextInputType.emailAddress : null,
-                                    isPassword: shopInfo.paymentMethodFields[index].inputType == 'password',
-                                    isAmount: (shopInfo.paymentMethodFields[index].inputType == 'phone' || shopInfo.paymentMethodFields[index].inputType == 'number'  ) ,
-                                  ) : TitledBorder(
-                                    title: formatField(shopInfo.paymentMethodFields[index].inputName ?? ''),
-                                    content: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                                              child: Text(
-                                                shopInfo.paymentMethodFields[index].dateTime != null ?
-                                                DateConverter.stringToLocalDateOnly(shopInfo.paymentMethodFields[index].dateTime!.toString()) :
-                                                getTranslated('select_date', context) ?? '',
-                                                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-                                              )
-                                            ),
-                                          ),
-
-                                          InkWell(
-                                            onTap: () async {
-                                              await shopInfo.pickDate(context, index);
-                                            },
-                                            child: CustomAssetImageWidget(Images.calender, width: 20, height: 20, color: Theme.of(context).primaryColor),
-                                          ),
-                                        ],
-                                      )
-                                    ),
-                                  );
-                                },
-                                separatorBuilder: (context, index) => const SizedBox(height: Dimensions.paddingSizeDefault),
-                              ),
+                              _buildFormUpdateListView(shopInfo),
                             ],
                           ),
                         ),
@@ -335,6 +258,99 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
             ],
           );
         }
+      ),
+    );
+  }
+
+  CustomTextFieldWidget _buildMethodNameCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      formProduct: true,
+      border: true,
+      isDescription: true,
+      textInputType: TextInputType.name,
+      focusNode: _methodNameFocus,
+      nextNode: _cNumberFocus,
+      hintText: getTranslated('method_name', context),
+      controller: _methodNameController,
+      required: true,
+      showIconDecorationColor: false,
+    );
+  }
+
+  TitledBorder _buildPaymentStatusTitledBorder(BuildContext context, ShopController shopInfo) {
+    return TitledBorder(
+      title: getTranslated('payment_status', context) ?? '',
+      content: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        child: ShopSettingWidget(
+          showBorder: false,
+          title: 'statuss',
+          mode: shopInfo.selectedPaymentStatus,
+          onTap: (value) {
+            shopInfo.setPaymentStatus(value);
+          }
+        ),
+      ),
+    );
+  }
+
+  ListView _buildFormUpdateListView(ShopController shopInfo) {
+    return ListView.separated(
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      itemCount: shopInfo.paymentMethodFields.length,
+      itemBuilder: (context, index){
+        if(!widget.formUpdate && shopInfo.paymentMethodFields[index].inputType == 'phone' && shopInfo.paymentMethodFields[index].countryCode == null) {
+          shopInfo.setMethodCountryCode(index, '+20');
+        }
+        return shopInfo.paymentMethodFields[index].inputType != 'date' ?  CustomTextFieldWidget(
+          formProduct: true,
+          prefixIconImage: null,
+          border: true,
+          controller: shopInfo.paymentMethodFields[index].textEditingController,
+          isPhoneNumber: shopInfo.paymentMethodFields[index].inputType == 'phone',
+          countryDialCode: '+20',
+          hintText: formatField(shopInfo.paymentMethodFields[index].inputName ?? ''),
+          showCodePicker: shopInfo.paymentMethodFields[index].inputType == 'phone',
+          onCountryChanged: (CountryCode countryCode) {
+            shopInfo.setMethodCountryCode(index, countryCode.code ?? '');
+          },
+          textInputType : shopInfo.paymentMethodFields[index].inputType == 'email' ? TextInputType.emailAddress : null,
+          isPassword: shopInfo.paymentMethodFields[index].inputType == 'password',
+          isAmount: (shopInfo.paymentMethodFields[index].inputType == 'phone' || shopInfo.paymentMethodFields[index].inputType == 'number'  ) ,
+        ) : _buildSelectDateTitledBorder(shopInfo, index, context);
+      },
+      separatorBuilder: (context, index) => const SizedBox(height: Dimensions.paddingSizeDefault),
+    );
+  }
+
+  TitledBorder _buildSelectDateTitledBorder(ShopController shopInfo, int index, BuildContext context) {
+    return TitledBorder(
+      title: formatField(shopInfo.paymentMethodFields[index].inputName ?? ''),
+      content: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        child: Row(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+                child: Text(
+                  shopInfo.paymentMethodFields[index].dateTime != null ?
+                  DateConverter.stringToLocalDateOnly(shopInfo.paymentMethodFields[index].dateTime!.toString()) :
+                  getTranslated('select_date', context) ?? '',
+                  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
+                )
+              ),
+            ),
+
+            InkWell(
+              onTap: () async {
+                await shopInfo.pickDate(context, index);
+              },
+              child: CustomAssetImageWidget(Images.calender, width: 20, height: 20, color: Theme.of(context).primaryColor),
+            ),
+          ],
+        )
       ),
     );
   }

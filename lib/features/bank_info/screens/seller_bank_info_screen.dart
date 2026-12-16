@@ -1,3 +1,4 @@
+import 'package:sixvalley_vendor_app/features/profile/domain/models/profile_info.dart' show ProfileInfoModel;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_app_bar_widget.dart';
@@ -58,62 +59,70 @@ class _SellerBankInfoScreenState extends State<SellerBankInfoScreen> {
                   ])));
         }
 
-        return ListView(padding: AppDesign.pagePadding, children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-                color: Theme.of(context).primaryColor.withValues(alpha: .08),
-                borderRadius: BorderRadius.circular(AppDesign.radiusLarge),
-                border: Border.all(
-                    color:
-                        Theme.of(context).primaryColor.withValues(alpha: .14))),
-            child: Row(children: [
-              Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                      color: Theme.of(context).primaryColor,
-                      borderRadius: BorderRadius.circular(15)),
-                  child: const Icon(Icons.account_balance_outlined,
-                      color: Colors.white)),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text(
-                        getTranslated('vendor_bank_account', context) ??
-                            'Settlement bank account',
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 3),
-                    Text(getTranslated('vendor_bank_info_hint', context) ?? '',
-                        style: TextStyle(
-                            fontSize: 12, color: Theme.of(context).hintColor)),
-                  ])),
-            ]),
-          ),
-          const SizedBox(height: 14),
-          _BankCard(children: [
-            _row(context, 'holder_name', info.holderName),
-            _row(context, 'bank_name', info.bankName),
-            _row(context, 'branch_name', info.branch),
-            _row(context, 'account_no', _masked(info.accountNo)),
-          ]),
-          const SizedBox(height: 14),
-          FilledButton.icon(
-            onPressed: () async {
-              await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => BankEditingScreen(sellerModel: info)));
-              await _load();
-            },
-            icon: const Icon(Icons.edit_outlined),
-            label:
-                Text(getTranslated('edit_info', context) ?? 'Edit information'),
-          ),
-        ]);
+        return _buildEditInfoListView(context, info);
       }),
+    );
+  }
+
+  ListView _buildEditInfoListView(BuildContext context, ProfileInfoModel info) {
+    return ListView(padding: AppDesign.pagePadding, children: [
+      _buildVendorBankAccountContainer(context),
+      const SizedBox(height: 14),
+      _BankCard(children: [
+        _row(context, 'holder_name', info.holderName),
+        _row(context, 'bank_name', info.bankName),
+        _row(context, 'branch_name', info.branch),
+        _row(context, 'account_no', _masked(info.accountNo)),
+      ]),
+      const SizedBox(height: 14),
+      FilledButton.icon(
+        onPressed: () async {
+          await Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (_) => BankEditingScreen(sellerModel: info)));
+          await _load();
+        },
+        icon: const Icon(Icons.edit_outlined),
+        label:
+            Text(getTranslated('edit_info', context) ?? 'Edit information'),
+      ),
+    ]);
+  }
+
+  Container _buildVendorBankAccountContainer(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+          color: Theme.of(context).primaryColor.withValues(alpha: .08),
+          borderRadius: BorderRadius.circular(AppDesign.radiusLarge),
+          border: Border.all(
+              color:
+                  Theme.of(context).primaryColor.withValues(alpha: .14))),
+      child: Row(children: [
+        Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+                color: Theme.of(context).primaryColor,
+                borderRadius: BorderRadius.circular(15)),
+            child: const Icon(Icons.account_balance_outlined,
+                color: Colors.white)),
+        const SizedBox(width: 12),
+        Expanded(
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+              Text(
+                  getTranslated('vendor_bank_account', context) ??
+                      'Settlement bank account',
+                  style: const TextStyle(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 3),
+              Text(getTranslated('vendor_bank_info_hint', context) ?? '',
+                  style: TextStyle(
+                      fontSize: 12, color: Theme.of(context).hintColor)),
+            ])),
+      ]),
     );
   }
 

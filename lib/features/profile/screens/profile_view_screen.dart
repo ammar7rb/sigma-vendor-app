@@ -42,118 +42,134 @@ class ProfileScreenViewState extends State<ProfileScreenView> {
       body: Consumer<ProfileController>(
         builder: (context, profile, child) {
 
-          return SingleChildScrollView(
-            child: Column(children: [
-                Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                  child: Stack(children: [
+          return _buildAppVersionSingleChildScrollView(context, profile);
+        },
+      ),
+    );
+  }
 
-                    Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeMedium, left: Dimensions.paddingSizeExtraSmall, right: Dimensions.paddingSizeExtraSmall),
-                      child: Container(
-                        height: 120,
-                        width: MediaQuery.of(context).size.width,
-                        decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.surfaceTint,
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                          child: Row(children: [
+  SingleChildScrollView _buildAppVersionSingleChildScrollView(BuildContext context, ProfileController profile) {
+    return SingleChildScrollView(
+      child: Column(children: [
+          Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+            child: _buildEditProfileIconStack(context, profile),
+          ),
 
-                            Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeSmall, 0, Dimensions.paddingSizeSmall, 0),
-                              child: Container(
-                                width: 70,height: 70,
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).highlightColor,
-                                  border: Border.all(color: Colors.white, width: 3),
-                                  shape: BoxShape.circle,),
-                                child: ClipRRect(borderRadius: const BorderRadius.all(Radius.circular(50)),
-                                  child: CustomImageWidget(width: 70, height: 70,
-                                    image: '${profile.userInfoModel!.imageFullUrl?.path}',fit: BoxFit.cover,),
-                                ),
-                              ),
-                            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB( Dimensions.paddingSizeMedium,
+                 Dimensions.paddingSeven, Dimensions.paddingSizeMedium, Dimensions.paddingSizeMedium),
+            // Keep the profile focused on store activity; earnings are managed by admin.
+            child: Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children: [
 
-                            Flexible(
-                              flex: 4,
-                              child: Padding(padding: const EdgeInsets.fromLTRB( Dimensions.paddingSizeSmall, 0, Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall),
-                                child: Column(mainAxisAlignment: MainAxisAlignment.center,crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text('${profile.userInfoModel!.fName} ${profile.userInfoModel!.lName ?? ''}',
-                                    maxLines: 2,textAlign: TextAlign.start,
-                                    style: robotoBold.copyWith(color:  Theme.of(context).colorScheme.secondaryContainer,
-                                      fontSize: Dimensions.fontSizeExtraLarge, overflow: TextOverflow.ellipsis),
-                                  ),
-                                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              Expanded(child: InfoItem(icon: Images.totalProducts, title: 'products',amount: profile.userInfoModel!.productCount.toString())),
+              const SizedBox(width: Dimensions.paddingSizeSmall,),
+              Expanded(child: InfoItem(icon: Images.totalOrders, title: 'orders',amount: profile.userInfoModel!.ordersCount.toString())),
 
-                                  Text('${profile.userInfoModel!.phone}',
-                                    maxLines: 2,textAlign: TextAlign.center,
-                                    style: titilliumRegular.copyWith(color:  Theme.of(context).colorScheme.secondaryContainer,
-                                      fontSize: Dimensions.fontSizeSmall),),
-                                ],
-                                ),
-                              ),
-                            ),
+            ],),
+          ),
 
-                            const Flexible(
-                              flex: 1,
-                              child: SizedBox(width: Dimensions.paddingSizeSmall),
-                            ),
-                          ]),
-                        ),),
-                    ),
-
-                    Container(
-                      height: 135,
-                      width: MediaQuery.of(context).size.width / 1.3,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor.withValues(alpha:.10),
-                        borderRadius: BorderRadius.only(
-                          bottomLeft: Radius.circular(Provider.of<LocalizationController>(context, listen: false).isLtr? 0 : MediaQuery.of(context).size.width),
-                          bottomRight: Radius.circular(Provider.of<LocalizationController>(context, listen: false).isLtr?MediaQuery.of(context).size.width : 0),
-                        ),
-                      ),
-                    ),
-
-                    Align(alignment: Provider.of<LocalizationController>(context, listen: false).isLtr? Alignment.topRight: Alignment.topLeft,
-                        child: GestureDetector(
-                          onTap: ()=> Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VendorAccountScreen())),
-                          child: Padding(
-                            padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
-                            child: SizedBox(width: Dimensions.iconSizeLarge,
-                                child: Image.asset(Images.editProfileIcon)),
-                          ),
-                        ))
-                  ],),
+          Padding(
+            padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault,bottom: Dimensions.paddingSizeExtraLarge),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(getTranslated('app_version', context)!),
+                const Padding(
+                  padding: EdgeInsets.only(left: Dimensions.fontSizeExtraSmall),
+                  child: Text(AppConstants.appVersion),
                 ),
-
-                Padding(
-                  padding: const EdgeInsets.fromLTRB( Dimensions.paddingSizeMedium,
-                       Dimensions.paddingSeven, Dimensions.paddingSizeMedium, Dimensions.paddingSizeMedium),
-                  // Keep the profile focused on store activity; earnings are managed by admin.
-                  child: Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children: [
-
-                    Expanded(child: InfoItem(icon: Images.totalProducts, title: 'products',amount: profile.userInfoModel!.productCount.toString())),
-                    const SizedBox(width: Dimensions.paddingSizeSmall,),
-                    Expanded(child: InfoItem(icon: Images.totalOrders, title: 'orders',amount: profile.userInfoModel!.ordersCount.toString())),
-
-                  ],),
-                ),
-
-                Padding(
-                  padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault,bottom: Dimensions.paddingSizeExtraLarge),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(getTranslated('app_version', context)!),
-                      const Padding(
-                        padding: EdgeInsets.only(left: Dimensions.fontSizeExtraSmall),
-                        child: Text(AppConstants.appVersion),
-                      ),
-                    ],
-                  ),
-                )
               ],
             ),
-          );
-        },
+          )
+        ],
+      ),
+    );
+  }
+
+  Stack _buildEditProfileIconStack(BuildContext context, ProfileController profile) {
+    return Stack(children: [
+
+      _buildCustomImageWidgetPadding(context, profile),
+
+      Container(
+        height: 135,
+        width: MediaQuery.of(context).size.width / 1.3,
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor.withValues(alpha:.10),
+          borderRadius: BorderRadius.only(
+            bottomLeft: Radius.circular(Provider.of<LocalizationController>(context, listen: false).isLtr? 0 : MediaQuery.of(context).size.width),
+            bottomRight: Radius.circular(Provider.of<LocalizationController>(context, listen: false).isLtr?MediaQuery.of(context).size.width : 0),
+          ),
+        ),
+      ),
+
+      Align(alignment: Provider.of<LocalizationController>(context, listen: false).isLtr? Alignment.topRight: Alignment.topLeft,
+          child: GestureDetector(
+            onTap: ()=> Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VendorAccountScreen())),
+            child: Padding(
+              padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
+              child: SizedBox(width: Dimensions.iconSizeLarge,
+                  child: Image.asset(Images.editProfileIcon)),
+            ),
+          ))
+    ],);
+  }
+
+  Padding _buildCustomImageWidgetPadding(BuildContext context, ProfileController profile) {
+    return Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeMedium, left: Dimensions.paddingSizeExtraSmall, right: Dimensions.paddingSizeExtraSmall),
+      child: Container(
+        height: 120,
+        width: MediaQuery.of(context).size.width,
+        decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceTint,
+            borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+          child: Row(children: [
+
+            Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeSmall, 0, Dimensions.paddingSizeSmall, 0),
+              child: Container(
+                width: 70,height: 70,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).highlightColor,
+                  border: Border.all(color: Colors.white, width: 3),
+                  shape: BoxShape.circle,),
+                child: ClipRRect(borderRadius: const BorderRadius.all(Radius.circular(50)),
+                  child: CustomImageWidget(width: 70, height: 70,
+                    image: '${profile.userInfoModel!.imageFullUrl?.path}',fit: BoxFit.cover,),
+                ),
+              ),
+            ),
+
+            _buildProfileFlexible(profile, context),
+
+            const Flexible(
+              flex: 1,
+              child: SizedBox(width: Dimensions.paddingSizeSmall),
+            ),
+          ]),
+        ),),
+    );
+  }
+
+  Flexible _buildProfileFlexible(ProfileController profile, BuildContext context) {
+    return Flexible(
+      flex: 4,
+      child: Padding(padding: const EdgeInsets.fromLTRB( Dimensions.paddingSizeSmall, 0, Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center,crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${profile.userInfoModel!.fName} ${profile.userInfoModel!.lName ?? ''}',
+            maxLines: 2,textAlign: TextAlign.start,
+            style: robotoBold.copyWith(color:  Theme.of(context).colorScheme.secondaryContainer,
+              fontSize: Dimensions.fontSizeExtraLarge, overflow: TextOverflow.ellipsis),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+          Text('${profile.userInfoModel!.phone}',
+            maxLines: 2,textAlign: TextAlign.center,
+            style: titilliumRegular.copyWith(color:  Theme.of(context).colorScheme.secondaryContainer,
+              fontSize: Dimensions.fontSizeSmall),),
+        ],
+        ),
       ),
     );
   }
@@ -189,28 +205,32 @@ class InfoItem extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
-
-        CustomAssetImageWidget(icon!, width: Dimensions.iconSizeExtraLarge, height: Dimensions.iconSizeExtraLarge),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
-            child: !isMoney ?
-            Text(amount!, style: robotoBold.copyWith(
-                color: Theme.of(context).primaryColor,
-                  fontSize: Dimensions.fontSizeLarge,
-            )) :
-            Text('${Provider.of<SplashController>(context, listen: false).myCurrency!.symbol} ${NumberFormat.compact().format(double.parse(amount!))}',
-              style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge),
-            ),
-          ),
-
-
-          Text(getTranslated(title, context)!, textAlign: TextAlign.center, style: titilliumRegular.copyWith(
-              color:  Theme.of(context).hintColor,
-              fontSize: Dimensions.fontSizeSmall
-          )),
-        ]),
+      child: _buildCustomAssetImageWidgetColumn(context),
     );
+  }
+
+  Column _buildCustomAssetImageWidgetColumn(BuildContext context) {
+    return Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
+
+    CustomAssetImageWidget(icon!, width: Dimensions.iconSizeExtraLarge, height: Dimensions.iconSizeExtraLarge),
+
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
+        child: !isMoney ?
+        Text(amount!, style: robotoBold.copyWith(
+            color: Theme.of(context).primaryColor,
+              fontSize: Dimensions.fontSizeLarge,
+        )) :
+        Text('${Provider.of<SplashController>(context, listen: false).myCurrency!.symbol} ${NumberFormat.compact().format(double.parse(amount!))}',
+          style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge),
+        ),
+      ),
+
+
+      Text(getTranslated(title, context)!, textAlign: TextAlign.center, style: titilliumRegular.copyWith(
+          color:  Theme.of(context).hintColor,
+          fontSize: Dimensions.fontSizeSmall
+      )),
+    ]);
   }
 }

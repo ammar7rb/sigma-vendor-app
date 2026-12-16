@@ -1,3 +1,4 @@
+import 'package:sixvalley_vendor_app/features/profile/domain/models/profile_info.dart' show ProfileInfoModel;
 import 'package:sixvalley_vendor_app/features/profile/screens/vendor_account_screen.dart';
 import 'package:sixvalley_vendor_app/features/profile/screens/vendor_inbox_screen.dart';
 import 'package:flutter/material.dart';
@@ -61,67 +62,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
             await wallet.getSellerDashboardOverview();
           },
           child: ListView(padding: AppDesign.pagePadding, children: [
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                  gradient: AppDesign.brandGradient,
-                  borderRadius: BorderRadius.circular(AppDesign.radiusLarge),
-                  boxShadow:
-                      AppDesign.softShadow(Theme.of(context).brightness)),
-              child: Row(children: [
-                Container(
-                  width: 68,
-                  height: 68,
-                  padding: const EdgeInsets.all(3),
-                  decoration: const BoxDecoration(
-                      color: Colors.white, shape: BoxShape.circle),
-                  child: ClipOval(
-                      child: CustomImageWidget(
-                          image: seller.imageFullUrl?.path ?? '',
-                          fit: BoxFit.cover)),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text('${seller.fName ?? ''} ${seller.lName ?? ''}'.trim(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 19,
-                              fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 4),
-                      Text(seller.email ?? seller.phone ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              color: Colors.white.withValues(alpha: .84),
-                              fontSize: 12)),
-                      const SizedBox(height: 9),
-                      InkWell(
-                        onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const VendorAccountScreen())),
-                        child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 11, vertical: 6),
-                            decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: .17),
-                                borderRadius: BorderRadius.circular(20)),
-                            child: Text(
-                                getTranslated('edit_profile', context) ??
-                                    'Edit profile',
-                                style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700))),
-                      ),
-                    ])),
-              ]),
-            ),
+            _buildCustomImageWidgetContainer(context, seller),
             const SizedBox(height: 16),
             _ActionCard(
                 icon: Icons.manage_accounts_outlined,
@@ -196,6 +137,74 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
         );
       }),
     );
+  }
+
+  Container _buildCustomImageWidgetContainer(BuildContext context, ProfileInfoModel seller) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+          gradient: AppDesign.brandGradient,
+          borderRadius: BorderRadius.circular(AppDesign.radiusLarge),
+          boxShadow:
+              AppDesign.softShadow(Theme.of(context).brightness)),
+      child: Row(children: [
+        Container(
+          width: 68,
+          height: 68,
+          padding: const EdgeInsets.all(3),
+          decoration: const BoxDecoration(
+              color: Colors.white, shape: BoxShape.circle),
+          child: ClipOval(
+              child: CustomImageWidget(
+                  image: seller.imageFullUrl?.path ?? '',
+                  fit: BoxFit.cover)),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+            child: _buildEditProfileColumn(seller, context)),
+      ]),
+    );
+  }
+
+  Column _buildEditProfileColumn(ProfileInfoModel seller, BuildContext context) {
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+      Text('${seller.fName ?? ''} ${seller.lName ?? ''}'.trim(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+              color: Colors.white,
+              fontSize: 19,
+              fontWeight: FontWeight.w800)),
+      const SizedBox(height: 4),
+      Text(seller.email ?? seller.phone ?? '',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+              color: Colors.white.withValues(alpha: .84),
+              fontSize: 12)),
+      const SizedBox(height: 9),
+      InkWell(
+        onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (_) => const VendorAccountScreen())),
+        child: Container(
+            padding: const EdgeInsets.symmetric(
+                horizontal: 11, vertical: 6),
+            decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .17),
+                borderRadius: BorderRadius.circular(20)),
+            child: Text(
+                getTranslated('edit_profile', context) ??
+                    'Edit profile',
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700))),
+      ),
+    ]);
   }
 
   String _money(dynamic value) => PriceConverter.convertPrice(

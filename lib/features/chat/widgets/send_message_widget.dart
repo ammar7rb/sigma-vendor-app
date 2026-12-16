@@ -57,85 +57,13 @@ class _SendMessageWidgetState extends State<SendMessageWidget> {
                   child: Padding(padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
                     child: Row(children: [
                       Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                              border: Border.all(color: Theme.of(context).primaryColor,width: 1),
-                              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                          ),
-                          child: TextField(
-                            controller: _controller,
-                            style: titilliumRegular,
-                            keyboardType: TextInputType.multiline,
-                            maxLines: null,
-                            expands: true,
-                            onTap: (){
-                              setState(() {
-                                emojiPicker = false;
-                                chatController.setEmojiPickerValue(false, notify: true);
-                              });
-                            },
-                            decoration: InputDecoration(
-                              hintText: getTranslated('type_here', context),
-                              hintStyle: titilliumRegular.copyWith(color: Theme.of(context).hintColor),
-                              border: InputBorder.none,
-
-                              prefixIcon: GestureDetector(onTap: (){
-                                setState(() {
-                                  chatController.setEmojiPickerValue(!emojiPicker, notify: true);
-                                  emojiPicker = !emojiPicker;
-                                  FocusManager.instance.primaryFocus?.unfocus();
-                                });
-                              },
-                                child: Padding(padding: const EdgeInsets.symmetric(vertical: 8.0),
-                                  child: Image.asset(Images.emoji),),
-                              ),
-
-                              suffixIcon: Row( mainAxisSize : MainAxisSize.min, children: [
-                                  GestureDetector(onTap: ()=> chatController.pickOtherFile(false),
-                                    child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                                      child: Image.asset(Images.file, height: 30, width: 30)),
-                                  ),
-                                  InkWell(onTap: ()=> showModalBottomSheet(context: context, builder: (context) => CustomImagePickBottomSheet(chatController)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal:  Dimensions.paddingSizeExtraSmall),
-                                      child: Image.asset(Images.attachment, height: 30, width: 30, color: Theme.of(context).primaryColor),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            onChanged: (String newText) => _toggleSendingButtonActive(chatController, newText),
-                          ),
-                        ),
+                        child: _buildTypeHereContainer(context, chatController),
                       ),
 
                       const SizedBox(width: Dimensions.paddingSizeDefault),
 
                       chatController.isLoading? const Center(child: SizedBox(width: 30,height: 30,child: CircularProgressIndicator())):
-                      GestureDetector(
-                        onTap: () {
-                          if(_isSendingButtonActive(chatController)){
-                            MessageBody messageBody = MessageBody(sellerId: widget.id, message: _controller.text.trim());
-                            chatController.sendMessage(messageBody).then((value){
-                              if(value.statusCode == 200){
-                                _controller.clear();
-                                chatController.toggleSendButtonActivity();
-                              }
-                            });
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                            border: Border.all(color: _isSendingButtonActive(chatController) ? Theme.of(context).primaryColor : Theme.of(context).hintColor, width: 2),
-                          ),
-                          child: SizedBox(width: Dimensions.iconSizeLarge,height: Dimensions.iconSizeLarge,
-                            child: Image.asset(Images.send,
-                              color: _isSendingButtonActive(chatController) ? Theme.of(context).primaryColor : Theme.of(context).hintColor),
-                          ),
-                        ),
-                      ),
+                      _buildIdGestureDetector(chatController, context),
                     ]),
                   ),
                 ),
@@ -143,32 +71,120 @@ class _SendMessageWidgetState extends State<SendMessageWidget> {
 
               if(emojiPicker)
                 SizedBox(height: 250,
-                  child: EmojiPicker(
-                    onBackspacePressed: () {
-                    },
-                    textEditingController: _controller,
-                    config: Config(
-                      height: 256,
-                      checkPlatformCompatibility: true,
-                      emojiViewConfig: EmojiViewConfig(
-                        // Issue: https://github.com/flutter/flutter/issues/28894
-                        emojiSizeMax: 28 *
-                            (foundation.defaultTargetPlatform ==
-                                TargetPlatform.iOS
-                                ? 1.2
-                                : 1.0),
-                      ),
-                      skinToneConfig: const SkinToneConfig(),
-                      categoryViewConfig: const CategoryViewConfig(),
-                      bottomActionBarConfig: const BottomActionBarConfig(),
-                      searchViewConfig: const SearchViewConfig(),
-                    ),
-                  ),
+                  child: _buildDefaultTargetPlatformEmojiPicker(),
                 ),
             ],
           ),
         );
       }
+    );
+  }
+
+  Container _buildTypeHereContainer(BuildContext context, ChatController chatController) {
+    return Container(
+      decoration: BoxDecoration(
+          border: Border.all(color: Theme.of(context).primaryColor,width: 1),
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: TextField(
+        controller: _controller,
+        style: titilliumRegular,
+        keyboardType: TextInputType.multiline,
+        maxLines: null,
+        expands: true,
+        onTap: (){
+          setState(() {
+            emojiPicker = false;
+            chatController.setEmojiPickerValue(false, notify: true);
+          });
+        },
+        decoration: InputDecoration(
+          hintText: getTranslated('type_here', context),
+          hintStyle: titilliumRegular.copyWith(color: Theme.of(context).hintColor),
+          border: InputBorder.none,
+
+          prefixIcon: GestureDetector(onTap: (){
+            setState(() {
+              chatController.setEmojiPickerValue(!emojiPicker, notify: true);
+              emojiPicker = !emojiPicker;
+              FocusManager.instance.primaryFocus?.unfocus();
+            });
+          },
+            child: Padding(padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Image.asset(Images.emoji),),
+          ),
+
+          suffixIcon: _buildFileRow(chatController, context),
+        ),
+        onChanged: (String newText) => _toggleSendingButtonActive(chatController, newText),
+      ),
+    );
+  }
+
+  Row _buildFileRow(ChatController chatController, BuildContext context) {
+    return Row( mainAxisSize : MainAxisSize.min, children: [
+        GestureDetector(onTap: ()=> chatController.pickOtherFile(false),
+          child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+            child: Image.asset(Images.file, height: 30, width: 30)),
+        ),
+        InkWell(onTap: ()=> showModalBottomSheet(context: context, builder: (context) => CustomImagePickBottomSheet(chatController)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal:  Dimensions.paddingSizeExtraSmall),
+            child: Image.asset(Images.attachment, height: 30, width: 30, color: Theme.of(context).primaryColor),
+          ),
+        ),
+      ],
+    );
+  }
+
+  GestureDetector _buildIdGestureDetector(ChatController chatController, BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        if(_isSendingButtonActive(chatController)){
+          MessageBody messageBody = MessageBody(sellerId: widget.id, message: _controller.text.trim());
+          chatController.sendMessage(messageBody).then((value){
+            if(value.statusCode == 200){
+              _controller.clear();
+              chatController.toggleSendButtonActivity();
+            }
+          });
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          border: Border.all(color: _isSendingButtonActive(chatController) ? Theme.of(context).primaryColor : Theme.of(context).hintColor, width: 2),
+        ),
+        child: SizedBox(width: Dimensions.iconSizeLarge,height: Dimensions.iconSizeLarge,
+          child: Image.asset(Images.send,
+            color: _isSendingButtonActive(chatController) ? Theme.of(context).primaryColor : Theme.of(context).hintColor),
+        ),
+      ),
+    );
+  }
+
+  EmojiPicker _buildDefaultTargetPlatformEmojiPicker() {
+    return EmojiPicker(
+      onBackspacePressed: () {
+      },
+      textEditingController: _controller,
+      config: Config(
+        height: 256,
+        checkPlatformCompatibility: true,
+        emojiViewConfig: EmojiViewConfig(
+          // Issue: https://github.com/flutter/flutter/issues/28894
+          emojiSizeMax: 28 *
+              (foundation.defaultTargetPlatform ==
+                  TargetPlatform.iOS
+                  ? 1.2
+                  : 1.0),
+        ),
+        skinToneConfig: const SkinToneConfig(),
+        categoryViewConfig: const CategoryViewConfig(),
+        bottomActionBarConfig: const BottomActionBarConfig(),
+        searchViewConfig: const SearchViewConfig(),
+      ),
     );
   }
 }

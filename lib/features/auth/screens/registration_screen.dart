@@ -154,24 +154,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         final confirmOk = auth.confirmPasswordController.text.isNotEmpty &&
             auth.confirmPasswordController.text == auth.passwordController.text;
         final isRtl = Directionality.of(context) == TextDirection.rtl;
-        final dialCode = Center(
-          widthFactor: 1,
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 12),
-            padding: const EdgeInsets.only(right: 12),
-            decoration: BoxDecoration(
-              border: Border(right: BorderSide(color: theme.dividerColor)),
-            ),
-            child: Text(
-              '+20',
-              textDirection: TextDirection.ltr,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        );
+        final dialCode = _buildThemeCenter(theme);
         final verifiedIcon = phoneOk
             ? const Icon(Icons.check_circle_rounded, color: Color(0xFF0E8F7E))
             : null;
@@ -190,92 +173,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         title: _t('إنشاء حساب تاجر', 'Create a vendor account'),
                         subtitle: ''),
                     const SizedBox(height: 22),
-                    TextField(
-                      key: const ValueKey('reg-phone'),
-                      controller: auth.phoneController,
-                      focusNode: auth.phoneNode,
-                      keyboardType: TextInputType.phone,
-                      textInputAction: TextInputAction.next,
-                      textDirection: TextDirection.ltr,
-                      textAlign: TextAlign.left,
-                      autofillHints: const [AutofillHints.telephoneNumber],
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(11),
-                      ],
-                      onChanged: (_) {
-                        _clear('phone');
-                        setState(() {});
-                      },
-                      onSubmitted: (_) => auth.passwordNode.requestFocus(),
-                      decoration: InputDecoration(
-                        labelText: _t('رقم الموبايل', 'Mobile number'),
-                        hintText: '01xxxxxxxxx',
-                        errorText: _errors['phone'],
-                        prefixIcon: isRtl ? verifiedIcon : dialCode,
-                        suffixIcon: isRtl ? dialCode : verifiedIcon,
-                      ),
-                    ),
+                    _buildRequestFocusTextField(auth, isRtl, verifiedIcon, dialCode),
                     const SizedBox(height: 14),
-                    TextField(
-                      key: const ValueKey('reg-password'),
-                      controller: auth.passwordController,
-                      focusNode: auth.passwordNode,
-                      obscureText: _hidePassword,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.newPassword],
-                      onChanged: (_) {
-                        _clear('password');
-                        setState(() {});
-                      },
-                      onSubmitted: (_) =>
-                          auth.confirmPasswordNode.requestFocus(),
-                      decoration: InputDecoration(
-                        labelText: _t('كلمة المرور', 'Password'),
-                        helperText: _t('6 أحرف أو أرقام على الأقل',
-                            'At least 6 characters'),
-                        errorText: _errors['password'],
-                        prefixIcon: const Icon(Icons.lock_outline_rounded),
-                        suffixIcon: IconButton(
-                          tooltip: _t('إظهار كلمة المرور', 'Show password'),
-                          onPressed: () =>
-                              setState(() => _hidePassword = !_hidePassword),
-                          icon: Icon(_hidePassword
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined),
-                        ),
-                      ),
-                    ),
+                    _buildLockOutlineRoundedTextField(auth),
                     const SizedBox(height: 14),
-                    TextField(
-                      key: const ValueKey('reg-confirm'),
-                      controller: auth.confirmPasswordController,
-                      focusNode: auth.confirmPasswordNode,
-                      obscureText: _hideConfirm,
-                      textInputAction: TextInputAction.done,
-                      onChanged: (_) {
-                        _clear('confirm');
-                        setState(() {});
-                      },
-                      onSubmitted: (_) => _submit(auth),
-                      decoration: InputDecoration(
-                        labelText: _t('تأكيد كلمة المرور', 'Confirm password'),
-                        errorText: _errors['confirm'],
-                        prefixIcon: const Icon(Icons.lock_reset_rounded),
-                        suffixIcon: confirmOk
-                            ? const Icon(Icons.check_circle_rounded,
-                                color: Color(0xFF0E8F7E))
-                            : IconButton(
-                                tooltip:
-                                    _t('إظهار كلمة المرور', 'Show password'),
-                                onPressed: () => setState(
-                                    () => _hideConfirm = !_hideConfirm),
-                                icon: Icon(_hideConfirm
-                                    ? Icons.visibility_off_outlined
-                                    : Icons.visibility_outlined),
-                              ),
-                      ),
-                    ),
+                    _buildLockResetRoundedTextField(auth, confirmOk),
                     const SizedBox(height: 14),
                     if (policies.isNotEmpty)
                       Wrap(
@@ -318,24 +220,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         ],
                       ),
                     const SizedBox(height: 14),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(54),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14))),
-                      onPressed:
-                          auth.isLoading || !auth.registrationPoliciesLoaded
-                              ? null
-                              : () => _submit(auth),
-                      child: auth.isLoading || !auth.registrationPoliciesLoaded
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2))
-                          : Text(_t('إنشاء الحساب', 'Create account'),
-                              style: const TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.w800)),
-                    ),
+                    _buildAuthFilledButton(auth),
                     const SizedBox(height: 6),
                     TextButton(
                         onPressed: () => Navigator.of(context).maybePop(),
@@ -348,6 +233,141 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           ),
         );
       }),
+    );
+  }
+
+  Center _buildThemeCenter(ThemeData theme) {
+    return Center(
+      widthFactor: 1,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.only(right: 12),
+        decoration: BoxDecoration(
+          border: Border(right: BorderSide(color: theme.dividerColor)),
+        ),
+        child: Text(
+          '+20',
+          textDirection: TextDirection.ltr,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: theme.colorScheme.primary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+
+  TextField _buildRequestFocusTextField(AuthController auth, bool isRtl, Icon? verifiedIcon, Center dialCode) {
+    return TextField(
+      key: const ValueKey('reg-phone'),
+      controller: auth.phoneController,
+      focusNode: auth.phoneNode,
+      keyboardType: TextInputType.phone,
+      textInputAction: TextInputAction.next,
+      textDirection: TextDirection.ltr,
+      textAlign: TextAlign.left,
+      autofillHints: const [AutofillHints.telephoneNumber],
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(11),
+      ],
+      onChanged: (_) {
+        _clear('phone');
+        setState(() {});
+      },
+      onSubmitted: (_) => auth.passwordNode.requestFocus(),
+      decoration: InputDecoration(
+        labelText: _t('رقم الموبايل', 'Mobile number'),
+        hintText: '01xxxxxxxxx',
+        errorText: _errors['phone'],
+        prefixIcon: isRtl ? verifiedIcon : dialCode,
+        suffixIcon: isRtl ? dialCode : verifiedIcon,
+      ),
+    );
+  }
+
+  TextField _buildLockOutlineRoundedTextField(AuthController auth) {
+    return TextField(
+      key: const ValueKey('reg-password'),
+      controller: auth.passwordController,
+      focusNode: auth.passwordNode,
+      obscureText: _hidePassword,
+      textInputAction: TextInputAction.next,
+      autofillHints: const [AutofillHints.newPassword],
+      onChanged: (_) {
+        _clear('password');
+        setState(() {});
+      },
+      onSubmitted: (_) =>
+          auth.confirmPasswordNode.requestFocus(),
+      decoration: InputDecoration(
+        labelText: _t('كلمة المرور', 'Password'),
+        helperText: _t('6 أحرف أو أرقام على الأقل',
+            'At least 6 characters'),
+        errorText: _errors['password'],
+        prefixIcon: const Icon(Icons.lock_outline_rounded),
+        suffixIcon: IconButton(
+          tooltip: _t('إظهار كلمة المرور', 'Show password'),
+          onPressed: () =>
+              setState(() => _hidePassword = !_hidePassword),
+          icon: Icon(_hidePassword
+              ? Icons.visibility_off_outlined
+              : Icons.visibility_outlined),
+        ),
+      ),
+    );
+  }
+
+  TextField _buildLockResetRoundedTextField(AuthController auth, bool confirmOk) {
+    return TextField(
+      key: const ValueKey('reg-confirm'),
+      controller: auth.confirmPasswordController,
+      focusNode: auth.confirmPasswordNode,
+      obscureText: _hideConfirm,
+      textInputAction: TextInputAction.done,
+      onChanged: (_) {
+        _clear('confirm');
+        setState(() {});
+      },
+      onSubmitted: (_) => _submit(auth),
+      decoration: InputDecoration(
+        labelText: _t('تأكيد كلمة المرور', 'Confirm password'),
+        errorText: _errors['confirm'],
+        prefixIcon: const Icon(Icons.lock_reset_rounded),
+        suffixIcon: confirmOk
+            ? const Icon(Icons.check_circle_rounded,
+                color: Color(0xFF0E8F7E))
+            : IconButton(
+                tooltip:
+                    _t('إظهار كلمة المرور', 'Show password'),
+                onPressed: () => setState(
+                    () => _hideConfirm = !_hideConfirm),
+                icon: Icon(_hideConfirm
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined),
+              ),
+      ),
+    );
+  }
+
+  FilledButton _buildAuthFilledButton(AuthController auth) {
+    return FilledButton(
+      style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(54),
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14))),
+      onPressed:
+          auth.isLoading || !auth.registrationPoliciesLoaded
+              ? null
+              : () => _submit(auth),
+      child: auth.isLoading || !auth.registrationPoliciesLoaded
+          ? const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2))
+          : Text(_t('إنشاء الحساب', 'Create account'),
+              style: const TextStyle(
+                  fontSize: 16, fontWeight: FontWeight.w800)),
     );
   }
 }

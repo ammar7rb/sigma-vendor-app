@@ -15,6 +15,10 @@ class RequiredRegistrationPolicyLinks extends StatelessWidget {
   Widget build(BuildContext context) {
     if (policies.isEmpty) return const SizedBox.shrink();
 
+    return _buildReviewRequiredPoliciesColumn(context);
+  }
+
+  Column _buildReviewRequiredPoliciesColumn(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -45,43 +49,47 @@ class RequiredRegistrationPolicyLinks extends StatelessWidget {
                     version: version,
                   ),
                 )),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeSmall,
-                    vertical: Dimensions.paddingSeven,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.description_outlined,
-                        size: Dimensions.iconSizeDefault,
-                        color: Theme.of(context).primaryColor,
-                      ),
-                      const SizedBox(width: Dimensions.paddingSizeSmall),
-                      Expanded(
-                        child: Text(
-                          version.isEmpty ? title : '$title (v$version)',
-                          style: TextStyle(
-                            color: Theme.of(context).primaryColor,
-                            fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.underline,
-                            decorationColor: Theme.of(context).primaryColor,
-                          ),
-                        ),
-                      ),
-                      Icon(
-                        Icons.open_in_new_rounded,
-                        size: Dimensions.iconSizeDefault,
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ],
-                  ),
-                ),
+                child: _buildDescriptionOutlinedPadding(context, version, title),
               ),
             ),
           );
         }),
       ],
+    );
+  }
+
+  Padding _buildDescriptionOutlinedPadding(BuildContext context, String version, String title) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimensions.paddingSizeSmall,
+        vertical: Dimensions.paddingSeven,
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.description_outlined,
+            size: Dimensions.iconSizeDefault,
+            color: Theme.of(context).primaryColor,
+          ),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+          Expanded(
+            child: Text(
+              version.isEmpty ? title : '$title (v$version)',
+              style: TextStyle(
+                color: Theme.of(context).primaryColor,
+                fontWeight: FontWeight.w600,
+                decoration: TextDecoration.underline,
+                decorationColor: Theme.of(context).primaryColor,
+              ),
+            ),
+          ),
+          Icon(
+            Icons.open_in_new_rounded,
+            size: Dimensions.iconSizeDefault,
+            color: Theme.of(context).primaryColor,
+          ),
+        ],
+      ),
     );
   }
 }

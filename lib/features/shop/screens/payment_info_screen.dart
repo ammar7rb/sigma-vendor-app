@@ -44,76 +44,7 @@ class _PaymentInfoScreenState extends State<PaymentInfoScreen> {
             return shopController.paymentInformationModel == null ? const PaymentMethodListShimmer() : Column(
               children: [
                 Expanded(
-                  child: SingleChildScrollView(
-                    controller: scrollController,
-                    child: Column(
-                      children: [
-                    
-                        GuidelineWarningWidget(
-                          guidelineStatus: GuidelineStatus.warning,
-                          content: RichText(
-                            text: TextSpan(
-                              style: DefaultTextStyle.of(context).style.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
-                              children: <InlineSpan>[
-                                TextSpan(
-                                  text: shopController.withdrawalMethodModel == null ?
-                                  getTranslated('payment_method_not', context) ?? '' :
-                                  getTranslated('please_verify_your_payment', context) ?? ''
-                                ),
-                              ],
-                            ),
-                            textAlign: TextAlign.justify,
-                          ),
-                          showCrossButton: false,
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    
-                        Container(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(getTranslated('payment_method_list', context) ?? '', style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.paddingSizeDefault)),
-                              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                              (shopController.paymentInformationModel != null && (shopController.paymentInformationModel?.data ?? []).isEmpty) ?
-                              const PaymentMethodEmptyWidget() :
-                              PaginatedListViewWidget(
-                                reverse: false,
-                                scrollController: scrollController,
-                                totalSize: shopController.paymentInformationModel?.totalSize ?? 0,
-                                offset: shopController.paymentInformationModel?.offset ?? 0,
-                                onPaginate: (int? offset) async {
-                                  await shopController.getPaymentInfoList(offset ?? 0);
-                                },
-                                itemView:  ListView.separated(
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: shopController.paymentInformationModel?.data?.length ?? 0,
-                                  shrinkWrap: true,
-                                  itemBuilder: (context, index) {
-                                    return PaymentInfoWidget(index: index);
-                                  },
-
-                                  separatorBuilder: (context, index) {
-                                    return const SizedBox(height: Dimensions.paddingSizeSmall);
-                                  },
-                                ),
-                              ),
-
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      ],
-                    ),
-                  ),
+                  child: _buildPaymentMethodNotSingleChildScrollView(context, shopController),
                 ),
 
 
@@ -129,6 +60,83 @@ class _PaymentInfoScreenState extends State<PaymentInfoScreen> {
           }
         ),
       ),
+    );
+  }
+
+  SingleChildScrollView _buildPaymentMethodNotSingleChildScrollView(BuildContext context, ShopController shopController) {
+    return SingleChildScrollView(
+      controller: scrollController,
+      child: Column(
+        children: [
+
+          GuidelineWarningWidget(
+            guidelineStatus: GuidelineStatus.warning,
+            content: RichText(
+              text: TextSpan(
+                style: DefaultTextStyle.of(context).style.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
+                children: <InlineSpan>[
+                  TextSpan(
+                    text: shopController.withdrawalMethodModel == null ?
+                    getTranslated('payment_method_not', context) ?? '' :
+                    getTranslated('please_verify_your_payment', context) ?? ''
+                  ),
+                ],
+              ),
+              textAlign: TextAlign.justify,
+            ),
+            showCrossButton: false,
+          ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+
+
+          Container(
+            padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))
+            ),
+            child: _buildPaymentMethodListColumn(context, shopController),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        ],
+      ),
+    );
+  }
+
+  Column _buildPaymentMethodListColumn(BuildContext context, ShopController shopController) {
+    return Column(
+      mainAxisSize: MainAxisSize.max,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(getTranslated('payment_method_list', context) ?? '', style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.paddingSizeDefault)),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        (shopController.paymentInformationModel != null && (shopController.paymentInformationModel?.data ?? []).isEmpty) ?
+        const PaymentMethodEmptyWidget() :
+        PaginatedListViewWidget(
+          reverse: false,
+          scrollController: scrollController,
+          totalSize: shopController.paymentInformationModel?.totalSize ?? 0,
+          offset: shopController.paymentInformationModel?.offset ?? 0,
+          onPaginate: (int? offset) async {
+            await shopController.getPaymentInfoList(offset ?? 0);
+          },
+          itemView:  ListView.separated(
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: shopController.paymentInformationModel?.data?.length ?? 0,
+            shrinkWrap: true,
+            itemBuilder: (context, index) {
+              return PaymentInfoWidget(index: index);
+            },
+
+            separatorBuilder: (context, index) {
+              return const SizedBox(height: Dimensions.paddingSizeSmall);
+            },
+          ),
+        ),
+
+      ],
     );
   }
 }
@@ -179,40 +187,44 @@ class PaymentMethodEmptyWidget extends StatelessWidget {
           Text(getTranslated('no_payment_info', context) ?? '', style: robotoRegular.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeLarge)),
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
-          InkWell(
-            onTap: () {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const AddPaymentInfoScreen()));
-            },
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).primaryColor,
-                borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusDefault))
-              ),
-              padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeSmall),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    height: 20, width: 20,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white
-                    ),
-                    child: Icon(
-                      Icons.add,
-                      color: Provider.of<ShopController>(context, listen: false).withdrawalMethodModel == null ?
-                      Theme.of(context).hintColor
-                      : Theme.of(context).primaryColor,
-                      size: 15
-                    )
-                  ),
-                  const SizedBox(width: Dimensions.paddingSizeSmall),
-                  Text(getTranslated('add_payment_info', context) ?? '', style: robotoRegular.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeDefault)),
-                ],
-              ),
-            ),
-          ),
+          _buildAddPaymentInfoInkWell(context),
         ],
+      ),
+    );
+  }
+
+  InkWell _buildAddPaymentInfoInkWell(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const AddPaymentInfoScreen()));
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).primaryColor,
+          borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusDefault))
+        ),
+        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeSmall),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              height: 20, width: 20,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white
+              ),
+              child: Icon(
+                Icons.add,
+                color: Provider.of<ShopController>(context, listen: false).withdrawalMethodModel == null ?
+                Theme.of(context).hintColor
+                : Theme.of(context).primaryColor,
+                size: 15
+              )
+            ),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+            Text(getTranslated('add_payment_info', context) ?? '', style: robotoRegular.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeDefault)),
+          ],
+        ),
       ),
     );
   }
@@ -238,197 +250,225 @@ class PaymentInfoWidget extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(shopController.paymentInformationModel?.data?[index].methodName ?? '', style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.paddingSizeDefault),
-                            maxLines: 1, overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: Dimensions.paddingSizeSmall),
-                    
-                        if(shopController.paymentInformationModel?.data?[index].isDefault ?? false)
-                          Container(
-                            padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.onTertiaryContainer.withValues(alpha: 0.10) ,
-                              borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
-                            ),
-                            child: Text(getTranslated('default', context) ?? '', style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.onTertiaryContainer, fontSize: Dimensions.fontSizeDefault)),
-                          ),
-
-                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                        Builder(builder: (context) {
-                          final status = shopController.paymentInformationModel?.data?[index].approvalStatus ?? 'pending';
-                          final statusColor = status == 'approved' ? Colors.green : (status == 'rejected' ? Colors.red : Colors.orange);
-                          return Container(
-                            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: statusColor.withValues(alpha: 0.12),
-                              borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
-                            ),
-                            child: Text(getTranslated(status, context) ?? status, style: robotoMedium.copyWith(color: statusColor, fontSize: Dimensions.fontSizeSmall)),
-                          );
-                        }),
-                      ],
-                    ),
+                    child: _buildDefaultRow(shopController, context),
                   ),
 
-                  PopupMenuButton<int>(
-                    icon: Container(
-                      padding: const EdgeInsets.all(0),
-                      decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
-                        border: Border.all(color: Theme.of(context).primaryColor)
-                      ),
-                      child: Icon(Icons.more_vert, color: Theme.of(context).primaryColor),
-                    ),
-                    offset: const Offset(0, 40),
-                    onSelected: (value) {
-                      if(value == 2) {
-                        shopController.setDefaultPaymentMethod(shopController.paymentInformationModel?.data?[index].id ?? 0);
-                      } else if (value == 3) {
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => AddPaymentInfoScreen(formUpdate: true, paymentInfoData: shopController.paymentInformationModel?.data?[index])));
-                      } else if (value == 4 && shopController.paymentInformationModel?.data?[index].isDefault == false) {
-                        shopController.deletePaymentMethodStatus(shopController.paymentInformationModel?.data?[index].id ?? 0, index);
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        value: 1,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(getTranslated('statuss', context)!,
-                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                            ),
-                            const SizedBox(width: 25),
-
-
-                            Consumer<ShopController>(
-                              builder: (context, shopController, child) {
-                                return FlutterSwitch(width: 40.0, height: 20.0, toggleSize: 18.0,
-                                  value: shopController.paymentInformationModel?.data?[index].isActive ?? false,
-                                  borderRadius: 20.0,
-                                  activeColor: Theme.of(context).primaryColor,
-                                  padding: 1.0,
-                                  onToggle:(bool isActive) {
-                                    showModalBottomSheet(context: context, isScrollControlled: true,
-                                      backgroundColor: Theme.of(context).primaryColor.withValues(alpha:0),
-                                      builder: (con) => StatusChangeBottomSheetWidget(
-                                        title: (shopController.paymentInformationModel?.data?[index].isActive ?? false) ?
-                                        ((getTranslated('do_you_want_to_to_disable_the', context) ?? '') + (shopController.paymentInformationModel?.data?[index].methodName ?? ''))
-                                        : (getTranslated('do_you_want_to_to_enable_the', context) ?? '') + (shopController.paymentInformationModel?.data?[index].methodName ?? ''),
-                                        subtitle: getTranslated('turning_on_this_status_will_make', context),
-                                        onNoPressed: () {},
-                                        onYesPressed: () {
-                                          shopController.updatePaymentMethodStatus(isActive, index, shopController.paymentInformationModel?.data?[index].id ?? 0);
-                                          Navigator.pop(Get.context!);
-                                        } ,
-                                      )
-                                    );
-                                  },
-                                );
-                              }
-                            )
-
-                          ],
-                        ),
-                      ),
-
-
-                      PopupMenuItem(
-                        value: 2,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(getTranslated('mark_as_default', context)!,
-                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                            ),
-                            const SizedBox(width: 10),
-
-                            const CustomAssetImageWidget(Images.defaultMarkIcon, width: 20, height: 20)
-                          ],
-                        ),
-                      ),
-
-
-                      if ('flat' == 'flat' )...[
-                        PopupMenuItem(
-                          value: 3,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(getTranslated('edit', context)!,
-                                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                              ),
-                              const SizedBox(width: 10),
-
-                              CustomAssetImageWidget(Images.myShopEditIcon, width: 20, height: 20, color: Theme.of(context).colorScheme.onPrimary)
-                            ],
-                          ),
-                        )
-                      ],
-
-                      PopupMenuItem(
-                        value: 4,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(getTranslated('delete', context)!,
-                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-                                color: (shopController.paymentInformationModel?.data![index].isDefault ?? false) ?
-                                Theme.of(context).hintColor : Theme.of(context).textTheme.bodyLarge?.color
-                              ), maxLines: 2,
-                            ),
-                            const SizedBox(width: 10),
-
-                            Opacity(
-                              opacity: (shopController.paymentInformationModel?.data![index].isDefault ?? false) ? 0.5 : 1.0,
-                              child: const CustomAssetImageWidget(Images.trashIcon, width: 20, height: 20),
-                            )
-                          ],
-                        ),
-                      ),
-                    ],
-                  )
+                  _buildMoreVertPopupMenuButton(context, shopController)
                 ],
               ),
               const SizedBox(height: Dimensions.paddingSizeSmall),
 
-              Container(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                  decoration:  BoxDecoration(
-                    borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
-                    color: Theme.of(context).cardColor
-                  ),
-                  child: Table(
-                    columnWidths: const {
-                      0: FixedColumnWidth(100), // Fixed width for the label column
-                    },
-                    children: [
-
-                      for (var methodInfo in shopController.paymentInformationModel?.data?[index].methodInfo?.entries ?? {}.entries)...[
-                        _buildTableRow(
-                          getTranslated(methodInfo.key, context) ?? '',
-                          methodInfo.value ?? '',
-                        ),
-
-                        const TableRow(children: [
-                          SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                          SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                        ]),
-                      ]
-
-                    ],
-                  )
-              ),
+              _buildShopControllerContainer(context, shopController),
 
             ],
           ),
         );
       }
+    );
+  }
+
+  Row _buildDefaultRow(ShopController shopController, BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text(shopController.paymentInformationModel?.data?[index].methodName ?? '', style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.paddingSizeDefault),
+            maxLines: 1, overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+
+        if(shopController.paymentInformationModel?.data?[index].isDefault ?? false)
+          Container(
+            padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.onTertiaryContainer.withValues(alpha: 0.10) ,
+              borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
+            ),
+            child: Text(getTranslated('default', context) ?? '', style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.onTertiaryContainer, fontSize: Dimensions.fontSizeDefault)),
+          ),
+
+        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+        Builder(builder: (context) {
+          final status = shopController.paymentInformationModel?.data?[index].approvalStatus ?? 'pending';
+          final statusColor = status == 'approved' ? Colors.green : (status == 'rejected' ? Colors.red : Colors.orange);
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall, vertical: 2),
+            decoration: BoxDecoration(
+              color: statusColor.withValues(alpha: 0.12),
+              borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
+            ),
+            child: Text(getTranslated(status, context) ?? status, style: robotoMedium.copyWith(color: statusColor, fontSize: Dimensions.fontSizeSmall)),
+          );
+        }),
+      ],
+    );
+  }
+
+  PopupMenuButton<int> _buildMoreVertPopupMenuButton(BuildContext context, ShopController shopController) {
+    return PopupMenuButton<int>(
+      icon: Container(
+        padding: const EdgeInsets.all(0),
+        decoration: BoxDecoration(
+          borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
+          border: Border.all(color: Theme.of(context).primaryColor)
+        ),
+        child: Icon(Icons.more_vert, color: Theme.of(context).primaryColor),
+      ),
+      offset: const Offset(0, 40),
+      onSelected: (value) {
+        if(value == 2) {
+          shopController.setDefaultPaymentMethod(shopController.paymentInformationModel?.data?[index].id ?? 0);
+        } else if (value == 3) {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => AddPaymentInfoScreen(formUpdate: true, paymentInfoData: shopController.paymentInformationModel?.data?[index])));
+        } else if (value == 4 && shopController.paymentInformationModel?.data?[index].isDefault == false) {
+          shopController.deletePaymentMethodStatus(shopController.paymentInformationModel?.data?[index].id ?? 0, index);
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 1,
+          child: _buildStatussRow(context),
+        ),
+
+
+        _buildMarkAsDefaultPopupMenuItem(context),
+
+
+        if ('flat' == 'flat' )...[
+          _buildEditPopupMenuItem(context)
+        ],
+
+        _buildDeletePopupMenuItem(context, shopController),
+      ],
+    );
+  }
+
+  Row _buildStatussRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(getTranslated('statuss', context)!,
+          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+        ),
+        const SizedBox(width: 25),
+
+
+        Consumer<ShopController>(
+          builder: (context, shopController, child) {
+            return FlutterSwitch(width: 40.0, height: 20.0, toggleSize: 18.0,
+              value: shopController.paymentInformationModel?.data?[index].isActive ?? false,
+              borderRadius: 20.0,
+              activeColor: Theme.of(context).primaryColor,
+              padding: 1.0,
+              onToggle:(bool isActive) {
+                showModalBottomSheet(context: context, isScrollControlled: true,
+                  backgroundColor: Theme.of(context).primaryColor.withValues(alpha:0),
+                  builder: (con) => StatusChangeBottomSheetWidget(
+                    title: (shopController.paymentInformationModel?.data?[index].isActive ?? false) ?
+                    ((getTranslated('do_you_want_to_to_disable_the', context) ?? '') + (shopController.paymentInformationModel?.data?[index].methodName ?? ''))
+                    : (getTranslated('do_you_want_to_to_enable_the', context) ?? '') + (shopController.paymentInformationModel?.data?[index].methodName ?? ''),
+                    subtitle: getTranslated('turning_on_this_status_will_make', context),
+                    onNoPressed: () {},
+                    onYesPressed: () {
+                      shopController.updatePaymentMethodStatus(isActive, index, shopController.paymentInformationModel?.data?[index].id ?? 0);
+                      Navigator.pop(Get.context!);
+                    } ,
+                  )
+                );
+              },
+            );
+          }
+        )
+
+      ],
+    );
+  }
+
+  PopupMenuItem<int> _buildMarkAsDefaultPopupMenuItem(BuildContext context) {
+    return PopupMenuItem(
+      value: 2,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(getTranslated('mark_as_default', context)!,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+          ),
+          const SizedBox(width: 10),
+
+          const CustomAssetImageWidget(Images.defaultMarkIcon, width: 20, height: 20)
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<int> _buildEditPopupMenuItem(BuildContext context) {
+    return PopupMenuItem(
+      value: 3,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(getTranslated('edit', context)!,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+          ),
+          const SizedBox(width: 10),
+
+          CustomAssetImageWidget(Images.myShopEditIcon, width: 20, height: 20, color: Theme.of(context).colorScheme.onPrimary)
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<int> _buildDeletePopupMenuItem(BuildContext context, ShopController shopController) {
+    return PopupMenuItem(
+      value: 4,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(getTranslated('delete', context)!,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
+              color: (shopController.paymentInformationModel?.data![index].isDefault ?? false) ?
+              Theme.of(context).hintColor : Theme.of(context).textTheme.bodyLarge?.color
+            ), maxLines: 2,
+          ),
+          const SizedBox(width: 10),
+
+          Opacity(
+            opacity: (shopController.paymentInformationModel?.data![index].isDefault ?? false) ? 0.5 : 1.0,
+            child: const CustomAssetImageWidget(Images.trashIcon, width: 20, height: 20),
+          )
+        ],
+      ),
+    );
+  }
+
+  Container _buildShopControllerContainer(BuildContext context, ShopController shopController) {
+    return Container(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        decoration:  BoxDecoration(
+          borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
+          color: Theme.of(context).cardColor
+        ),
+        child: Table(
+          columnWidths: const {
+            0: FixedColumnWidth(100), // Fixed width for the label column
+          },
+          children: [
+
+            for (var methodInfo in shopController.paymentInformationModel?.data?[index].methodInfo?.entries ?? {}.entries)...[
+              _buildTableRow(
+                getTranslated(methodInfo.key, context) ?? '',
+                methodInfo.value ?? '',
+              ),
+
+              const TableRow(children: [
+                SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              ]),
+            ]
+
+          ],
+        )
     );
   }
 }
@@ -455,135 +495,16 @@ class PaymentMethodListShimmer extends StatelessWidget {
 
             child: Column(
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 85,
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-                      decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
-                        border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
-                        color: Theme.of(context).colorScheme.secondaryContainer
-                      ),
-                    ),
-                    const Spacer(),
-
-                    Container(
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-                      decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
-                        border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
-                        color: Theme.of(context).colorScheme.secondaryContainer
-                      ),
-                    ),
-                  ],
-                ),
+                _buildSecondaryContainerRow(context),
                 const SizedBox(height: Dimensions.paddingSizeDefault),
 
 
                 Row(
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 85,
-                          padding: const EdgeInsets.all(Dimensions.paddingEye),
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
-                            border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
-                            color: Theme.of(context).colorScheme.secondaryContainer
-                          ),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                        Container(
-                          width: 105,
-                          padding: const EdgeInsets.all(Dimensions.paddingEye),
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
-                            border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
-                            color: Theme.of(context).colorScheme.secondaryContainer
-                          ),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                        Container(
-                          width: 75,
-                          padding: const EdgeInsets.all(Dimensions.paddingEye),
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
-                            border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
-                            color: Theme.of(context).colorScheme.secondaryContainer
-                          ),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                        Container(
-                          width: 83,
-                          padding: const EdgeInsets.all(Dimensions.paddingEye),
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
-                            border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
-                            color: Theme.of(context).colorScheme.secondaryContainer
-                          ),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                      ],
-                    ),
+                    _buildSecondaryContainerColumn(context),
                     const SizedBox(width: Dimensions.paddingSizeSmall),
 
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 120,
-                          padding: const EdgeInsets.all(Dimensions.paddingEye),
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
-                            border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
-                            color: Theme.of(context).colorScheme.secondaryContainer
-                          ),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-
-                        Container(
-                          width: 85,
-                          padding: const EdgeInsets.all(Dimensions.paddingEye),
-                          decoration: BoxDecoration(
-                              borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
-                              border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
-                              color: Theme.of(context).colorScheme.secondaryContainer
-                          ),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-
-                        Container(
-                          width: 75,
-                          padding: const EdgeInsets.all(Dimensions.paddingEye),
-                          decoration: BoxDecoration(
-                              borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
-                              border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
-                              color: Theme.of(context).colorScheme.secondaryContainer
-                          ),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                        Container(
-                          width: 97,
-                          padding: const EdgeInsets.all(Dimensions.paddingEye),
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
-                            border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
-                            color: Theme.of(context).colorScheme.secondaryContainer
-                          ),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                      ],
-                    ),
+                    _buildSecondaryContainerColumn2(context),
                   ],
                 )
               ],
@@ -594,6 +515,153 @@ class PaymentMethodListShimmer extends StatelessWidget {
       separatorBuilder: (BuildContext context, int index) {
         return const SizedBox(height: Dimensions.paddingSizeMedium);
       },
+    );
+  }
+
+  Row _buildSecondaryContainerRow(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 85,
+          padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
+            border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
+            color: Theme.of(context).colorScheme.secondaryContainer
+          ),
+        ),
+        const Spacer(),
+
+        Container(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
+            border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
+            color: Theme.of(context).colorScheme.secondaryContainer
+          ),
+        ),
+      ],
+    );
+  }
+
+  Column _buildSecondaryContainerColumn(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSecondaryContainer(context),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        _buildSecondaryContainer2(context),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        Container(
+          width: 75,
+          padding: const EdgeInsets.all(Dimensions.paddingEye),
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
+            border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
+            color: Theme.of(context).colorScheme.secondaryContainer
+          ),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        Container(
+          width: 83,
+          padding: const EdgeInsets.all(Dimensions.paddingEye),
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
+            border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
+            color: Theme.of(context).colorScheme.secondaryContainer
+          ),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+      ],
+    );
+  }
+
+  Container _buildSecondaryContainer(BuildContext context) {
+    return Container(
+      width: 85,
+      padding: const EdgeInsets.all(Dimensions.paddingEye),
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
+        border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
+        color: Theme.of(context).colorScheme.secondaryContainer
+      ),
+    );
+  }
+
+  Container _buildSecondaryContainer2(BuildContext context) {
+    return Container(
+      width: 105,
+      padding: const EdgeInsets.all(Dimensions.paddingEye),
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
+        border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
+        color: Theme.of(context).colorScheme.secondaryContainer
+      ),
+    );
+  }
+
+  Column _buildSecondaryContainerColumn2(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSecondaryContainer3(context),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+
+        _buildSecondaryContainer4(context),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+
+        Container(
+          width: 75,
+          padding: const EdgeInsets.all(Dimensions.paddingEye),
+          decoration: BoxDecoration(
+              borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
+              border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
+              color: Theme.of(context).colorScheme.secondaryContainer
+          ),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        Container(
+          width: 97,
+          padding: const EdgeInsets.all(Dimensions.paddingEye),
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
+            border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
+            color: Theme.of(context).colorScheme.secondaryContainer
+          ),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+      ],
+    );
+  }
+
+  Container _buildSecondaryContainer3(BuildContext context) {
+    return Container(
+      width: 120,
+      padding: const EdgeInsets.all(Dimensions.paddingEye),
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
+        border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
+        color: Theme.of(context).colorScheme.secondaryContainer
+      ),
+    );
+  }
+
+  Container _buildSecondaryContainer4(BuildContext context) {
+    return Container(
+      width: 85,
+      padding: const EdgeInsets.all(Dimensions.paddingEye),
+      decoration: BoxDecoration(
+          borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeVeryTiny)),
+          border: Border.all(color: Theme.of(context).colorScheme.secondaryContainer),
+          color: Theme.of(context).colorScheme.secondaryContainer
+      ),
     );
   }
 }

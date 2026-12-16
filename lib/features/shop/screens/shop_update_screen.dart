@@ -241,328 +241,14 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
                       //   ),
                       // ),
 
-                      Container(
-                        margin: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, left: Dimensions.paddingSizeMedium, right: Dimensions.paddingSizeMedium),
-                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium, vertical: Dimensions.paddingSizeMedium),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
-                        ),
-
-
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(getTranslated('basic_info', context) ?? '',
-                            style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
-                          ),
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                          Text(getTranslated('shop_name', context)!, style: titilliumRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-                          CustomTextFieldWidget(
-                            prefixIconImage: Images.shopNameIcon,
-                            formProduct: true,
-                            border: true,
-                            isDescription: true,
-                            textInputType: TextInputType.name,
-                            focusNode: _sNameFocus,
-                            nextNode: _cNumberFocus,
-                            hintText: getTranslated('shop_name', context),
-                            controller: _shopNameController,
-                            required: false,
-                            showIconDecorationColor: false,
-                          ),
-
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-                          Text(getTranslated('contact_number', context)!, style: titilliumRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-                          Row(children: [
-                            Container(
-                              height: 56,
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              decoration: BoxDecoration(
-                                border: Border.all(color: Theme.of(context).hintColor),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(_egyptDialCode),
-                            ),
-                            const SizedBox(width: Dimensions.paddingSizeSmall),
-                            Expanded(child: CustomTextFieldWidget(
-                              required: true,
-                              formProduct: true,
-                              prefixIconImage: null,
-                              border: true,
-                              focusNode: _cNumberFocus,
-                              nextNode: _addressFocus,
-                              controller: _contactNumberController,
-                              isPhoneNumber: true,
-                              hintText: getTranslated('contact_number', context),
-                              isAmount: true,
-                            )),
-                          ]),
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                          CustomTextFieldWidget(
-                            required: false,
-                            prefixIconImage: Images.storeAddressIcon,
-                            formProduct: true,
-                            border: true,
-                            maxLine: 1,
-                            textInputType: TextInputType.text,
-                            focusNode: _addressFocus,
-                            controller: _addressController,
-                            hintText: getTranslated('address', context),
-                            showIconDecorationColor: false,
-                          ),
-
-                         ],
-                        ),
-                      ),
+                      _buildContainer(context),
 
 
 
 
 
 
-                      Container(
-                        margin: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, left: Dimensions.paddingSizeMedium, right: Dimensions.paddingSizeMedium),
-                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium, vertical: Dimensions.paddingSizeMedium),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(getTranslated('logo_cover', context) ?? '',
-                              style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
-                            ),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                            Text(getTranslated('customize_your_business_logo', context) ?? '',
-                              style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeSmall)
-                            ),
-                            const SizedBox(height: Dimensions.paddingSizeLarge),
-
-                            RichText(
-                              text: TextSpan(
-                                style: DefaultTextStyle.of(context).style.copyWith(
-                                  color: Theme.of(context).textTheme.titleLarge?.color,
-                                  fontSize: Dimensions.fontSizeDefault,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                children: <InlineSpan>[
-                                  TextSpan(text: getTranslated('shop_logo', context) ?? ''),
-                                  TextSpan(
-                                    text: getTranslated('*', context) ?? '',
-                                    style: TextStyle(color: Theme.of(context).colorScheme.error),
-                                  ),
-                                ],
-                              ),
-                              textAlign: TextAlign.justify,
-                            ),
-
-
-                            RichText(
-                              text: TextSpan(
-                                style: DefaultTextStyle.of(context).style.copyWith(
-                                  color: Theme.of(context).hintColor,
-                                  fontSize: Dimensions.fontSizeDefault,
-                                ),
-                                children: <InlineSpan>[
-                                  TextSpan(text: getTranslated('jpg_png_less_then_1_mb', context) ?? ''),
-                                  TextSpan(
-                                    text: getTranslated('ratio_1_1', context) ?? '',
-                                    style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: FontWeight.bold,),
-                                  ),
-                                ],
-                              ),
-                              textAlign: TextAlign.justify,
-                            ),
-
-
-                            // Shop logo
-                            Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, bottom: Dimensions.paddingSizeSmall),
-                              child: DottedBorder(
-                                options: RoundedRectDottedBorderOptions(
-                                  dashPattern: const [10,5],
-                                  color: Theme.of(context).hintColor,
-                                  radius: const Radius.circular(Dimensions.paddingSizeSmall),
-                                ),
-                                child: Stack(
-                                  children: [
-
-                                    Container(width : double.infinity, height: 150, alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: Theme.of(context).colorScheme.tertiaryContainer.withValues(alpha: 0.15),
-                                        borderRadius: const BorderRadius.all(Radius.circular(10))
-                                      ),
-
-                                      child: Stack(clipBehavior: Clip.none, children: [
-                                        file == null ? CustomImageWidget(height: 150,width: 150,
-                                            image: '${shop.shopModel?.imageFullUrl?.path}')
-                                            : Image.file(file!, width: 150, height: 150, fit: BoxFit.cover),
-
-                                        if (file == null && (shop.shopModel?.imageFullUrl?.path?.isEmpty ?? true))
-                                          Positioned(bottom: 0, right: 0, top: 0, left: 0,
-                                            child: SizedBox(width: 50, height: 50,
-                                              child: InkWell(
-                                                onTap: _choose,
-                                                child: Column(
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                  children: [
-                                                    CustomAssetImageWidget(Images.addImageIcon, height: 30, width: 30, color: Theme.of(context).hintColor),
-                                                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                                    Text(getTranslated('click_to_add', context) ?? '',
-                                                      style: robotoRegular.copyWith(
-                                                        color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeSmall
-                                                      )
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            )
-                                          ),
-                                      ],
-                                      ),
-                                    ),
-
-                                    if (file != null || (shop.shopModel?.imageFullUrl?.path?.isNotEmpty ?? false))
-                                      Positioned( right: 10, top: 10,
-                                      child: SizedBox(width: 25, height: 25,
-                                        child: InkWell(
-                                          onTap: _choose,
-                                          child: const Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              CustomAssetImageWidget(Images.editImageIcon, height: 25, width: 25),
-                                            ],
-                                          ),
-                                        ),
-                                      )
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-                            //Shop Cover
-                            RichText(
-                              text: TextSpan(
-                                style: DefaultTextStyle.of(context).style.copyWith(
-                                  color: Theme.of(context).textTheme.titleLarge?.color,
-                                  fontSize: Dimensions.fontSizeDefault,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                children: <InlineSpan>[
-                                  TextSpan(text: getTranslated('shop_cover', context) ?? ''),
-                                  TextSpan(
-                                    text: getTranslated('*', context) ?? '',
-                                    style: TextStyle(color: Theme.of(context).colorScheme.error),
-                                  ),
-                                ],
-                              ),
-                              textAlign: TextAlign.justify,
-                            ),
-                            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                            RichText(
-                              text: TextSpan(
-                                style: DefaultTextStyle.of(context).style.copyWith(
-                                  color: Theme.of(context).hintColor,
-                                  fontSize: Dimensions.fontSizeDefault,
-                                ),
-                                children: <InlineSpan>[
-                                  TextSpan(text: getTranslated('jpg_png_less_then_1_mb', context) ?? ''),
-                                  TextSpan(
-                                    text: getTranslated('ratio_4_1', context) ?? '',
-                                    style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: FontWeight.bold,),
-                                  ),
-                                ],
-                              ),
-                              textAlign: TextAlign.justify,
-                            ),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-
-                            Stack(
-                              children: [
-                                Align(alignment: Alignment.center, child: DottedBorder(
-                                  options: RoundedRectDottedBorderOptions(
-                                    dashPattern: const [10,5],
-                                    color: Theme.of(context).hintColor,
-                                    radius: const Radius.circular(Dimensions.paddingSizeSmall),
-                                  ),
-                                  child: Container(
-                                    width : double.infinity, height: 150, alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                        color: Theme.of(context).colorScheme.tertiaryContainer.withValues(alpha: 0.15),
-                                        borderRadius: const BorderRadius.all(Radius.circular(10))
-                                    ),
-                                    child: Stack(children: [
-                                      authProvider.shopBanner != null ?
-                                      Image.file(
-                                        File(authProvider.shopBanner!.path),
-                                        width: double.infinity, height: 80, fit: BoxFit.cover
-                                      ) :
-                                      SizedBox(
-                                        height: 80, width: double.infinity,
-                                        child: CustomImageWidget(image: '${shop.shopModel?.bannerFullUrl?.path}')
-                                      ),
-
-                                      if (authProvider.shopBanner == null && (shop.shopModel?.bannerFullUrl?.path?.isEmpty ?? true))
-                                        Positioned(bottom: 0, right: 0, top: 0, left: 0,
-                                          child: InkWell(onTap: () => authProvider.pickImage(false,false, false),
-                                            child: Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              mainAxisAlignment: MainAxisAlignment.center,
-                                              children: [
-                                                const CustomAssetImageWidget(Images.addImageIcon, height: 30, width: 30),
-                                                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                                Text(getTranslated('click_to_add', context) ?? '',
-                                                    style: robotoRegular.copyWith(
-                                                        color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeSmall
-                                                    )
-                                                ),
-                                              ],
-                                            ),
-
-                                          ),
-                                        ),
-                                    ]),
-                                  ),
-                                )),
-
-
-                                if (file != null || (shop.shopModel?.imageFullUrl?.path?.isNotEmpty ?? false))
-                                  Positioned( right: 10, top: 10,
-                                    child: SizedBox(width: 25, height: 25,
-                                      child: InkWell(
-                                        onTap: () => authProvider.pickImage(false,false, false),
-                                        child: const Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            CustomAssetImageWidget(Images.editImageIcon, height: 25, width: 25),
-                                          ],
-                                        ),
-                                      ),
-                                    )
-                                ),
-
-                              ],
-                            )
-                          ]
-                        ),
-                      ),
+                      _buildShopContainer(context, shop, authProvider),
 
 
 
@@ -571,120 +257,11 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
 
 
                       if(Provider.of<SplashController>(context, listen: false).configModel?.activeTheme == "theme_aster")
-                          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Padding(padding: const EdgeInsets.only(left: Dimensions.paddingSizeLarge,top: Dimensions.paddingSizeDefault,
-                                right: Dimensions.paddingSizeLarge, bottom: Dimensions.paddingSizeDefault),
-                              child: Row(children: [
-
-                                RichText(
-                                  text: TextSpan(
-                                    style: DefaultTextStyle.of(context).style.copyWith(
-                                      color: Theme.of(context).textTheme.titleLarge?.color,
-                                      fontSize: Dimensions.fontSizeDefault,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    children: <InlineSpan>[
-                                      TextSpan(text: getTranslated('store_secondary_banner', context) ?? ''),
-                                      TextSpan(
-                                        text: getTranslated('*', context) ?? '',
-                                        style: TextStyle(color: Theme.of(context).colorScheme.error),
-                                      ),
-                                    ],
-                                  ),
-                                  textAlign: TextAlign.justify,
-                                ),
-
-                                // Text('${getTranslated('store_secondary_banner', context)}',
-                                //     style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
-                              ],
-                              ),
-                            ),
-                            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                            Align(alignment: Alignment.center, child: DottedBorder(
-                              options: RoundedRectDottedBorderOptions(
-                                dashPattern: const [10,5],
-                                color: Theme.of(context).hintColor,
-                                radius: const Radius.circular(Dimensions.paddingSizeSmall),
-                              ),
-                              child: Stack(children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                                  child: authProvider.secondaryBanner != null ?  Image.file(File(authProvider.secondaryBanner!.path),
-                                    width: MediaQuery.of(context).size.width - 40, height: 120, fit: BoxFit.cover,
-                                  ) :SizedBox(height: 120,
-                                    width: MediaQuery.of(context).size.width - 40,
-                                    child: CustomImageWidget(image: '${shop.shopModel?.bottomBannerFullUrl?.path}' ),
-                                  ),
-                                ),
-                                Positioned(
-                                  bottom: 0, right: 0, top: 0, left: 0,
-                                  child: InkWell(
-                                    onTap: () => authProvider.pickImage(false,false, false, secondary: true),
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: Colors.black.withValues(alpha:0.15),
-                                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-
-                                      ),
-                                      child: Icon(Icons.camera_alt_outlined, size: 70,color: Theme.of(context).hintColor,),
-
-                                    ),
-                                  ),
-                                ),
-                              ]),
-                            )),
-                            Padding(
-                              padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall, bottom: Dimensions.paddingSizeDefault),
-                              child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(getTranslated('image_size', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                                  Text('(3:1)', style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),),
-                                ],
-                              ),
-                            ),
-                          ],),
+                          _buildImageSizeColumn(context, authProvider, shop),
 
 
                       if(Provider.of<SplashController>(context, listen: false).configModel?.activeTheme == "theme_fashion")
-                        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Padding(padding: const EdgeInsets.only(left: Dimensions.paddingSizeLarge,top: Dimensions.paddingSizeDefault,
-                              right: Dimensions.paddingSizeLarge, bottom: Dimensions.paddingSizeDefault),
-                              child: Row(children: [
-                                Text('${getTranslated('offer_banner', context)}',
-                                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color))])),
-
-
-                          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                          Align(alignment: Alignment.center, child: DottedBorder(
-                            options: RoundedRectDottedBorderOptions(
-                              dashPattern: const [10,5],
-                              color: Theme.of(context).hintColor,
-                              radius: const Radius.circular(Dimensions.paddingSizeSmall),
-                            ),
-                            child: Stack(children: [
-                              ClipRRect(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                                  child: authProvider.offerBanner != null ?  Image.file(File(authProvider.offerBanner!.path),
-                                      width: MediaQuery.of(context).size.width - 40, height: 120, fit: BoxFit.cover) :SizedBox(height: 120,
-                                      width: MediaQuery.of(context).size.width - 40,
-                                      child: CustomImageWidget(image: '${shop.shopModel?.offerBannerFullUrl?.path}'))),
-
-                              Positioned(bottom: 0, right: 0, top: 0, left: 0,
-                                child: InkWell(onTap: () => authProvider.pickImage(false,false, false, offer: true),
-                                  child: Container(decoration: BoxDecoration(color: Colors.black.withValues(alpha:0.15),
-                                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
-                                    child: Icon(Icons.camera_alt_outlined, size: 70,color: Theme.of(context).hintColor,),),),),
-                            ]),
-                          )),
-
-
-                          Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall, bottom: Dimensions.paddingSizeDefault),
-                              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                Text(getTranslated('image_size', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                                Text('(7:1)', style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),),])),
-
-                        ]),
+                        _buildOfferBannerColumn(context, authProvider, shop),
                         ],
                       ),
                     ),
@@ -692,34 +269,7 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
 
 
                   SizedBox(height: 60,
-                    child: Consumer<ShopController>(
-                      builder: (context, shopProvider, _) {
-                        return Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: CustomButtonWidget(
-                                  backgroundColor: Theme.of(context).hintColor,
-                                  btnTxt: getTranslated('reset', context),
-                                  onTap: () => _resetShop()
-                                ),
-                              ),
-                              const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                              Expanded(
-                                child: shopProvider.isLoading?
-                                const Center(child: CircularProgressIndicator())
-                                : CustomButtonWidget(
-                                  btnTxt: getTranslated('update_shop', context),
-                                  onTap: () => _updateShop()
-                                ),
-                              )
-
-                            ],
-                          ),
-                        );
-                      }
-                    )
+                    child: _buildResetConsumer()
                   )
 
                 ],
@@ -729,6 +279,532 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
           );
         },
       ),
+    );
+  }
+
+  Container _buildContainer(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, left: Dimensions.paddingSizeMedium, right: Dimensions.paddingSizeMedium),
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium, vertical: Dimensions.paddingSizeMedium),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
+      ),
+
+
+      child: _buildBasicInfoColumn(context),
+    );
+  }
+
+  Column _buildBasicInfoColumn(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(getTranslated('basic_info', context) ?? '',
+        style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      Text(getTranslated('shop_name', context)!, style: titilliumRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildShopNameCustomTextFieldWidget(context),
+
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      Text(getTranslated('contact_number', context)!, style: titilliumRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildContactNumberRow(context),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      CustomTextFieldWidget(
+        required: false,
+        prefixIconImage: Images.storeAddressIcon,
+        formProduct: true,
+        border: true,
+        maxLine: 1,
+        textInputType: TextInputType.text,
+        focusNode: _addressFocus,
+        controller: _addressController,
+        hintText: getTranslated('address', context),
+        showIconDecorationColor: false,
+      ),
+
+     ],
+    );
+  }
+
+  CustomTextFieldWidget _buildShopNameCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      prefixIconImage: Images.shopNameIcon,
+      formProduct: true,
+      border: true,
+      isDescription: true,
+      textInputType: TextInputType.name,
+      focusNode: _sNameFocus,
+      nextNode: _cNumberFocus,
+      hintText: getTranslated('shop_name', context),
+      controller: _shopNameController,
+      required: false,
+      showIconDecorationColor: false,
+    );
+  }
+
+  Row _buildContactNumberRow(BuildContext context) {
+    return Row(children: [
+      Container(
+        height: 56,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          border: Border.all(color: Theme.of(context).hintColor),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: const Text(_egyptDialCode),
+      ),
+      const SizedBox(width: Dimensions.paddingSizeSmall),
+      Expanded(child: CustomTextFieldWidget(
+        required: true,
+        formProduct: true,
+        prefixIconImage: null,
+        border: true,
+        focusNode: _cNumberFocus,
+        nextNode: _addressFocus,
+        controller: _contactNumberController,
+        isPhoneNumber: true,
+        hintText: getTranslated('contact_number', context),
+        isAmount: true,
+      )),
+    ]);
+  }
+
+  Container _buildShopContainer(BuildContext context, ShopController shop, AuthController authProvider) {
+    return Container(
+      margin: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, left: Dimensions.paddingSizeMedium, right: Dimensions.paddingSizeMedium),
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium, vertical: Dimensions.paddingSizeMedium),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
+      ),
+      child: _buildLogoCoverColumn(context, shop, authProvider),
+    );
+  }
+
+  Column _buildLogoCoverColumn(BuildContext context, ShopController shop, AuthController authProvider) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(getTranslated('logo_cover', context) ?? '',
+          style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
+        ),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        Text(getTranslated('customize_your_business_logo', context) ?? '',
+          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeSmall)
+        ),
+        const SizedBox(height: Dimensions.paddingSizeLarge),
+
+        _buildShopLogoRichText(context),
+
+
+        _buildJpgPngLessThenMbRichText(context),
+
+
+        // Shop logo
+        Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, bottom: Dimensions.paddingSizeSmall),
+          child: _buildEditImageIconDottedBorder(context, shop),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+
+
+        //Shop Cover
+        _buildShopCoverRichText(context),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        _buildJpgPngLessThenMbRichText2(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+
+
+        _buildEditImageIconStack(context, authProvider, shop)
+      ]
+    );
+  }
+
+  RichText _buildShopLogoRichText(BuildContext context) {
+    return RichText(
+      text: TextSpan(
+        style: DefaultTextStyle.of(context).style.copyWith(
+          color: Theme.of(context).textTheme.titleLarge?.color,
+          fontSize: Dimensions.fontSizeDefault,
+          fontWeight: FontWeight.bold,
+        ),
+        children: <InlineSpan>[
+          TextSpan(text: getTranslated('shop_logo', context) ?? ''),
+          TextSpan(
+            text: getTranslated('*', context) ?? '',
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        ],
+      ),
+      textAlign: TextAlign.justify,
+    );
+  }
+
+  RichText _buildJpgPngLessThenMbRichText(BuildContext context) {
+    return RichText(
+      text: TextSpan(
+        style: DefaultTextStyle.of(context).style.copyWith(
+          color: Theme.of(context).hintColor,
+          fontSize: Dimensions.fontSizeDefault,
+        ),
+        children: <InlineSpan>[
+          TextSpan(text: getTranslated('jpg_png_less_then_1_mb', context) ?? ''),
+          TextSpan(
+            text: getTranslated('ratio_1_1', context) ?? '',
+            style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: FontWeight.bold,),
+          ),
+        ],
+      ),
+      textAlign: TextAlign.justify,
+    );
+  }
+
+  DottedBorder _buildEditImageIconDottedBorder(BuildContext context, ShopController shop) {
+    return DottedBorder(
+      options: RoundedRectDottedBorderOptions(
+        dashPattern: const [10,5],
+        color: Theme.of(context).hintColor,
+        radius: const Radius.circular(Dimensions.paddingSizeSmall),
+      ),
+      child: Stack(
+        children: [
+
+          _buildClickToAddContainer(context, shop),
+
+          if (file != null || (shop.shopModel?.imageFullUrl?.path?.isNotEmpty ?? false))
+            Positioned( right: 10, top: 10,
+            child: SizedBox(width: 25, height: 25,
+              child: InkWell(
+                onTap: _choose,
+                child: const Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CustomAssetImageWidget(Images.editImageIcon, height: 25, width: 25),
+                  ],
+                ),
+              ),
+            )
+          ),
+        ],
+      ),
+    );
+  }
+
+  Container _buildClickToAddContainer(BuildContext context, ShopController shop) {
+    return Container(width : double.infinity, height: 150, alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.tertiaryContainer.withValues(alpha: 0.15),
+        borderRadius: const BorderRadius.all(Radius.circular(10))
+      ),
+
+      child: Stack(clipBehavior: Clip.none, children: [
+        file == null ? CustomImageWidget(height: 150,width: 150,
+            image: '${shop.shopModel?.imageFullUrl?.path}')
+            : Image.file(file!, width: 150, height: 150, fit: BoxFit.cover),
+
+        if (file == null && (shop.shopModel?.imageFullUrl?.path?.isEmpty ?? true))
+          Positioned(bottom: 0, right: 0, top: 0, left: 0,
+            child: SizedBox(width: 50, height: 50,
+              child: InkWell(
+                onTap: _choose,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CustomAssetImageWidget(Images.addImageIcon, height: 30, width: 30, color: Theme.of(context).hintColor),
+                    const SizedBox(height: Dimensions.paddingSizeSmall),
+
+                    Text(getTranslated('click_to_add', context) ?? '',
+                      style: robotoRegular.copyWith(
+                        color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeSmall
+                      )
+                    ),
+                  ],
+                ),
+              ),
+            )
+          ),
+      ],
+      ),
+    );
+  }
+
+  RichText _buildShopCoverRichText(BuildContext context) {
+    return RichText(
+      text: TextSpan(
+        style: DefaultTextStyle.of(context).style.copyWith(
+          color: Theme.of(context).textTheme.titleLarge?.color,
+          fontSize: Dimensions.fontSizeDefault,
+          fontWeight: FontWeight.bold,
+        ),
+        children: <InlineSpan>[
+          TextSpan(text: getTranslated('shop_cover', context) ?? ''),
+          TextSpan(
+            text: getTranslated('*', context) ?? '',
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        ],
+      ),
+      textAlign: TextAlign.justify,
+    );
+  }
+
+  RichText _buildJpgPngLessThenMbRichText2(BuildContext context) {
+    return RichText(
+      text: TextSpan(
+        style: DefaultTextStyle.of(context).style.copyWith(
+          color: Theme.of(context).hintColor,
+          fontSize: Dimensions.fontSizeDefault,
+        ),
+        children: <InlineSpan>[
+          TextSpan(text: getTranslated('jpg_png_less_then_1_mb', context) ?? ''),
+          TextSpan(
+            text: getTranslated('ratio_4_1', context) ?? '',
+            style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: FontWeight.bold,),
+          ),
+        ],
+      ),
+      textAlign: TextAlign.justify,
+    );
+  }
+
+  Stack _buildEditImageIconStack(BuildContext context, AuthController authProvider, ShopController shop) {
+    return Stack(
+      children: [
+        Align(alignment: Alignment.center, child: DottedBorder(
+          options: RoundedRectDottedBorderOptions(
+            dashPattern: const [10,5],
+            color: Theme.of(context).hintColor,
+            radius: const Radius.circular(Dimensions.paddingSizeSmall),
+          ),
+          child: Container(
+            width : double.infinity, height: 150, alignment: Alignment.center,
+            decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.tertiaryContainer.withValues(alpha: 0.15),
+                borderRadius: const BorderRadius.all(Radius.circular(10))
+            ),
+            child: _buildClickToAddStack(authProvider, shop, context),
+          ),
+        )),
+
+
+        if (file != null || (shop.shopModel?.imageFullUrl?.path?.isNotEmpty ?? false))
+          Positioned( right: 10, top: 10,
+            child: SizedBox(width: 25, height: 25,
+              child: InkWell(
+                onTap: () => authProvider.pickImage(false,false, false),
+                child: const Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CustomAssetImageWidget(Images.editImageIcon, height: 25, width: 25),
+                  ],
+                ),
+              ),
+            )
+        ),
+
+      ],
+    );
+  }
+
+  Stack _buildClickToAddStack(AuthController authProvider, ShopController shop, BuildContext context) {
+    return Stack(children: [
+      authProvider.shopBanner != null ?
+      Image.file(
+        File(authProvider.shopBanner!.path),
+        width: double.infinity, height: 80, fit: BoxFit.cover
+      ) :
+      SizedBox(
+        height: 80, width: double.infinity,
+        child: CustomImageWidget(image: '${shop.shopModel?.bannerFullUrl?.path}')
+      ),
+
+      if (authProvider.shopBanner == null && (shop.shopModel?.bannerFullUrl?.path?.isEmpty ?? true))
+        Positioned(bottom: 0, right: 0, top: 0, left: 0,
+          child: InkWell(onTap: () => authProvider.pickImage(false,false, false),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const CustomAssetImageWidget(Images.addImageIcon, height: 30, width: 30),
+                const SizedBox(height: Dimensions.paddingSizeSmall),
+
+                Text(getTranslated('click_to_add', context) ?? '',
+                    style: robotoRegular.copyWith(
+                        color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeSmall
+                    )
+                ),
+              ],
+            ),
+
+          ),
+        ),
+    ]);
+  }
+
+  Column _buildImageSizeColumn(BuildContext context, AuthController authProvider, ShopController shop) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(padding: const EdgeInsets.only(left: Dimensions.paddingSizeLarge,top: Dimensions.paddingSizeDefault,
+          right: Dimensions.paddingSizeLarge, bottom: Dimensions.paddingSizeDefault),
+        child: _buildStoreSecondaryBannerRow(context),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+      Align(alignment: Alignment.center, child: _buildCameraAltOutlinedDottedBorder(context, authProvider, shop)),
+      Padding(
+        padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall, bottom: Dimensions.paddingSizeDefault),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(getTranslated('image_size', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+            Text('(3:1)', style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),),
+          ],
+        ),
+      ),
+    ],);
+  }
+
+  Row _buildStoreSecondaryBannerRow(BuildContext context) {
+    return Row(children: [
+
+      RichText(
+        text: TextSpan(
+          style: DefaultTextStyle.of(context).style.copyWith(
+            color: Theme.of(context).textTheme.titleLarge?.color,
+            fontSize: Dimensions.fontSizeDefault,
+            fontWeight: FontWeight.bold,
+          ),
+          children: <InlineSpan>[
+            TextSpan(text: getTranslated('store_secondary_banner', context) ?? ''),
+            TextSpan(
+              text: getTranslated('*', context) ?? '',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ],
+        ),
+        textAlign: TextAlign.justify,
+      ),
+
+      // Text('${getTranslated('store_secondary_banner', context)}',
+      //     style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
+    ],
+    );
+  }
+
+  DottedBorder _buildCameraAltOutlinedDottedBorder(BuildContext context, AuthController authProvider, ShopController shop) {
+    return DottedBorder(
+      options: RoundedRectDottedBorderOptions(
+        dashPattern: const [10,5],
+        color: Theme.of(context).hintColor,
+        radius: const Radius.circular(Dimensions.paddingSizeSmall),
+      ),
+      child: Stack(children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+          child: authProvider.secondaryBanner != null ?  Image.file(File(authProvider.secondaryBanner!.path),
+            width: MediaQuery.of(context).size.width - 40, height: 120, fit: BoxFit.cover,
+          ) :SizedBox(height: 120,
+            width: MediaQuery.of(context).size.width - 40,
+            child: CustomImageWidget(image: '${shop.shopModel?.bottomBannerFullUrl?.path}' ),
+          ),
+        ),
+        Positioned(
+          bottom: 0, right: 0, top: 0, left: 0,
+          child: InkWell(
+            onTap: () => authProvider.pickImage(false,false, false, secondary: true),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha:0.15),
+                borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+
+              ),
+              child: Icon(Icons.camera_alt_outlined, size: 70,color: Theme.of(context).hintColor,),
+
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Column _buildOfferBannerColumn(BuildContext context, AuthController authProvider, ShopController shop) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(padding: const EdgeInsets.only(left: Dimensions.paddingSizeLarge,top: Dimensions.paddingSizeDefault,
+          right: Dimensions.paddingSizeLarge, bottom: Dimensions.paddingSizeDefault),
+          child: Row(children: [
+            Text('${getTranslated('offer_banner', context)}',
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color))])),
+
+
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+      Align(alignment: Alignment.center, child: DottedBorder(
+        options: RoundedRectDottedBorderOptions(
+          dashPattern: const [10,5],
+          color: Theme.of(context).hintColor,
+          radius: const Radius.circular(Dimensions.paddingSizeSmall),
+        ),
+        child: Stack(children: [
+          ClipRRect(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+              child: authProvider.offerBanner != null ?  Image.file(File(authProvider.offerBanner!.path),
+                  width: MediaQuery.of(context).size.width - 40, height: 120, fit: BoxFit.cover) :SizedBox(height: 120,
+                  width: MediaQuery.of(context).size.width - 40,
+                  child: CustomImageWidget(image: '${shop.shopModel?.offerBannerFullUrl?.path}'))),
+
+          Positioned(bottom: 0, right: 0, top: 0, left: 0,
+            child: InkWell(onTap: () => authProvider.pickImage(false,false, false, offer: true),
+              child: Container(decoration: BoxDecoration(color: Colors.black.withValues(alpha:0.15),
+                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
+                child: Icon(Icons.camera_alt_outlined, size: 70,color: Theme.of(context).hintColor,),),),),
+        ]),
+      )),
+
+
+      Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall, bottom: Dimensions.paddingSizeDefault),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(getTranslated('image_size', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+            Text('(7:1)', style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),),])),
+
+    ]);
+  }
+
+  Consumer<ShopController> _buildResetConsumer() {
+    return Consumer<ShopController>(
+      builder: (context, shopProvider, _) {
+        return Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          child: Row(
+            children: [
+              Expanded(
+                child: CustomButtonWidget(
+                  backgroundColor: Theme.of(context).hintColor,
+                  btnTxt: getTranslated('reset', context),
+                  onTap: () => _resetShop()
+                ),
+              ),
+              const SizedBox(width: Dimensions.paddingSizeSmall),
+
+              Expanded(
+                child: shopProvider.isLoading?
+                const Center(child: CircularProgressIndicator())
+                : CustomButtonWidget(
+                  btnTxt: getTranslated('update_shop', context),
+                  onTap: () => _updateShop()
+                ),
+              )
+
+            ],
+          ),
+        );
+      }
     );
   }
 }

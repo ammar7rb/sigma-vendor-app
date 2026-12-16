@@ -90,15 +90,7 @@ class OrderWiseShippingAddScreenState extends State<OrderWiseShippingAddScreen> 
 
                 const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                CustomTextFieldWidget(
-                  border: true,
-                  hintText: getTranslated('enter_shipping_method_title', context),
-                  focusNode: _resNameNode,
-                  nextNode: _addressNode,
-                  controller: _titleController,
-                  textInputType: TextInputType.text,
-                  textInputAction: TextInputAction.next,
-                ),
+                _buildEnterShippingMethodTitleCustomTextFieldWidget(context),
                 const SizedBox(height: Dimensions.paddingSizeLarge),
 
                 Text(getTranslated('duration', context)!,
@@ -121,57 +113,77 @@ class OrderWiseShippingAddScreenState extends State<OrderWiseShippingAddScreen> 
                       color: Theme.of(context).hintColor,)),
 
                 const SizedBox(height: Dimensions.paddingSizeSmall),
-                CustomTextFieldWidget(
-                  border: true,
-                  hintText: '${getTranslated('example', context)}: 100',
-                  controller: _costController,
-                  focusNode: _phoneNode,
-                  textInputAction: TextInputAction.done,
-                  textInputType: TextInputType.number,
-                  isAmount: true,
-                ),
+                _buildExampleCustomTextFieldWidget(context),
 
                 // for login button
                 const SizedBox(height: 50),
 
-                Consumer<ShippingController>(builder: (context, shipProvider, child) {
-                  return !shipProvider.isLoading ? CustomButtonWidget(
-                    fontColor: Colors.white,
-                    btnTxt: widget.shipping == null?
-                    getTranslated('save', context):getTranslated('update', context),
-                    onTap: ()  {
-                      String title = _titleController!.text.trim();
-                      String cost = _costController!.text.trim();
-                      String duration = _durationController!.text.trim();
-
-                      if(title.isEmpty){
-                        showCustomSnackBarWidget(getTranslated('enter_title', context),context,  sanckBarType: SnackBarType.warning);
-                      }else if(cost.isEmpty){
-                        showCustomSnackBarWidget(getTranslated('enter_cost', context),context,  sanckBarType: SnackBarType.warning);
-                      }else if(duration.isEmpty){
-                        showCustomSnackBarWidget(getTranslated('enter_duration', context),context,  sanckBarType: SnackBarType.warning);
-                      } else{
-                        shipping!.title = title;
-                        shipping!.cost = PriceConverter.systemCurrencyToDefaultCurrency(double.parse(cost), context);
-                        shipping!.duration = duration;
-                        if (kDebugMode) {
-                          print('-------${shipping!.cost}');
-                        }
-                        if(widget.shipping == null){
-                          Provider.of<ShippingController>(context,listen: false).addShippingMethod(shipping, callback);
-                        }
-                        else if(widget.shipping != null){
-                          Provider.of<ShippingController>(context,listen: false).updateShippingMethod(shipping!.title,shipping!.duration,shipping!.cost,widget.shipping!.id, callback);
-                        }
-                      }
-                    },
-                  ) : const Center(child: CircularProgressIndicator());
-                }),
+                _buildSaveConsumer(),
               ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  CustomTextFieldWidget _buildEnterShippingMethodTitleCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('enter_shipping_method_title', context),
+      focusNode: _resNameNode,
+      nextNode: _addressNode,
+      controller: _titleController,
+      textInputType: TextInputType.text,
+      textInputAction: TextInputAction.next,
+    );
+  }
+
+  CustomTextFieldWidget _buildExampleCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: '${getTranslated('example', context)}: 100',
+      controller: _costController,
+      focusNode: _phoneNode,
+      textInputAction: TextInputAction.done,
+      textInputType: TextInputType.number,
+      isAmount: true,
+    );
+  }
+
+  Consumer<ShippingController> _buildSaveConsumer() {
+    return Consumer<ShippingController>(builder: (context, shipProvider, child) {
+      return !shipProvider.isLoading ? CustomButtonWidget(
+        fontColor: Colors.white,
+        btnTxt: widget.shipping == null?
+        getTranslated('save', context):getTranslated('update', context),
+        onTap: ()  {
+          String title = _titleController!.text.trim();
+          String cost = _costController!.text.trim();
+          String duration = _durationController!.text.trim();
+
+          if(title.isEmpty){
+            showCustomSnackBarWidget(getTranslated('enter_title', context),context,  sanckBarType: SnackBarType.warning);
+          }else if(cost.isEmpty){
+            showCustomSnackBarWidget(getTranslated('enter_cost', context),context,  sanckBarType: SnackBarType.warning);
+          }else if(duration.isEmpty){
+            showCustomSnackBarWidget(getTranslated('enter_duration', context),context,  sanckBarType: SnackBarType.warning);
+          } else{
+            shipping!.title = title;
+            shipping!.cost = PriceConverter.systemCurrencyToDefaultCurrency(double.parse(cost), context);
+            shipping!.duration = duration;
+            if (kDebugMode) {
+              print('-------${shipping!.cost}');
+            }
+            if(widget.shipping == null){
+              Provider.of<ShippingController>(context,listen: false).addShippingMethod(shipping, callback);
+            }
+            else if(widget.shipping != null){
+              Provider.of<ShippingController>(context,listen: false).updateShippingMethod(shipping!.title,shipping!.duration,shipping!.cost,widget.shipping!.id, callback);
+            }
+          }
+        },
+      ) : const Center(child: CircularProgressIndicator());
+    });
   }
 }

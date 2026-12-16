@@ -45,29 +45,33 @@ class _ChatHeaderWidgetState extends State<ChatHeaderWidget> {
                     ),
                   ),
 
-                  SizedBox(height: 40, child: Row(
-                    children: [
-                      ChatTypeButtonWidget(
-                        text: getTranslated('customer', context),
-                        index: 0,
-                        onPressEvent: ()=> _textEditingController.clear(),
-                      ),
-                      const SizedBox(width: Dimensions.paddingSizeDefault),
-
-                      ChatTypeButtonWidget(
-                        text: getTranslated('delivery-man', context),
-                        index: 1,
-                        onPressEvent: ()=> _textEditingController.clear(),
-                      ),
-
-                    ],
-                  )),
+                  SizedBox(height: 40, child: _buildCustomerRow(context)),
 
                 ],
               ),
             ),
           );
         }
+    );
+  }
+
+  Row _buildCustomerRow(BuildContext context) {
+    return Row(
+      children: [
+        ChatTypeButtonWidget(
+          text: getTranslated('customer', context),
+          index: 0,
+          onPressEvent: ()=> _textEditingController.clear(),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeDefault),
+
+        ChatTypeButtonWidget(
+          text: getTranslated('delivery-man', context),
+          index: 1,
+          onPressEvent: ()=> _textEditingController.clear(),
+        ),
+
+      ],
     );
   }
 }

@@ -146,47 +146,7 @@ class ProfileScreenState extends State<ProfileScreen> {
               return SingleChildScrollView(
                 child: Column(
                   children: [
-                    Container(
-                      margin: const EdgeInsets.only(top: Dimensions.paddingSizeExtraLarge),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).highlightColor,
-                        border: Border.all(color: Colors.white, width: 3),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(50),
-                            child: file == null ?
-                            CustomImageWidget(width: 100,height: 100,fit: BoxFit.cover,
-                                image: profile.userInfoModel!.imageFullUrl?.path ?? '')
-                                : Image.file(file!, width: 100, height: 100, fit: BoxFit.fill),),
-
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: InkWell(
-                              onTap: _choose,
-                              child: Container(width: 30,height: 30,
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).primaryColor,
-                                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraLarge),
-                                  border: Border.all(color: Theme.of(context).cardColor)
-                                ),
-
-                                child: IconButton(
-                                  onPressed: _choose,
-                                  padding: const EdgeInsets.all(0),
-                                  icon: const Icon(Icons.camera_alt_outlined, color: Colors.white, size: Dimensions.iconSizeDefault,),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    _buildProfileContainer(context, profile),
 
                     Container(
                       margin: const EdgeInsets.only(
@@ -198,28 +158,10 @@ class ProfileScreenState extends State<ProfileScreen> {
 
 
                           const SizedBox(height: Dimensions.paddingSizeDefault),
-                          CustomTextFieldWidget(
-                            formProduct: true,
-                            labelText: getTranslated('first_name', context),
-                            border: true,
-                            textInputType: TextInputType.name,
-                            focusNode: _fNameFocus,
-                            nextNode: _lNameFocus,
-                            hintText: profile.userInfoModel!.fName ?? '',
-                            controller: _firstNameController,
-                          ),
+                          _buildFirstNameCustomTextFieldWidget(context, profile),
 
                           const SizedBox(height: Dimensions.paddingSizeDefault),
-                          CustomTextFieldWidget(
-                            border: true,
-                            formProduct: true,
-                            labelText: getTranslated('last_name', context),
-                            textInputType: TextInputType.name,
-                            focusNode: _lNameFocus,
-                            nextNode: _phoneFocus,
-                            hintText: profile.userInfoModel!.lName,
-                            controller: _lastNameController,
-                          ),
+                          _buildLastNameCustomTextFieldWidget(context, profile),
 
                           const SizedBox(height: Dimensions.paddingSizeDefault),
                           CustomTextFieldWidget(
@@ -231,51 +173,10 @@ class ProfileScreenState extends State<ProfileScreen> {
 
                           const SizedBox(height: Dimensions.paddingSizeDefault),
 
-                          Row(children: [
-                            Container(
-                              height: 56,
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              decoration: BoxDecoration(
-                                border: Border.all(color: Theme.of(context).hintColor),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(_egyptDialCode),
-                            ),
-                            const SizedBox(width: Dimensions.paddingSizeSmall),
-                            Expanded(child: CustomTextFieldWidget(
-                              border: true,
-                              textInputType: TextInputType.phone,
-                              focusNode: _phoneFocus,
-                              nextNode: _passwordFocus,
-                              hintText: getTranslated('mobile_hint', context),
-                              controller: _phoneController,
-                              isPhoneNumber: true,
-                            )),
-                          ]),
+                          _buildMobileHintRow(context),
 
                           const SizedBox(height: Dimensions.paddingSizeDefault),
-                          CustomTextFieldWidget(
-                            border: true,
-                            hintText: getTranslated('password', context),
-                            controller: _passwordController,
-                            focusNode: _passwordFocus,
-                            isPassword: true,
-                            nextNode: _confirmPasswordFocus,
-                            textInputAction: TextInputAction.next,
-                            onChanged: (value){
-                              if(value.isNotEmpty){
-                                if(!authController.showPassView) {
-                                  authController.showHidePass();
-                                }
-                                authController.validPassCheck(value);
-                              }else{
-                                if(authController.showPassView){
-                                  authController.showHidePass();
-                                }
-                              }
-                            }
-                          ),
+                          _buildPasswordCustomTextFieldWidget(context, authController),
 
                           authController.showPassView ? const PassView() : const SizedBox(),
 
@@ -300,26 +201,153 @@ class ProfileScreenState extends State<ProfileScreen> {
           );
         }
       ),
-      bottomNavigationBar: Consumer<ProfileController>(
-        builder: (context, profile, child) {
-          return Container(height: 70,
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.125),
-                    spreadRadius: 2, blurRadius: 5, offset: Offset.fromDirection(1,2))],
-            ),
-            padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-            width: MediaQuery.of(context).size.width,
-            child: !profile.isLoading
-                ? CustomButtonWidget(
-              borderRadius: 10,
-                backgroundColor: Theme.of(context).primaryColor, onTap: _updateUserAccount,
-                btnTxt: getTranslated('update_profile', context))
-                : Center(child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))),
-          );
-        }
+      bottomNavigationBar: _buildUpdateProfileConsumer(),
+    );
+  }
+
+  Container _buildProfileContainer(BuildContext context, ProfileController profile) {
+    return Container(
+      margin: const EdgeInsets.only(top: Dimensions.paddingSizeExtraLarge),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Theme.of(context).highlightColor,
+        border: Border.all(color: Colors.white, width: 3),
+        shape: BoxShape.circle,
       ),
+      child: _buildCameraAltOutlinedStack(profile, context),
+    );
+  }
+
+  Stack _buildCameraAltOutlinedStack(ProfileController profile, BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(50),
+          child: file == null ?
+          CustomImageWidget(width: 100,height: 100,fit: BoxFit.cover,
+              image: profile.userInfoModel!.imageFullUrl?.path ?? '')
+              : Image.file(file!, width: 100, height: 100, fit: BoxFit.fill),),
+
+        Positioned(
+          bottom: 0,
+          right: 0,
+          child: InkWell(
+            onTap: _choose,
+            child: Container(width: 30,height: 30,
+              decoration: BoxDecoration(
+                color: Theme.of(context).primaryColor,
+                borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraLarge),
+                border: Border.all(color: Theme.of(context).cardColor)
+              ),
+
+              child: IconButton(
+                onPressed: _choose,
+                padding: const EdgeInsets.all(0),
+                icon: const Icon(Icons.camera_alt_outlined, color: Colors.white, size: Dimensions.iconSizeDefault,),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  CustomTextFieldWidget _buildFirstNameCustomTextFieldWidget(BuildContext context, ProfileController profile) {
+    return CustomTextFieldWidget(
+      formProduct: true,
+      labelText: getTranslated('first_name', context),
+      border: true,
+      textInputType: TextInputType.name,
+      focusNode: _fNameFocus,
+      nextNode: _lNameFocus,
+      hintText: profile.userInfoModel!.fName ?? '',
+      controller: _firstNameController,
+    );
+  }
+
+  CustomTextFieldWidget _buildLastNameCustomTextFieldWidget(BuildContext context, ProfileController profile) {
+    return CustomTextFieldWidget(
+      border: true,
+      formProduct: true,
+      labelText: getTranslated('last_name', context),
+      textInputType: TextInputType.name,
+      focusNode: _lNameFocus,
+      nextNode: _phoneFocus,
+      hintText: profile.userInfoModel!.lName,
+      controller: _lastNameController,
+    );
+  }
+
+  Row _buildMobileHintRow(BuildContext context) {
+    return Row(children: [
+      Container(
+        height: 56,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          border: Border.all(color: Theme.of(context).hintColor),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: const Text(_egyptDialCode),
+      ),
+      const SizedBox(width: Dimensions.paddingSizeSmall),
+      Expanded(child: CustomTextFieldWidget(
+        border: true,
+        textInputType: TextInputType.phone,
+        focusNode: _phoneFocus,
+        nextNode: _passwordFocus,
+        hintText: getTranslated('mobile_hint', context),
+        controller: _phoneController,
+        isPhoneNumber: true,
+      )),
+    ]);
+  }
+
+  CustomTextFieldWidget _buildPasswordCustomTextFieldWidget(BuildContext context, AuthController authController) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('password', context),
+      controller: _passwordController,
+      focusNode: _passwordFocus,
+      isPassword: true,
+      nextNode: _confirmPasswordFocus,
+      textInputAction: TextInputAction.next,
+      onChanged: (value){
+        if(value.isNotEmpty){
+          if(!authController.showPassView) {
+            authController.showHidePass();
+          }
+          authController.validPassCheck(value);
+        }else{
+          if(authController.showPassView){
+            authController.showHidePass();
+          }
+        }
+      }
+    );
+  }
+
+  Consumer<ProfileController> _buildUpdateProfileConsumer() {
+    return Consumer<ProfileController>(
+      builder: (context, profile, child) {
+        return Container(height: 70,
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.125),
+                  spreadRadius: 2, blurRadius: 5, offset: Offset.fromDirection(1,2))],
+          ),
+          padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
+          width: MediaQuery.of(context).size.width,
+          child: !profile.isLoading
+              ? CustomButtonWidget(
+            borderRadius: 10,
+              backgroundColor: Theme.of(context).primaryColor, onTap: _updateUserAccount,
+              btnTxt: getTranslated('update_profile', context))
+              : Center(child: CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))),
+        );
+      }
     );
   }
 }

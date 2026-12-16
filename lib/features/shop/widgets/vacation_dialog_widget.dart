@@ -27,81 +27,93 @@ class VacationDialogWidget extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
         insetPadding: const EdgeInsets.all(30),
         clipBehavior: Clip.antiAliasWithSaveLayer,
-        child: Consumer<ShopController>(
-          builder: (context, shop,_) {
-            return SizedBox(width: 500, child: Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: _buildPleaseSelectVacationDateRangeConsumer());
+  }
+
+  Consumer<ShopController> _buildPleaseSelectVacationDateRangeConsumer() {
+    return Consumer<ShopController>(
+      builder: (context, shop,_) {
+        return SizedBox(width: 500, child: Padding(
+            padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
 
 
-                  Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, bottom: Dimensions.paddingSizeSmall),
-                    child: Row(children: [
-                        Flexible(child: Text(getTranslated('please_select_vacation_date_range', context)!, maxLines: 2, overflow: TextOverflow.ellipsis, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),)),
-                      ],
-                    ),
+              Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, bottom: Dimensions.paddingSizeSmall),
+                child: Row(children: [
+                    Flexible(child: Text(getTranslated('please_select_vacation_date_range', context)!, maxLines: 2, overflow: TextOverflow.ellipsis, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),)),
+                  ],
+                ),
+              ),
+
+              _buildStartDateInkWell(context, shop),
+
+              const SizedBox(height: Dimensions.paddingSizeLarge),
+
+              Column(crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(getTranslated('vacation_note', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+                  const SizedBox(height: Dimensions.paddingSizeSmall,),
+                  CustomTextFieldWidget(border: true,
+                    hintText: getTranslated('vacation_note', context),
+                    maxLine: 2,
+                    controller: vacationNote,
                   ),
+                ],
+              ),
 
-                  InkWell(
-                    splashColor: Colors.transparent,
-                    onTap: ()=> showDialog(context: context, builder: (_)=> const VacationCalenderWidget()),
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical : Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-                        decoration: BoxDecoration(
-                            color:  Theme.of(context).primaryColor.withValues(alpha:.08),
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
-                        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(shop.startDate == 'Start Date' ? getTranslated('start_date', Get.context!)! :  shop.startDate, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                              child: Icon(Icons.arrow_forward_rounded,size: Dimensions.iconSizeDefault,
+              const SizedBox(height: Dimensions.paddingSizeLarge),
 
-                                  color:  Theme.of(context).primaryColor),
-                            ),
-                            Text(shop.endDate == 'End Date' ? getTranslated('end_date', Get.context!)! : shop.endDate, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+              _buildYesRow(context)
+            ])),
+        );
+      }
+    );
+  }
 
-                  const SizedBox(height: Dimensions.paddingSizeLarge),
+  InkWell _buildStartDateInkWell(BuildContext context, ShopController shop) {
+    return InkWell(
+      splashColor: Colors.transparent,
+      onTap: ()=> showDialog(context: context, builder: (_)=> const VacationCalenderWidget()),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical : Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
+          decoration: BoxDecoration(
+              color:  Theme.of(context).primaryColor.withValues(alpha:.08),
+              borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(shop.startDate == 'Start Date' ? getTranslated('start_date', Get.context!)! :  shop.startDate, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
+                child: Icon(Icons.arrow_forward_rounded,size: Dimensions.iconSizeDefault,
 
-                  Column(crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(getTranslated('vacation_note', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                      const SizedBox(height: Dimensions.paddingSizeSmall,),
-                      CustomTextFieldWidget(border: true,
-                        hintText: getTranslated('vacation_note', context),
-                        maxLine: 2,
-                        controller: vacationNote,
-                      ),
-                    ],
-                  ),
+                    color:  Theme.of(context).primaryColor),
+              ),
+              Text(shop.endDate == 'End Date' ? getTranslated('end_date', Get.context!)! : shop.endDate, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
-                  const SizedBox(height: Dimensions.paddingSizeLarge),
+  Row _buildYesRow(BuildContext context) {
+    return Row(children: [
+      Expanded(child: InkWell(
+        onTap: () => Navigator.pop(context),
+        child: CustomButtonWidget(
+          btnTxt: getTranslated('no',context),
+          backgroundColor: Theme.of(context).hintColor,
+          isColor: true,
+        ),
+      )),
+      const SizedBox(width: Dimensions.paddingSizeLarge),
+      Expanded(child: CustomButtonWidget(
+        btnTxt: getTranslated('yes',context),
+        onTap: () =>  onYesPressed(),
+      )),
 
-                  Row(children: [
-                    Expanded(child: InkWell(
-                      onTap: () => Navigator.pop(context),
-                      child: CustomButtonWidget(
-                        btnTxt: getTranslated('no',context),
-                        backgroundColor: Theme.of(context).hintColor,
-                        isColor: true,
-                      ),
-                    )),
-                    const SizedBox(width: Dimensions.paddingSizeLarge),
-                    Expanded(child: CustomButtonWidget(
-                      btnTxt: getTranslated('yes',context),
-                      onTap: () =>  onYesPressed(),
-                    )),
-
-                  ])
-                ])),
-            );
-          }
-        ));
+    ]);
   }
 }

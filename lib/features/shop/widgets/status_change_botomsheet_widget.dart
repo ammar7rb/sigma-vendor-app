@@ -50,52 +50,60 @@ class _StatusChangeBottomSheetWidgetState extends State<StatusChangeBottomSheetW
           
           Padding(
             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-            child: Column(
-              children: [
-                const CustomAssetImageWidget(Images.powerIcons, width: 50, height: 50),
-            
-                Text(widget.title, style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-            
-                Text(
-                  widget.subtitle ?? '',
-                  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeSmall),
-                  textAlign: TextAlign.center
-                ),
-                const SizedBox(height: Dimensions.paddingSizeLarge),
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: CustomButtonWidget(
-                        backgroundColor: Theme.of(context).hintColor,
-                        btnTxt: getTranslated('no', context),
-                        onTap: () {
-                          Navigator.pop(context);
-                        }
-                      ),
-                    ),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                    Expanded(
-                      child: (widget.isLoading ?? false) ?
-                      const Center(child: CircularProgressIndicator())
-                        : CustomButtonWidget(
-                        btnTxt: getTranslated('yes', context),
-                        onTap: widget.onYesPressed,
-                      ),
-                    )
-                  ],
-                ),
-                
-              ],
-            ),
+            child: _buildTitleColumn(context),
           ),
 
 
         ],
       ),
 
+    );
+  }
+
+  Column _buildTitleColumn(BuildContext context) {
+    return Column(
+      children: [
+        const CustomAssetImageWidget(Images.powerIcons, width: 50, height: 50),
+
+        Text(widget.title, style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+
+        Text(
+          widget.subtitle ?? '',
+          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeSmall),
+          textAlign: TextAlign.center
+        ),
+        const SizedBox(height: Dimensions.paddingSizeLarge),
+
+        _buildYesRow(context),
+
+      ],
+    );
+  }
+
+  Row _buildYesRow(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: CustomButtonWidget(
+            backgroundColor: Theme.of(context).hintColor,
+            btnTxt: getTranslated('no', context),
+            onTap: () {
+              Navigator.pop(context);
+            }
+          ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+
+        Expanded(
+          child: (widget.isLoading ?? false) ?
+          const Center(child: CircularProgressIndicator())
+            : CustomButtonWidget(
+            btnTxt: getTranslated('yes', context),
+            onTap: widget.onYesPressed,
+          ),
+        )
+      ],
     );
   }
 }

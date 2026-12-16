@@ -25,86 +25,7 @@ class ShopInformationWidget extends StatelessWidget {
     double imageSize = 90;
     return resProvider!.shopModel != null?
     Stack(children: [
-        Column(children: [
-            Container(transform: Matrix4.translationValues(0, -15, 0),
-              decoration: BoxDecoration(color: Theme.of(context).cardColor,
-                  border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:.125)),
-                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
-              child: Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                child: Row(crossAxisAlignment :CrossAxisAlignment.start, children: [
-                  Column(children: [
-                      Container(width: imageSize, height: imageSize,
-                        decoration:  BoxDecoration(
-                          border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:.075)),
-                          borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall))),
-
-                        child: ClipRRect(borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall)),
-                          child: CustomImageWidget(image: '${resProvider!.shopModel?.imageFullUrl?.path}'))
-
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                    ],
-                  ),
-
-                  const SizedBox(width: Dimensions.paddingSizeMedium),
-
-
-                  Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Padding(padding: const EdgeInsets.fromLTRB(0,5,40,0),
-                        child: Text(resProvider!.shopModel?.name ?? '',
-                          style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeDefault))),
-
-                      const SizedBox(height: Dimensions.paddingSizeMedium),
-                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          SizedBox(width: Dimensions.iconSizeDefault,
-                              child:Image.asset(Images.callI)),
-                          const SizedBox(width: Dimensions.paddingSizeSmall),
-                          Expanded(child: Text(resProvider!.shopModel?.contact ?? '',
-                              style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineMedium?.color), maxLines: 2,
-                              overflow: TextOverflow.ellipsis,softWrap: false))]),
-                      const SizedBox(height: Dimensions.paddingSizeMedium),
-
-                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          SizedBox(width: Dimensions.iconSizeDefault, child:Image.asset(Images.shopAddress)),
-                          const SizedBox(width: Dimensions.paddingSizeSmall),
-                          Expanded(child: Text(resProvider!.shopModel?.address ?? '',
-                            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineMedium?.color), maxLines: 2,
-                            overflow: TextOverflow.ellipsis,softWrap: false,),
-                          ),
-                        ],
-                      ),
-                    ],),),
-
-                ],),
-              ),
-            ),
-
-
-
-            Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall, bottom: Dimensions.paddingSizeDefault),
-              child: Consumer<ShopController>(
-                builder: (context, resProvider,_) {
-                  return  Consumer<ProfileController>(
-                    builder: (context, profile,_) {
-                      return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                          Expanded(child: ShopInfoMenu(count: resProvider.shopModel!.ratting!, title: 'ratting',icon: Images.rattingIcon, ratting: true,),),
-                          const SizedBox(width: Dimensions.paddingSizeSmall,),
-                          Expanded(child: ShopInfoMenu(count: double.parse(resProvider.shopModel!.rattingCount!.toString()), title: 'reviews', icon: Images.reviewIcon,),),
-                          const SizedBox(width: Dimensions.paddingSizeSmall,),
-                          Expanded(child: ShopInfoMenu(count: double.parse(profile.userInfoModel!.productCount.toString()), title: 'products',icon: Images.product,),)
-
-
-                      ],);
-                    }
-                  );
-                }
-              ),
-            )
-          ],
-        ),
+        _buildRattingIconColumn(context, imageSize),
       Align(alignment: Alignment.topRight,
         child: InkWell(
           onTap: ()=> Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ShopUpdateScreen())),
@@ -120,6 +41,97 @@ class ShopInformationWidget extends StatelessWidget {
       )
       ],
     ):const CustomLoaderWidget();
+  }
+
+  Column _buildRattingIconColumn(BuildContext context, double imageSize) {
+    return Column(children: [
+        _buildCustomImageWidgetContainer(context, imageSize),
+
+
+
+        Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall, bottom: Dimensions.paddingSizeDefault),
+          child: Consumer<ShopController>(
+            builder: (context, resProvider,_) {
+              return  Consumer<ProfileController>(
+                builder: (context, profile,_) {
+                  return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      Expanded(child: ShopInfoMenu(count: resProvider.shopModel!.ratting!, title: 'ratting',icon: Images.rattingIcon, ratting: true,),),
+                      const SizedBox(width: Dimensions.paddingSizeSmall,),
+                      Expanded(child: ShopInfoMenu(count: double.parse(resProvider.shopModel!.rattingCount!.toString()), title: 'reviews', icon: Images.reviewIcon,),),
+                      const SizedBox(width: Dimensions.paddingSizeSmall,),
+                      Expanded(child: ShopInfoMenu(count: double.parse(profile.userInfoModel!.productCount.toString()), title: 'products',icon: Images.product,),)
+
+
+                  ],);
+                }
+              );
+            }
+          ),
+        )
+      ],
+    );
+  }
+
+  Container _buildCustomImageWidgetContainer(BuildContext context, double imageSize) {
+    return Container(transform: Matrix4.translationValues(0, -15, 0),
+      decoration: BoxDecoration(color: Theme.of(context).cardColor,
+          border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:.125)),
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
+      child: Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        child: Row(crossAxisAlignment :CrossAxisAlignment.start, children: [
+          Column(children: [
+              Container(width: imageSize, height: imageSize,
+                decoration:  BoxDecoration(
+                  border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:.075)),
+                  borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall))),
+
+                child: ClipRRect(borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall)),
+                  child: CustomImageWidget(image: '${resProvider!.shopModel?.imageFullUrl?.path}'))
+
+              ),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+
+
+            ],
+          ),
+
+          const SizedBox(width: Dimensions.paddingSizeMedium),
+
+
+          _buildCallIFlexible(context),
+
+        ],),
+      ),
+    );
+  }
+
+  Flexible _buildCallIFlexible(BuildContext context) {
+    return Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(padding: const EdgeInsets.fromLTRB(0,5,40,0),
+        child: Text(resProvider!.shopModel?.name ?? '',
+          style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeDefault))),
+
+      const SizedBox(height: Dimensions.paddingSizeMedium),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(width: Dimensions.iconSizeDefault,
+              child:Image.asset(Images.callI)),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+          Expanded(child: Text(resProvider!.shopModel?.contact ?? '',
+              style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineMedium?.color), maxLines: 2,
+              overflow: TextOverflow.ellipsis,softWrap: false))]),
+      const SizedBox(height: Dimensions.paddingSizeMedium),
+
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(width: Dimensions.iconSizeDefault, child:Image.asset(Images.shopAddress)),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+          Expanded(child: Text(resProvider!.shopModel?.address ?? '',
+            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineMedium?.color), maxLines: 2,
+            overflow: TextOverflow.ellipsis,softWrap: false,),
+          ),
+        ],
+      ),
+    ],),);
   }
 }
 

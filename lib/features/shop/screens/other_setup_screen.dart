@@ -95,86 +95,7 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
                             color: Theme.of(context).cardColor,
                             borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))
                           ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(getTranslated('order_setup', context) ?? '',
-                                  style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
-                              ),
-                              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                              Text(getTranslated('here_you_can_configure_the_settings', context) ?? '',
-                                  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeDefault)
-                              ),
-
-                              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                              if(splashController.configModel?.minimumOrderAmountStatus == 1 && splashController.configModel?.minimumOrderAmountStatusBySeller ==1)
-                              CustomTextFieldWidget(
-                                formProduct: true,
-                                border: true,
-                                isDescription: true,
-                                textInputType: TextInputType.number,
-                                focusNode: _minimumOrderAmountFocus,
-                                nextNode: _freeDeliveryOverAmountFocus,
-                                hintText: '${getTranslated('minimum_order_amount', context)} ${Provider.of<SplashController>(context, listen: false).myCurrency?.symbol}' ,
-                                controller: _minimumOrderAmountController,
-                                required: true,
-                                showIconDecorationColor: false,
-                              ),
-                              const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                              if(splashController.configModel?.freeDeliveryStatus == 1 && splashController.configModel?.freeDeliveryResponsibility == 'seller')
-                              TitledBorder(
-                                title: '${getTranslated('free_delivery_over_amount', context)}',
-                                content: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                                  child: ShopSettingWidget(
-                                    showBorder: false,
-                                    title: 'statuss',
-                                    mode: freeDeliveryOn,
-                                    onTap: (value) {
-                                      setState(() {
-                                        freeDeliveryOn = value;
-                                      });
-                                    }
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                              if(splashController.configModel?.freeDeliveryStatus == 1 && splashController.configModel?.freeDeliveryResponsibility == 'seller')
-                              CustomTextFieldWidget(
-                                idDate: !freeDeliveryOn,
-                                formProduct: true,
-                                border: true,
-                                isDescription: true,
-                                textInputType: TextInputType.number,
-                                focusNode: _freeDeliveryOverAmountFocus,
-                                nextNode: _reOrderLevelFocus,
-                                hintText: '${getTranslated('free_delivery_over_amount', context)}  (${Provider.of<SplashController>(context, listen: false).myCurrency?.symbol})',
-                                controller: _freeDeliveryOverAmountController,
-                                required: true,
-                                showIconDecorationColor: false,
-                              ),
-                              const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-                              CustomTextFieldWidget(
-                                formProduct: true,
-                                border: true,
-                                isDescription: true,
-                                textInputType: TextInputType.number,
-                                focusNode: _reOrderLevelFocus,
-                                hintText: getTranslated('re_order_level', context),
-                                controller: _reOrderLevelController,
-                                required: true,
-                                showIconDecorationColor: false,
-                              ),
-                              const SizedBox(height: Dimensions.paddingSizeDefault),
-                            ],
-                          ),
+                          child: _buildOrderSetupColumn(context),
                         ),
                         const SizedBox(height: Dimensions.paddingSizeSmall),
 
@@ -200,17 +121,7 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
 
 
                               const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                              CustomTextFieldWidget(
-                                formProduct: true,
-                                border: true,
-                                isDescription: true,
-                                textInputType: TextInputType.name,
-                                // focusNode: _minimumOrderAmountFocus,
-                                // nextNode: _freeDeliveryOverAmountFocus,
-                                hintText: '${getTranslated('taxpayer_identification_number', context)}' ,
-                                controller: _tinNumberController,
-                                showIconDecorationColor: false,
-                              ),
+                              _buildTaxpayerIdentificationNumberCustomTextFieldWidget(context),
                               const SizedBox(height: Dimensions.paddingSizeDefault),
 
 
@@ -221,32 +132,7 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
                               //   child: Text('${shopController.tinExpireDate}')
                               // ),
 
-                              TitledBorder(
-                                title: getTranslated('expire_date', context) ?? '',
-                                content: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          shopController.tinExpireDate != null ?
-                                          //  '' :
-                                          DateConverter.stringToLocalDateOnly(shopController.tinExpireDate.toString()) :
-                                          getTranslated('select_date', context) ?? '',
-                                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-                                        ),
-                                      ),
-
-                                      InkWell(
-                                        onTap: () async {
-                                          await shopController.pickTinExpireDate(context);
-                                        },
-                                        child: const CustomAssetImageWidget(Images.pickTinExpireDate, width: 20, height: 20),
-                                      ),
-                                    ],
-                                  )
-                                ),
-                              ),
+                              _buildExpireDateTitledBorder(context, shopController),
                               const SizedBox(height: Dimensions.paddingSizeDefault),
 
 
@@ -261,124 +147,7 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
                               const SizedBox(height: Dimensions.paddingSizeSmall),
 
 
-                              DottedBorder(
-                                options: RoundedRectDottedBorderOptions(
-                                  padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                                  dashPattern: const [4,5],
-                                  color:  shopController.tinCertificateFile != null ? Theme.of(context).primaryColor : Theme.of(context).hintColor,
-                                  radius: const Radius.circular(Dimensions.paddingEye),
-                                ),
-                                  child: Container(
-                                      height: 110,
-                                      decoration: BoxDecoration(
-                                        color: Theme.of(context).cardColor,
-                                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                      ),
-                                      child: Stack(
-                                        children: [
-
-                                          if( shopController.tinCertificateFile != null)
-                                            Positioned(
-                                              top: 10,
-                                              right: 10,
-                                              child: InkWell(
-                                                onTap: () {
-                                                  if(shopController.tinCertificateFile == null) {
-
-                                                  } else {
-                                                    shopController.removeTinCertificateFile();
-                                                  }
-                                                } ,
-                                                child: shopController.isLoading ? const Center(child: SizedBox(height: 25, width: 25, child: SizedBox())) : Image.asset(width:25, Images.digitalPreviewDeleteIcon))
-                                            ),
-
-
-                                          if(shopController.tinCertificateFile == null && shopController.shopModel?.tinCertificateFullUrl != null && shopController.shopModel?.tinCertificateFullUrl?.path != '')
-                                          Positioned(
-                                            top: 10, right: 10,
-                                            child: shopController.isDownloadLoading ?
-                                            const SizedBox(height: 25, width: 25, child: CircularProgressIndicator()) :
-                                            InkWell(
-                                              onTap: () {
-                                                shopController.previewDownload(url: shopController.shopModel?.tinCertificateFullUrl?.path ?? '',
-                                                fileName: shopController.shopModel?.tinCertificateFullUrl?.key ?? '');
-                                              },
-                                              child: const CustomAssetImageWidget(Images.tinDownloadIcon, width: 25, height: 25)
-                                            ),
-                                          ),
-
-
-
-                                          if(shopController.tinCertificateFile == null && shopController.shopModel?.tinCertificateFullUrl?.path != null && shopController.shopModel?.tinCertificateFullUrl?.path != '')
-                                          Positioned(
-                                            top: 0, right: 35,
-                                            child: shopController.isDownloadLoading ?
-                                            const SizedBox(height: 25, width: 25) :
-                                            InkWell(
-                                              onTap: () {
-                                                showPreview(
-                                                  shopController.shopModel?.tinCertificateFullUrl?.path ?? '', '',
-                                                  shopController.shopModel?.tinCertificateFullUrl?.key ?? '', context
-                                                );
-                                              },
-                                              child: const Padding(
-                                                padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                                                child: Icon(Icons.remove_red_eye)
-                                              )
-                                            ),
-                                          ),
-
-
-
-                                          Positioned.fill(
-                                            child: Center(
-                                              child:Column(
-                                                mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center,
-                                                children: [
-
-                                                  if(shopController.tinCertificateFile == null)
-                                                    ...[
-                                                      Column(
-                                                        children: [
-                                                          SizedBox(width: 45,
-                                                            child: InkWell(
-                                                              onTap: () => shopController.pickTinCertificateFile(),
-                                                              child: const CustomAssetImageWidget(Images.tinCertificateUploadIcon, width: 45, height: 45))),
-                                                          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                                                          Text(
-                                                            (shopController.shopModel?.tinCertificateFullUrl != null && shopController.shopModel?.tinCertificateFullUrl?.path != '')   ?
-                                                            shopController.shopModel?.tinCertificateFullUrl?.key  ?? ''
-                                                            : getTranslated('upload_file', context)!,
-                                                              style: robotoRegular.copyWith(fontWeight: FontWeight.w600, fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color))
-                                                        ],
-                                                      )
-                                                    ],
-
-
-                                                  if(shopController.tinCertificateFile != null)
-                                                    ...[
-                                                      Column(
-                                                        children: [
-                                                          SizedBox(width: 45,
-                                                            child: InkWell(
-                                                              onTap: () => shopController.pickTinCertificateFile(),
-                                                              child: const CustomAssetImageWidget(Images.tinCertificateUploadIcon, width: 45, height: 45))),
-                                                          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                                                          Text(shopController.tinCertificateFile?.name ?? '',
-                                                            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), overflow: TextOverflow.ellipsis)
-                                                        ],
-                                                      )
-                                                    ],
-
-
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      )
-                                  )
-                              ),
+                              _buildShopControllerDottedBorder(shopController, context),
                               const SizedBox(height: Dimensions.paddingSizeDefault),
                             ],
                           ),
@@ -392,57 +161,7 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
 
               Container(height: 60,
                 color: Theme.of(context).cardColor,
-                child: Consumer<ShopController>(
-                  builder: (context, shopProvider, _) {
-                    return Padding(padding: const  EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: CustomButtonWidget(
-                              backgroundColor: Theme.of(context).hintColor,
-                              btnTxt: getTranslated('reset', context),
-                              onTap: () {
-                                setInitialData();
-                                setState(() {});
-                              }
-                            ),
-                          ),
-                          const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                          Expanded(
-                            child: shopProvider.isLoading?
-                            const Center(child: CircularProgressIndicator())
-                              : CustomButtonWidget(
-                              btnTxt: getTranslated('save', context),
-                              onTap: () {
-                                FocusScope.of(context).unfocus();
-                                if(freeDeliveryOn && _freeDeliveryOverAmountController.text.isEmpty) {
-                                  showCustomSnackBarWidget(getTranslated('free_delivery_over_amount_is_empty', context), sanckBarType: SnackBarType.warning, context, isError: false);
-                                } else if(_reOrderLevelController.text.trim().isEmpty) {
-                                  showCustomSnackBarWidget(getTranslated('reorder_level_is_empty', context), sanckBarType: SnackBarType.warning, context, isError: false);
-                                } else {
-                                  if(Provider.of<ShopController>(context, listen: false).shopModel?.setupGuideApp != null && Provider.of<ShopController>(context, listen: false).shopModel?.setupGuideApp?['order_setup'] != 1) {
-                                    Provider.of<ShopController>(context, listen: false).updateTutorialFlow('order_setup');
-                                    Provider.of<ShopController>(context, listen: false).updateSetupGuideApp('order_setup', 1);
-                                  }
-                                  shopProvider.updateShopInfo(
-                                    freeDeliveryOverAmount: _freeDeliveryOverAmountController.text.trim(),
-                                    freeDeliveryStatus: freeDeliveryOn? "1" : "0",
-                                    minimumOrderAmount: _minimumOrderAmountController.text.trim(),
-                                    taxIdentificationNumber: _tinNumberController.text,
-                                    tinExpireDate: shopController.tinExpireDate.toString(),
-                                    tinCertificate: shopController.tinCertificateFile,
-                                    stockLimit: _reOrderLevelController.text
-                                  );
-                                }
-                              }
-                            ),
-                          )
-                        ],
-                      ),
-                    );
-                  }
-                )
+                child: _buildResetConsumer(shopController)
               )
 
 
@@ -453,6 +172,347 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
       ),
 
 
+    );
+  }
+
+  Column _buildOrderSetupColumn(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.max,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(getTranslated('order_setup', context) ?? '',
+            style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
+        ),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        Text(getTranslated('here_you_can_configure_the_settings', context) ?? '',
+            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeDefault)
+        ),
+
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        if(splashController.configModel?.minimumOrderAmountStatus == 1 && splashController.configModel?.minimumOrderAmountStatusBySeller ==1)
+        _buildMinimumOrderAmountCustomTextFieldWidget(context),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+
+        if(splashController.configModel?.freeDeliveryStatus == 1 && splashController.configModel?.freeDeliveryResponsibility == 'seller')
+        _buildFreeDeliveryOverAmountTitledBorder(context),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+
+        if(splashController.configModel?.freeDeliveryStatus == 1 && splashController.configModel?.freeDeliveryResponsibility == 'seller')
+        _buildFreeDeliveryOverAmountCustomTextFieldWidget(context),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+
+
+        _buildReOrderLevelCustomTextFieldWidget(context),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+      ],
+    );
+  }
+
+  CustomTextFieldWidget _buildMinimumOrderAmountCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      formProduct: true,
+      border: true,
+      isDescription: true,
+      textInputType: TextInputType.number,
+      focusNode: _minimumOrderAmountFocus,
+      nextNode: _freeDeliveryOverAmountFocus,
+      hintText: '${getTranslated('minimum_order_amount', context)} ${Provider.of<SplashController>(context, listen: false).myCurrency?.symbol}' ,
+      controller: _minimumOrderAmountController,
+      required: true,
+      showIconDecorationColor: false,
+    );
+  }
+
+  TitledBorder _buildFreeDeliveryOverAmountTitledBorder(BuildContext context) {
+    return TitledBorder(
+      title: '${getTranslated('free_delivery_over_amount', context)}',
+      content: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        child: ShopSettingWidget(
+          showBorder: false,
+          title: 'statuss',
+          mode: freeDeliveryOn,
+          onTap: (value) {
+            setState(() {
+              freeDeliveryOn = value;
+            });
+          }
+        ),
+      ),
+    );
+  }
+
+  CustomTextFieldWidget _buildFreeDeliveryOverAmountCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      idDate: !freeDeliveryOn,
+      formProduct: true,
+      border: true,
+      isDescription: true,
+      textInputType: TextInputType.number,
+      focusNode: _freeDeliveryOverAmountFocus,
+      nextNode: _reOrderLevelFocus,
+      hintText: '${getTranslated('free_delivery_over_amount', context)}  (${Provider.of<SplashController>(context, listen: false).myCurrency?.symbol})',
+      controller: _freeDeliveryOverAmountController,
+      required: true,
+      showIconDecorationColor: false,
+    );
+  }
+
+  CustomTextFieldWidget _buildReOrderLevelCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      formProduct: true,
+      border: true,
+      isDescription: true,
+      textInputType: TextInputType.number,
+      focusNode: _reOrderLevelFocus,
+      hintText: getTranslated('re_order_level', context),
+      controller: _reOrderLevelController,
+      required: true,
+      showIconDecorationColor: false,
+    );
+  }
+
+  CustomTextFieldWidget _buildTaxpayerIdentificationNumberCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      formProduct: true,
+      border: true,
+      isDescription: true,
+      textInputType: TextInputType.name,
+      // focusNode: _minimumOrderAmountFocus,
+      // nextNode: _freeDeliveryOverAmountFocus,
+      hintText: '${getTranslated('taxpayer_identification_number', context)}' ,
+      controller: _tinNumberController,
+      showIconDecorationColor: false,
+    );
+  }
+
+  TitledBorder _buildExpireDateTitledBorder(BuildContext context, ShopController shopController) {
+    return TitledBorder(
+      title: getTranslated('expire_date', context) ?? '',
+      content: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                shopController.tinExpireDate != null ?
+                //  '' :
+                DateConverter.stringToLocalDateOnly(shopController.tinExpireDate.toString()) :
+                getTranslated('select_date', context) ?? '',
+                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
+              ),
+            ),
+
+            InkWell(
+              onTap: () async {
+                await shopController.pickTinExpireDate(context);
+              },
+              child: const CustomAssetImageWidget(Images.pickTinExpireDate, width: 20, height: 20),
+            ),
+          ],
+        )
+      ),
+    );
+  }
+
+  DottedBorder _buildShopControllerDottedBorder(ShopController shopController, BuildContext context) {
+    return DottedBorder(
+      options: RoundedRectDottedBorderOptions(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+        dashPattern: const [4,5],
+        color:  shopController.tinCertificateFile != null ? Theme.of(context).primaryColor : Theme.of(context).hintColor,
+        radius: const Radius.circular(Dimensions.paddingEye),
+      ),
+        child: Container(
+            height: 110,
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            ),
+            child: Stack(
+              children: [
+
+                if( shopController.tinCertificateFile != null)
+                  _buildDigitalPreviewDeleteIconPositioned(shopController),
+
+
+                if(shopController.tinCertificateFile == null && shopController.shopModel?.tinCertificateFullUrl != null && shopController.shopModel?.tinCertificateFullUrl?.path != '')
+                _buildTinDownloadIconPositioned(shopController),
+
+
+
+                if(shopController.tinCertificateFile == null && shopController.shopModel?.tinCertificateFullUrl?.path != null && shopController.shopModel?.tinCertificateFullUrl?.path != '')
+                _buildRemoveRedEyePositioned(shopController, context),
+
+
+
+                _buildTinCertificateUploadIconPositioned(shopController, context),
+              ],
+            )
+        )
+    );
+  }
+
+  Positioned _buildDigitalPreviewDeleteIconPositioned(ShopController shopController) {
+    return Positioned(
+      top: 10,
+      right: 10,
+      child: InkWell(
+        onTap: () {
+          if(shopController.tinCertificateFile == null) {
+
+          } else {
+            shopController.removeTinCertificateFile();
+          }
+        } ,
+        child: shopController.isLoading ? const Center(child: SizedBox(height: 25, width: 25, child: SizedBox())) : Image.asset(width:25, Images.digitalPreviewDeleteIcon))
+    );
+  }
+
+  Positioned _buildTinDownloadIconPositioned(ShopController shopController) {
+    return Positioned(
+      top: 10, right: 10,
+      child: shopController.isDownloadLoading ?
+      const SizedBox(height: 25, width: 25, child: CircularProgressIndicator()) :
+      InkWell(
+        onTap: () {
+          shopController.previewDownload(url: shopController.shopModel?.tinCertificateFullUrl?.path ?? '',
+          fileName: shopController.shopModel?.tinCertificateFullUrl?.key ?? '');
+        },
+        child: const CustomAssetImageWidget(Images.tinDownloadIcon, width: 25, height: 25)
+      ),
+    );
+  }
+
+  Positioned _buildRemoveRedEyePositioned(ShopController shopController, BuildContext context) {
+    return Positioned(
+      top: 0, right: 35,
+      child: shopController.isDownloadLoading ?
+      const SizedBox(height: 25, width: 25) :
+      InkWell(
+        onTap: () {
+          showPreview(
+            shopController.shopModel?.tinCertificateFullUrl?.path ?? '', '',
+            shopController.shopModel?.tinCertificateFullUrl?.key ?? '', context
+          );
+        },
+        child: const Padding(
+          padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
+          child: Icon(Icons.remove_red_eye)
+        )
+      ),
+    );
+  }
+
+  Positioned _buildTinCertificateUploadIconPositioned(ShopController shopController, BuildContext context) {
+    return Positioned.fill(
+      child: Center(
+        child:Column(
+          mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+
+            if(shopController.tinCertificateFile == null)
+              ...[
+                _buildUploadFileColumn(shopController, context)
+              ],
+
+
+            if(shopController.tinCertificateFile != null)
+              ...[
+                Column(
+                  children: [
+                    SizedBox(width: 45,
+                      child: InkWell(
+                        onTap: () => shopController.pickTinCertificateFile(),
+                        child: const CustomAssetImageWidget(Images.tinCertificateUploadIcon, width: 45, height: 45))),
+                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                    Text(shopController.tinCertificateFile?.name ?? '',
+                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), overflow: TextOverflow.ellipsis)
+                  ],
+                )
+              ],
+
+
+          ],
+        ),
+      ),
+    );
+  }
+
+  Column _buildUploadFileColumn(ShopController shopController, BuildContext context) {
+    return Column(
+      children: [
+        SizedBox(width: 45,
+          child: InkWell(
+            onTap: () => shopController.pickTinCertificateFile(),
+            child: const CustomAssetImageWidget(Images.tinCertificateUploadIcon, width: 45, height: 45))),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        Text(
+          (shopController.shopModel?.tinCertificateFullUrl != null && shopController.shopModel?.tinCertificateFullUrl?.path != '')   ?
+          shopController.shopModel?.tinCertificateFullUrl?.key  ?? ''
+          : getTranslated('upload_file', context)!,
+            style: robotoRegular.copyWith(fontWeight: FontWeight.w600, fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color))
+      ],
+    );
+  }
+
+  Consumer<ShopController> _buildResetConsumer(ShopController shopController) {
+    return Consumer<ShopController>(
+      builder: (context, shopProvider, _) {
+        return Padding(padding: const  EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
+          child: Row(
+            children: [
+              Expanded(
+                child: CustomButtonWidget(
+                  backgroundColor: Theme.of(context).hintColor,
+                  btnTxt: getTranslated('reset', context),
+                  onTap: () {
+                    setInitialData();
+                    setState(() {});
+                  }
+                ),
+              ),
+              const SizedBox(width: Dimensions.paddingSizeSmall),
+
+              _buildSaveExpanded(shopProvider, context, shopController)
+            ],
+          ),
+        );
+      }
+    );
+  }
+
+  Expanded _buildSaveExpanded(ShopController shopProvider, BuildContext context, ShopController shopController) {
+    return Expanded(
+      child: shopProvider.isLoading?
+      const Center(child: CircularProgressIndicator())
+        : CustomButtonWidget(
+        btnTxt: getTranslated('save', context),
+        onTap: () {
+          FocusScope.of(context).unfocus();
+          if(freeDeliveryOn && _freeDeliveryOverAmountController.text.isEmpty) {
+            showCustomSnackBarWidget(getTranslated('free_delivery_over_amount_is_empty', context), sanckBarType: SnackBarType.warning, context, isError: false);
+          } else if(_reOrderLevelController.text.trim().isEmpty) {
+            showCustomSnackBarWidget(getTranslated('reorder_level_is_empty', context), sanckBarType: SnackBarType.warning, context, isError: false);
+          } else {
+            if(Provider.of<ShopController>(context, listen: false).shopModel?.setupGuideApp != null && Provider.of<ShopController>(context, listen: false).shopModel?.setupGuideApp?['order_setup'] != 1) {
+              Provider.of<ShopController>(context, listen: false).updateTutorialFlow('order_setup');
+              Provider.of<ShopController>(context, listen: false).updateSetupGuideApp('order_setup', 1);
+            }
+            shopProvider.updateShopInfo(
+              freeDeliveryOverAmount: _freeDeliveryOverAmountController.text.trim(),
+              freeDeliveryStatus: freeDeliveryOn? "1" : "0",
+              minimumOrderAmount: _minimumOrderAmountController.text.trim(),
+              taxIdentificationNumber: _tinNumberController.text,
+              tinExpireDate: shopController.tinExpireDate.toString(),
+              tinCertificate: shopController.tinCertificateFile,
+              stockLimit: _reOrderLevelController.text
+            );
+          }
+        }
+      ),
     );
   }
 }

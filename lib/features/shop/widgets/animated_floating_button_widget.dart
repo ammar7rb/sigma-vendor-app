@@ -138,44 +138,48 @@ class ScrollingFabAnimatedState extends State<ScrollingFabAnimated> {
                 color: widget.color ?? Theme.of(context).primaryColor),
             height: widget.height,
             width: widget.height + widthPercent * size,
-            child: InkWell(
-              onTap: widget.onPress,
-              child: Ink(
-                child: Row(
-                  mainAxisAlignment: isFull
-                      ? MainAxisAlignment.spaceEvenly
-                      : MainAxisAlignment.center,
-                  children: [
-
-                    ...(isFull
-                        ? [
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 15),
-                          child: AnimatedOpacity(
-                            opacity: size > 90 ? 1 : 0,
-                            duration: const Duration(milliseconds: 100),
-                            child: widget.text,
-                          ),
-                        ),
-                      )
-                    ]
-                        : []),
-
-                    Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 15),
-                        child: Transform.rotate(
-                          angle: widget.animateIcon
-                              ? (3.6 * math.pi / 180) * size
-                              : 0,
-                          child: widget.icon,
-                        )),
-                  ],
-                ),
-              ),
-            ),
+            child: _buildOnPressInkWell(isFull, size),
           );
         },
+      ),
+    );
+  }
+
+  InkWell _buildOnPressInkWell(bool isFull, double size) {
+    return InkWell(
+      onTap: widget.onPress,
+      child: Ink(
+        child: Row(
+          mainAxisAlignment: isFull
+              ? MainAxisAlignment.spaceEvenly
+              : MainAxisAlignment.center,
+          children: [
+
+            ...(isFull
+                ? [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  child: AnimatedOpacity(
+                    opacity: size > 90 ? 1 : 0,
+                    duration: const Duration(milliseconds: 100),
+                    child: widget.text,
+                  ),
+                ),
+              )
+            ]
+                : []),
+
+            Container(
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                child: Transform.rotate(
+                  angle: widget.animateIcon
+                      ? (3.6 * math.pi / 180) * size
+                      : 0,
+                  child: widget.icon,
+                )),
+          ],
+        ),
       ),
     );
   }

@@ -61,94 +61,106 @@ class AuctionNotificationItemWidget extends StatelessWidget {
               builder: (_) => AuctionNotificationBottomSheetWidget(item: item),
             );
           },
-          child: Container(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-            color: Theme.of(context).cardColor,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      width: 45,
-                      height: 45,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
-                        border: Border.all(
-                          color: Theme.of(context).primaryColor.withValues(alpha: 0.2),
-                        ),
-                      ),
-                      child: Center(
-                        child: CustomAssetImageWidget(
-                          Images.gavelIcon,
-                          width: 24,
-                          height: 24,
-                          color: Theme.of(context).primaryColor,
-                        ),
-                      ),
-                    ),
-                    if (item.isRead == false)
-                      Positioned(
-                        top: 0,
-                        left: 0,
-                        child: CircleAvatar(
-                          radius: 4,
-                          backgroundColor: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
+          child: _buildMessageContainer(context),
+        ),
+      ],
+    );
+  }
 
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              item.typeLabel,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: titilliumRegular.copyWith(
-                                fontWeight: FontWeight.w600,
-                                fontSize: Dimensions.fontSizeDefault,
-                                color: Theme.of(context).textTheme.bodyLarge?.color,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                          if (item.createdAt != null)
-                            Text(
-                              DateConverter.customTime(DateTime.parse(item.createdAt!)),
-                              style: titilliumRegular.copyWith(
-                                fontSize: Dimensions.fontSizeSmall,
-                                color: Theme.of(context).hintColor,
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeVeryTiny),
-                      Text(
-                        item.message ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: titilliumRegular.copyWith(
-                          fontSize: Dimensions.fontSizeSmall,
-                          color: Theme.of(context).hintColor,
-                        ),
-                      ),
-                    ],
+  Container _buildMessageContainer(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      color: Theme.of(context).cardColor,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          _buildGavelIconStack(context),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildTypeLabelRow(context),
+                const SizedBox(height: Dimensions.paddingSizeVeryTiny),
+                Text(
+                  item.message ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: titilliumRegular.copyWith(
+                    fontSize: Dimensions.fontSizeSmall,
+                    color: Theme.of(context).hintColor,
                   ),
                 ),
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Stack _buildGavelIconStack(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: 45,
+          height: 45,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
+            border: Border.all(
+              color: Theme.of(context).primaryColor.withValues(alpha: 0.2),
+            ),
+          ),
+          child: Center(
+            child: CustomAssetImageWidget(
+              Images.gavelIcon,
+              width: 24,
+              height: 24,
+              color: Theme.of(context).primaryColor,
+            ),
+          ),
         ),
+        if (item.isRead == false)
+          Positioned(
+            top: 0,
+            left: 0,
+            child: CircleAvatar(
+              radius: 4,
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Row _buildTypeLabelRow(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Text(
+            item.typeLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: titilliumRegular.copyWith(
+              fontWeight: FontWeight.w600,
+              fontSize: Dimensions.fontSizeDefault,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+            ),
+          ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+        if (item.createdAt != null)
+          Text(
+            DateConverter.customTime(DateTime.parse(item.createdAt!)),
+            style: titilliumRegular.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: Theme.of(context).hintColor,
+            ),
+          ),
       ],
     );
   }

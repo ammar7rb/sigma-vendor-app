@@ -216,85 +216,97 @@ class _PasswordSupportScreenState extends State<PasswordSupportScreen> {
                                 ]),
                             ],
                           ])),
-                      Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
-                          decoration: BoxDecoration(
-                              color: Theme.of(context).cardColor,
-                              border: Border(
-                                  top: BorderSide(
-                                      color: Theme.of(context).dividerColor))),
-                          child: Column(children: [
-                            if (_files.isNotEmpty)
-                              Align(
-                                  alignment: AlignmentDirectional.centerStart,
-                                  child: Wrap(
-                                      spacing: 6,
-                                      children: _files
-                                          .map((file) => InputChip(
-                                              label: Text(file.name),
-                                              onDeleted: _busy
-                                                  ? null
-                                                  : () => setState(() =>
-                                                      _files.remove(file))))
-                                          .toList())),
-                            if (_ticket == null)
-                              SizedBox(
-                                width: double.infinity,
-                                height: 52,
-                                child: FilledButton.icon(
-                                  onPressed: _busy ? null : _send,
-                                  icon: _busy
-                                      ? const SizedBox(
-                                          width: 18,
-                                          height: 18,
-                                          child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: Colors.white))
-                                      : const Icon(Icons.support_agent_rounded),
-                                  label: const Text('تواصل مع الدعم'),
-                                ),
-                              )
-                            else
-                              TextFormField(
-                                  controller: _message,
-                                  enabled: !_busy,
-                                  minLines: 1,
-                                  maxLines: 4,
-                                  maxLength: 5000,
-                                  decoration: InputDecoration(
-                                      counterText: '',
-                                      filled: true,
-                                      fillColor: Theme.of(context)
-                                          .scaffoldBackgroundColor,
-                                      hintText: tr('write_activation_message'),
-                                      prefixIcon: IconButton(
-                                          onPressed: _busy ? null : _pickFiles,
-                                          icon: const Icon(Icons
-                                              .add_circle_outline_rounded)),
-                                      suffixIcon: IconButton.filled(
-                                          tooltip: tr('send'),
-                                          onPressed: _busy ? null : _send,
-                                          icon: _busy
-                                              ? const SizedBox(
-                                                  width: 18,
-                                                  height: 18,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                          strokeWidth: 2,
-                                                          color: Colors.white))
-                                              : const Icon(Icons.send_rounded)),
-                                      border: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                          borderSide: BorderSide.none)),
-                                  validator: (v) =>
-                                      v == null || v.trim().isEmpty
-                                          ? tr('required')
-                                          : null),
-                          ])),
+                      _buildContainer(context),
                     ]))),
       );
+
+  Container _buildContainer(BuildContext context) {
+    return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+    decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        border: Border(
+            top: BorderSide(
+                color: Theme.of(context).dividerColor))),
+    child: _buildSupportAgentRoundedColumn(context));
+  }
+
+  Column _buildSupportAgentRoundedColumn(BuildContext context) {
+    return Column(children: [
+      if (_files.isNotEmpty)
+        Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Wrap(
+                spacing: 6,
+                children: _files
+                    .map((file) => InputChip(
+                        label: Text(file.name),
+                        onDeleted: _busy
+                            ? null
+                            : () => setState(() =>
+                                _files.remove(file))))
+                    .toList())),
+      if (_ticket == null)
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: FilledButton.icon(
+            onPressed: _busy ? null : _send,
+            icon: _busy
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white))
+                : const Icon(Icons.support_agent_rounded),
+            label: const Text('تواصل مع الدعم'),
+          ),
+        )
+      else
+        _buildSendRoundedTextFormField(context),
+    ]);
+  }
+
+  TextFormField _buildSendRoundedTextFormField(BuildContext context) {
+    return TextFormField(
+    controller: _message,
+    enabled: !_busy,
+    minLines: 1,
+    maxLines: 4,
+    maxLength: 5000,
+    decoration: InputDecoration(
+        counterText: '',
+        filled: true,
+        fillColor: Theme.of(context)
+            .scaffoldBackgroundColor,
+        hintText: tr('write_activation_message'),
+        prefixIcon: IconButton(
+            onPressed: _busy ? null : _pickFiles,
+            icon: const Icon(Icons
+                .add_circle_outline_rounded)),
+        suffixIcon: IconButton.filled(
+            tooltip: tr('send'),
+            onPressed: _busy ? null : _send,
+            icon: _busy
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child:
+                        CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white))
+                : const Icon(Icons.send_rounded)),
+        border: OutlineInputBorder(
+            borderRadius:
+                BorderRadius.circular(20),
+            borderSide: BorderSide.none)),
+    validator: (v) =>
+        v == null || v.trim().isEmpty
+            ? tr('required')
+            : null);
+  }
   Widget _field(TextEditingController controller, String label,
           {TextInputType? type, required int max, bool optional = false}) =>
       Padding(

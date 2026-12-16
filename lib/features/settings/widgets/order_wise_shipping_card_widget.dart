@@ -29,66 +29,11 @@ class OrderWiseShippingCardWidget extends StatelessWidget {
           boxShadow: ThemeShadow.getShadow(context),),
         child: Stack(
           children: [
-            Column(children: [
-              Row(children: [Expanded(child: Text('${index!+1}.  ${shippingModel!.title}',
-                  maxLines: 1,overflow: TextOverflow.ellipsis,
-                  style: robotoMedium.copyWith())),
-
-                FlutterSwitch(value: shippingModel!.status == 1?true:false,
-                  activeColor: Theme.of(context).primaryColor,
-                  width: 48,height: 25,toggleSize: 20,padding: 2,
-                  onToggle: (value){
-                    shipProv!.shippingOnOff(context, shippingModel!.id, value?1:0, index);
-                  },
-                ),
-                ],),
-
-
-
-             Container(padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-               child: Column(children: [
-                 Row(
-                 children: [
-                   Text('${getTranslated('duration', context)}  :   ', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                   Text('${shippingModel!.duration}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-                 ],
-               ),
-                 const SizedBox(height: Dimensions.paddingSizeSmall),
-                 Row(
-                 children: [
-                   Text('${getTranslated('cost', context)}           :   ', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                   Text(PriceConverter.convertPrice(context, shippingModel!.cost),
-                       style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                 ],
-               ),
-             ],),),
-
-            ],
-      ),
+            _buildDurationColumn(context),
             Positioned(bottom: 10,right: 5,
               child: Row(children: [
 
-                InkWell(
-                    onTap: (){
-                      showDialog(context: context, builder: (BuildContext context){
-                        return ConfirmationDialogWidget(icon: Images.delete,
-                            description: getTranslated('are_you_sure_want_to_delete_this_shipping_method', context),
-                            onYesPressed: () {Provider.of<ShippingController>(context, listen:false).deleteShipping( shippingModel!.id);
-                            }
-
-                        );});
-                    },
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        boxShadow: ThemeShadow.getShadow(context),
-                        borderRadius: BorderRadius.circular(100)
-                      ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          child: Image.asset(Images.delete,  width: Dimensions.iconSizeMedium),
-                        ))),
+                _buildAreYouSureWantToDeleteThisShippingMethodInkWell(context),
                 const SizedBox(width: Dimensions.paddingSizeDefault),
                 InkWell(
                   onTap: (){
@@ -114,5 +59,68 @@ class OrderWiseShippingCardWidget extends StatelessWidget {
         ),
     ),
     );
+  }
+
+  Column _buildDurationColumn(BuildContext context) {
+    return Column(children: [
+            Row(children: [Expanded(child: Text('${index!+1}.  ${shippingModel!.title}',
+                maxLines: 1,overflow: TextOverflow.ellipsis,
+                style: robotoMedium.copyWith())),
+
+              FlutterSwitch(value: shippingModel!.status == 1?true:false,
+                activeColor: Theme.of(context).primaryColor,
+                width: 48,height: 25,toggleSize: 20,padding: 2,
+                onToggle: (value){
+                  shipProv!.shippingOnOff(context, shippingModel!.id, value?1:0, index);
+                },
+              ),
+              ],),
+
+
+
+           Container(padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+             child: Column(children: [
+               Row(
+               children: [
+                 Text('${getTranslated('duration', context)}  :   ', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+                 Text('${shippingModel!.duration}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+
+               ],
+             ),
+               const SizedBox(height: Dimensions.paddingSizeSmall),
+               Row(
+               children: [
+                 Text('${getTranslated('cost', context)}           :   ', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
+                 Text(PriceConverter.convertPrice(context, shippingModel!.cost),
+                     style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+               ],
+             ),
+           ],),),
+
+          ],
+    );
+  }
+
+  InkWell _buildAreYouSureWantToDeleteThisShippingMethodInkWell(BuildContext context) {
+    return InkWell(
+    onTap: (){
+      showDialog(context: context, builder: (BuildContext context){
+        return ConfirmationDialogWidget(icon: Images.delete,
+            description: getTranslated('are_you_sure_want_to_delete_this_shipping_method', context),
+            onYesPressed: () {Provider.of<ShippingController>(context, listen:false).deleteShipping( shippingModel!.id);
+            }
+
+        );});
+    },
+    child: Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        boxShadow: ThemeShadow.getShadow(context),
+        borderRadius: BorderRadius.circular(100)
+      ),
+        child: Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          child: Image.asset(Images.delete,  width: Dimensions.iconSizeMedium),
+        )));
   }
 }

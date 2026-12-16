@@ -18,40 +18,44 @@ class InboxShimmerWidget extends StatelessWidget {
         itemCount: 15,
         padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
         itemBuilder: (context, index) {
-          return Shimmer.fromColors(
-            baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
-            highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
-            enabled: Provider.of<ChatController>(context).chatList == null,
-            child: Padding(padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-              child: Row(children: [
-                const CircleAvatar(radius: 30, child: Icon(Icons.person)),
-      
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                    child: Column(children: [
-                      Container(height: 15, color: Theme.of(context).colorScheme.secondaryContainer),
-                      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                      Container(height: 15, color: Theme.of(context).colorScheme.secondaryContainer),
-                    ]),
-                  ),
-                ),
-      
-                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Container(height: 10, width: 30, color: Theme.of(context).colorScheme.secondaryContainer),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-      
-                  Container(
-                    height: 15,
-                    width: 15,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: Theme.of(context).primaryColor),
-                  ),
-      
-                ])
+          return _buildPersonShimmer(context);
+        },
+      ),
+    );
+  }
+
+  Shimmer _buildPersonShimmer(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
+      highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
+      enabled: Provider.of<ChatController>(context).chatList == null,
+      child: Padding(padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+        child: Row(children: [
+          const CircleAvatar(radius: 30, child: Icon(Icons.person)),
+
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+              child: Column(children: [
+                Container(height: 15, color: Theme.of(context).colorScheme.secondaryContainer),
+                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                Container(height: 15, color: Theme.of(context).colorScheme.secondaryContainer),
               ]),
             ),
-          );
-        },
+          ),
+
+          Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Container(height: 10, width: 30, color: Theme.of(context).colorScheme.secondaryContainer),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            Container(
+              height: 15,
+              width: 15,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: Theme.of(context).primaryColor),
+            ),
+
+          ])
+        ]),
       ),
     );
   }

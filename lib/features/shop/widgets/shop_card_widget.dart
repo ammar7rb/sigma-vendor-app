@@ -28,17 +28,7 @@ class ShopCardWidget extends StatelessWidget {
             child: Stack(children: [
 
                 Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Padding(
-                      padding: const EdgeInsets.all(3),
-                      child: SizedBox(
-                        width: MediaQuery.of(context).size.width - 30,
-                        height: MediaQuery.of(context).size.width/3,
-                        child:  ClipRRect(
-                          borderRadius: const BorderRadius.only(topLeft: Radius.circular(Dimensions.paddingSizeDefault), topRight: Radius.circular(Dimensions.paddingSizeDefault)),
-                          child: CustomImageWidget(image: '${shopInfo.shopModel?.bannerFullUrl?.path}')
-                        ),
-                      ),
-                    ),
+                    _buildCustomImageWidgetPadding(context, shopInfo),
 
                     Padding(
                       padding: const EdgeInsets.only(
@@ -50,56 +40,7 @@ class ShopCardWidget extends StatelessWidget {
                       child: Column(
                         children: [
 
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              const SizedBox(width: 75),
-                              Expanded(
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      shopInfo.shopModel?.name ?? '',
-                                      style: robotoBold.copyWith(
-                                        color: Theme.of(context).textTheme.titleMedium?.color,
-                                        fontSize: Dimensions.fontSizeLarge, height: 1.0,
-                                        overflow: TextOverflow.ellipsis
-                                      ),
-                                      maxLines: 1,
-                                    ),
-                                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                                
-                                    Text(
-                                      '${getTranslated('created_at', context)} ${DateConverter.localToIsoString(DateTime.parse(shopInfo.shopModel!.createdAt!))}',
-                                      style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeSmall, height: 1.0)
-                                    )
-                                  ],
-                                ),
-                              ),
-
-                              const SizedBox(width: Dimensions.paddingSizeSmall),
-                              InkWell(
-                                onTap: ()=> Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ShopUpdateScreen())),
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                    color: Theme.of(context).primaryColor
-                                  ),
-                                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSize, vertical: Dimensions.paddingSizeExtraSmall),
-                                  child: Row(
-                                    children: [
-                                      const CustomAssetImageWidget(Images.myShopEditIcon, width: 15, height: 15),
-                                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                      Text(
-                                        getTranslated('edit', context) ?? '',
-                                        style: robotoBold.copyWith(color: Colors.white)
-                                      )
-                                    ],
-                                  ),
-                                ),
-                              )
-                            ],
-                          ),
+                          _buildCreatedAtRow(shopInfo, context),
                           const SizedBox(height: Dimensions.paddingSizeMedium),
 
                           SingleChildScrollView(
@@ -139,43 +80,7 @@ class ShopCardWidget extends StatelessWidget {
                                       minWidth: 90,
                                       maxWidth: 200,
                                     ),
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                          color: Theme.of(context).hintColor.withValues(alpha: 0.10)
-                                      ),
-
-                                      padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Expanded(
-                                                child: Text(
-                                                  "${getTranslated('tin', context)} : ${shopInfo.shopModel?.taxIdentificationNumber}",
-                                                  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeDefault),
-                                                  maxLines: 1, overflow: TextOverflow.ellipsis,
-                                                ),
-                                              ),
-
-                                              const CustomAssetImageWidget(Images.tinIdIcon, width: 20, height: 20),
-                                            ],
-                                          ),
-                                          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeVeryTiny),
-                                            child: Text(
-                                                "${getTranslated('exp', context)} : ${ DateConverter.localToIsoString(DateTime.parse(shopInfo.shopModel?.tinExpireDate ?? ''))}",
-                                                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeDefault)
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
+                                    child: _buildTinContainer(context, shopInfo),
                                   )
 
                               ],
@@ -187,23 +92,138 @@ class ShopCardWidget extends StatelessWidget {
                   ]),
 
 
-                Positioned(
-                  top: 103,
-                  left: 15,
-                  child: SizedBox(
-                    height: 60,
-                    width: 60,
-                    child: ClipRRect(
-                      borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall)),
-                      child: CustomImageWidget(image: '${shopInfo.shopModel?.imageFullUrl?.path}')
-                    ),
-                  ),
-                ),
+                _buildCustomImageWidgetPositioned(shopInfo),
 
               ]),
           ),
         );
       }
+    );
+  }
+
+  Padding _buildCustomImageWidgetPadding(BuildContext context, ShopController shopInfo) {
+    return Padding(
+      padding: const EdgeInsets.all(3),
+      child: SizedBox(
+        width: MediaQuery.of(context).size.width - 30,
+        height: MediaQuery.of(context).size.width/3,
+        child:  ClipRRect(
+          borderRadius: const BorderRadius.only(topLeft: Radius.circular(Dimensions.paddingSizeDefault), topRight: Radius.circular(Dimensions.paddingSizeDefault)),
+          child: CustomImageWidget(image: '${shopInfo.shopModel?.bannerFullUrl?.path}')
+        ),
+      ),
+    );
+  }
+
+  Row _buildCreatedAtRow(ShopController shopInfo, BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        const SizedBox(width: 75),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                shopInfo.shopModel?.name ?? '',
+                style: robotoBold.copyWith(
+                  color: Theme.of(context).textTheme.titleMedium?.color,
+                  fontSize: Dimensions.fontSizeLarge, height: 1.0,
+                  overflow: TextOverflow.ellipsis
+                ),
+                maxLines: 1,
+              ),
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+              Text(
+                '${getTranslated('created_at', context)} ${DateConverter.localToIsoString(DateTime.parse(shopInfo.shopModel!.createdAt!))}',
+                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeSmall, height: 1.0)
+              )
+            ],
+          ),
+        ),
+
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        _buildEditInkWell(context)
+      ],
+    );
+  }
+
+  InkWell _buildEditInkWell(BuildContext context) {
+    return InkWell(
+      onTap: ()=> Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ShopUpdateScreen())),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          color: Theme.of(context).primaryColor
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSize, vertical: Dimensions.paddingSizeExtraSmall),
+        child: Row(
+          children: [
+            const CustomAssetImageWidget(Images.myShopEditIcon, width: 15, height: 15),
+            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+            Text(
+              getTranslated('edit', context) ?? '',
+              style: robotoBold.copyWith(color: Colors.white)
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  Container _buildTinContainer(BuildContext context, ShopController shopInfo) {
+    return Container(
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          color: Theme.of(context).hintColor.withValues(alpha: 0.10)
+      ),
+
+      padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  "${getTranslated('tin', context)} : ${shopInfo.shopModel?.taxIdentificationNumber}",
+                  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeDefault),
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                ),
+              ),
+
+              const CustomAssetImageWidget(Images.tinIdIcon, width: 20, height: 20),
+            ],
+          ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeVeryTiny),
+            child: Text(
+                "${getTranslated('exp', context)} : ${ DateConverter.localToIsoString(DateTime.parse(shopInfo.shopModel?.tinExpireDate ?? ''))}",
+                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeDefault)
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Positioned _buildCustomImageWidgetPositioned(ShopController shopInfo) {
+    return Positioned(
+      top: 103,
+      left: 15,
+      child: SizedBox(
+        height: 60,
+        width: 60,
+        child: ClipRRect(
+          borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall)),
+          child: CustomImageWidget(image: '${shopInfo.shopModel?.imageFullUrl?.path}')
+        ),
+      ),
     );
   }
 }

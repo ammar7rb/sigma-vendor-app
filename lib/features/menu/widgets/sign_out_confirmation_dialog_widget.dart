@@ -29,87 +29,7 @@ class SignOutConfirmationDialogWidget extends StatelessWidget {
         children: [
           Stack(
             children: [
-              Column(mainAxisSize: MainAxisSize.min, children: [
-
-                const SizedBox(height: 30),
-                SizedBox(width: 52,height: 52,
-                  child: Image.asset(isDelete ? Images.accountDeleteIcon : Images.logOutIcon),
-                ),
-
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    isDelete ? Dimensions.paddingSizeDefault : Dimensions.paddingSizeLarge, 13,
-                    isDelete ? Dimensions.paddingSizeDefault : Dimensions.paddingSizeLarge, 0
-                  ),
-                  child: Text(isDelete? getTranslated('want_to_delete_account', context)!:
-                  getTranslated('want_to_sign_out', context)!,
-                    style: titilliumSemiBold.copyWith(fontSize: isDelete ? Dimensions.fontSizeDefault : Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
-                    textAlign: TextAlign.center),
-                ),
-
-
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, 13, Dimensions.paddingSizeLarge,0),
-                  child: Text(isDelete ? getTranslated('if_once_you_delete_your', context)!: getTranslated('need_to_sign_in_again', context)!,
-                    style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color),
-                    textAlign: TextAlign.center
-                  ),
-                ),
-
-                SizedBox(height: 80,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault,24,Dimensions.paddingSizeDefault,Dimensions.paddingSizeDefault),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 30),
-                      child: Row(children: [
-                        Expanded(
-                          child: CustomButtonWidget(borderRadius: 15,
-                            btnTxt: getTranslated('yes', context),
-                            backgroundColor: Theme.of(context).colorScheme.error,
-                            fontColor: Colors.white,
-                            isColor: true,
-                            onTap: ()  {
-
-                              if(isDelete){
-                                Provider.of<ProfileController>(context, listen: false).deleteCustomerAccount(context).then((condition) {
-                                  if(condition.response?.statusCode == null){
-                                    Navigator.of(Get.context!).pop();
-                                    showDialog(context: Get.context!, builder: (_) => const DeleteAccountWarningDialogWidget());
-                                  }else if(condition.response!.statusCode == 200){
-                                    Navigator.pop(Get.context!);
-                                    Provider.of<AuthController>(Get.context!,listen: false).clearSharedData();
-                                    Navigator.of(Get.context!).pushAndRemoveUntil(MaterialPageRoute(builder: (context) => const AuthScreen()), (route) => false);
-                                  }
-                                });
-                              }
-                              else{
-                                Provider.of<ProductController>(context,listen: false).removeCookies();
-                                Provider.of<AuthController>(context, listen: false).clearSharedData();
-                                Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context) => const AuthScreen()), (route) => false);
-                              }
-
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: Dimensions.paddingSizeSmall),
-                        Expanded(
-                          child: CustomButtonWidget(borderRadius: 15,
-                            btnTxt: getTranslated('no', context),
-                            isColor: true,
-                            fontColor: Theme.of(context).textTheme.bodyLarge?.color,
-                            backgroundColor: Theme.of(context).hintColor.withValues(alpha:.25),
-                            onTap: () => Navigator.pop(context),
-                          ),
-                        ),
-
-
-
-
-                      ]),
-                    ),
-                  ),
-                ),
-              ]),
+              _buildWantToDeleteAccountColumn(context),
               Align(
                 alignment: Alignment.topRight,
                 child: GestureDetector(
@@ -127,6 +47,98 @@ class SignOutConfirmationDialogWidget extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Column _buildWantToDeleteAccountColumn(BuildContext context) {
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+
+      const SizedBox(height: 30),
+      SizedBox(width: 52,height: 52,
+        child: Image.asset(isDelete ? Images.accountDeleteIcon : Images.logOutIcon),
+      ),
+
+      Padding(
+        padding: EdgeInsets.fromLTRB(
+          isDelete ? Dimensions.paddingSizeDefault : Dimensions.paddingSizeLarge, 13,
+          isDelete ? Dimensions.paddingSizeDefault : Dimensions.paddingSizeLarge, 0
+        ),
+        child: Text(isDelete? getTranslated('want_to_delete_account', context)!:
+        getTranslated('want_to_sign_out', context)!,
+          style: titilliumSemiBold.copyWith(fontSize: isDelete ? Dimensions.fontSizeDefault : Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
+          textAlign: TextAlign.center),
+      ),
+
+
+      Padding(
+        padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, 13, Dimensions.paddingSizeLarge,0),
+        child: Text(isDelete ? getTranslated('if_once_you_delete_your', context)!: getTranslated('need_to_sign_in_again', context)!,
+          style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color),
+          textAlign: TextAlign.center
+        ),
+      ),
+
+      _buildCustomButtonWidgetSizedBox(context),
+    ]);
+  }
+
+  SizedBox _buildCustomButtonWidgetSizedBox(BuildContext context) {
+    return SizedBox(height: 80,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault,24,Dimensions.paddingSizeDefault,Dimensions.paddingSizeDefault),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 30),
+          child: Row(children: [
+            Expanded(
+              child: _buildYesCustomButtonWidget(context),
+            ),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+            Expanded(
+              child: CustomButtonWidget(borderRadius: 15,
+                btnTxt: getTranslated('no', context),
+                isColor: true,
+                fontColor: Theme.of(context).textTheme.bodyLarge?.color,
+                backgroundColor: Theme.of(context).hintColor.withValues(alpha:.25),
+                onTap: () => Navigator.pop(context),
+              ),
+            ),
+
+
+
+
+          ]),
+        ),
+      ),
+    );
+  }
+
+  CustomButtonWidget _buildYesCustomButtonWidget(BuildContext context) {
+    return CustomButtonWidget(borderRadius: 15,
+      btnTxt: getTranslated('yes', context),
+      backgroundColor: Theme.of(context).colorScheme.error,
+      fontColor: Colors.white,
+      isColor: true,
+      onTap: ()  {
+
+        if(isDelete){
+          Provider.of<ProfileController>(context, listen: false).deleteCustomerAccount(context).then((condition) {
+            if(condition.response?.statusCode == null){
+              Navigator.of(Get.context!).pop();
+              showDialog(context: Get.context!, builder: (_) => const DeleteAccountWarningDialogWidget());
+            }else if(condition.response!.statusCode == 200){
+              Navigator.pop(Get.context!);
+              Provider.of<AuthController>(Get.context!,listen: false).clearSharedData();
+              Navigator.of(Get.context!).pushAndRemoveUntil(MaterialPageRoute(builder: (context) => const AuthScreen()), (route) => false);
+            }
+          });
+        }
+        else{
+          Provider.of<ProductController>(context,listen: false).removeCookies();
+          Provider.of<AuthController>(context, listen: false).clearSharedData();
+          Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context) => const AuthScreen()), (route) => false);
+        }
+
+      },
     );
   }
 }

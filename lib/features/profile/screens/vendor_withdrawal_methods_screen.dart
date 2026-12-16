@@ -199,39 +199,9 @@ class _VendorWithdrawalMethodsState
                                   Form(
                                       key: form,
                                       child: Column(children: [
-                                        TextFormField(
-                                            controller: name,
-                                            enabled: !busy,
-                                            decoration: InputDecoration(
-                                                labelText: tr('method_label')),
-                                            maxLength: 100,
-                                            validator: (v) =>
-                                                v?.trim().isNotEmpty == true
-                                                    ? null
-                                                    : tr('required_field')),
+                                        _buildTextFormField(),
                                         const SizedBox(height: 16),
-                                        DropdownButtonFormField<int>(
-                                            key: ValueKey(definition),
-                                            initialValue: definition,
-                                            isExpanded: true,
-                                            decoration: InputDecoration(
-                                                labelText:
-                                                    tr('withdrawal_method')),
-                                            items: [
-                                              for (final d in definitions)
-                                                DropdownMenuItem(
-                                                    value: d['id'] as int,
-                                                    child: Text(
-                                                        methodName(
-                                                            '${d['method_name']}'),
-                                                        overflow: TextOverflow
-                                                            .ellipsis))
-                                            ],
-                                            onChanged:
-                                                busy ? null : (v) => choose(v),
-                                            validator: (v) => v == null
-                                                ? tr('required_field')
-                                                : null),
+                                        _buildBusyDropdownButtonFormField(),
                                         for (final raw
                                             in current?['method_fields']
                                                     as List? ??
@@ -259,18 +229,7 @@ class _VendorWithdrawalMethodsState
                                                           ? tr('required_field')
                                                           : null)),
                                         const SizedBox(height: 16),
-                                        Row(children: [
-                                          Expanded(
-                                              child: FilledButton(
-                                                  onPressed: busy ? null : save,
-                                                  child: Text(tr('save')))),
-                                          if (id != null)
-                                            TextButton(
-                                                onPressed: busy
-                                                    ? null
-                                                    : () => choose(null),
-                                                child: Text(tr('cancel')))
-                                        ])
+                                        _buildBusyRow()
                                       ]))),
                               const SizedBox(height: 24),
                               Text(tr('saved_withdrawal_methods'),
@@ -326,5 +285,58 @@ class _VendorWithdrawalMethodsState
                                               ])
                                             ])))
                             ])))));
+  }
+
+  TextFormField _buildTextFormField() {
+    return TextFormField(
+    controller: name,
+    enabled: !busy,
+    decoration: InputDecoration(
+        labelText: tr('method_label')),
+    maxLength: 100,
+    validator: (v) =>
+        v?.trim().isNotEmpty == true
+            ? null
+            : tr('required_field'));
+  }
+
+  DropdownButtonFormField<int> _buildBusyDropdownButtonFormField() {
+    return DropdownButtonFormField<int>(
+    key: ValueKey(definition),
+    initialValue: definition,
+    isExpanded: true,
+    decoration: InputDecoration(
+        labelText:
+            tr('withdrawal_method')),
+    items: [
+      for (final d in definitions)
+        DropdownMenuItem(
+            value: d['id'] as int,
+            child: Text(
+                methodName(
+                    '${d['method_name']}'),
+                overflow: TextOverflow
+                    .ellipsis))
+    ],
+    onChanged:
+        busy ? null : (v) => choose(v),
+    validator: (v) => v == null
+        ? tr('required_field')
+        : null);
+  }
+
+  Row _buildBusyRow() {
+    return Row(children: [
+      Expanded(
+          child: FilledButton(
+              onPressed: busy ? null : save,
+              child: Text(tr('save')))),
+      if (id != null)
+        TextButton(
+            onPressed: busy
+                ? null
+                : () => choose(null),
+            child: Text(tr('cancel')))
+    ]);
   }
 }

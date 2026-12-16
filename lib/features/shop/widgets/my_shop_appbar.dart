@@ -30,108 +30,124 @@ class MyShopAppBar extends StatelessWidget implements PreferredSizeWidget {
             )
           ]
         ),
-        child: AppBar(
-          surfaceTintColor: Theme.of(context).scaffoldBackgroundColor,
-          shadowColor: Theme.of(context).primaryColor.withValues(alpha:.5),
-          titleSpacing: 0,
-          title: Text(title!,
-            style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeLarge,
-            color: Theme.of(context).textTheme.bodyLarge!.color)
-          ),
-          centerTitle: false,
-          leading:  Consumer<ShopController>(
-            builder: (context, shopInfo, child) {
-              return IconButton(icon: const Icon(Icons.arrow_back_ios, size: Dimensions.iconSizeDefault),
-                color: Theme.of(context).textTheme.bodyLarge!.color,
-                onPressed: () {
-                  if(shopInfo.myShopPageIndex != 0) {
-                    shopInfo.setShopPageIndex(0, isUpdate: true);
-                  }else {
-                    Future.microtask(() {
-                      Navigator.of(Get.context!).pop();
-                    });
-                  }
-                }
-              );
-            }
-          ),
+        child: _buildSingleChildScrollViewAppBar(context),
+      ),
+    );
+  }
 
-          backgroundColor: Theme.of(context).highlightColor,
-          elevation: 0,
-          actions: [
-            Padding(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-              child: InkWell(
-                onTap: () {
-                  showModalBottomSheet(
-                    backgroundColor: Theme.of(context).cardColor,
-                    useSafeArea: true,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(20),
-                      ),
-                    ),
-                    isScrollControlled: true,
-                    context: context,
-                    builder: (BuildContext context) {
-                      return const BusinessSetupGuideline();
-                    },
-                  );
-                } ,
-                child: const CustomAssetImageWidget(Images.storeWebIcon, width: 25, height: 25)
-              )
-            ),
-          ],
+  AppBar _buildSingleChildScrollViewAppBar(BuildContext context) {
+    return AppBar(
+      surfaceTintColor: Theme.of(context).scaffoldBackgroundColor,
+      shadowColor: Theme.of(context).primaryColor.withValues(alpha:.5),
+      titleSpacing: 0,
+      title: Text(title!,
+        style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeLarge,
+        color: Theme.of(context).textTheme.bodyLarge!.color)
+      ),
+      centerTitle: false,
+      leading:  _buildArrowBackIosConsumer(),
 
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(40),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall, left: Dimensions.paddingSizeDefault,
-                right: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeSmall),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Consumer<ShopController>(
-                  builder: (context, shopInfo, child) {
-                    return Row(
-                      children: [
+      backgroundColor: Theme.of(context).highlightColor,
+      elevation: 0,
+      actions: [
+        Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          child: _buildStoreWebIconInkWell(context)
+        ),
+      ],
 
-                        Button(
-                          isSelected: shopInfo.myShopPageIndex == 0,
-                          title: getTranslated('shop_details', context) ?? '',
-                          onPressed: () {
-                            shopInfo.setShopPageIndex(0);
-                          },
-                        ),
-                        const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                        Button(
-                          isSelected: shopInfo.myShopPageIndex == 1,
-                          title: getTranslated('payment_info', context) ?? '',
-                          onPressed: () {
-                            shopInfo.setShopPageIndex(1);
-                          },
-                        ),
-                        const SizedBox(width: Dimensions.paddingSizeSmall),
-
-
-                        Button(
-                          isSelected: shopInfo.myShopPageIndex == 2,
-                          title: getTranslated('other_setup', context) ?? '',
-                          onPressed: () {
-                            shopInfo.setShopPageIndex(2);
-                          },
-                        ),
-                        const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                      ],
-                    );
-                  }
-                ),
-              ),
-            ),
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(40),
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall, left: Dimensions.paddingSizeDefault,
+            right: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeSmall),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: _buildShopDetailsConsumer(),
           ),
         ),
       ),
+    );
+  }
+
+  Consumer<ShopController> _buildArrowBackIosConsumer() {
+    return Consumer<ShopController>(
+      builder: (context, shopInfo, child) {
+        return IconButton(icon: const Icon(Icons.arrow_back_ios, size: Dimensions.iconSizeDefault),
+          color: Theme.of(context).textTheme.bodyLarge!.color,
+          onPressed: () {
+            if(shopInfo.myShopPageIndex != 0) {
+              shopInfo.setShopPageIndex(0, isUpdate: true);
+            }else {
+              Future.microtask(() {
+                Navigator.of(Get.context!).pop();
+              });
+            }
+          }
+        );
+      }
+    );
+  }
+
+  InkWell _buildStoreWebIconInkWell(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        showModalBottomSheet(
+          backgroundColor: Theme.of(context).cardColor,
+          useSafeArea: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(20),
+            ),
+          ),
+          isScrollControlled: true,
+          context: context,
+          builder: (BuildContext context) {
+            return const BusinessSetupGuideline();
+          },
+        );
+      } ,
+      child: const CustomAssetImageWidget(Images.storeWebIcon, width: 25, height: 25)
+    );
+  }
+
+  Consumer<ShopController> _buildShopDetailsConsumer() {
+    return Consumer<ShopController>(
+      builder: (context, shopInfo, child) {
+        return Row(
+          children: [
+
+            Button(
+              isSelected: shopInfo.myShopPageIndex == 0,
+              title: getTranslated('shop_details', context) ?? '',
+              onPressed: () {
+                shopInfo.setShopPageIndex(0);
+              },
+            ),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+
+            Button(
+              isSelected: shopInfo.myShopPageIndex == 1,
+              title: getTranslated('payment_info', context) ?? '',
+              onPressed: () {
+                shopInfo.setShopPageIndex(1);
+              },
+            ),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+
+
+            Button(
+              isSelected: shopInfo.myShopPageIndex == 2,
+              title: getTranslated('other_setup', context) ?? '',
+              onPressed: () {
+                shopInfo.setShopPageIndex(2);
+              },
+            ),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+
+          ],
+        );
+      }
     );
   }
   @override

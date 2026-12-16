@@ -71,32 +71,36 @@ class ShopScreenState extends State<ShopScreen> {
         }
       },
 
-      child: Scaffold(
-        resizeToAvoidBottomInset: false,
-          appBar: MyShopAppBar(title: getTranslated('my_shop', context)),
-          body: RefreshIndicator(
-            onRefresh: () async{
-              Provider.of<SplashController>(context, listen: false).initConfig();
-            },
-            child: Consumer<ShopController>(
-                builder: (context, shopInfo, child) {
-                  return shopInfo.shopModel != null?
-                  Consumer<ProfileController>(
-                    builder: (context, profileProvider,_) {
-                      return Consumer<SplashController>(
-                        builder: (context, splashProvider,_) {
-                          return shopInfo.myShopPageIndex == 0 ?
-                            const ShopDetailsWidget() :
-                            shopInfo.myShopPageIndex == 1 ?
-                            const PaymentInfoScreen() :
-                            const OtherSetupScreen();
-                        }
-                      );
-                    }
-                  ):const CustomLoaderWidget();
-                }),
-          ),
-      ),
+      child: _buildMyShopScaffold(context),
+    );
+  }
+
+  Scaffold _buildMyShopScaffold(BuildContext context) {
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+        appBar: MyShopAppBar(title: getTranslated('my_shop', context)),
+        body: RefreshIndicator(
+          onRefresh: () async{
+            Provider.of<SplashController>(context, listen: false).initConfig();
+          },
+          child: Consumer<ShopController>(
+              builder: (context, shopInfo, child) {
+                return shopInfo.shopModel != null?
+                Consumer<ProfileController>(
+                  builder: (context, profileProvider,_) {
+                    return Consumer<SplashController>(
+                      builder: (context, splashProvider,_) {
+                        return shopInfo.myShopPageIndex == 0 ?
+                          const ShopDetailsWidget() :
+                          shopInfo.myShopPageIndex == 1 ?
+                          const PaymentInfoScreen() :
+                          const OtherSetupScreen();
+                      }
+                    );
+                  }
+                ):const CustomLoaderWidget();
+              }),
+        ),
     );
   }
 }

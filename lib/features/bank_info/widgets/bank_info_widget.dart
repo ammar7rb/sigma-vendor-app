@@ -41,28 +41,32 @@ class BankInfoWidget extends StatelessWidget {
             //           color: Theme.of(context).cardColor.withValues(alpha:.05),
             //           borderRadius: const BorderRadius.only(topLeft: Radius.circular(100), bottomLeft: Radius.circular(100) ))))),
 
-            Column(children: [
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-
-              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                Padding(padding:  const EdgeInsets.only(right: Dimensions.paddingSizeDefault, left: Dimensions.paddingSizeDefault),
-                    child: SizedBox(width: 40, child: Image.asset(Images.accountHolder, color: Theme.of(context).disabledColor))),
-
-                Expanded(child: CardItem(title: 'ac_holder',value: name)),
-             ]),
-
-              Divider(color: Theme.of(context).cardColor.withValues(alpha:.5),thickness: 1.5),
-
-              CardItem(title: 'bank', value: bank),
-              CardItem(title: 'branch', value: branch),
-              CardItem(title: 'account_no' ,value: accountNo),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-
-            ]),
+            _buildAccountHolderColumn(context),
 
 
           ],),),
     );
+  }
+
+  Column _buildAccountHolderColumn(BuildContext context) {
+    return Column(children: [
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Padding(padding:  const EdgeInsets.only(right: Dimensions.paddingSizeDefault, left: Dimensions.paddingSizeDefault),
+            child: SizedBox(width: 40, child: Image.asset(Images.accountHolder, color: Theme.of(context).disabledColor))),
+
+        Expanded(child: CardItem(title: 'ac_holder',value: name)),
+     ]),
+
+      Divider(color: Theme.of(context).cardColor.withValues(alpha:.5),thickness: 1.5),
+
+      CardItem(title: 'bank', value: bank),
+      CardItem(title: 'branch', value: branch),
+      CardItem(title: 'account_no' ,value: accountNo),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+    ]);
   }
 }
 

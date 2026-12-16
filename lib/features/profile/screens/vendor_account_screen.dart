@@ -306,43 +306,9 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(children: [
-                          if (data!['image'] is Map &&
-                              data!['image']['path'] != null)
-                            ClipOval(
-                                child: Image.network(
-                                    '${data!['image']['path']}',
-                                    width: 64,
-                                    height: 64,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (context, error, stack) =>
-                                        const Icon(Icons.person_outline,
-                                            size: 64))),
-                          Expanded(
-                              child: TextButton.icon(
-                                  onPressed: busy ? null : () => pick('image'),
-                                  icon: const Icon(Icons.add_a_photo_outlined),
-                                  label: Text(uploads['image']?.name ??
-                                      text('profile_picture'))))
-                        ]),
+                        _buildPersonOutlineRow(),
                         const SizedBox(height: 20),
-                        Row(children: [
-                          Expanded(
-                              child: TextFormField(
-                                  initialValue: '${data!['account_id']}',
-                                  readOnly: true,
-                                  decoration: InputDecoration(
-                                      labelText: text('vendor_account_id')))),
-                          const SizedBox(width: 12),
-                          OutlinedButton(
-                              onPressed: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (_) =>
-                                          const VendorWithdrawalMethodsScreen())),
-                              child:
-                                  Text(text('vendor_manage_payment_methods')))
-                        ]),
+                        _buildTextFormFieldRow(context),
                         const SizedBox(height: 16),
                         input('f_name', 'first_name'),
                         input('l_name', 'last_name'),
@@ -355,28 +321,7 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                                   'vendor_email_change_password', secret: true)
                               : const SizedBox.shrink(),
                         ),
-                        LayoutBuilder(
-                            builder: (context, constraints) =>
-                                Wrap(spacing: 16, runSpacing: 16, children: [
-                                  SizedBox(
-                                      width: constraints.maxWidth >= 700
-                                          ? (constraints.maxWidth - 16) / 2
-                                          : constraints.maxWidth,
-                                      child: Card(
-                                          child: Padding(
-                                              padding: const EdgeInsets.all(16),
-                                              child: repeated(phones,
-                                                  'vendor_phone_numbers')))),
-                                  SizedBox(
-                                      width: constraints.maxWidth >= 700
-                                          ? (constraints.maxWidth - 16) / 2
-                                          : constraints.maxWidth,
-                                      child: Card(
-                                          child: Padding(
-                                              padding: const EdgeInsets.all(16),
-                                              child: repeated(addresses,
-                                                  'vendor_store_addresses'))))
-                                ])),
+                        _buildMaxWidthLayoutBuilder(),
                         for (final entry in {
                           'commercial': 'commercial_registration',
                           'tax': 'tax_card'
@@ -403,56 +348,131 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                             child: Text(text(busy ? 'loading' : 'save'))),
                       ])),
               const SizedBox(height: 24),
-              ExpansionTile(title: Text(text('change_password')), children: [
-                Form(
-                    key: passwordForm,
-                    child: Column(children: [
-                      input('current_password', 'current_password',
-                          secret: true),
-                      input('password', 'new_password', secret: true),
-                      input('password_confirmation', 'confirm_password',
-                          secret: true),
-                      Text(text('vendor_password_hint')),
-                      const SizedBox(height: 16),
-                      FilledButton(
-                          onPressed: busy ? null : () => save(password: true),
-                          child: Text(text('change_password')))
-                    ])),
-              ]),
-              ExpansionTile(
-                title: Text(text('vendor_closure_title')),
-                children: [
-                  Form(
-                    key: closureForm,
-                    child: Column(children: [
-                      TextFormField(
-                        controller: closurePassword,
-                        obscureText: true,
-                        decoration: InputDecoration(labelText: text('current_password')),
-                        validator: (value) => (value ?? '').isEmpty ? text('current_password') : null,
-                      ),
-                      TextFormField(
-                        controller: closureReason,
-                        minLines: 3,
-                        maxLines: 5,
-                        maxLength: 5000,
-                        decoration: InputDecoration(labelText: text('vendor_closure_reason')),
-                        validator: (value) => (value ?? '').trim().runes.length < 150 ? text('vendor_closure_reason') : null,
-                      ),
-                      TextFormField(
-                        controller: closureConfirmation,
-                        decoration: InputDecoration(labelText: text('vendor_closure_confirmation')),
-                        validator: (value) => ['DELETE', 'حذف'].contains(value?.trim()) ? null : text('vendor_closure_confirmation'),
-                      ),
-                      const SizedBox(height: 16),
-                      OutlinedButton(
-                        onPressed: busy ? null : requestClosure,
-                        child: Text(text('vendor_closure_send')),
-                      ),
-                    ]),
-                  ),
-                ],
-              ),
+              _buildBusyExpansionTile2(),
+              _buildBusyExpansionTile(),
               const SizedBox(height: 24),
             ]));
+
+  Row _buildPersonOutlineRow() {
+    return Row(children: [
+      if (data!['image'] is Map &&
+          data!['image']['path'] != null)
+        ClipOval(
+            child: Image.network(
+                '${data!['image']['path']}',
+                width: 64,
+                height: 64,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stack) =>
+                    const Icon(Icons.person_outline,
+                        size: 64))),
+      Expanded(
+          child: TextButton.icon(
+              onPressed: busy ? null : () => pick('image'),
+              icon: const Icon(Icons.add_a_photo_outlined),
+              label: Text(uploads['image']?.name ??
+                  text('profile_picture'))))
+    ]);
+  }
+
+  Row _buildTextFormFieldRow(BuildContext context) {
+    return Row(children: [
+      Expanded(
+          child: TextFormField(
+              initialValue: '${data!['account_id']}',
+              readOnly: true,
+              decoration: InputDecoration(
+                  labelText: text('vendor_account_id')))),
+      const SizedBox(width: 12),
+      OutlinedButton(
+          onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (_) =>
+                      const VendorWithdrawalMethodsScreen())),
+          child:
+              Text(text('vendor_manage_payment_methods')))
+    ]);
+  }
+
+  LayoutBuilder _buildMaxWidthLayoutBuilder() {
+    return LayoutBuilder(
+    builder: (context, constraints) =>
+        Wrap(spacing: 16, runSpacing: 16, children: [
+          SizedBox(
+              width: constraints.maxWidth >= 700
+                  ? (constraints.maxWidth - 16) / 2
+                  : constraints.maxWidth,
+              child: Card(
+                  child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: repeated(phones,
+                          'vendor_phone_numbers')))),
+          SizedBox(
+              width: constraints.maxWidth >= 700
+                  ? (constraints.maxWidth - 16) / 2
+                  : constraints.maxWidth,
+              child: Card(
+                  child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: repeated(addresses,
+                          'vendor_store_addresses'))))
+        ]));
+  }
+
+  ExpansionTile _buildBusyExpansionTile2() {
+    return ExpansionTile(title: Text(text('change_password')), children: [
+      Form(
+          key: passwordForm,
+          child: Column(children: [
+            input('current_password', 'current_password',
+                secret: true),
+            input('password', 'new_password', secret: true),
+            input('password_confirmation', 'confirm_password',
+                secret: true),
+            Text(text('vendor_password_hint')),
+            const SizedBox(height: 16),
+            FilledButton(
+                onPressed: busy ? null : () => save(password: true),
+                child: Text(text('change_password')))
+          ])),
+    ]);
+  }
+
+  ExpansionTile _buildBusyExpansionTile() {
+    return ExpansionTile(
+      title: Text(text('vendor_closure_title')),
+      children: [
+        Form(
+          key: closureForm,
+          child: Column(children: [
+            TextFormField(
+              controller: closurePassword,
+              obscureText: true,
+              decoration: InputDecoration(labelText: text('current_password')),
+              validator: (value) => (value ?? '').isEmpty ? text('current_password') : null,
+            ),
+            TextFormField(
+              controller: closureReason,
+              minLines: 3,
+              maxLines: 5,
+              maxLength: 5000,
+              decoration: InputDecoration(labelText: text('vendor_closure_reason')),
+              validator: (value) => (value ?? '').trim().runes.length < 150 ? text('vendor_closure_reason') : null,
+            ),
+            TextFormField(
+              controller: closureConfirmation,
+              decoration: InputDecoration(labelText: text('vendor_closure_confirmation')),
+              validator: (value) => ['DELETE', 'حذف'].contains(value?.trim()) ? null : text('vendor_closure_confirmation'),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: busy ? null : requestClosure,
+              child: Text(text('vendor_closure_send')),
+            ),
+          ]),
+        ),
+      ],
+    );
+  }
 }

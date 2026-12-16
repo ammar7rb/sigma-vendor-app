@@ -76,48 +76,7 @@ class MessageBubbleWidget extends StatelessWidget {
                 if(images.isNotEmpty) const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                 Align(
                   alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-                  child: Row(mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (isMe && images.isNotEmpty) ...[
-                        Padding(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                          child: InkWell(
-                            onTap: () => _downloadMediaForAll(context, images),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).primaryColor.withValues(alpha: 0.01),
-                                borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                                child: Icon(Icons.file_download_outlined, color: Theme.of(context).primaryColor),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-
-                      _MediaGridWidget(images: images, isMe: isMe),
-
-                      if (!isMe && images.isNotEmpty) ...[
-                        Padding(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                          child: InkWell(
-                            onTap: () => _downloadMediaForAll(context, images),
-                            child: Container(
-                              decoration: BoxDecoration(color: Theme.of(context).primaryColor.withValues(alpha: 0.01),
-                                borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                              ),
-                              child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                                child: Icon(Icons.file_download_outlined, color: Theme.of(context).primaryColor,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  )
+                  child: _buildFileDownloadOutlinedRow(isMe, images, context)
                 ),
 
 
@@ -128,6 +87,55 @@ class MessageBubbleWidget extends StatelessWidget {
             ),
           );
         }
+    );
+  }
+
+  Row _buildFileDownloadOutlinedRow(bool isMe, List<Attachment> images, BuildContext context) {
+    return Row(mainAxisSize: MainAxisSize.min,
+      children: [
+        if (isMe && images.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            child: _buildFileDownloadOutlinedInkWell(context, images),
+          ),
+        ],
+
+        _MediaGridWidget(images: images, isMe: isMe),
+
+        if (!isMe && images.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            child: InkWell(
+              onTap: () => _downloadMediaForAll(context, images),
+              child: Container(
+                decoration: BoxDecoration(color: Theme.of(context).primaryColor.withValues(alpha: 0.01),
+                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                ),
+                child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+                  child: Icon(Icons.file_download_outlined, color: Theme.of(context).primaryColor,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  InkWell _buildFileDownloadOutlinedInkWell(BuildContext context, List<Attachment> images) {
+    return InkWell(
+      onTap: () => _downloadMediaForAll(context, images),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).primaryColor.withValues(alpha: 0.01),
+          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+          child: Icon(Icons.file_download_outlined, color: Theme.of(context).primaryColor),
+        ),
+      ),
     );
   }
 
@@ -385,39 +393,43 @@ class _FileItem extends StatelessWidget {
           await openAppSettings();
         }
       },
-      child: Container(
-        width: 180, height: 60,
-        decoration: BoxDecoration(
-          color: Theme.of(context).hintColor.withValues(alpha:0.2),
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          child: Directionality(textDirection: TextDirection.ltr, child: Row(
-            children: [
-              const Image(image: AssetImage(Images.fileIcon), height: 30, width: 30),
-              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+      child: _buildFileIconContainer(context),
+    );
+  }
 
-              Expanded(child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    file.key.toString(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
-                  ),
-                  Text(
-                    "${file.size}",
-                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor),
-                  ),
-                ],
-              )),
-              const _DownloadButtonWidget(),
-            ],
-          )),
-        ),
+  Container _buildFileIconContainer(BuildContext context) {
+    return Container(
+      width: 180, height: 60,
+      decoration: BoxDecoration(
+        color: Theme.of(context).hintColor.withValues(alpha:0.2),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        child: Directionality(textDirection: TextDirection.ltr, child: Row(
+          children: [
+            const Image(image: AssetImage(Images.fileIcon), height: 30, width: 30),
+            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+            Expanded(child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  file.key.toString(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
+                ),
+                Text(
+                  "${file.size}",
+                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor),
+                ),
+              ],
+            )),
+            const _DownloadButtonWidget(),
+          ],
+        )),
       ),
     );
   }
@@ -519,22 +531,7 @@ class VideoLayout extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            InkWell(
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaViewerScreen(clickedIndex: videoIndex, serverMedia: images)),),
-              child: ClipRRect(borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                child: AspectRatio(aspectRatio: 16 / 9,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (mainThumbnail != null && mainThumbnail.isNotEmpty) Image.file(File(mainThumbnail), fit: BoxFit.cover)
-                      else CustomImageWidget(image: mainVideo.path ?? '', fit: BoxFit.cover),
-
-                      Center(child: Icon(Icons.play_circle_fill, size: 50, color: Theme.of(context).cardColor)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            _buildPlayCircleFillInkWell(context, videoIndex, mainThumbnail, mainVideo),
 
             if (visibleItems.isNotEmpty) ...[
               const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -587,6 +584,25 @@ class VideoLayout extends StatelessWidget {
       ),
     );
   }
+
+  InkWell _buildPlayCircleFillInkWell(BuildContext context, int videoIndex, String? mainThumbnail, Attachment mainVideo) {
+    return InkWell(
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaViewerScreen(clickedIndex: videoIndex, serverMedia: images)),),
+      child: ClipRRect(borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        child: AspectRatio(aspectRatio: 16 / 9,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (mainThumbnail != null && mainThumbnail.isNotEmpty) Image.file(File(mainThumbnail), fit: BoxFit.cover)
+              else CustomImageWidget(image: mainVideo.path ?? '', fit: BoxFit.cover),
+
+              Center(child: Icon(Icons.play_circle_fill, size: 50, color: Theme.of(context).cardColor)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class ImageGridLayout extends StatelessWidget {
@@ -626,44 +642,48 @@ class ImageGridLayout extends StatelessWidget {
             itemBuilder: (context, index) {
               final isShowMore = images.length > 4 && index == (isMe ? 2 : 3);
 
-              return Stack(
-                children: [
-                  InkWell(
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaViewerScreen(clickedIndex: index, serverMedia: images))),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                      child: CustomImageWidget(
-                        height: 200, width: 200, fit: BoxFit.cover,
-                        image: images[index].path ?? '',
-                      ),
-                    ),
-                  ),
-                  if (isShowMore)
-                    Positioned.fill(
-                      child: InkWell(
-                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaViewerScreen(clickedIndex: index, serverMedia: images))),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                          child: Container(
-                            width: MediaQuery.of(context).size.width / 4.2,
-                            height: MediaQuery.of(context).size.width / 4.2,
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).disabledColor.withValues(alpha: 0.75),
-                              borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                            ),
-                            child: Center(
-                              child: Text('+${images.length - 3}', style: robotoRegular.copyWith(color: Theme.of(context).cardColor)),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              );
+              return _buildMediaViewerScreenStack(context, index, isShowMore);
             },
           ),
         ),
       ),
+    );
+  }
+
+  Stack _buildMediaViewerScreenStack(BuildContext context, int index, bool isShowMore) {
+    return Stack(
+      children: [
+        InkWell(
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaViewerScreen(clickedIndex: index, serverMedia: images))),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            child: CustomImageWidget(
+              height: 200, width: 200, fit: BoxFit.cover,
+              image: images[index].path ?? '',
+            ),
+          ),
+        ),
+        if (isShowMore)
+          Positioned.fill(
+            child: InkWell(
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaViewerScreen(clickedIndex: index, serverMedia: images))),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                child: Container(
+                  width: MediaQuery.of(context).size.width / 4.2,
+                  height: MediaQuery.of(context).size.width / 4.2,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).disabledColor.withValues(alpha: 0.75),
+                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+                  ),
+                  child: Center(
+                    child: Text('+${images.length - 3}', style: robotoRegular.copyWith(color: Theme.of(context).cardColor)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

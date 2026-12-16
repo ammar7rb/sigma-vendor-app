@@ -115,30 +115,34 @@ class VendorAccountOverviewContent extends StatelessWidget {
                 label: Text(tr('phase5_retry')))),
       ],
       if (data != null)
-        LayoutBuilder(builder: (context, constraints) {
-          final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-          final columns = scale >= 1.5
-              ? 1
-              : constraints.maxWidth >= 900
-                  ? 4
-                  : 2;
-          return Column(children: [
-            for (var row = 0; row < cards.length; row += columns)
-              Padding(
-                  padding: EdgeInsets.only(top: row == 0 ? 0 : 8),
-                  child: IntrinsicHeight(
-                      child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                        for (var i = row; i < row + columns; i++) ...[
-                          if (i != row) const SizedBox(width: 8),
-                          Expanded(
-                              child: FadeSlideIn(index: i, child: cards[i])),
-                        ]
-                      ]))),
-          ]);
-        }),
+        _buildCardsLayoutBuilder(cards),
     ]);
+  }
+
+  LayoutBuilder _buildCardsLayoutBuilder(List<Widget> cards) {
+    return LayoutBuilder(builder: (context, constraints) {
+      final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+      final columns = scale >= 1.5
+          ? 1
+          : constraints.maxWidth >= 900
+              ? 4
+              : 2;
+      return Column(children: [
+        for (var row = 0; row < cards.length; row += columns)
+          Padding(
+              padding: EdgeInsets.only(top: row == 0 ? 0 : 8),
+              child: IntrinsicHeight(
+                  child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                    for (var i = row; i < row + columns; i++) ...[
+                      if (i != row) const SizedBox(width: 8),
+                      Expanded(
+                          child: FadeSlideIn(index: i, child: cards[i])),
+                    ]
+                  ]))),
+      ]);
+    });
   }
 }
 

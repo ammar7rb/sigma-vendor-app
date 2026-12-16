@@ -52,31 +52,7 @@ class _BusinessSetupGuidelineState extends State<BusinessSetupGuideline> {
         ),
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).hintColor.withValues(alpha: 0.15),
-            borderRadius: const BorderRadius.only(
-              topRight: Radius.circular(Dimensions.radiusExtraLarge),
-              topLeft: Radius.circular(Dimensions.radiusExtraLarge),
-            ),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-          child: Row(
-            children: [
-              Text(getTranslated('business_setup_guideline', context) ?? '',
-                  style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
-              ),
-              const Spacer(),
-      
-              InkWell(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  child: const CustomAssetImageWidget(Images.closeIcon, width: 20, height: 20)
-              ),
-            ],
-          ),
-        ),
+        _buildBusinessSetupGuidelineContainer(context),
         const SizedBox(height: Dimensions.paddingSizeSmall),
       
       
@@ -86,38 +62,7 @@ class _BusinessSetupGuidelineState extends State<BusinessSetupGuideline> {
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
             itemCount: guidelineList.length,
             itemBuilder: (context, index){
-              return Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).hintColor.withValues(alpha: 0.15),
-                  borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusDefault)),
-                ),
-                child: CustomExpansionTile(
-                  expandedAlignment: Alignment.topLeft,
-                  title:  Row(children: [
-                
-                    Text(getTranslated(guidelineList[index].title, context)!,
-                        style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color,
-                            fontSize: Dimensions.fontSizeLarge)
-                    ),
-                
-                    const Expanded(child: SizedBox()),
-                  ]),
-                  childrenPadding: const EdgeInsets.only(
-                    left: Dimensions.paddingSizeDefault,
-                    right: Dimensions.paddingSizeDefault,
-                    bottom: Dimensions.paddingSizeDefault,
-                
-                  ),
-                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                  children: Container(
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
-                      ),
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      child: Text(getTranslated(guidelineList[index].description, context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeSmall))),
-                ),
-              );
+              return _buildCustomExpansionTileContainer(context, index);
             },
             separatorBuilder: (context, index) => const SizedBox(height: Dimensions.paddingSizeSmall),
           ),
@@ -125,6 +70,69 @@ class _BusinessSetupGuidelineState extends State<BusinessSetupGuideline> {
       
       
       ],
+      ),
+    );
+  }
+
+  Container _buildBusinessSetupGuidelineContainer(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).hintColor.withValues(alpha: 0.15),
+        borderRadius: const BorderRadius.only(
+          topRight: Radius.circular(Dimensions.radiusExtraLarge),
+          topLeft: Radius.circular(Dimensions.radiusExtraLarge),
+        ),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
+      child: Row(
+        children: [
+          Text(getTranslated('business_setup_guideline', context) ?? '',
+              style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
+          ),
+          const Spacer(),
+
+          InkWell(
+              onTap: () {
+                Navigator.pop(context);
+              },
+              child: const CustomAssetImageWidget(Images.closeIcon, width: 20, height: 20)
+          ),
+        ],
+      ),
+    );
+  }
+
+  Container _buildCustomExpansionTileContainer(BuildContext context, int index) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).hintColor.withValues(alpha: 0.15),
+        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusDefault)),
+      ),
+      child: CustomExpansionTile(
+        expandedAlignment: Alignment.topLeft,
+        title:  Row(children: [
+
+          Text(getTranslated(guidelineList[index].title, context)!,
+              style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color,
+                  fontSize: Dimensions.fontSizeLarge)
+          ),
+
+          const Expanded(child: SizedBox()),
+        ]),
+        childrenPadding: const EdgeInsets.only(
+          left: Dimensions.paddingSizeDefault,
+          right: Dimensions.paddingSizeDefault,
+          bottom: Dimensions.paddingSizeDefault,
+
+        ),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: Container(
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
+            ),
+            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+            child: Text(getTranslated(guidelineList[index].description, context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeSmall))),
       ),
     );
   }

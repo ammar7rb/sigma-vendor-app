@@ -65,26 +65,7 @@ class MenuBottomSheetWidget extends StatelessWidget {
                   () => _open(context, const VendorInboxScreen())),
             ]),
             const SizedBox(height: 14),
-            Material(
-              color: Colors.transparent,
-              child: ListTile(
-                tileColor: AppDesign.danger.withValues(alpha: .07),
-                shape: RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(AppDesign.radiusMedium)),
-                leading: const Icon(Icons.logout, color: AppDesign.danger),
-                title: Text(getTranslated('logout', context) ?? 'Logout',
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700, color: AppDesign.danger)),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () async {
-                  Navigator.pop(context);
-                  await showModalBottomSheet(
-                      context: Get.context!,
-                      builder: (_) => const SignOutConfirmationDialogWidget());
-                },
-              ),
-            ),
+            _buildLogoutMaterial(context),
             const SizedBox(height: 12),
             Center(
                 child: Text(
@@ -93,6 +74,29 @@ class MenuBottomSheetWidget extends StatelessWidget {
                         fontSize: 12, color: Theme.of(context).hintColor))),
           ]),
         ),
+      ),
+    );
+  }
+
+  Material _buildLogoutMaterial(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: ListTile(
+        tileColor: AppDesign.danger.withValues(alpha: .07),
+        shape: RoundedRectangleBorder(
+            borderRadius:
+                BorderRadius.circular(AppDesign.radiusMedium)),
+        leading: const Icon(Icons.logout, color: AppDesign.danger),
+        title: Text(getTranslated('logout', context) ?? 'Logout',
+            style: const TextStyle(
+                fontWeight: FontWeight.w700, color: AppDesign.danger)),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () async {
+          Navigator.pop(context);
+          await showModalBottomSheet(
+              context: Get.context!,
+              builder: (_) => const SignOutConfirmationDialogWidget());
+        },
       ),
     );
   }

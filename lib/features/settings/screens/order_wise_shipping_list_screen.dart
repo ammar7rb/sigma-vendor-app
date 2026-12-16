@@ -41,47 +41,7 @@ class OrderWiseShippingScreenState extends State<OrderWiseShippingScreen> {
       backgroundColor: Provider.of<ThemeController>(context).darkTheme
         ? Theme.of(context).highlightColor.withValues(alpha: 0.8) : Theme.of(context).highlightColor,
       appBar: CustomAppBarWidget(title: getTranslated('business_settings', context), isBackButtonExist: true),
-      body: Stack(children: [ Column( children: [
-              const DropDownForShippingTypeWidget(),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault,Dimensions.paddingSizeExtraSmall),
-                child: Container(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-                  decoration: BoxDecoration(
-                      color: Theme.of(context).hintColor.withValues(alpha:.125),
-                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)
-                  ),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text('${getTranslated('sl', context)}    ${getTranslated('details', context)}', style: robotoMedium,),
-                    Text(getTranslated('action', context)!, style: robotoMedium,)
-                  ],),
-                ),
-              ),
-
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: scrollController,
-                  child: Consumer<ShippingController>(
-                      builder: (context, shipProv, child) {
-                        return  shipProv.shippingList !=null ? shipProv.shippingList!.isNotEmpty ?
-                        Padding(
-                          padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall, bottom: 70),
-                          child: ListView.builder(
-                            shrinkWrap: true,
-                            controller: scrollController,
-                              itemCount: shipProv.shippingList!.length,
-                              itemBuilder: (context, index){
-                                return OrderWiseShippingCardWidget(shipProv: shipProv,shippingModel: shipProv.shippingList![index], index: index,);
-                              }
-                          ),
-                        ) : const NoDataScreen()
-                            : Center(child: CircularProgressIndicator(color: Theme.of(context).primaryColor));
-                      }
-                  ),
-                ),
-              ),
-            ],
-          ),
+      body: Stack(children: [ _buildDetailsColumn(context, scrollController),
 
           Positioned(
             child: Align(
@@ -103,6 +63,54 @@ class OrderWiseShippingScreenState extends State<OrderWiseShippingScreen> {
             ),
           )
         ],
+      ),
+    );
+  }
+
+  Column _buildDetailsColumn(BuildContext context, ScrollController scrollController) {
+    return Column( children: [
+        const DropDownForShippingTypeWidget(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault,Dimensions.paddingSizeExtraSmall),
+          child: Container(
+            padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
+            decoration: BoxDecoration(
+                color: Theme.of(context).hintColor.withValues(alpha:.125),
+                borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)
+            ),
+            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Text('${getTranslated('sl', context)}    ${getTranslated('details', context)}', style: robotoMedium,),
+              Text(getTranslated('action', context)!, style: robotoMedium,)
+            ],),
+          ),
+        ),
+
+        Expanded(
+          child: _buildScrollControllerSingleChildScrollView(scrollController),
+        ),
+      ],
+    );
+  }
+
+  SingleChildScrollView _buildScrollControllerSingleChildScrollView(ScrollController scrollController) {
+    return SingleChildScrollView(
+      controller: scrollController,
+      child: Consumer<ShippingController>(
+          builder: (context, shipProv, child) {
+            return  shipProv.shippingList !=null ? shipProv.shippingList!.isNotEmpty ?
+            Padding(
+              padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall, bottom: 70),
+              child: ListView.builder(
+                shrinkWrap: true,
+                controller: scrollController,
+                  itemCount: shipProv.shippingList!.length,
+                  itemBuilder: (context, index){
+                    return OrderWiseShippingCardWidget(shipProv: shipProv,shippingModel: shipProv.shippingList![index], index: index,);
+                  }
+              ),
+            ) : const NoDataScreen()
+                : Center(child: CircularProgressIndicator(color: Theme.of(context).primaryColor));
+          }
       ),
     );
   }

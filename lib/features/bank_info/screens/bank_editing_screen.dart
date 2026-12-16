@@ -146,15 +146,7 @@ class BankEditingScreenState extends State<BankEditingScreen> {
                         color: Theme.of(context).hintColor)),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                CustomTextFieldWidget(
-                  border: true,
-                  hintText: getTranslated('holder_name_hint', context),
-                  controller: _holderNameController,
-                  focusNode: _holderNameNode,
-                  nextNode: _bankNameNode,
-                  textInputAction: TextInputAction.next,
-                  textInputType: TextInputType.text,
-                ),
+                _buildHolderNameHintCustomTextFieldWidget(context),
                 const SizedBox(height: Dimensions.paddingSizeDefault),
 
                 Text(getTranslated('bank_name', context)!,
@@ -163,15 +155,7 @@ class BankEditingScreenState extends State<BankEditingScreen> {
                         color: Theme.of(context).hintColor)),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                CustomTextFieldWidget(
-                  border: true,
-                  hintText: getTranslated('bank_name_hint', context),
-                  focusNode: _bankNameNode,
-                  nextNode: _branchNode,
-                  controller: _bankNameController,
-                  textInputType: TextInputType.text,
-                  textInputAction: TextInputAction.next,
-                ),
+                _buildBankNameHintCustomTextFieldWidget(context),
                 const SizedBox(height: Dimensions.paddingSizeLarge),
 
                 Text(getTranslated('branch_name', context)!,
@@ -209,23 +193,51 @@ class BankEditingScreenState extends State<BankEditingScreen> {
                 // for save button
                 const SizedBox(height: Dimensions.paddingSizeButton),
 
-                Container(
-                  margin: const EdgeInsets.symmetric(
-                      vertical: Dimensions.paddingSizeSmall),
-                  child: !Provider.of<BankInfoController>(context).isLoading
-                      ? CustomButtonWidget(
-                          onTap: _updateUserAccount,
-                          btnTxt: getTranslated('save', context))
-                      : Center(
-                          child: CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                  Theme.of(context).primaryColor))),
-                ),
+                _buildSaveContainer(context),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  CustomTextFieldWidget _buildHolderNameHintCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('holder_name_hint', context),
+      controller: _holderNameController,
+      focusNode: _holderNameNode,
+      nextNode: _bankNameNode,
+      textInputAction: TextInputAction.next,
+      textInputType: TextInputType.text,
+    );
+  }
+
+  CustomTextFieldWidget _buildBankNameHintCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('bank_name_hint', context),
+      focusNode: _bankNameNode,
+      nextNode: _branchNode,
+      controller: _bankNameController,
+      textInputType: TextInputType.text,
+      textInputAction: TextInputAction.next,
+    );
+  }
+
+  Container _buildSaveContainer(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(
+          vertical: Dimensions.paddingSizeSmall),
+      child: !Provider.of<BankInfoController>(context).isLoading
+          ? CustomButtonWidget(
+              onTap: _updateUserAccount,
+              btnTxt: getTranslated('save', context))
+          : Center(
+              child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                      Theme.of(context).primaryColor))),
     );
   }
 }

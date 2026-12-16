@@ -80,16 +80,7 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: Dimensions.paddingSizeSmall),
-                        Align(
-                            alignment: Alignment.center,
-                            child: Text(
-                                getTranslated('create_an_account', context)!,
-                                style: robotoMedium.copyWith(
-                                    fontSize: Dimensions.fontSizeLarge,
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.color))),
+                        _buildCreateAnAccountAlign(context),
                         const SizedBox(height: Dimensions.paddingSizeSmall),
                         Divider(
                             color: Theme.of(context)
@@ -99,31 +90,7 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
                             indent: 0,
                             thickness: 1),
                         const SizedBox(height: Dimensions.paddingSizeSmall),
-                        Container(
-                            margin: const EdgeInsets.only(
-                                left: Dimensions.paddingSizeSmall,
-                                right: Dimensions.paddingSizeSmall,
-                                bottom: Dimensions.paddingSizeSmall),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(getTranslated('email', context)!,
-                                    style: robotoRegular.copyWith(
-                                        fontSize: Dimensions.fontSizeDefault)),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeSmall),
-                                CustomTextFieldWidget(
-                                  border: true,
-                                  hintText:
-                                      getTranslated('email_hint', context),
-                                  focusNode: authProvider.emailNode,
-                                  nextNode: authProvider.phoneNode,
-                                  textInputType: TextInputType.emailAddress,
-                                  controller: authProvider.emailController,
-                                  textInputAction: TextInputAction.next,
-                                )
-                              ],
-                            )),
+                        _buildEmailContainer(context, authProvider),
                         const SizedBox(
                             height: Dimensions.paddingSizeExtraSmall),
                         Padding(
@@ -134,89 +101,9 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
                                 style: robotoRegular.copyWith(
                                     fontSize: Dimensions.fontSizeDefault))),
                         const SizedBox(height: Dimensions.paddingSizeSmall),
-                        Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                                width: 1,
-                                color: Theme.of(context)
-                                    .hintColor
-                                    .withValues(alpha: .35)),
-                            color: Theme.of(context).highlightColor,
-                            borderRadius: BorderRadius.circular(
-                                Dimensions.paddingSizeExtraSmall),
-                          ),
-                          margin: const EdgeInsets.only(
-                              left: Dimensions.paddingSizeSmall,
-                              right: Dimensions.paddingSizeSmall),
-                          child: Row(children: [
-                            Container(
-                              height: 56,
-                              alignment: Alignment.center,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 16),
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: Theme.of(context)
-                                        .hintColor
-                                        .withValues(alpha: .35)),
-                                borderRadius: BorderRadius.circular(
-                                    Dimensions.paddingSizeExtraSmall),
-                              ),
-                              child: const Text('+20'),
-                            ),
-                            Expanded(
-                                child: CustomTextFieldWidget(
-                              hintText: getTranslated('mobile_hint', context),
-                              controller: authProvider.phoneController,
-                              focusNode: authProvider.phoneNode,
-                              nextNode: authProvider.passwordNode,
-                              isPhoneNumber: true,
-                              border: false,
-                              focusBorder: false,
-                              textInputAction: TextInputAction.next,
-                              textInputType: TextInputType.phone,
-                            )),
-                          ]),
-                        ),
+                        _buildAuthProviderContainer(context, authProvider),
                         const SizedBox(height: Dimensions.paddingSizeMedium),
-                        Container(
-                          margin: EdgeInsets.only(
-                              left: Dimensions.paddingSizeSmall,
-                              right: Dimensions.paddingSizeSmall,
-                              bottom: authProvider.showPassView
-                                  ? Dimensions.paddingSizeExtraSmall
-                                  : Dimensions.paddingSizeDefault),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(getTranslated('new_password', context)!,
-                                  style: robotoRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeDefault)),
-                              const SizedBox(
-                                  height: Dimensions.paddingSizeMedium),
-                              CustomPasswordTextFieldWidget(
-                                  border: true,
-                                  hintTxt: getTranslated(
-                                      'enter_your_password', context),
-                                  textInputAction: TextInputAction.next,
-                                  focusNode: authProvider.passwordNode,
-                                  nextNode: authProvider.confirmPasswordNode,
-                                  controller: authProvider.passwordController,
-                                  onChanged: (value) {
-                                    if (value != null && value.isNotEmpty) {
-                                      if (!authProvider.showPassView) {
-                                        authProvider.showHidePass();
-                                      }
-                                      authProvider.validPassCheck(value);
-                                    } else {
-                                      if (authProvider.showPassView) {
-                                        authProvider.showHidePass();
-                                      }
-                                    }
-                                  })
-                            ],
-                          ),
-                        ),
+                        _buildNewPasswordContainer(authProvider, context),
                         authProvider.showPassView
                             ? const Padding(
                                 padding: EdgeInsets.only(
@@ -228,31 +115,7 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
                             ? const SizedBox(
                                 height: Dimensions.paddingSizeSmall)
                             : const SizedBox(),
-                        Container(
-                            margin: const EdgeInsets.only(
-                                left: Dimensions.paddingSizeSmall,
-                                right: Dimensions.paddingSizeSmall,
-                                bottom: Dimensions.paddingSizeDefault),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                    getTranslated('confirm_password', context)!,
-                                    style: robotoRegular.copyWith(
-                                        fontSize: Dimensions.fontSizeDefault)),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeMedium),
-                                CustomPasswordTextFieldWidget(
-                                  border: true,
-                                  hintTxt: getTranslated(
-                                      'confirm_password', context),
-                                  textInputAction: TextInputAction.done,
-                                  focusNode: authProvider.confirmPasswordNode,
-                                  controller:
-                                      authProvider.confirmPasswordController,
-                                ),
-                              ],
-                            )),
+                        _buildConfirmPasswordContainer(context, authProvider),
                         const SizedBox(height: Dimensions.paddingSizeSmall),
                         const SizedBox(height: 100),
                       ],
@@ -442,16 +305,7 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: Dimensions.paddingSizeSmall),
-                        Align(
-                            alignment: Alignment.center,
-                            child: Text(
-                                getTranslated('create_an_account', context)!,
-                                style: robotoMedium.copyWith(
-                                    fontSize: Dimensions.fontSizeLarge,
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.color))),
+                        _buildCreateAnAccountAlign2(context),
                         const SizedBox(height: Dimensions.paddingSizeSmall),
                         Divider(
                             color: Theme.of(context)
@@ -470,178 +324,10 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
                                 style: robotoRegular.copyWith(
                                     fontSize: Dimensions.fontSizeLarge))),
                         const SizedBox(height: Dimensions.paddingSizeSmall),
-                        Container(
-                          margin: const EdgeInsets.only(
-                              left: Dimensions.paddingSizeSmall,
-                              right: Dimensions.paddingSizeSmall,
-                              bottom: Dimensions.paddingSizeSmall),
-                          child: Column(
-                            children: [
-                              TitleWidget(
-                                  title: getTranslated('first_name', context)!),
-                              CustomTextFieldWidget(
-                                border: true,
-                                hintText:
-                                    getTranslated('first_name_hint', context),
-                                focusNode: authProvider.firstNameNode,
-                                nextNode: authProvider.lastNameNode,
-                                textInputType: TextInputType.name,
-                                controller: authProvider.firstNameController,
-                                textInputAction: TextInputAction.next,
-                              )
-                            ],
-                          ),
-                        ),
+                        _buildFirstNameContainer(context, authProvider),
                         const SizedBox(height: Dimensions.paddingSizeSmall),
-                        Container(
-                            margin: const EdgeInsets.only(
-                                left: Dimensions.paddingSizeSmall,
-                                right: Dimensions.paddingSizeSmall,
-                                bottom: Dimensions.paddingSizeSmall),
-                            child: Column(
-                              children: [
-                                TitleWidget(
-                                    title:
-                                        getTranslated('last_name', context)!),
-                                CustomTextFieldWidget(
-                                  border: true,
-                                  hintText:
-                                      getTranslated('last_name_hint', context),
-                                  focusNode: authProvider.lastNameNode,
-                                  nextNode: authProvider.emailNode,
-                                  textInputType: TextInputType.name,
-                                  controller: authProvider.lastNameController,
-                                  textInputAction: TextInputAction.next,
-                                )
-                              ],
-                            )),
-                        Padding(
-                          padding:
-                              const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).cardColor,
-                              borderRadius: const BorderRadius.all(
-                                  Radius.circular(Dimensions.paddingEye)),
-                              border: Border.all(
-                                  color: Theme.of(context)
-                                      .primaryColor
-                                      .withValues(alpha: 0.04)),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: Dimensions.paddingSizeSmall),
-                                  child: Align(
-                                      alignment: Alignment.center,
-                                      child: DottedBorder(
-                                        options: RoundedRectDottedBorderOptions(
-                                          color: Theme.of(context).hintColor,
-                                          dashPattern: const [5, 5],
-                                          radius: const Radius.circular(
-                                              Dimensions.paddingSizeSmall),
-                                        ),
-                                        child: Stack(children: [
-                                          ClipRRect(
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                      Dimensions
-                                                          .paddingSizeSmall),
-                                              child: authProvider
-                                                          .sellerProfileImage !=
-                                                      null
-                                                  ? Image.file(
-                                                      File(authProvider
-                                                          .sellerProfileImage!
-                                                          .path),
-                                                      width: 150,
-                                                      height: 150,
-                                                      fit: BoxFit.cover,
-                                                    )
-                                                  : SizedBox(
-                                                      height: 150,
-                                                      width: 150,
-                                                      child: Center(
-                                                        child: Column(
-                                                            mainAxisAlignment:
-                                                                MainAxisAlignment
-                                                                    .center,
-                                                            children: [
-                                                              Image.asset(
-                                                                  Images
-                                                                      .uploadImageIcon,
-                                                                  scale: 3),
-                                                              const SizedBox(
-                                                                  height: Dimensions
-                                                                      .paddingSizeSmall),
-                                                              Text(
-                                                                  getTranslated(
-                                                                      'upload_file',
-                                                                      context)!,
-                                                                  style: robotoMedium.copyWith(
-                                                                      fontSize:
-                                                                          Dimensions
-                                                                              .fontSizeSmall,
-                                                                      color: Theme.of(
-                                                                              context)
-                                                                          .hintColor))
-                                                            ]),
-                                                      ),
-                                                    )),
-                                          Positioned(
-                                            bottom: 0,
-                                            right: 0,
-                                            top: 0,
-                                            left: 0,
-                                            child: InkWell(
-                                              onTap: () =>
-                                                  authProvider.pickImage(
-                                                      true, false, false),
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                  color: Theme.of(context)
-                                                      .hintColor
-                                                      .withValues(alpha: .08),
-                                                  borderRadius: BorderRadius
-                                                      .circular(Dimensions
-                                                          .paddingSizeSmall),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ]),
-                                      )),
-                                ),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeSmall),
-                                Text(getTranslated('store_logo', context)!,
-                                    style: robotoMedium.copyWith(
-                                        fontSize: Dimensions.fontSizeLarge,
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.color)),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeExtraSmall),
-                                Text(getTranslated('image_ratio', context)!,
-                                    style: robotoRegular.copyWith(
-                                        fontSize: Dimensions.fontSizeDefault,
-                                        color: Theme.of(context).hintColor)),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeExtraSmall),
-                                Text(getTranslated('image_size_2_mb', context)!,
-                                    style: robotoRegular.copyWith(
-                                        fontSize: Dimensions.fontSizeDefault,
-                                        color: Theme.of(context).hintColor)),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeDefault),
-                              ],
-                            ),
-                          ),
-                        ),
+                        _buildLastNameContainer(context, authProvider),
+                        _buildAuthProviderPadding2(context, authProvider),
                         Divider(
                             color: Theme.of(context)
                                 .primaryColor
@@ -650,313 +336,12 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
                             indent: 0,
                             thickness: 1),
                         const SizedBox(height: Dimensions.paddingSizeSmall),
-                        Container(
-                            margin: const EdgeInsets.only(
-                                left: Dimensions.paddingSizeSmall,
-                                right: Dimensions.paddingSizeSmall,
-                                bottom: Dimensions.paddingSizeSmall,
-                                top: Dimensions.paddingSizeSmall),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                TitleWidget(
-                                    title:
-                                        getTranslated('shop_name', context)!),
-                                CustomTextFieldWidget(
-                                  border: true,
-                                  hintText:
-                                      getTranslated('store_name_hint', context),
-                                  focusNode: authProvider.shopNameNode,
-                                  nextNode: authProvider.shopAddressNode,
-                                  textInputType: TextInputType.name,
-                                  controller: authProvider.shopNameController,
-                                  textInputAction: TextInputAction.next,
-                                )
-                              ],
-                            )),
+                        _buildShopNameContainer(context, authProvider),
                         const SizedBox(height: Dimensions.paddingSizeSmall),
-                        Container(
-                            margin: const EdgeInsets.only(
-                                left: Dimensions.paddingSizeSmall,
-                                right: Dimensions.paddingSizeSmall,
-                                bottom: Dimensions.paddingSizeSmall),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                TitleWidget(
-                                    title: getTranslated(
-                                        'shop_address', context)!),
-                                CustomTextFieldWidget(
-                                  border: true,
-                                  hintText:
-                                      getTranslated('address_hint', context),
-                                  focusNode: authProvider.shopAddressNode,
-                                  textInputType: TextInputType.name,
-                                  controller:
-                                      authProvider.shopAddressController,
-                                  textInputAction: TextInputAction.done,
-                                )
-                              ],
-                            )),
+                        _buildShopAddressContainer(context, authProvider),
                         const SizedBox(height: Dimensions.paddingSizeDefault),
-                        Padding(
-                          padding:
-                              const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).cardColor,
-                              borderRadius: const BorderRadius.all(
-                                  Radius.circular(Dimensions.paddingEye)),
-                              border: Border.all(
-                                  color: Theme.of(context)
-                                      .primaryColor
-                                      .withValues(alpha: 0.04)),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: Dimensions.paddingSizeSmall),
-                                  child: Align(
-                                      alignment: Alignment.center,
-                                      child: DottedBorder(
-                                        options: RoundedRectDottedBorderOptions(
-                                          color: Theme.of(context).hintColor,
-                                          dashPattern: const [5, 5],
-                                          radius: const Radius.circular(
-                                              Dimensions.paddingSizeSmall),
-                                        ),
-                                        child: Stack(children: [
-                                          ClipRRect(
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                      Dimensions
-                                                          .paddingSizeSmall),
-                                              child:
-                                                  authProvider.shopLogo != null
-                                                      ? Image.file(
-                                                          File(authProvider
-                                                              .shopLogo!.path),
-                                                          width: 150,
-                                                          height: 150,
-                                                          fit: BoxFit.cover,
-                                                        )
-                                                      : SizedBox(
-                                                          height: 150,
-                                                          width: 150,
-                                                          child: Center(
-                                                              child: Column(
-                                                                  mainAxisAlignment:
-                                                                      MainAxisAlignment
-                                                                          .center,
-                                                                  children: [
-                                                                Image.asset(
-                                                                    Images
-                                                                        .uploadImageIcon,
-                                                                    scale: 3),
-                                                                const SizedBox(
-                                                                    height: Dimensions
-                                                                        .paddingSizeSmall),
-                                                                Text(
-                                                                    getTranslated(
-                                                                        'upload_file',
-                                                                        context)!,
-                                                                    style: robotoMedium.copyWith(
-                                                                        fontSize:
-                                                                            Dimensions
-                                                                                .fontSizeSmall,
-                                                                        color: Theme.of(context)
-                                                                            .hintColor))
-                                                              ])),
-                                                        )),
-                                          Positioned(
-                                            bottom: 0,
-                                            right: 0,
-                                            top: 0,
-                                            left: 0,
-                                            child: InkWell(
-                                              onTap: () =>
-                                                  authProvider.pickImage(
-                                                      false, true, false),
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                  color: Theme.of(context)
-                                                      .hintColor
-                                                      .withValues(alpha: .08),
-                                                  borderRadius: BorderRadius
-                                                      .circular(Dimensions
-                                                          .paddingSizeSmall),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ]),
-                                      )),
-                                ),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeSmall),
-                                Text(getTranslated('store_image', context)!,
-                                    style: robotoMedium.copyWith(
-                                        fontSize: Dimensions.fontSizeLarge,
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.color)),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeExtraSmall),
-                                Text(getTranslated('image_ratio', context)!,
-                                    style: robotoRegular.copyWith(
-                                        fontSize: Dimensions.fontSizeDefault,
-                                        color: Theme.of(context).hintColor)),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeExtraSmall),
-                                Text(getTranslated('image_size_2_mb', context)!,
-                                    style: robotoRegular.copyWith(
-                                        fontSize: Dimensions.fontSizeDefault,
-                                        color: Theme.of(context).hintColor)),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeDefault),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding:
-                              const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).cardColor,
-                              borderRadius: const BorderRadius.all(
-                                  Radius.circular(Dimensions.paddingEye)),
-                              border: Border.all(
-                                  color: Theme.of(context)
-                                      .primaryColor
-                                      .withValues(alpha: 0.04)),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: Dimensions.paddingSizeSmall),
-                                  child: Align(
-                                      alignment: Alignment.center,
-                                      child: Align(
-                                          alignment: Alignment.center,
-                                          child: DottedBorder(
-                                            options:
-                                                RoundedRectDottedBorderOptions(
-                                              dashPattern: const [10, 5],
-                                              color:
-                                                  Theme.of(context).hintColor,
-                                              radius: const Radius.circular(
-                                                  Dimensions.paddingSizeSmall),
-                                            ),
-                                            child: Stack(children: [
-                                              ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                        Dimensions
-                                                            .paddingSizeSmall),
-                                                child:
-                                                    authProvider.shopBanner !=
-                                                            null
-                                                        ? Image.file(
-                                                            File(authProvider
-                                                                .shopBanner!
-                                                                .path),
-                                                            width: MediaQuery.of(
-                                                                        context)
-                                                                    .size
-                                                                    .width -
-                                                                40,
-                                                            height: 120,
-                                                            fit: BoxFit.cover,
-                                                          )
-                                                        : SizedBox(
-                                                            height: 120,
-                                                            child: Center(
-                                                                child: Column(
-                                                                    mainAxisAlignment:
-                                                                        MainAxisAlignment
-                                                                            .center,
-                                                                    children: [
-                                                                  Image.asset(
-                                                                      Images
-                                                                          .uploadImageIcon,
-                                                                      scale: 3),
-                                                                  const SizedBox(
-                                                                      height: Dimensions
-                                                                          .paddingSizeSmall),
-                                                                  Text(
-                                                                      getTranslated(
-                                                                          'upload_file',
-                                                                          context)!,
-                                                                      style: robotoMedium.copyWith(
-                                                                          fontSize: Dimensions
-                                                                              .fontSizeSmall,
-                                                                          color:
-                                                                              Theme.of(context).hintColor))
-                                                                ])),
-                                                          ),
-                                              ),
-                                              Positioned(
-                                                bottom: 0,
-                                                right: 0,
-                                                top: 0,
-                                                left: 0,
-                                                child: InkWell(
-                                                    onTap: () =>
-                                                        authProvider.pickImage(
-                                                            false,
-                                                            false,
-                                                            false),
-                                                    child: Container(
-                                                        decoration: BoxDecoration(
-                                                            color:
-                                                                Theme.of(context)
-                                                                    .hintColor
-                                                                    .withValues(
-                                                                        alpha:
-                                                                            0.08),
-                                                            borderRadius:
-                                                                BorderRadius.circular(
-                                                                    Dimensions
-                                                                        .paddingSizeSmall)))),
-                                              ),
-                                            ]),
-                                          ))),
-                                ),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeSmall),
-                                Text(getTranslated('store_banner', context)!,
-                                    style: robotoMedium.copyWith(
-                                        fontSize: Dimensions.fontSizeLarge,
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.color)),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeExtraSmall),
-                                Text(getTranslated('image_ratio3', context)!,
-                                    style: robotoRegular.copyWith(
-                                        fontSize: Dimensions.fontSizeDefault,
-                                        color: Theme.of(context).hintColor)),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeExtraSmall),
-                                Text(getTranslated('image_size_2_mb', context)!,
-                                    style: robotoRegular.copyWith(
-                                        fontSize: Dimensions.fontSizeDefault,
-                                        color: Theme.of(context).hintColor)),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeDefault),
-                              ],
-                            ),
-                          ),
-                        ),
+                        _buildAuthProviderPadding5(context, authProvider),
+                        _buildAuthProviderPadding3(context, authProvider),
                         Provider.of<SplashController>(context, listen: false)
                                     .configModel!
                                     .activeTheme !=
@@ -985,100 +370,10 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
                                                   Dimensions.paddingSizeSmall),
                                           child: Align(
                                               alignment: Alignment.center,
-                                              child: DottedBorder(
-                                                options:
-                                                    RoundedRectDottedBorderOptions(
-                                                  color: Theme.of(context)
-                                                      .hintColor,
-                                                  dashPattern: const [5, 5],
-                                                  radius: const Radius.circular(
-                                                      Dimensions
-                                                          .paddingSizeSmall),
-                                                ),
-                                                child: Stack(children: [
-                                                  ClipRRect(
-                                                      borderRadius: BorderRadius
-                                                          .circular(Dimensions
-                                                              .paddingSizeSmall),
-                                                      child: authProvider
-                                                                  .secondaryBanner !=
-                                                              null
-                                                          ? Image.file(
-                                                              File(authProvider
-                                                                  .secondaryBanner!
-                                                                  .path),
-                                                              width: MediaQuery.of(
-                                                                          context)
-                                                                      .size
-                                                                      .width -
-                                                                  40,
-                                                              height: 120,
-                                                              fit: BoxFit.cover,
-                                                            )
-                                                          : SizedBox(
-                                                              height: 120,
-                                                              child: Center(
-                                                                  child: Column(
-                                                                      mainAxisAlignment:
-                                                                          MainAxisAlignment
-                                                                              .center,
-                                                                      children: [
-                                                                    Image.asset(
-                                                                        Images
-                                                                            .uploadImageIcon,
-                                                                        scale:
-                                                                            3),
-                                                                    const SizedBox(
-                                                                        height:
-                                                                            Dimensions.paddingSizeSmall),
-                                                                    Text(
-                                                                        getTranslated(
-                                                                            'upload_file',
-                                                                            context)!,
-                                                                        style: robotoMedium.copyWith(
-                                                                            fontSize:
-                                                                                Dimensions.fontSizeSmall,
-                                                                            color: Theme.of(context).hintColor))
-                                                                  ])),
-                                                            )),
-                                                  Positioned(
-                                                    bottom: 0,
-                                                    right: 0,
-                                                    top: 0,
-                                                    left: 0,
-                                                    child: InkWell(
-                                                        onTap: () =>
-                                                            authProvider.pickImage(
-                                                                false,
-                                                                false,
-                                                                false,
-                                                                secondary:
-                                                                    true),
-                                                        child: Container(
-                                                            decoration: BoxDecoration(
-                                                                color: Theme.of(context)
-                                                                    .hintColor
-                                                                    .withValues(
-                                                                        alpha:
-                                                                            0.08),
-                                                                borderRadius:
-                                                                    BorderRadius.circular(
-                                                                        Dimensions.paddingSizeSmall)))),
-                                                  ),
-                                                ]),
-                                              ))),
+                                              child: _buildAuthProviderDottedBorder2(context, authProvider))),
                                       const SizedBox(
                                           height: Dimensions.paddingSizeSmall),
-                                      Text(
-                                          getTranslated(
-                                              'secondary_banner', context)!,
-                                          style: robotoMedium.copyWith(
-                                              fontSize:
-                                                  Dimensions.fontSizeLarge,
-                                              color: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyLarge
-                                                  ?.color)),
+                                      _buildSecondaryBannerText(context),
                                       const SizedBox(
                                           height:
                                               Dimensions.paddingSizeExtraSmall),
@@ -1322,6 +617,831 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
         ),
       );
     });
+  }
+
+  Align _buildCreateAnAccountAlign(BuildContext context) {
+    return Align(
+    alignment: Alignment.center,
+    child: Text(
+        getTranslated('create_an_account', context)!,
+        style: robotoMedium.copyWith(
+            fontSize: Dimensions.fontSizeLarge,
+            color: Theme.of(context)
+                .textTheme
+                .bodyLarge
+                ?.color)));
+  }
+
+  Container _buildEmailContainer(BuildContext context, AuthController authProvider) {
+    return Container(
+    margin: const EdgeInsets.only(
+        left: Dimensions.paddingSizeSmall,
+        right: Dimensions.paddingSizeSmall,
+        bottom: Dimensions.paddingSizeSmall),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(getTranslated('email', context)!,
+            style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeDefault)),
+        const SizedBox(
+            height: Dimensions.paddingSizeSmall),
+        CustomTextFieldWidget(
+          border: true,
+          hintText:
+              getTranslated('email_hint', context),
+          focusNode: authProvider.emailNode,
+          nextNode: authProvider.phoneNode,
+          textInputType: TextInputType.emailAddress,
+          controller: authProvider.emailController,
+          textInputAction: TextInputAction.next,
+        )
+      ],
+    ));
+  }
+
+  Container _buildAuthProviderContainer(BuildContext context, AuthController authProvider) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(
+            width: 1,
+            color: Theme.of(context)
+                .hintColor
+                .withValues(alpha: .35)),
+        color: Theme.of(context).highlightColor,
+        borderRadius: BorderRadius.circular(
+            Dimensions.paddingSizeExtraSmall),
+      ),
+      margin: const EdgeInsets.only(
+          left: Dimensions.paddingSizeSmall,
+          right: Dimensions.paddingSizeSmall),
+      child: _buildMobileHintRow(context, authProvider),
+    );
+  }
+
+  Row _buildMobileHintRow(BuildContext context, AuthController authProvider) {
+    return Row(children: [
+      Container(
+        height: 56,
+        alignment: Alignment.center,
+        padding:
+            const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          border: Border.all(
+              color: Theme.of(context)
+                  .hintColor
+                  .withValues(alpha: .35)),
+          borderRadius: BorderRadius.circular(
+              Dimensions.paddingSizeExtraSmall),
+        ),
+        child: const Text('+20'),
+      ),
+      Expanded(
+          child: CustomTextFieldWidget(
+        hintText: getTranslated('mobile_hint', context),
+        controller: authProvider.phoneController,
+        focusNode: authProvider.phoneNode,
+        nextNode: authProvider.passwordNode,
+        isPhoneNumber: true,
+        border: false,
+        focusBorder: false,
+        textInputAction: TextInputAction.next,
+        textInputType: TextInputType.phone,
+      )),
+    ]);
+  }
+
+  Container _buildNewPasswordContainer(AuthController authProvider, BuildContext context) {
+    return Container(
+      margin: EdgeInsets.only(
+          left: Dimensions.paddingSizeSmall,
+          right: Dimensions.paddingSizeSmall,
+          bottom: authProvider.showPassView
+              ? Dimensions.paddingSizeExtraSmall
+              : Dimensions.paddingSizeDefault),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(getTranslated('new_password', context)!,
+              style: robotoRegular.copyWith(
+                  fontSize: Dimensions.fontSizeDefault)),
+          const SizedBox(
+              height: Dimensions.paddingSizeMedium),
+          CustomPasswordTextFieldWidget(
+              border: true,
+              hintTxt: getTranslated(
+                  'enter_your_password', context),
+              textInputAction: TextInputAction.next,
+              focusNode: authProvider.passwordNode,
+              nextNode: authProvider.confirmPasswordNode,
+              controller: authProvider.passwordController,
+              onChanged: (value) {
+                if (value != null && value.isNotEmpty) {
+                  if (!authProvider.showPassView) {
+                    authProvider.showHidePass();
+                  }
+                  authProvider.validPassCheck(value);
+                } else {
+                  if (authProvider.showPassView) {
+                    authProvider.showHidePass();
+                  }
+                }
+              })
+        ],
+      ),
+    );
+  }
+
+  Container _buildConfirmPasswordContainer(BuildContext context, AuthController authProvider) {
+    return Container(
+    margin: const EdgeInsets.only(
+        left: Dimensions.paddingSizeSmall,
+        right: Dimensions.paddingSizeSmall,
+        bottom: Dimensions.paddingSizeDefault),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+            getTranslated('confirm_password', context)!,
+            style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeDefault)),
+        const SizedBox(
+            height: Dimensions.paddingSizeMedium),
+        CustomPasswordTextFieldWidget(
+          border: true,
+          hintTxt: getTranslated(
+              'confirm_password', context),
+          textInputAction: TextInputAction.done,
+          focusNode: authProvider.confirmPasswordNode,
+          controller:
+              authProvider.confirmPasswordController,
+        ),
+      ],
+    ));
+  }
+
+  Align _buildCreateAnAccountAlign2(BuildContext context) {
+    return Align(
+    alignment: Alignment.center,
+    child: Text(
+        getTranslated('create_an_account', context)!,
+        style: robotoMedium.copyWith(
+            fontSize: Dimensions.fontSizeLarge,
+            color: Theme.of(context)
+                .textTheme
+                .bodyLarge
+                ?.color)));
+  }
+
+  Container _buildFirstNameContainer(BuildContext context, AuthController authProvider) {
+    return Container(
+      margin: const EdgeInsets.only(
+          left: Dimensions.paddingSizeSmall,
+          right: Dimensions.paddingSizeSmall,
+          bottom: Dimensions.paddingSizeSmall),
+      child: Column(
+        children: [
+          TitleWidget(
+              title: getTranslated('first_name', context)!),
+          CustomTextFieldWidget(
+            border: true,
+            hintText:
+                getTranslated('first_name_hint', context),
+            focusNode: authProvider.firstNameNode,
+            nextNode: authProvider.lastNameNode,
+            textInputType: TextInputType.name,
+            controller: authProvider.firstNameController,
+            textInputAction: TextInputAction.next,
+          )
+        ],
+      ),
+    );
+  }
+
+  Container _buildLastNameContainer(BuildContext context, AuthController authProvider) {
+    return Container(
+    margin: const EdgeInsets.only(
+        left: Dimensions.paddingSizeSmall,
+        right: Dimensions.paddingSizeSmall,
+        bottom: Dimensions.paddingSizeSmall),
+    child: Column(
+      children: [
+        TitleWidget(
+            title:
+                getTranslated('last_name', context)!),
+        CustomTextFieldWidget(
+          border: true,
+          hintText:
+              getTranslated('last_name_hint', context),
+          focusNode: authProvider.lastNameNode,
+          nextNode: authProvider.emailNode,
+          textInputType: TextInputType.name,
+          controller: authProvider.lastNameController,
+          textInputAction: TextInputAction.next,
+        )
+      ],
+    ));
+  }
+
+  Padding _buildAuthProviderPadding2(BuildContext context, AuthController authProvider) {
+    return Padding(
+      padding:
+          const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: const BorderRadius.all(
+              Radius.circular(Dimensions.paddingEye)),
+          border: Border.all(
+              color: Theme.of(context)
+                  .primaryColor
+                  .withValues(alpha: 0.04)),
+        ),
+        child: _buildStoreLogoColumn(context, authProvider),
+      ),
+    );
+  }
+
+  Column _buildStoreLogoColumn(BuildContext context, AuthController authProvider) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        _buildAuthProviderPadding(context, authProvider),
+        const SizedBox(
+            height: Dimensions.paddingSizeSmall),
+        Text(getTranslated('store_logo', context)!,
+            style: robotoMedium.copyWith(
+                fontSize: Dimensions.fontSizeLarge,
+                color: Theme.of(context)
+                    .textTheme
+                    .bodyLarge
+                    ?.color)),
+        const SizedBox(
+            height: Dimensions.paddingSizeExtraSmall),
+        Text(getTranslated('image_ratio', context)!,
+            style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                color: Theme.of(context).hintColor)),
+        const SizedBox(
+            height: Dimensions.paddingSizeExtraSmall),
+        Text(getTranslated('image_size_2_mb', context)!,
+            style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                color: Theme.of(context).hintColor)),
+        const SizedBox(
+            height: Dimensions.paddingSizeDefault),
+      ],
+    );
+  }
+
+  Padding _buildAuthProviderPadding(BuildContext context, AuthController authProvider) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          vertical: Dimensions.paddingSizeSmall),
+      child: Align(
+          alignment: Alignment.center,
+          child: DottedBorder(
+            options: RoundedRectDottedBorderOptions(
+              color: Theme.of(context).hintColor,
+              dashPattern: const [5, 5],
+              radius: const Radius.circular(
+                  Dimensions.paddingSizeSmall),
+            ),
+            child: Stack(children: [
+              ClipRRect(
+                  borderRadius:
+                      BorderRadius.circular(
+                          Dimensions
+                              .paddingSizeSmall),
+                  child: authProvider
+                              .sellerProfileImage !=
+                          null
+                      ? Image.file(
+                          File(authProvider
+                              .sellerProfileImage!
+                              .path),
+                          width: 150,
+                          height: 150,
+                          fit: BoxFit.cover,
+                        )
+                      : _buildUploadFileSizedBox(context)),
+              _buildAuthProviderPositioned3(authProvider, context),
+            ]),
+          )),
+    );
+  }
+
+  SizedBox _buildUploadFileSizedBox(BuildContext context) {
+    return SizedBox(
+      height: 150,
+      width: 150,
+      child: Center(
+        child: Column(
+            mainAxisAlignment:
+                MainAxisAlignment
+                    .center,
+            children: [
+              Image.asset(
+                  Images
+                      .uploadImageIcon,
+                  scale: 3),
+              const SizedBox(
+                  height: Dimensions
+                      .paddingSizeSmall),
+              Text(
+                  getTranslated(
+                      'upload_file',
+                      context)!,
+                  style: robotoMedium.copyWith(
+                      fontSize:
+                          Dimensions
+                              .fontSizeSmall,
+                      color: Theme.of(
+                              context)
+                          .hintColor))
+            ]),
+      ),
+    );
+  }
+
+  Positioned _buildAuthProviderPositioned3(AuthController authProvider, BuildContext context) {
+    return Positioned(
+      bottom: 0,
+      right: 0,
+      top: 0,
+      left: 0,
+      child: InkWell(
+        onTap: () =>
+            authProvider.pickImage(
+                true, false, false),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context)
+                .hintColor
+                .withValues(alpha: .08),
+            borderRadius: BorderRadius
+                .circular(Dimensions
+                    .paddingSizeSmall),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Container _buildShopNameContainer(BuildContext context, AuthController authProvider) {
+    return Container(
+    margin: const EdgeInsets.only(
+        left: Dimensions.paddingSizeSmall,
+        right: Dimensions.paddingSizeSmall,
+        bottom: Dimensions.paddingSizeSmall,
+        top: Dimensions.paddingSizeSmall),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TitleWidget(
+            title:
+                getTranslated('shop_name', context)!),
+        CustomTextFieldWidget(
+          border: true,
+          hintText:
+              getTranslated('store_name_hint', context),
+          focusNode: authProvider.shopNameNode,
+          nextNode: authProvider.shopAddressNode,
+          textInputType: TextInputType.name,
+          controller: authProvider.shopNameController,
+          textInputAction: TextInputAction.next,
+        )
+      ],
+    ));
+  }
+
+  Container _buildShopAddressContainer(BuildContext context, AuthController authProvider) {
+    return Container(
+    margin: const EdgeInsets.only(
+        left: Dimensions.paddingSizeSmall,
+        right: Dimensions.paddingSizeSmall,
+        bottom: Dimensions.paddingSizeSmall),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TitleWidget(
+            title: getTranslated(
+                'shop_address', context)!),
+        CustomTextFieldWidget(
+          border: true,
+          hintText:
+              getTranslated('address_hint', context),
+          focusNode: authProvider.shopAddressNode,
+          textInputType: TextInputType.name,
+          controller:
+              authProvider.shopAddressController,
+          textInputAction: TextInputAction.done,
+        )
+      ],
+    ));
+  }
+
+  Padding _buildAuthProviderPadding5(BuildContext context, AuthController authProvider) {
+    return Padding(
+      padding:
+          const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: const BorderRadius.all(
+              Radius.circular(Dimensions.paddingEye)),
+          border: Border.all(
+              color: Theme.of(context)
+                  .primaryColor
+                  .withValues(alpha: 0.04)),
+        ),
+        child: _buildStoreImageColumn(context, authProvider),
+      ),
+    );
+  }
+
+  Column _buildStoreImageColumn(BuildContext context, AuthController authProvider) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        _buildAuthProviderPadding4(context, authProvider),
+        const SizedBox(
+            height: Dimensions.paddingSizeSmall),
+        Text(getTranslated('store_image', context)!,
+            style: robotoMedium.copyWith(
+                fontSize: Dimensions.fontSizeLarge,
+                color: Theme.of(context)
+                    .textTheme
+                    .bodyLarge
+                    ?.color)),
+        const SizedBox(
+            height: Dimensions.paddingSizeExtraSmall),
+        Text(getTranslated('image_ratio', context)!,
+            style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                color: Theme.of(context).hintColor)),
+        const SizedBox(
+            height: Dimensions.paddingSizeExtraSmall),
+        Text(getTranslated('image_size_2_mb', context)!,
+            style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                color: Theme.of(context).hintColor)),
+        const SizedBox(
+            height: Dimensions.paddingSizeDefault),
+      ],
+    );
+  }
+
+  Padding _buildAuthProviderPadding4(BuildContext context, AuthController authProvider) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          vertical: Dimensions.paddingSizeSmall),
+      child: Align(
+          alignment: Alignment.center,
+          child: DottedBorder(
+            options: RoundedRectDottedBorderOptions(
+              color: Theme.of(context).hintColor,
+              dashPattern: const [5, 5],
+              radius: const Radius.circular(
+                  Dimensions.paddingSizeSmall),
+            ),
+            child: _buildAuthProviderStack(authProvider, context),
+          )),
+    );
+  }
+
+  Stack _buildAuthProviderStack(AuthController authProvider, BuildContext context) {
+    return Stack(children: [
+      ClipRRect(
+          borderRadius:
+              BorderRadius.circular(
+                  Dimensions
+                      .paddingSizeSmall),
+          child:
+              authProvider.shopLogo != null
+                  ? Image.file(
+                      File(authProvider
+                          .shopLogo!.path),
+                      width: 150,
+                      height: 150,
+                      fit: BoxFit.cover,
+                    )
+                  : _buildUploadFileSizedBox2(context)),
+      Positioned(
+        bottom: 0,
+        right: 0,
+        top: 0,
+        left: 0,
+        child: InkWell(
+          onTap: () =>
+              authProvider.pickImage(
+                  false, true, false),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Theme.of(context)
+                  .hintColor
+                  .withValues(alpha: .08),
+              borderRadius: BorderRadius
+                  .circular(Dimensions
+                      .paddingSizeSmall),
+            ),
+          ),
+        ),
+      ),
+    ]);
+  }
+
+  SizedBox _buildUploadFileSizedBox2(BuildContext context) {
+    return SizedBox(
+      height: 150,
+      width: 150,
+      child: Center(
+          child: Column(
+              mainAxisAlignment:
+                  MainAxisAlignment
+                      .center,
+              children: [
+            Image.asset(
+                Images
+                    .uploadImageIcon,
+                scale: 3),
+            const SizedBox(
+                height: Dimensions
+                    .paddingSizeSmall),
+            Text(
+                getTranslated(
+                    'upload_file',
+                    context)!,
+                style: robotoMedium.copyWith(
+                    fontSize:
+                        Dimensions
+                            .fontSizeSmall,
+                    color: Theme.of(context)
+                        .hintColor))
+          ])),
+    );
+  }
+
+  Padding _buildAuthProviderPadding3(BuildContext context, AuthController authProvider) {
+    return Padding(
+      padding:
+          const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: const BorderRadius.all(
+              Radius.circular(Dimensions.paddingEye)),
+          border: Border.all(
+              color: Theme.of(context)
+                  .primaryColor
+                  .withValues(alpha: 0.04)),
+        ),
+        child: _buildStoreBannerColumn(context, authProvider),
+      ),
+    );
+  }
+
+  Column _buildStoreBannerColumn(BuildContext context, AuthController authProvider) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+              vertical: Dimensions.paddingSizeSmall),
+          child: Align(
+              alignment: Alignment.center,
+              child: Align(
+                  alignment: Alignment.center,
+                  child: _buildAuthProviderDottedBorder(context, authProvider))),
+        ),
+        const SizedBox(
+            height: Dimensions.paddingSizeSmall),
+        Text(getTranslated('store_banner', context)!,
+            style: robotoMedium.copyWith(
+                fontSize: Dimensions.fontSizeLarge,
+                color: Theme.of(context)
+                    .textTheme
+                    .bodyLarge
+                    ?.color)),
+        const SizedBox(
+            height: Dimensions.paddingSizeExtraSmall),
+        Text(getTranslated('image_ratio3', context)!,
+            style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                color: Theme.of(context).hintColor)),
+        const SizedBox(
+            height: Dimensions.paddingSizeExtraSmall),
+        Text(getTranslated('image_size_2_mb', context)!,
+            style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                color: Theme.of(context).hintColor)),
+        const SizedBox(
+            height: Dimensions.paddingSizeDefault),
+      ],
+    );
+  }
+
+  DottedBorder _buildAuthProviderDottedBorder(BuildContext context, AuthController authProvider) {
+    return DottedBorder(
+      options:
+          RoundedRectDottedBorderOptions(
+        dashPattern: const [10, 5],
+        color:
+            Theme.of(context).hintColor,
+        radius: const Radius.circular(
+            Dimensions.paddingSizeSmall),
+      ),
+      child: Stack(children: [
+        ClipRRect(
+          borderRadius:
+              BorderRadius.circular(
+                  Dimensions
+                      .paddingSizeSmall),
+          child:
+              authProvider.shopBanner !=
+                      null
+                  ? Image.file(
+                      File(authProvider
+                          .shopBanner!
+                          .path),
+                      width: MediaQuery.of(
+                                  context)
+                              .size
+                              .width -
+                          40,
+                      height: 120,
+                      fit: BoxFit.cover,
+                    )
+                  : _buildUploadFileSizedBox3(context),
+        ),
+        _buildAuthProviderPositioned(authProvider, context),
+      ]),
+    );
+  }
+
+  SizedBox _buildUploadFileSizedBox3(BuildContext context) {
+    return SizedBox(
+      height: 120,
+      child: Center(
+          child: Column(
+              mainAxisAlignment:
+                  MainAxisAlignment
+                      .center,
+              children: [
+            Image.asset(
+                Images
+                    .uploadImageIcon,
+                scale: 3),
+            const SizedBox(
+                height: Dimensions
+                    .paddingSizeSmall),
+            Text(
+                getTranslated(
+                    'upload_file',
+                    context)!,
+                style: robotoMedium.copyWith(
+                    fontSize: Dimensions
+                        .fontSizeSmall,
+                    color:
+                        Theme.of(context).hintColor))
+          ])),
+    );
+  }
+
+  Positioned _buildAuthProviderPositioned(AuthController authProvider, BuildContext context) {
+    return Positioned(
+      bottom: 0,
+      right: 0,
+      top: 0,
+      left: 0,
+      child: InkWell(
+          onTap: () =>
+              authProvider.pickImage(
+                  false,
+                  false,
+                  false),
+          child: Container(
+              decoration: BoxDecoration(
+                  color:
+                      Theme.of(context)
+                          .hintColor
+                          .withValues(
+                              alpha:
+                                  0.08),
+                  borderRadius:
+                      BorderRadius.circular(
+                          Dimensions
+                              .paddingSizeSmall)))),
+    );
+  }
+
+  DottedBorder _buildAuthProviderDottedBorder2(BuildContext context, AuthController authProvider) {
+    return DottedBorder(
+      options:
+          RoundedRectDottedBorderOptions(
+        color: Theme.of(context)
+            .hintColor,
+        dashPattern: const [5, 5],
+        radius: const Radius.circular(
+            Dimensions
+                .paddingSizeSmall),
+      ),
+      child: Stack(children: [
+        ClipRRect(
+            borderRadius: BorderRadius
+                .circular(Dimensions
+                    .paddingSizeSmall),
+            child: authProvider
+                        .secondaryBanner !=
+                    null
+                ? Image.file(
+                    File(authProvider
+                        .secondaryBanner!
+                        .path),
+                    width: MediaQuery.of(
+                                context)
+                            .size
+                            .width -
+                        40,
+                    height: 120,
+                    fit: BoxFit.cover,
+                  )
+                : _buildUploadFileSizedBox4(context)),
+        _buildAuthProviderPositioned2(authProvider, context),
+      ]),
+    );
+  }
+
+  SizedBox _buildUploadFileSizedBox4(BuildContext context) {
+    return SizedBox(
+      height: 120,
+      child: Center(
+          child: Column(
+              mainAxisAlignment:
+                  MainAxisAlignment
+                      .center,
+              children: [
+            Image.asset(
+                Images
+                    .uploadImageIcon,
+                scale:
+                    3),
+            const SizedBox(
+                height:
+                    Dimensions.paddingSizeSmall),
+            Text(
+                getTranslated(
+                    'upload_file',
+                    context)!,
+                style: robotoMedium.copyWith(
+                    fontSize:
+                        Dimensions.fontSizeSmall,
+                    color: Theme.of(context).hintColor))
+          ])),
+    );
+  }
+
+  Positioned _buildAuthProviderPositioned2(AuthController authProvider, BuildContext context) {
+    return Positioned(
+      bottom: 0,
+      right: 0,
+      top: 0,
+      left: 0,
+      child: InkWell(
+          onTap: () =>
+              authProvider.pickImage(
+                  false,
+                  false,
+                  false,
+                  secondary:
+                      true),
+          child: Container(
+              decoration: BoxDecoration(
+                  color: Theme.of(context)
+                      .hintColor
+                      .withValues(
+                          alpha:
+                              0.08),
+                  borderRadius:
+                      BorderRadius.circular(
+                          Dimensions.paddingSizeSmall)))),
+    );
+  }
+
+  Text _buildSecondaryBannerText(BuildContext context) {
+    return Text(
+    getTranslated(
+        'secondary_banner', context)!,
+    style: robotoMedium.copyWith(
+        fontSize:
+            Dimensions.fontSizeLarge,
+        color: Theme.of(context)
+            .textTheme
+            .bodyLarge
+            ?.color));
   }
 
   BusinessPageModel? getPageBySlug(

@@ -24,41 +24,45 @@ class CustomImagePickBottomSheet extends StatelessWidget {
         color: themeProvider.darkTheme ? Theme.of(context).textTheme.bodyLarge?.color : Theme.of(context).cardColor,
       ),
       child: Center(
-        child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-
-          InkWell(
-            onTap: () {
-              chatController.pickMultipleMedia(false);
-              Navigator.pop(context);
-            },
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-
-                const CustomAssetImageWidget(Images.fromGallery, width: 70, height: 70,),
-              const SizedBox(height: Dimensions.paddingSizeSmall,),
-
-                Text(getTranslated('from_gallery', context)!, style: robotoRegular,),
-
-              ]),
-          ),
-          const SizedBox(width: Dimensions.productImageSize,),
-
-          InkWell(
-            onTap: () {
-              chatController.pickMultipleMedia(false, openCamera: true);
-              Navigator.pop(context);
-            },
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-
-                const CustomAssetImageWidget(Images.openCamera, width: 70, height: 70,),
-                const SizedBox(height: Dimensions.paddingSizeSmall,),
-
-                Text(getTranslated('open_camera', context)!, style: robotoRegular,),
-
-              ]),
-          ),
-        ]),
+        child: _buildFromGalleryRow(context),
       ),
     );
+  }
+
+  Row _buildFromGalleryRow(BuildContext context) {
+    return Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+
+      InkWell(
+        onTap: () {
+          chatController.pickMultipleMedia(false);
+          Navigator.pop(context);
+        },
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+
+            const CustomAssetImageWidget(Images.fromGallery, width: 70, height: 70,),
+          const SizedBox(height: Dimensions.paddingSizeSmall,),
+
+            Text(getTranslated('from_gallery', context)!, style: robotoRegular,),
+
+          ]),
+      ),
+      const SizedBox(width: Dimensions.productImageSize,),
+
+      InkWell(
+        onTap: () {
+          chatController.pickMultipleMedia(false, openCamera: true);
+          Navigator.pop(context);
+        },
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+
+            const CustomAssetImageWidget(Images.openCamera, width: 70, height: 70,),
+            const SizedBox(height: Dimensions.paddingSizeSmall,),
+
+            Text(getTranslated('open_camera', context)!, style: robotoRegular,),
+
+          ]),
+      ),
+    ]);
   }
 }
 

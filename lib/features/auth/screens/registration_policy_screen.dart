@@ -44,63 +44,71 @@ class RegistrationPolicyScreen extends StatelessWidget {
         children: [
           CustomAppBarWidget(title: title),
           Expanded(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius:
-                      BorderRadius.circular(Dimensions.radiusExtraLarge),
-                  border: Border.all(color: Theme.of(context).dividerColor),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (trimmedVersion.isNotEmpty) ...[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Dimensions.paddingSizeSmall,
-                          vertical: Dimensions.paddingSizeExtraSmall,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .primaryColor
-                              .withValues(alpha: .08),
-                          borderRadius:
-                              BorderRadius.circular(Dimensions.radiusDefault),
-                        ),
-                        child: Text(
-                          '${getTranslated('policy_version', context) ?? 'Version'} $trimmedVersion',
-                          style: TextStyle(
-                            color: Theme.of(context).primaryColor,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                    ],
-                    if (_safeContent.trim().isEmpty)
-                      Text(unavailable)
-                    else
-                      Html(
-                        data: _safeContent,
-                        style: {
-                          'body': Style(
-                            margin: Margins.zero,
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                            lineHeight: const LineHeight(1.6),
-                          ),
-                        },
-                      ),
-                  ],
-                ),
-              ),
-            ),
+            child: _buildTrimmedVersionSingleChildScrollView(context, trimmedVersion, unavailable),
           ),
         ],
+      ),
+    );
+  }
+
+  SingleChildScrollView _buildTrimmedVersionSingleChildScrollView(BuildContext context, String trimmedVersion, String unavailable) {
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius:
+              BorderRadius.circular(Dimensions.radiusExtraLarge),
+          border: Border.all(color: Theme.of(context).dividerColor),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (trimmedVersion.isNotEmpty) ...[
+              _buildPolicyVersionContainer(context, trimmedVersion),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+            ],
+            if (_safeContent.trim().isEmpty)
+              Text(unavailable)
+            else
+              Html(
+                data: _safeContent,
+                style: {
+                  'body': Style(
+                    margin: Margins.zero,
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                    lineHeight: const LineHeight(1.6),
+                  ),
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Container _buildPolicyVersionContainer(BuildContext context, String trimmedVersion) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimensions.paddingSizeSmall,
+        vertical: Dimensions.paddingSizeExtraSmall,
+      ),
+      decoration: BoxDecoration(
+        color: Theme.of(context)
+            .primaryColor
+            .withValues(alpha: .08),
+        borderRadius:
+            BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Text(
+        '${getTranslated('policy_version', context) ?? 'Version'} $trimmedVersion',
+        style: TextStyle(
+          color: Theme.of(context).primaryColor,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

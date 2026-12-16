@@ -49,74 +49,86 @@ class ChatCardWidget extends StatelessWidget {
             }));
           }
         },
-        child: Container(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          width: MediaQuery.sizeOf(context).width,
-          decoration: BoxDecoration(
-            color: (chat?.seenBySeller ?? false)  ? null : Theme.of(context).primaryColor.withValues(alpha: 0.05),
-          ),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.center,mainAxisAlignment: MainAxisAlignment.center,children: [
-
-            ClipRRect(borderRadius: BorderRadius.circular(100),
-              child: CachedNetworkImage(
-                errorWidget: (ctx, url ,err )=>Image.asset(Images.placeholderImage,
-                  height: Dimensions.chatImage, width: Dimensions.chatImage, fit: BoxFit.cover,),
-                placeholder: (ctx, url )=>Image.asset(Images.placeholderImage),
-                imageUrl: '$image',
-                fit: BoxFit.cover, height: Dimensions.chatImage, width: Dimensions.chatImage,
-              ),
-            ),
-            const SizedBox(width: Dimensions.paddingSizeSmall,),
-
-            Expanded(
-              child: Column(crossAxisAlignment:CrossAxisAlignment.start, children: [
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Text(name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: titilliumSemiBold.copyWith(
-                            color: (chat?.seenBySeller ?? false) ? Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.5)
-                                : Theme.of(context).textTheme.bodyLarge?.color,
-                          )),
-                    ),
-
-                    Text(
-                      DateConverter.customTime(DateTime.parse(chat!.createdAt!)),
-                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.center,children: [
-                  Flexible(
-                    child: Text( (chat!.message == null && chat!.attachment != null) ? getTranslated('sent_attachment', context)! : chat!.message??'',
-                      maxLines: 2,overflow: TextOverflow.ellipsis,
-                      style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-                        color: (chat?.seenBySeller ?? false) ? Theme.of(context).hintColor : Theme.of(context).textTheme.bodyLarge?.color,
-                      ),
-                    ),
-                  ),
-
-                  if((chat?.unseenMessageCount ?? 0 )> 0)
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                  if((chat?.unseenMessageCount ?? 0 )> 0)
-                    CircleAvatar(radius: 12, backgroundColor: Theme.of(context).primaryColor,
-                      child: Text('${chat?.unseenMessageCount ?? 0}', style: titilliumRegular.copyWith(
-                        color: Theme.of(context).cardColor,
-                        fontSize: Dimensions.fontSizeSmall,
-                      )),
-                    )
-                ]),
-
-
-              ]),
-            )
-          ]),
-        ),
+        child: _buildPlaceholderImageContainer(context, image, name),
       ),
     );
+  }
+
+  Container _buildPlaceholderImageContainer(BuildContext context, String? image, String name) {
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      width: MediaQuery.sizeOf(context).width,
+      decoration: BoxDecoration(
+        color: (chat?.seenBySeller ?? false)  ? null : Theme.of(context).primaryColor.withValues(alpha: 0.05),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.center,mainAxisAlignment: MainAxisAlignment.center,children: [
+
+        ClipRRect(borderRadius: BorderRadius.circular(100),
+          child: CachedNetworkImage(
+            errorWidget: (ctx, url ,err )=>Image.asset(Images.placeholderImage,
+              height: Dimensions.chatImage, width: Dimensions.chatImage, fit: BoxFit.cover,),
+            placeholder: (ctx, url )=>Image.asset(Images.placeholderImage),
+            imageUrl: '$image',
+            fit: BoxFit.cover, height: Dimensions.chatImage, width: Dimensions.chatImage,
+          ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall,),
+
+        Expanded(
+          child: _buildNameColumn(name, context),
+        )
+      ]),
+    );
+  }
+
+  Column _buildNameColumn(String name, BuildContext context) {
+    return Column(crossAxisAlignment:CrossAxisAlignment.start, children: [
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Flexible(
+            child: Text(name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: titilliumSemiBold.copyWith(
+                  color: (chat?.seenBySeller ?? false) ? Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.5)
+                      : Theme.of(context).textTheme.bodyLarge?.color,
+                )),
+          ),
+
+          Text(
+            DateConverter.customTime(DateTime.parse(chat!.createdAt!)),
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+          ),
+        ],
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildSentAttachmentRow(context),
+
+
+    ]);
+  }
+
+  Row _buildSentAttachmentRow(BuildContext context) {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.center,children: [
+      Flexible(
+        child: Text( (chat!.message == null && chat!.attachment != null) ? getTranslated('sent_attachment', context)! : chat!.message??'',
+          maxLines: 2,overflow: TextOverflow.ellipsis,
+          style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
+            color: (chat?.seenBySeller ?? false) ? Theme.of(context).hintColor : Theme.of(context).textTheme.bodyLarge?.color,
+          ),
+        ),
+      ),
+
+      if((chat?.unseenMessageCount ?? 0 )> 0)
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+      if((chat?.unseenMessageCount ?? 0 )> 0)
+        CircleAvatar(radius: 12, backgroundColor: Theme.of(context).primaryColor,
+          child: Text('${chat?.unseenMessageCount ?? 0}', style: titilliumRegular.copyWith(
+            color: Theme.of(context).cardColor,
+            fontSize: Dimensions.fontSizeSmall,
+          )),
+        )
+    ]);
   }
 }

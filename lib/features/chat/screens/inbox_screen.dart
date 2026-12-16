@@ -53,69 +53,77 @@ class _InboxScreenState extends State<InboxScreen> {
         }
         return;
       },
-      child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        appBar: CustomAppBarWidget(
-          title: getTranslated('inbox', context),
-          onBackPressed: () {
-            if(widget.fromNotification) {
-              Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()));
-            } else {
-              Navigator.of(context).pop();
-            }
-          },
-        ),
-        body: Consumer<ChatController>(builder: (context, chatProvider, child) {
+      child: _buildInboxScaffold(context, size),
+    );
+  }
 
-          return Column(children: [
-
-            Container(padding: const EdgeInsets.symmetric(vertical:Dimensions.paddingSizeExtraSmall),
-                child:  const ChatHeaderWidget()),
-
-            chatProvider.chatModel == null ?
-            const InboxShimmerWidget() :
-            (chatProvider.chatModel?.chat?.isNotEmpty ?? false) ?
-            Expanded(
-              child:  RefreshIndicator(
-                onRefresh: () async {
-                  chatProvider.getChatList(context,1);
-                },
-                child: Scrollbar(child: CustomScrollView(slivers: [
-                  SliverToBoxAdapter(child: Center(child: SizedBox(width: 1170,
-                    child: PaginatedListViewWidget(
-                      reverse: false,
-                      scrollController: _scrollController,
-                      onPaginate: (int? offset) => chatProvider.getChatList(context,offset!, reload: false),
-                      totalSize: chatProvider.chatModel!.totalSize,
-                      offset: int.parse(chatProvider.chatModel!.offset!),
-                      enabledPagination: chatProvider.chatModel == null,
-                      itemView: ListView.builder(
-                        itemCount: chatProvider.chatModel!.chat!.length,
-                        padding: EdgeInsets.zero,
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        itemBuilder: (context, index) {
-                          return ChatCardWidget(
-                            chat: chatProvider.chatModel!.chat![index],
-                            callBack: (){
-                              chatProvider.updateMessageSeen(index);
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  )),)
-                ])),
-              ),
-            ) :
-            Expanded(child: NoDataScreen(
-              padding: EdgeInsets.only(top: size.height * 0.15),
-              title: chatProvider.userTypeIndex == 0 ? 'no_customer_found' : 'no_deliveryman_found',
-              image: chatProvider.userTypeIndex == 0 ? Images.noCustomerPlaceHolder : Images.deliverymanPlaceHolder,
-            )),
-          ]);
-        }),
+  Scaffold _buildInboxScaffold(BuildContext context, Size size) {
+    return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: CustomAppBarWidget(
+        title: getTranslated('inbox', context),
+        onBackPressed: () {
+          if(widget.fromNotification) {
+            Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()));
+          } else {
+            Navigator.of(context).pop();
+          }
+        },
       ),
+      body: Consumer<ChatController>(builder: (context, chatProvider, child) {
+
+        return Column(children: [
+
+          Container(padding: const EdgeInsets.symmetric(vertical:Dimensions.paddingSizeExtraSmall),
+              child:  const ChatHeaderWidget()),
+
+          chatProvider.chatModel == null ?
+          const InboxShimmerWidget() :
+          (chatProvider.chatModel?.chat?.isNotEmpty ?? false) ?
+          Expanded(
+            child:  _buildUpdateMessageSeenRefreshIndicator(chatProvider, context),
+          ) :
+          Expanded(child: NoDataScreen(
+            padding: EdgeInsets.only(top: size.height * 0.15),
+            title: chatProvider.userTypeIndex == 0 ? 'no_customer_found' : 'no_deliveryman_found',
+            image: chatProvider.userTypeIndex == 0 ? Images.noCustomerPlaceHolder : Images.deliverymanPlaceHolder,
+          )),
+        ]);
+      }),
+    );
+  }
+
+  RefreshIndicator _buildUpdateMessageSeenRefreshIndicator(ChatController chatProvider, BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: () async {
+        chatProvider.getChatList(context,1);
+      },
+      child: Scrollbar(child: CustomScrollView(slivers: [
+        SliverToBoxAdapter(child: Center(child: SizedBox(width: 1170,
+          child: PaginatedListViewWidget(
+            reverse: false,
+            scrollController: _scrollController,
+            onPaginate: (int? offset) => chatProvider.getChatList(context,offset!, reload: false),
+            totalSize: chatProvider.chatModel!.totalSize,
+            offset: int.parse(chatProvider.chatModel!.offset!),
+            enabledPagination: chatProvider.chatModel == null,
+            itemView: ListView.builder(
+              itemCount: chatProvider.chatModel!.chat!.length,
+              padding: EdgeInsets.zero,
+              physics: const NeverScrollableScrollPhysics(),
+              shrinkWrap: true,
+              itemBuilder: (context, index) {
+                return ChatCardWidget(
+                  chat: chatProvider.chatModel!.chat![index],
+                  callBack: (){
+                    chatProvider.updateMessageSeen(index);
+                  },
+                );
+              },
+            ),
+          ),
+        )),)
+      ])),
     );
   }
 }

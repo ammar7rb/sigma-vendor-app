@@ -146,6 +146,10 @@ class _VendorSupportChatScreenState extends State<VendorSupportChatScreen> {
   @override
   Widget build(BuildContext context) {
     final children = buildMessages();
+    return _buildTitleScaffold(context, children);
+  }
+
+  Scaffold _buildTitleScaffold(BuildContext context, List<Widget> children) {
     return Scaffold(
       appBar: AppBar(title: Text(widget.title ?? '${data?['subject'] ?? tr('technical_support')}')),
       body: SafeArea(
@@ -179,35 +183,39 @@ class _VendorSupportChatScreenState extends State<VendorSupportChatScreen> {
             Container(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
               decoration: BoxDecoration(color: Theme.of(context).cardColor, border: Border(top: BorderSide(color: Theme.of(context).dividerColor))),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Expanded(
-                  child: TextField(
-                    controller: message,
-                    minLines: 1,
-                    maxLines: 5,
-                    maxLength: 10000,
-                    textInputAction: TextInputAction.newline,
-                    decoration: InputDecoration(
-                      hintText: tr('support_chat_hint'),
-                      counterText: '',
-                      filled: true,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filled(
-                  tooltip: tr('send'),
-                  onPressed: sending ? null : send,
-                  icon: sending
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.send_rounded),
-                ),
-              ]),
+              child: _buildSendRoundedRow(),
             ),
         ]),
       ),
     );
+  }
+
+  Row _buildSendRoundedRow() {
+    return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+      Expanded(
+        child: TextField(
+          controller: message,
+          minLines: 1,
+          maxLines: 5,
+          maxLength: 10000,
+          textInputAction: TextInputAction.newline,
+          decoration: InputDecoration(
+            hintText: tr('support_chat_hint'),
+            counterText: '',
+            filled: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+        ),
+      ),
+      const SizedBox(width: 8),
+      IconButton.filled(
+        tooltip: tr('send'),
+        onPressed: sending ? null : send,
+        icon: sending
+            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+            : const Icon(Icons.send_rounded),
+      ),
+    ]);
   }
 }

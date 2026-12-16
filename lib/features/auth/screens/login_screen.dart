@@ -106,61 +106,20 @@ class LoginScreenState extends State<LoginScreen> {
             .configModel!
             .sellerRegistration ==
         "1";
+    return _buildLoginConsumer(canRegister);
+  }
+
+  Consumer<AuthController> _buildLoginConsumer(bool canRegister) {
     return Consumer<AuthController>(
       builder: (context, auth, _) => AutofillGroup(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextField(
-              key: const ValueKey('login-identity'),
-              controller: _emailController,
-              focusNode: _emailFocus,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.username],
-              onSubmitted: (_) => _passwordFocus.requestFocus(),
-              decoration: InputDecoration(
-                labelText:
-                    _tr('رقم الموبايل أو الإيميل', 'Mobile number or email'),
-                prefixIcon: const Icon(Icons.person_outline_rounded),
-              ),
-            ),
+            _buildPersonOutlineRoundedTextField(),
             const SizedBox(height: 12),
-            TextField(
-              key: const ValueKey('login-password'),
-              controller: _passwordController,
-              focusNode: _passwordFocus,
-              obscureText: _hidePassword,
-              autofillHints: const [AutofillHints.password],
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(auth),
-              decoration: InputDecoration(
-                labelText: _tr('كلمة المرور', 'Password'),
-                prefixIcon: const Icon(Icons.lock_outline_rounded),
-                suffixIcon: IconButton(
-                  tooltip: _tr('إظهار كلمة المرور', 'Show password'),
-                  onPressed: () =>
-                      setState(() => _hidePassword = !_hidePassword),
-                  icon: Icon(_hidePassword
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined),
-                ),
-              ),
-            ),
+            _buildLockOutlineRoundedTextField(auth),
             const SizedBox(height: 4),
-            Row(children: [
-              Checkbox(
-                  value: auth.isActiveRememberMe,
-                  onChanged: (_) => auth.toggleRememberMe()),
-              Flexible(child: Text(getTranslated('remember_me', context)!)),
-              const Spacer(),
-              TextButton(
-                  onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const PasswordSupportScreen())),
-                  child: Text(getTranslated('forget_password', context)!)),
-            ]),
+            _buildRememberMeRow(auth, context),
             const SizedBox(height: 12),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -186,5 +145,62 @@ class LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
+  }
+
+  TextField _buildPersonOutlineRoundedTextField() {
+    return TextField(
+      key: const ValueKey('login-identity'),
+      controller: _emailController,
+      focusNode: _emailFocus,
+      keyboardType: TextInputType.emailAddress,
+      textInputAction: TextInputAction.next,
+      autofillHints: const [AutofillHints.username],
+      onSubmitted: (_) => _passwordFocus.requestFocus(),
+      decoration: InputDecoration(
+        labelText:
+            _tr('رقم الموبايل أو الإيميل', 'Mobile number or email'),
+        prefixIcon: const Icon(Icons.person_outline_rounded),
+      ),
+    );
+  }
+
+  TextField _buildLockOutlineRoundedTextField(AuthController auth) {
+    return TextField(
+      key: const ValueKey('login-password'),
+      controller: _passwordController,
+      focusNode: _passwordFocus,
+      obscureText: _hidePassword,
+      autofillHints: const [AutofillHints.password],
+      textInputAction: TextInputAction.done,
+      onSubmitted: (_) => _submit(auth),
+      decoration: InputDecoration(
+        labelText: _tr('كلمة المرور', 'Password'),
+        prefixIcon: const Icon(Icons.lock_outline_rounded),
+        suffixIcon: IconButton(
+          tooltip: _tr('إظهار كلمة المرور', 'Show password'),
+          onPressed: () =>
+              setState(() => _hidePassword = !_hidePassword),
+          icon: Icon(_hidePassword
+              ? Icons.visibility_off_outlined
+              : Icons.visibility_outlined),
+        ),
+      ),
+    );
+  }
+
+  Row _buildRememberMeRow(AuthController auth, BuildContext context) {
+    return Row(children: [
+      Checkbox(
+          value: auth.isActiveRememberMe,
+          onChanged: (_) => auth.toggleRememberMe()),
+      Flexible(child: Text(getTranslated('remember_me', context)!)),
+      const Spacer(),
+      TextButton(
+          onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (_) => const PasswordSupportScreen())),
+          child: Text(getTranslated('forget_password', context)!)),
+    ]);
   }
 }

@@ -12,6 +12,10 @@ class ForgotPasswordScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).primaryColor;
+    return _buildSingleChildScrollViewSellerAuthPage(primary, context);
+  }
+
+  SellerAuthPage _buildSingleChildScrollViewSellerAuthPage(Color primary, BuildContext context) {
     return SellerAuthPage(
       appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
       child: Center(
@@ -22,28 +26,7 @@ class ForgotPasswordScreen extends StatelessWidget {
             child: Column(children: [
               const SellerAuthHeader(title: 'نسيت كلمة السر؟', subtitle: ''),
               const SizedBox(height: 20),
-              AspectRatio(
-                aspectRatio: 16 / 10,
-                child: Container(
-                  decoration: BoxDecoration(
-                      color: primary.withValues(alpha: .08),
-                      borderRadius: BorderRadius.circular(24)),
-                  clipBehavior: Clip.antiAlias,
-                  child: Stack(children: [
-                    PositionedDirectional(
-                        top: 14,
-                        start: 18,
-                        child: Icon(Icons.laptop_mac_rounded,
-                            size: 120, color: primary.withValues(alpha: .85))),
-                    PositionedDirectional(
-                        bottom: 0,
-                        end: 0,
-                        width: 300,
-                        child: Image.asset(Images.sigmaMedicalSupplies,
-                            fit: BoxFit.contain)),
-                  ]),
-                ),
-              ),
+              _buildLaptopMacRoundedAspectRatio(primary),
               const SizedBox(height: 18),
               Text('تحكّم في مشترياتك بذكاء ونمِّ أعمالك',
                   textAlign: TextAlign.center,
@@ -69,6 +52,31 @@ class ForgotPasswordScreen extends StatelessWidget {
             ]),
           ),
         ),
+      ),
+    );
+  }
+
+  AspectRatio _buildLaptopMacRoundedAspectRatio(Color primary) {
+    return AspectRatio(
+      aspectRatio: 16 / 10,
+      child: Container(
+        decoration: BoxDecoration(
+            color: primary.withValues(alpha: .08),
+            borderRadius: BorderRadius.circular(24)),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(children: [
+          PositionedDirectional(
+              top: 14,
+              start: 18,
+              child: Icon(Icons.laptop_mac_rounded,
+                  size: 120, color: primary.withValues(alpha: .85))),
+          PositionedDirectional(
+              bottom: 0,
+              end: 0,
+              width: 300,
+              child: Image.asset(Images.sigmaMedicalSupplies,
+                  fit: BoxFit.contain)),
+        ]),
       ),
     );
   }

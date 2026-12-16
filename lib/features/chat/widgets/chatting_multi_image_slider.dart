@@ -22,45 +22,49 @@ class _ChattingMultiImageSliderState extends State<ChattingMultiImageSlider> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(0))),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
 
-        Stack(children: [
-          SizedBox(height: width , width: width,
-            child: CarouselSlider.builder(
-              options: CarouselOptions(
-                  aspectRatio: 4/1,
-                  viewportFraction: 0.8,
-                  autoPlay: false,
-                  enlargeFactor: .2,
-                  enlargeCenterPage: true,
-                  disableCenter: true,
-                  onPageChanged: (index, reason) {
-                  }),
-              itemCount:  widget.images.length,
-              itemBuilder: (context, index, _) {
-                return Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                    child: Container(decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
-                        child: CustomImageWidget(image: "${widget.images[index].path}"),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          Align(alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: IconButton(icon: Icon(Icons.cancel,size: 50, color: Theme.of(context).primaryColor,),
-                    onPressed: () => Navigator.of(context).pop()),
-              )),
-
-        ],
-        ),
+        _buildImagesStack(width, context),
 
       ],
       ),
+    );
+  }
+
+  Stack _buildImagesStack(double width, BuildContext context) {
+    return Stack(children: [
+      SizedBox(height: width , width: width,
+        child: CarouselSlider.builder(
+          options: CarouselOptions(
+              aspectRatio: 4/1,
+              viewportFraction: 0.8,
+              autoPlay: false,
+              enlargeFactor: .2,
+              enlargeCenterPage: true,
+              disableCenter: true,
+              onPageChanged: (index, reason) {
+              }),
+          itemCount:  widget.images.length,
+          itemBuilder: (context, index, _) {
+            return Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+                child: Container(decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
+                    child: CustomImageWidget(image: "${widget.images[index].path}"),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+      Align(alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: IconButton(icon: Icon(Icons.cancel,size: 50, color: Theme.of(context).primaryColor,),
+                onPressed: () => Navigator.of(context).pop()),
+          )),
+
+    ],
     );
   }
 }

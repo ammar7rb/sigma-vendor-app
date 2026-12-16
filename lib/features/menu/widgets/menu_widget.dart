@@ -135,17 +135,7 @@ class MenuBottomSheetWidget extends StatelessWidget {
           onTap: () => _handleMenuTap(context, const BankInfoScreen()),
         ),
 
-        CustomBottomSheetWidget(
-            image: Images.logOut,
-            title: getTranslated('logout', context),
-            onTap: () async {
-              Navigator.pop(context); // Close bottom sheet
-              Future.microtask(
-                await showModalBottomSheet(
-                    context: context,
-                    builder: (_) => const SignOutConfirmationDialogWidget()),
-              );
-            }),
+        _buildLogoutCustomBottomSheetWidget(context),
 
         CustomBottomSheetWidget(
             image: Images.appInfo,
@@ -158,44 +148,62 @@ class MenuBottomSheetWidget extends StatelessWidget {
         // ),
       ];
 
-      return Container(
-        decoration: BoxDecoration(
-            color: Provider.of<ThemeController>(context).darkTheme
-                ? Theme.of(context).highlightColor
-                : Theme.of(context).highlightColor,
-            borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(25), topRight: Radius.circular(25))),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Icon(
-                  Icons.keyboard_arrow_down_outlined,
-                  color: Theme.of(context).hintColor,
-                  size: Dimensions.iconSizeLarge,
-                )),
-            const SizedBox(height: Dimensions.paddingSizeVeryTiny),
-            Consumer<ProfileController>(
-                builder: (context, profileProvider, child) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeDefault,
-                    vertical: Dimensions.paddingSizeDefault),
-                child: GridView.count(
-                  physics: const NeverScrollableScrollPhysics(),
-                  shrinkWrap: true,
-                  crossAxisCount: 4,
-                  crossAxisSpacing: 8,
-                  mainAxisSpacing: 8,
-                  children: activateMenu,
-                ),
-              );
-            }),
-          ],
-        ),
+      return _buildKeyboardArrowDownOutlinedContainer(context, activateMenu);
+    });
+  }
+
+  CustomBottomSheetWidget _buildLogoutCustomBottomSheetWidget(BuildContext context) {
+    return CustomBottomSheetWidget(
+    image: Images.logOut,
+    title: getTranslated('logout', context),
+    onTap: () async {
+      Navigator.pop(context); // Close bottom sheet
+      Future.microtask(
+        await showModalBottomSheet(
+            context: context,
+            builder: (_) => const SignOutConfirmationDialogWidget()),
       );
     });
+  }
+
+  Container _buildKeyboardArrowDownOutlinedContainer(BuildContext context, List<CustomBottomSheetWidget> activateMenu) {
+    return Container(
+      decoration: BoxDecoration(
+          color: Provider.of<ThemeController>(context).darkTheme
+              ? Theme.of(context).highlightColor
+              : Theme.of(context).highlightColor,
+          borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(25), topRight: Radius.circular(25))),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Icon(
+                Icons.keyboard_arrow_down_outlined,
+                color: Theme.of(context).hintColor,
+                size: Dimensions.iconSizeLarge,
+              )),
+          const SizedBox(height: Dimensions.paddingSizeVeryTiny),
+          Consumer<ProfileController>(
+              builder: (context, profileProvider, child) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: Dimensions.paddingSizeDefault,
+                  vertical: Dimensions.paddingSizeDefault),
+              child: GridView.count(
+                physics: const NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                crossAxisCount: 4,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                children: activateMenu,
+              ),
+            );
+          }),
+        ],
+      ),
+    );
   }
 
   void _handleMenuTap(BuildContext context, Widget screen) {

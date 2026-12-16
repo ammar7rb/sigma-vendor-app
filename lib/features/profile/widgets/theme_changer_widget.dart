@@ -19,34 +19,7 @@ class ThemeChangerWidget extends StatelessWidget {
     return Column(
       children: [
 
-        Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          boxShadow: ThemeShadow.getShadow(context),),
-        height : Dimensions.profileCardHeight,
-        child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault,),
-          child: Row( mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [SizedBox(width: Dimensions.iconSizeDefault, height: Dimensions.iconSizeDefault,
-                child: Image.asset(Images.dark)),
-              const SizedBox(width: Dimensions.paddingSizeSmall,),
-
-              Text(!Provider.of<ThemeController>(context).darkTheme?
-              '${getTranslated('dark_theme', context)}':'${getTranslated('light_theme', context)}',
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
-              const Expanded(child: SizedBox()),
-
-              FlutterSwitch(width: 50.0, height: 28.0, toggleSize: 20.0,
-                value: !Provider.of<ThemeController>(context).darkTheme,
-                borderRadius: 20.0,
-                activeColor: Theme.of(context).primaryColor.withValues(alpha:.5),
-                padding: 3.0,
-                activeIcon: Image.asset(Images.darkMode, width: 30,height: 30, fit: BoxFit.scaleDown),
-                inactiveIcon: Image.asset(Images.lightMode, width: 30,height: 30,fit: BoxFit.scaleDown,),
-                onToggle:(bool isActive) =>Provider.of<ThemeController>(context, listen: false).toggleTheme(),
-              ),
-            ],),
-        ),
-      ),
+        _buildDarkThemeContainer(context),
         const SizedBox(height: Dimensions.paddingSizeExtraSmall,),
 
         // Shipping configuration is controlled by admin and is not exposed to vendors.
@@ -69,6 +42,37 @@ class ThemeChangerWidget extends StatelessWidget {
                 builder: (_) => const SignOutConfirmationDialogWidget())),
 
       ],
+    );
+  }
+
+  Container _buildDarkThemeContainer(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        boxShadow: ThemeShadow.getShadow(context),),
+      height : Dimensions.profileCardHeight,
+      child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault,),
+        child: Row( mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [SizedBox(width: Dimensions.iconSizeDefault, height: Dimensions.iconSizeDefault,
+              child: Image.asset(Images.dark)),
+            const SizedBox(width: Dimensions.paddingSizeSmall,),
+
+            Text(!Provider.of<ThemeController>(context).darkTheme?
+            '${getTranslated('dark_theme', context)}':'${getTranslated('light_theme', context)}',
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
+            const Expanded(child: SizedBox()),
+
+            FlutterSwitch(width: 50.0, height: 28.0, toggleSize: 20.0,
+              value: !Provider.of<ThemeController>(context).darkTheme,
+              borderRadius: 20.0,
+              activeColor: Theme.of(context).primaryColor.withValues(alpha:.5),
+              padding: 3.0,
+              activeIcon: Image.asset(Images.darkMode, width: 30,height: 30, fit: BoxFit.scaleDown),
+              inactiveIcon: Image.asset(Images.lightMode, width: 30,height: 30,fit: BoxFit.scaleDown,),
+              onToggle:(bool isActive) =>Provider.of<ThemeController>(context, listen: false).toggleTheme(),
+            ),
+          ],),
+      ),
     );
   }
 }
