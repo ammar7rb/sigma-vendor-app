@@ -28,70 +28,61 @@ class SellerBalanceModel {
   });
 
   factory SellerBalanceModel.fromJson(Map<String, dynamic> json) {
-    final rawSummary = {
-      ...(json['summary'] as Map? ?? {}),
-      ...(json['financial_summary'] as Map? ?? {})
-    };
-    rawSummary.removeWhere((key, _) => !const [
-          'available',
-          'operating',
-          'pending',
-          'pending_from_platform',
-          'pending_withdraw',
-          'withdrawn',
-          'sales_total',
-          'shipping_due_total'
-        ].contains(key));
-    final rawRecords = (json['financial_records'] as List?) ?? const [];
-    final rawDeposits = ((json['deposits'] is Map)
-        ? ((json['deposits'] as Map)['data'] as List? ?? const [])
-        : (json['deposits'] as List? ?? const []));
-    final rawTabs = Map.of((json['financial_tabs'] as Map?) ?? const {});
-    rawTabs
-        .removeWhere((key, _) => !const ['balance', 'shipping'].contains(key));
+    final deposits = json['deposits'];
+    final tabs = _object(json['financial_tabs']);
     return SellerBalanceModel(
-      vendorDebt: Map<String, dynamic>.from(json['vendor_debt'] as Map? ?? {}),
-      summary: rawSummary
-          .map((key, value) => MapEntry(key.toString(), _number(value))),
-      records: rawRecords
-          .whereType<Map>()
-          .map((item) =>
-              SellerFinancialRecord.fromJson(Map<String, dynamic>.from(item)))
-          .toList(),
-      financialTabs: rawTabs.map((key, value) => MapEntry(
-          key.toString(),
-          (value as List? ?? const [])
-              .whereType<Map>()
-              .map((item) => SellerFinancialRecord.fromJson(
-                  Map<String, dynamic>.from(item)))
-              .toList())),
-      deposits: rawDeposits
-          .whereType<Map>()
-          .map((item) => SellerBalanceDepositRecord.fromJson(
-              Map<String, dynamic>.from(item)))
-          .toList(),
-      settlements:
-          Map<String, dynamic>.from((json['settlements'] as Map?) ?? const {}),
+      vendorDebt: _object(json['vendor_debt']),
+      summary: _summary(json),
+      records: _list(json['financial_records'], SellerFinancialRecord.fromJson),
+      financialTabs: {
+        for (final key in ['balance', 'shipping'])
+          if (tabs.containsKey(key))
+            key: _list(tabs[key], SellerFinancialRecord.fromJson),
+      },
+      deposits: _list(deposits is Map ? deposits['data'] : deposits,
+          SellerBalanceDepositRecord.fromJson),
+      settlements: _object(json['settlements']),
       digitalPaymentAvailable: _bool(json['digital_payment_available']),
       offlinePaymentAvailable: _bool(json['offline_payment_available']),
-      paymentGateways: (json['payment_gateways'] as List? ?? const [])
-          .whereType<Map>()
-          .map((item) =>
-              SellerPaymentGateway.fromJson(Map<String, dynamic>.from(item)))
-          .toList(),
-      offlinePaymentMethods:
-          (json['offline_payment_methods'] as List? ?? const [])
-              .whereType<Map>()
-              .map((item) => SellerOfflinePaymentMethod.fromJson(
-                  Map<String, dynamic>.from(item)))
-              .toList(),
-      fundingSettings: Map<String, dynamic>.from(
-          (json['funding_settings'] as Map?) ?? const {}),
+      paymentGateways: _list(json['payment_gateways'], SellerPaymentGateway.fromJson),
+      offlinePaymentMethods: _list(json['offline_payment_methods'],
+          SellerOfflinePaymentMethod.fromJson),
+      fundingSettings: _object(json['funding_settings']),
     );
   }
 
-  static double _number(dynamic value) =>
-      double.tryParse(value?.toString() ?? '') ?? 0;
+  static Map<String, dynamic> _object(dynamic value) {
+    if (value == null) return {};
+    if (value is Map) return Map<String, dynamic>.from(value);
+    throw const FormatException('Expected wallet object');
+  }
+
+  static List<T> _list<T>(dynamic value, T Function(Map<String, dynamic>) parse) {
+    if (value == null) return [];
+    if (value is! List) throw const FormatException('Expected wallet list');
+    return value.whereType<Map>().map((item) => parse(_object(item))).toList();
+  }
+
+  static Map<String, double> _summary(Map<String, dynamic> json) {
+    final values = {
+      ..._object(json['summary']),
+      ..._object(json['financial_summary']),
+    };
+    final amounts = <String, double>{};
+    for (final key in const [
+      'available', 'operating', 'pending', 'pending_from_platform',
+      'pending_withdraw', 'withdrawn', 'sales_total', 'shipping_due_total',
+    ]) {
+      if (!values.containsKey(key)) continue;
+      final amount = double.tryParse(values[key].toString());
+      if (amount == null || !amount.isFinite) {
+        throw FormatException('Invalid wallet amount for $key');
+      }
+      amounts[key] = amount;
+    }
+    return amounts;
+  }
+
   static bool _bool(dynamic value) =>
       value == true || value == 1 || value?.toString() == '1';
 }

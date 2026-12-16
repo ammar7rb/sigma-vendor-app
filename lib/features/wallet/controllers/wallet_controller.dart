@@ -32,8 +32,17 @@ class WalletController with ChangeNotifier {
   bool get overviewLoading => _overviewLoading;
   bool get overviewFailed => _overviewFailed;
   int _overviewGeneration = 0;
+  int _balanceGeneration = 0;
+
+  @override
+  void dispose() {
+    _overviewGeneration++;
+    _balanceGeneration++;
+    super.dispose();
+  }
 
   void clearAccountOverview() {
+    _balanceGeneration++;
     _overviewGeneration++;
     _dashboardOverview = null;
     _sellerBalance = null;
@@ -69,17 +78,24 @@ class WalletController with ChangeNotifier {
   }
 
   Future<bool> getSellerBalance([BuildContext? context]) async {
+    final generation = ++_balanceGeneration;
     try {
       final response = await walletServiceInterface.getSellerBalance(limit: 20);
-      if (response.response?.statusCode == 200 &&
-          response.response?.data is Map) {
-        _sellerBalance = SellerBalanceModel.fromJson(
-            Map<String, dynamic>.from(response.response!.data));
-        notifyListeners();
-        return true;
-      }
-    } catch (_) {/* Keep the last successful snapshot. */}
-    return false;
+      if (generation != _balanceGeneration) return false;
+      final data = response.response?.data;
+      if (response.response?.statusCode != 200 || data is! Map) return false;
+      final snapshot = SellerBalanceModel.fromJson(Map<String, dynamic>.from(data));
+      if (!snapshot.summary.containsKey('available')) return false;
+      _sellerBalance = snapshot;
+      notifyListeners();
+      return true;
+    } on Exception catch (error) {
+      debugPrint('Wallet refresh failed (${error.runtimeType})');
+      return false;
+    } on TypeError {
+      debugPrint('Invalid wallet response structure');
+      return false;
+    }
   }
 
   bool _isFunding = false;
