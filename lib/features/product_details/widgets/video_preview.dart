@@ -57,73 +57,85 @@ class _VideoPreviewState extends State<VideoPreview> {
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(widget.fileName,
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge), maxLines: 1, overflow: TextOverflow.ellipsis),
-              ),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-
-              SizedBox(
-                  height: 20, width: 20,
-                  child: IconButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: ()=> Navigator.of(context, rootNavigator: true).pop(),
-                      icon: Icon(Icons.close, color: Theme.of(context).hintColor, size: 20,)
-                  )
-              ),
-            ],
-          ),
+          _buildFileNameRow(context),
           const SizedBox(height: Dimensions.paddingSizeDefault),
 
           Expanded(
-            child: Stack(
-              children: [
-                VideoPlayer(_controller),
-                Positioned(top: 0, bottom: 0, left: 0, right: 0,
-                    child: IconButton(
-                      onPressed: () {
-                        debugPrint("RAtio===>${_controller.value.aspectRatio}");
-                        setState(() {
-                          _controller.value.isPlaying ? _controller.pause() : _controller.play();
-                        });
-                      },
-                      icon: Icon( _controller.value.isPlaying ? Icons.pause_sharp : Icons.play_arrow, color: Theme.of(context).primaryColor),
-                    )
-                ),
-
-                Positioned(
-                    bottom: 5, right: 5,
-                    child: IconButton(
-                      onPressed: () => _toggleFullScreen(context),
-                      icon: Icon( Icons.fullscreen, color: Theme.of(context).primaryColor),
-                    )
-                ),
-
-                Positioned(
-                  bottom: 10,
-                  child:SizedBox(
-                    width: MediaQuery.of(context).size.height * 0.7,
-                    child: VideoProgressIndicator(
-                      _controller,
-                      allowScrubbing: true,
-                      colors: VideoProgressColors(
-                        backgroundColor: Colors.grey,
-                        playedColor: Theme.of(context).primaryColor,
-                        bufferedColor: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-
-              ],
-            ),
+            child: _buildPauseSharpStack(context),
           )
 
 
 
         ],
+      ),
+    );
+  }
+
+  Row _buildFileNameRow(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(widget.fileName,
+              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge), maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+
+        SizedBox(
+            height: 20, width: 20,
+            child: IconButton(
+                padding: EdgeInsets.zero,
+                onPressed: ()=> Navigator.of(context, rootNavigator: true).pop(),
+                icon: Icon(Icons.close, color: Theme.of(context).hintColor, size: 20,)
+            )
+        ),
+      ],
+    );
+  }
+
+  Stack _buildPauseSharpStack(BuildContext context) {
+    return Stack(
+      children: [
+        VideoPlayer(_controller),
+        Positioned(top: 0, bottom: 0, left: 0, right: 0,
+            child: IconButton(
+              onPressed: () {
+                debugPrint("RAtio===>${_controller.value.aspectRatio}");
+                setState(() {
+                  _controller.value.isPlaying ? _controller.pause() : _controller.play();
+                });
+              },
+              icon: Icon( _controller.value.isPlaying ? Icons.pause_sharp : Icons.play_arrow, color: Theme.of(context).primaryColor),
+            )
+        ),
+
+        Positioned(
+            bottom: 5, right: 5,
+            child: IconButton(
+              onPressed: () => _toggleFullScreen(context),
+              icon: Icon( Icons.fullscreen, color: Theme.of(context).primaryColor),
+            )
+        ),
+
+        _buildVideoProgressIndicatorPositioned(context),
+
+      ],
+    );
+  }
+
+  Positioned _buildVideoProgressIndicatorPositioned(BuildContext context) {
+    return Positioned(
+      bottom: 10,
+      child:SizedBox(
+        width: MediaQuery.of(context).size.height * 0.7,
+        child: VideoProgressIndicator(
+          _controller,
+          allowScrubbing: true,
+          colors: VideoProgressColors(
+            backgroundColor: Colors.grey,
+            playedColor: Theme.of(context).primaryColor,
+            bufferedColor: Colors.white,
+          ),
+        ),
       ),
     );
   }

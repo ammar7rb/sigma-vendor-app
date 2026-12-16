@@ -45,205 +45,229 @@ class ProductFilterDialogState extends State<ProductFilterDialog> {
           constraints: BoxConstraints(maxHeight: size.height * 0.8, minHeight: 150),
           decoration: BoxDecoration(color: Theme.of(context).highlightColor,
               borderRadius: const BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20))),
-          child: Column(
-            children: [
+          child: _buildRestockProviderColumn(context, restockProvider),
+        );
+      }),
+    );
+  }
 
-              Column( mainAxisSize: MainAxisSize.min, children: [
-                // const SizedBox(height: Dimensions.paddingSizeSmall),
-                // Center(child: Container(width: 35,height: 4,decoration: BoxDecoration(
-                //   borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
-                //   color: Theme.of(context).hintColor.withValues(alpha:.5)))),
-                // const SizedBox(height: Dimensions.paddingSizeDefault),
+  Column _buildRestockProviderColumn(BuildContext context, RestockController restockProvider) {
+    return Column(
+      children: [
 
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeDefault),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const SizedBox(width: 30),
-
-                      Text(getTranslated('filter_data', context)!,
-                        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
-                      ),
-
-                      InkWell(
-                        onTap: () => Navigator.pop(context),
-                        child: Container(
-                          width: 30, height: 30,
-                          decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Theme.of(context).hintColor.withValues(alpha: 0.1)
-                          ),
-                          child: Icon(Icons.close, size: 20, color: Theme.of(context).textTheme.bodyLarge?.color),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-              ]),
+        _buildFilterDataColumn(context),
 
 
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+      _buildRestokeRequestDatePadding(context, restockProvider),
+      SizedBox(height: Dimensions.paddingSizeSmall),
+
+      if(restockProvider.brands != null && (restockProvider.brands?.isNotEmpty ?? false))
+      Expanded(child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
+          decoration: BoxDecoration(
+            color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          ),
+          child: _buildBrandSingleChildScrollView(context, restockProvider),
+        ),
+      )),
+
+
+
+
+        Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          child:  _buildClearFilterRow(context, restockProvider)
+
+
+
+        ),
+      ],
+    );
+  }
+
+  Column _buildFilterDataColumn(BuildContext context) {
+    return Column( mainAxisSize: MainAxisSize.min, children: [
+      // const SizedBox(height: Dimensions.paddingSizeSmall),
+      // Center(child: Container(width: 35,height: 4,decoration: BoxDecoration(
+      //   borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
+      //   color: Theme.of(context).hintColor.withValues(alpha:.5)))),
+      // const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeDefault),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const SizedBox(width: 30),
+
+            Text(getTranslated('filter_data', context)!,
+              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
+            ),
+
+            InkWell(
+              onTap: () => Navigator.pop(context),
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
+                width: 30, height: 30,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                    shape: BoxShape.circle,
+                    color: Theme.of(context).hintColor.withValues(alpha: 0.1)
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TitleWidget(title: getTranslated('restoke_request_date', context)!),
+                child: Icon(Icons.close, size: 20, color: Theme.of(context).textTheme.bodyLarge?.color),
+              ),
+            ),
+          ],
+        ),
+      ),
 
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                      ),
-                      child: Column(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                                  border: Border.all(color: Theme.of(context).hintColor),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Expanded(child: Row(children: [
-                                      Text(restockProvider.startDate != null ? DateConverter.localDateToIsoStringDate(DateTime.parse(restockProvider.startDate!)) : getTranslated('start_date', context)!,
-                                          style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
+    ]);
+  }
 
-                                      const Text(' - '),
+  Padding _buildRestokeRequestDatePadding(BuildContext context, RestockController restockProvider) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
+        decoration: BoxDecoration(
+          color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TitleWidget(title: getTranslated('restoke_request_date', context)!),
 
-                                      Text(restockProvider.endDate != null ?  DateConverter.localDateToIsoStringDate(DateTime.parse(restockProvider.endDate!)) : getTranslated('end_date', context)!,
-                                          style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,  color: Theme.of(context).textTheme.bodyLarge?.color)
-                                      ),
-                                    ],
-                                    )),
+            Container(
+              decoration: BoxDecoration(
+                color: Theme.of(context).cardColor,
+                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+              ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
+                    child: _buildStartDateColumn(context, restockProvider),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-                                    InkWell(
-                                      onTap: ()=> showDialog(context: context, builder: (_)=> const RestockCalenderWidget()),
-                                      child: SizedBox(
-                                          height: 25, width: 25,
-                                          child: Image.asset(Images.calender)
-                                      ),
-                                    )
-                                  ],
-                                ),
-                              ),
-                            ]),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+  Column _buildStartDateColumn(BuildContext context, RestockController restockProvider) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+          border: Border.all(color: Theme.of(context).hintColor),
+        ),
+        child: Row(
+          children: [
+            Expanded(child: Row(children: [
+              Text(restockProvider.startDate != null ? DateConverter.localDateToIsoStringDate(DateTime.parse(restockProvider.startDate!)) : getTranslated('start_date', context)!,
+                  style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
+
+              const Text(' - '),
+
+              Text(restockProvider.endDate != null ?  DateConverter.localDateToIsoStringDate(DateTime.parse(restockProvider.endDate!)) : getTranslated('end_date', context)!,
+                  style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,  color: Theme.of(context).textTheme.bodyLarge?.color)
+              ),
+            ],
+            )),
+
+            InkWell(
+              onTap: ()=> showDialog(context: context, builder: (_)=> const RestockCalenderWidget()),
+              child: SizedBox(
+                  height: 25, width: 25,
+                  child: Image.asset(Images.calender)
+              ),
+            )
+          ],
+        ),
+      ),
+    ]);
+  }
+
+  SingleChildScrollView _buildBrandSingleChildScrollView(BuildContext context, RestockController restockProvider) {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TitleWidget(title: getTranslated('brand', context)!),
+
+          if(restockProvider.brands != null && (restockProvider.brands?.isNotEmpty ?? false))
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
+              decoration: BoxDecoration(
+                color: Theme.of(context).cardColor,
+                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: 40.0,
+                  maxHeight: 350.0,
+                ),
+                child: SizedBox(
+                  child: ListView.builder(
+                    itemCount: restockProvider.brands?.length,
+                    shrinkWrap: true,
+                    itemBuilder: (context, index){
+                      return CategoryFilterItem(
+                        title: restockProvider.brands![index].name,
+                        count: restockProvider.brands![index].productCount.toString(),
+                        checked: restockProvider.brands![index].checked!,
+                        onTap: () => restockProvider.checkedToggleBrand(index)
+                      );
+                    }),
                 ),
               ),
             ),
-            SizedBox(height: Dimensions.paddingSizeSmall),
 
-            if(restockProvider.brands != null && (restockProvider.brands?.isNotEmpty ?? false))
-            Expanded(child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                ),
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TitleWidget(title: getTranslated('brand', context)!),
+        ],
+      ),
+    );
+  }
 
-                      if(restockProvider.brands != null && (restockProvider.brands?.isNotEmpty ?? false))
-                        Container(
-                          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                          ),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              minHeight: 40.0,
-                              maxHeight: 350.0,
-                            ),
-                            child: SizedBox(
-                              child: ListView.builder(
-                                itemCount: restockProvider.brands?.length,
-                                shrinkWrap: true,
-                                itemBuilder: (context, index){
-                                  return CategoryFilterItem(
-                                    title: restockProvider.brands![index].name,
-                                    count: restockProvider.brands![index].productCount.toString(),
-                                    checked: restockProvider.brands![index].checked!,
-                                    onTap: () => restockProvider.checkedToggleBrand(index)
-                                  );
-                                }),
-                            ),
-                          ),
-                        ),
-
-                    ],
-                  ),
-                ),
-              ),
-            )),
-
-
-
-
-              Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                child:  Row(
-                  children: [
-                    Expanded(
-                      child: CustomButtonWidget(
-                        btnTxt: getTranslated('clear_filter', context),
-                        backgroundColor: Theme.of(context).hintColor.withValues(alpha: 0.1),
-                        fontColor: Theme.of(context).textTheme.bodyLarge?.color,
-                        onTap: () async {
-                          showDialog(context: context, builder: (ctx)  => const CustomLoaderWidget());
-                          await restockProvider.resetChecked();
-                          if(context.mounted) {
-                            Navigator.of(context).pop();
-                            Navigator.of(context).pop();
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: Dimensions.paddingSizeDefault),
-                    
-                    Expanded(
-                      child: CustomButtonWidget(
-                        btnTxt : getTranslated('apply', context),
-                        backgroundColor: (restockProvider.startDate == null && restockProvider.selectedBrandIds.isEmpty) ? Theme.of(context).hintColor : null,
-                        onTap: () async {
-                          if(restockProvider.startDate == null && restockProvider.selectedBrandIds.isEmpty) {
-                            // showCustomSnackBarWidget('${getTranslated('select_date_or_brand', context)}', context, isToaster: true);
-                          } else{
-                            restockProvider.getRestockProductList(1);
-                            Navigator.pop(context);
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                )
-
-
-
-              ),
-            ],
+  Row _buildClearFilterRow(BuildContext context, RestockController restockProvider) {
+    return Row(
+      children: [
+        Expanded(
+          child: CustomButtonWidget(
+            btnTxt: getTranslated('clear_filter', context),
+            backgroundColor: Theme.of(context).hintColor.withValues(alpha: 0.1),
+            fontColor: Theme.of(context).textTheme.bodyLarge?.color,
+            onTap: () async {
+              showDialog(context: context, builder: (ctx)  => const CustomLoaderWidget());
+              await restockProvider.resetChecked();
+              if(context.mounted) {
+                Navigator.of(context).pop();
+                Navigator.of(context).pop();
+              }
+            },
           ),
-        );
-      }),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeDefault),
+
+        Expanded(
+          child: CustomButtonWidget(
+            btnTxt : getTranslated('apply', context),
+            backgroundColor: (restockProvider.startDate == null && restockProvider.selectedBrandIds.isEmpty) ? Theme.of(context).hintColor : null,
+            onTap: () async {
+              if(restockProvider.startDate == null && restockProvider.selectedBrandIds.isEmpty) {
+                // showCustomSnackBarWidget('${getTranslated('select_date_or_brand', context)}', context, isToaster: true);
+              } else{
+                restockProvider.getRestockProductList(1);
+                Navigator.pop(context);
+              }
+            },
+          ),
+        ),
+      ],
     );
   }
 }

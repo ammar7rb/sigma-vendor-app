@@ -48,65 +48,9 @@ class AddProductSectionWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (title != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                  vertical: Dimensions.paddingSizeSmall,
-                  horizontal: Dimensions.fontSizeExtraLarge),
-              child: Row(
-                children: [
-                  Expanded(
-                      child: Row(
-                    children: [
-                      Text(
-                        title ?? '',
-                        style: robotoBold.copyWith(
-                            fontSize: Dimensions.fontSizeLarge,
-                            color:
-                                Theme.of(context).textTheme.bodyLarge?.color),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (isRequired ?? false)
-                        Text(
-                          ' *',
-                          style: robotoBold.copyWith(
-                              color: Theme.of(context).colorScheme.error,
-                              fontSize: Dimensions.fontSizeDefault),
-                        ),
-                    ],
-                  )),
-                  if (Provider.of<SplashController>(context, listen: false)
-                              .configModel
-                              ?.isAiFeatureActive ==
-                          1 &&
-                      aiWidget != null)
-                    aiWidget ?? SizedBox(),
-                ],
-              ),
-            ),
+            _buildBodyLargePadding(context),
           if (subTitle != null)
-            Row(
-              children: [
-                Expanded(
-                  child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 0,
-                          horizontal: Dimensions.fontSizeExtraLarge),
-                      child: Text(
-                        subTitle ?? '',
-                        style: titleStyle ??
-                            robotoRegular.copyWith(
-                                fontSize: Dimensions.fontSizeSmall,
-                                color: Theme.of(context)
-                                    .textTheme
-                                    .headlineLarge
-                                    ?.color),
-                        maxLines: 4,
-                        overflow: TextOverflow.ellipsis,
-                      )),
-                ),
-                button ?? SizedBox(),
-              ],
-            ),
+            _buildRow(context),
           ShimmerOverlayWrapper(
             isActive: (isAiGenerating ?? false),
             opacity: 0.3,
@@ -125,6 +69,70 @@ class AddProductSectionWidget extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Padding _buildBodyLargePadding(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          vertical: Dimensions.paddingSizeSmall,
+          horizontal: Dimensions.fontSizeExtraLarge),
+      child: Row(
+        children: [
+          Expanded(
+              child: Row(
+            children: [
+              Text(
+                title ?? '',
+                style: robotoBold.copyWith(
+                    fontSize: Dimensions.fontSizeLarge,
+                    color:
+                        Theme.of(context).textTheme.bodyLarge?.color),
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (isRequired ?? false)
+                Text(
+                  ' *',
+                  style: robotoBold.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                      fontSize: Dimensions.fontSizeDefault),
+                ),
+            ],
+          )),
+          if (Provider.of<SplashController>(context, listen: false)
+                      .configModel
+                      ?.isAiFeatureActive ==
+                  1 &&
+              aiWidget != null)
+            aiWidget ?? SizedBox(),
+        ],
+      ),
+    );
+  }
+
+  Row _buildRow(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  vertical: 0,
+                  horizontal: Dimensions.fontSizeExtraLarge),
+              child: Text(
+                subTitle ?? '',
+                style: titleStyle ??
+                    robotoRegular.copyWith(
+                        fontSize: Dimensions.fontSizeSmall,
+                        color: Theme.of(context)
+                            .textTheme
+                            .headlineLarge
+                            ?.color),
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+              )),
+        ),
+        button ?? SizedBox(),
+      ],
     );
   }
 }

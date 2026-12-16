@@ -80,177 +80,16 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
                           color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            TitleWidget(title: getTranslated('sorting', context)!),
-
-                            Container(
-                              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                              ),
-                              child: RadioGroup<int>(
-                                groupValue: productProvider.filterSortIndex,
-                                onChanged: (int? value) {
-                                  productProvider.setFilterSortIndex(value!);
-                                },
-                                child: Column(
-                                  children: [
-                                    ...List.generate(_sortingOptions.length, (index) {
-                                      return RadioListTile<int>(
-                                        contentPadding: EdgeInsets.zero,
-                                        visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
-                                        activeColor: Theme.of(context).primaryColor,
-                                        title: Text(
-                                          getTranslated(_sortingOptions[index], context) ?? _sortingOptions[index],
-                                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-                                        ),
-                                        value: index,
-                                      );
-                                    }),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                        child: _buildSortingColumn(context, productProvider),
                       ),
                       SizedBox(height: Dimensions.paddingSizeSmall),
 
 
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            TitleWidget(title: getTranslated('product_type', context)!),
-
-                            Container(
-                              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                              ),
-                              child: Column(
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: _CheckboxItem(
-                                          isStart: true,
-                                          title: getTranslated('physical', context),
-                                          checked: productProvider.filterModel.productType!.contains('physical'),
-                                          onTap: () {
-                                            if(productProvider.filterModel.productType!.contains('physical')) {
-                                              productProvider.filterModel.productType!.remove('physical');
-                                            } else{
-                                              productProvider.filterModel.productType!.add('physical');
-                                            }
-                                            _onCloseKeyboard(minPriceController, maxPriceController);
-                                            productProvider.setSelectedProductType(type: ProductTypeEnum.physical);
-                                            productProvider.onClearAuthorIds();
-                                            productProvider.onClearPublisherIds();
-                                          },
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: _CheckboxItem(
-                                          isStart: true,
-                                          title: getTranslated('digital', context),
-                                          checked: productProvider.filterModel.productType!.contains('digital'),
-                                          onTap: () {
-                                            if(productProvider.filterModel.productType!.contains('digital')) {
-                                              productProvider.filterModel.productType!.remove('digital');
-                                            } else{
-                                              productProvider.filterModel.productType!.add('digital');
-                                            }
-                                            _onCloseKeyboard(minPriceController, maxPriceController);
-                                            productProvider.setSelectedProductType(type: ProductTypeEnum.digital);
-                                            productProvider.onClearBrandIds();
-                                          },
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-
-                                  SizedBox(height: Dimensions.paddingSizeSmall),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      _buildProductTypeContainer(context, productProvider),
                       SizedBox(height: Dimensions.paddingSizeSmall),
 
 
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            TitleWidget(title: getTranslated('product_status', context)!),
-
-                            Container(
-                              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                              ),
-                              child: Column(
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: _CheckboxItem(
-                                          isStart: true,
-                                          title: getTranslated('active', context),
-                                          checked: productProvider.filterModel.status!.contains('active'),
-                                          onTap: () {
-                                            if(productProvider.filterModel.status!.contains('active')) {
-                                              productProvider.filterModel.status!.remove('active');
-                                            } else{
-                                              productProvider.filterModel.status!.add('active');
-                                            }
-                                            setState(() {});
-                                          },
-                                        ),
-                                      ),
-
-                                      Expanded(
-                                        child: _CheckboxItem(
-                                          isStart: true,
-                                          title: getTranslated('inactive', context),
-                                          checked: productProvider.filterModel.status!.contains('inactive'),
-                                          onTap: () {
-                                            if(productProvider.filterModel.status!.contains('inactive')) {
-                                              productProvider.filterModel.status!.remove('inactive');
-                                            } else{
-                                              productProvider.filterModel.status!.add('inactive');
-                                            }
-                                            setState(() {});
-                                          },
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-
-                                  SizedBox(height: Dimensions.paddingSizeSmall),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      _buildProductStatusContainer(context, productProvider),
                       const SizedBox(height: Dimensions.paddingSizeMedium),
 
 
@@ -307,213 +146,18 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
 
 
                       if(!productProvider.filterModel.productType!.contains('digital'))...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                          ),
-                          child: Consumer<ProductController>(builder: (context, productController, _) {
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  TitleWidget(title: getTranslated('brand', context)!),
-
-                                  Container(
-                                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(context).cardColor,
-                                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                    ),
-                                    child: Column(
-                                          children: [
-                                            _CheckboxItem(
-                                              title: getTranslated('all', context),
-                                              checked: productProvider.selectedBrandIds.isEmpty,
-                                              onTap: () => productProvider.onClearBrandIds(),
-                                            ),
-
-                                            Consumer<ProductController>(builder: (context, productController, _) {
-                                              return Column(
-                                                children: [
-                                                  ListView.builder(
-                                                    itemCount: productController.brandList?.length ?? 0,
-                                                    shrinkWrap: true,
-                                                    physics: const NeverScrollableScrollPhysics(),
-                                                    itemBuilder: (context, index){
-                                                      if (!productController.brandSeeMore && index > 3) return const SizedBox.shrink();
-                                                      if(productController.brandList?[index].id == null) return const SizedBox.shrink();
-
-                                                      return _CheckboxItem(
-                                                        title: productController.brandList?[index].name,
-                                                        checked: productProvider.selectedBrandIds.contains(productController.brandList?[index].id),
-                                                        onTap: () {
-                                                          // _onCloseKeyboard(minPriceController, maxPriceController);
-                                                          productProvider.onChangeBrandIds(productController.brandList![index].id!);
-                                                        },
-                                                      );
-                                                    },
-                                                  ),
-
-
-                                                ],
-                                              );
-                                            }),
-
-                                            SizedBox(height: Dimensions.paddingSizeSmall),
-                                          ],
-
-                                    ),
-                                  ),
-
-
-
-                                  if((productController.brandList?.length ?? 0) > 4)
-                                    _ViewMoreWidget(
-                                      count: ((productController.brandList!.length) - 4).toString(),
-                                      onTap: () {
-                                        productProvider.toggleBrandSeeMore();
-                                      },
-                                      isMore: productProvider.brandSeeMore,
-                                      isActive: true,
-                                    ),
-
-                                ],
-                              );
-                            }
-                          ),
-                        ),
+                        _buildBrandContainer(context, productProvider),
                         const SizedBox(height: Dimensions.paddingSizeMedium),
                       ],
 
 
-                      Consumer<DigitalProductController>(builder: (context, digitalProductController, _) {
-                        return (!productProvider.filterModel.productType!.contains('physical')) ? Column(
-                          children: [
-                            if((digitalProductController.publishingHouseList?.length ?? 0) > 0)...[
-                              _PublisherFilterItemWidget(minPriceController, maxPriceController),
-                              const SizedBox(height: Dimensions.paddingSizeMedium),
-                            ],
-
-                            if((digitalProductController.authorsList?.length ?? 0) > 0)...[
-                              _AuthorFilterItemWidget(minPriceController, maxPriceController),
-                              const SizedBox(height: Dimensions.paddingSizeMedium),
-                            ]
-                          ],
-                        ) : SizedBox();
-                      }),
+                      _buildProductProviderConsumer(productProvider),
 
 
 
                       // 8. Category
                       Consumer<CategoryController>(builder: (context, addProductProvider, _) {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                          ),
-                          child: Consumer<ProductController>(builder: (context, productController, _) {
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                TitleWidget(title: getTranslated('category', context)!),
-                                Container(
-                                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context).cardColor,
-                                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      ListView.builder(
-                                        itemCount: addProductProvider.categoryList?.length,
-                                        shrinkWrap: true,
-                                        physics: const NeverScrollableScrollPhysics(),
-                                        itemBuilder: (context, index){
-                                          if (!productProvider.categorySeeMore && index > 3) return const SizedBox.shrink();
-                                          return Column(
-                                            children: [
-                                              _CheckboxItem(
-                                              title: addProductProvider.categoryList?[index].name,
-                                                checked: addProductProvider.categoryList?[index].checked ?? false,
-                                                showDropdown: addProductProvider.categoryList?[index].subCategories?.isNotEmpty,
-                                                onTap: () {
-                                                  _onCloseKeyboard(minPriceController, maxPriceController);
-                                                  addProductProvider.toggleCategoryChecked(index);
-                                                },
-                                              ),
-
-                                              // Sub Categories
-                                              if((addProductProvider.categoryList?[index].checked ?? false) && addProductProvider.categoryList?[index].subCategories != null && addProductProvider.categoryList![index].subCategories!.isNotEmpty)
-                                              ListView.builder(
-                                                itemCount: addProductProvider.categoryList?[index].subCategories?.length,
-                                                shrinkWrap: true,
-                                                physics: const NeverScrollableScrollPhysics(),
-                                                itemBuilder: (context, subIndex){
-                                                  return Column(
-                                                    children: [
-                                                      _CheckboxItem(
-                                                        isSubCategory: true,
-                                                        title: addProductProvider.categoryList?[index].subCategories?[subIndex].name,
-                                                        checked: addProductProvider.categoryList?[index].subCategories?[subIndex].checked ?? false,
-                                                        showDropdown: addProductProvider.categoryList?[subIndex].subCategories?.isNotEmpty,
-                                                        onTap: () {
-                                                          //_onCloseKeyboard(minPriceController, maxPriceController);
-                                                          addProductProvider.toggleSubCategoryChecked(index, subIndex);
-                                                        },
-                                                      ),
-
-
-                                                      // Sub Sub Categories
-                                                      if((addProductProvider.categoryList?[index].subCategories![subIndex].checked ?? false) && addProductProvider.categoryList?[index].subCategories![subIndex].subSubCategories != null && addProductProvider.categoryList![index].subCategories![subIndex].subSubCategories!.isNotEmpty)
-                                                        ListView.builder(
-                                                          itemCount: addProductProvider.categoryList?[index].subCategories![subIndex].subSubCategories?.length,
-                                                          shrinkWrap: true,
-                                                          physics: const NeverScrollableScrollPhysics(),
-                                                          itemBuilder: (context, subSubindex){
-                                                            return _CheckboxItem(
-                                                              isSubSubCategory: true,
-                                                              title: addProductProvider.categoryList?[index].subCategories![subIndex].subSubCategories![subSubindex].name,
-                                                              checked: addProductProvider.categoryList?[index].subCategories![subIndex].subSubCategories![subSubindex].checked ?? false,
-                                                              showDropdown: false,
-                                                              onTap: () {
-                                                                //_onCloseKeyboard(minPriceController, maxPriceController);
-                                                                addProductProvider.toggleSubSubCategoryChecked(index, subIndex, subSubindex);
-                                                              },
-                                                            );
-                                                          },
-                                                        ),
-                                                    ],
-                                                  );
-                                                },
-                                              ),
-                                            ],
-                                          );
-                                        },
-                                      ),
-                                      SizedBox(height: Dimensions.paddingSizeSmall),
-                                    ],
-                                  ),
-                                ),
-
-
-                                if((addProductProvider.categoryList?.length ?? 0) > 4)
-                                  _ViewMoreWidget(
-                                    count: ((addProductProvider.categoryList?.length ?? 0) - 4).toString() ,
-                                    onTap: () {
-                                      _onCloseKeyboard(minPriceController, maxPriceController);
-                                      productProvider.toggleCategorySeeMore();
-                                    },
-                                    isMore: productProvider.categorySeeMore,
-                                    isActive: true,
-                                  ),
-
-                              ],
-                            );
-                          }
-                          ),
-                        );
+                        return _buildCategoryContainer(context, addProductProvider, productProvider);
                       }),
 
 
@@ -527,6 +171,414 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
           ]),
         );
       }),
+    );
+  }
+
+  Column _buildSortingColumn(BuildContext context, ProductController productProvider) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TitleWidget(title: getTranslated('sorting', context)!),
+
+        Container(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          ),
+          child: RadioGroup<int>(
+            groupValue: productProvider.filterSortIndex,
+            onChanged: (int? value) {
+              productProvider.setFilterSortIndex(value!);
+            },
+            child: Column(
+              children: [
+                ...List.generate(_sortingOptions.length, (index) {
+                  return RadioListTile<int>(
+                    contentPadding: EdgeInsets.zero,
+                    visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+                    activeColor: Theme.of(context).primaryColor,
+                    title: Text(
+                      getTranslated(_sortingOptions[index], context) ?? _sortingOptions[index],
+                      style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
+                    ),
+                    value: index,
+                  );
+                }),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Container _buildProductTypeContainer(BuildContext context, ProductController productProvider) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
+      decoration: BoxDecoration(
+        color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TitleWidget(title: getTranslated('product_type', context)!),
+
+          _buildDigitalContainer(context, productProvider),
+        ],
+      ),
+    );
+  }
+
+  Container _buildDigitalContainer(BuildContext context, ProductController productProvider) {
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _buildPhysicalCheckboxItem(context, productProvider),
+              ),
+              Expanded(
+                child: _CheckboxItem(
+                  isStart: true,
+                  title: getTranslated('digital', context),
+                  checked: productProvider.filterModel.productType!.contains('digital'),
+                  onTap: () {
+                    if(productProvider.filterModel.productType!.contains('digital')) {
+                      productProvider.filterModel.productType!.remove('digital');
+                    } else{
+                      productProvider.filterModel.productType!.add('digital');
+                    }
+                    _onCloseKeyboard(minPriceController, maxPriceController);
+                    productProvider.setSelectedProductType(type: ProductTypeEnum.digital);
+                    productProvider.onClearBrandIds();
+                  },
+                ),
+              ),
+            ],
+          ),
+
+          SizedBox(height: Dimensions.paddingSizeSmall),
+        ],
+      ),
+    );
+  }
+
+  _CheckboxItem _buildPhysicalCheckboxItem(BuildContext context, ProductController productProvider) {
+    return _CheckboxItem(
+      isStart: true,
+      title: getTranslated('physical', context),
+      checked: productProvider.filterModel.productType!.contains('physical'),
+      onTap: () {
+        if(productProvider.filterModel.productType!.contains('physical')) {
+          productProvider.filterModel.productType!.remove('physical');
+        } else{
+          productProvider.filterModel.productType!.add('physical');
+        }
+        _onCloseKeyboard(minPriceController, maxPriceController);
+        productProvider.setSelectedProductType(type: ProductTypeEnum.physical);
+        productProvider.onClearAuthorIds();
+        productProvider.onClearPublisherIds();
+      },
+    );
+  }
+
+  Container _buildProductStatusContainer(BuildContext context, ProductController productProvider) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
+      decoration: BoxDecoration(
+        color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TitleWidget(title: getTranslated('product_status', context)!),
+
+          Container(
+            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            ),
+            child: Column(
+              children: [
+                _buildActiveRow(context, productProvider),
+
+                SizedBox(height: Dimensions.paddingSizeSmall),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Row _buildActiveRow(BuildContext context, ProductController productProvider) {
+    return Row(
+      children: [
+        Expanded(
+          child: _CheckboxItem(
+            isStart: true,
+            title: getTranslated('active', context),
+            checked: productProvider.filterModel.status!.contains('active'),
+            onTap: () {
+              if(productProvider.filterModel.status!.contains('active')) {
+                productProvider.filterModel.status!.remove('active');
+              } else{
+                productProvider.filterModel.status!.add('active');
+              }
+              setState(() {});
+            },
+          ),
+        ),
+
+        Expanded(
+          child: _CheckboxItem(
+            isStart: true,
+            title: getTranslated('inactive', context),
+            checked: productProvider.filterModel.status!.contains('inactive'),
+            onTap: () {
+              if(productProvider.filterModel.status!.contains('inactive')) {
+                productProvider.filterModel.status!.remove('inactive');
+              } else{
+                productProvider.filterModel.status!.add('inactive');
+              }
+              setState(() {});
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Container _buildBrandContainer(BuildContext context, ProductController productProvider) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
+      decoration: BoxDecoration(
+        color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Consumer<ProductController>(builder: (context, productController, _) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TitleWidget(title: getTranslated('brand', context)!),
+
+              _buildAllContainer(context, productProvider),
+
+
+
+              if((productController.brandList?.length ?? 0) > 4)
+                _ViewMoreWidget(
+                  count: ((productController.brandList!.length) - 4).toString(),
+                  onTap: () {
+                    productProvider.toggleBrandSeeMore();
+                  },
+                  isMore: productProvider.brandSeeMore,
+                  isActive: true,
+                ),
+
+            ],
+          );
+        }
+      ),
+    );
+  }
+
+  Container _buildAllContainer(BuildContext context, ProductController productProvider) {
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Column(
+            children: [
+              _CheckboxItem(
+                title: getTranslated('all', context),
+                checked: productProvider.selectedBrandIds.isEmpty,
+                onTap: () => productProvider.onClearBrandIds(),
+              ),
+
+              _buildListViewConsumer(productProvider),
+
+              SizedBox(height: Dimensions.paddingSizeSmall),
+            ],
+
+      ),
+    );
+  }
+
+  Consumer<ProductController> _buildListViewConsumer(ProductController productProvider) {
+    return Consumer<ProductController>(builder: (context, productController, _) {
+      return Column(
+        children: [
+          ListView.builder(
+            itemCount: productController.brandList?.length ?? 0,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemBuilder: (context, index){
+              if (!productController.brandSeeMore && index > 3) return const SizedBox.shrink();
+              if(productController.brandList?[index].id == null) return const SizedBox.shrink();
+
+              return _CheckboxItem(
+                title: productController.brandList?[index].name,
+                checked: productProvider.selectedBrandIds.contains(productController.brandList?[index].id),
+                onTap: () {
+                  // _onCloseKeyboard(minPriceController, maxPriceController);
+                  productProvider.onChangeBrandIds(productController.brandList![index].id!);
+                },
+              );
+            },
+          ),
+
+
+        ],
+      );
+    });
+  }
+
+  Consumer<DigitalProductController> _buildProductProviderConsumer(ProductController productProvider) {
+    return Consumer<DigitalProductController>(builder: (context, digitalProductController, _) {
+      return (!productProvider.filterModel.productType!.contains('physical')) ? Column(
+        children: [
+          if((digitalProductController.publishingHouseList?.length ?? 0) > 0)...[
+            _PublisherFilterItemWidget(minPriceController, maxPriceController),
+            const SizedBox(height: Dimensions.paddingSizeMedium),
+          ],
+
+          if((digitalProductController.authorsList?.length ?? 0) > 0)...[
+            _AuthorFilterItemWidget(minPriceController, maxPriceController),
+            const SizedBox(height: Dimensions.paddingSizeMedium),
+          ]
+        ],
+      ) : SizedBox();
+    });
+  }
+
+  Container _buildCategoryContainer(BuildContext context, CategoryController addProductProvider, ProductController productProvider) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
+      decoration: BoxDecoration(
+        color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Consumer<ProductController>(builder: (context, productController, _) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TitleWidget(title: getTranslated('category', context)!),
+            Container(
+              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+              decoration: BoxDecoration(
+                color: Theme.of(context).cardColor,
+                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+              ),
+              child: _buildToggleCategoryCheckedColumn(addProductProvider, productProvider),
+            ),
+
+
+            if((addProductProvider.categoryList?.length ?? 0) > 4)
+              _ViewMoreWidget(
+                count: ((addProductProvider.categoryList?.length ?? 0) - 4).toString() ,
+                onTap: () {
+                  _onCloseKeyboard(minPriceController, maxPriceController);
+                  productProvider.toggleCategorySeeMore();
+                },
+                isMore: productProvider.categorySeeMore,
+                isActive: true,
+              ),
+
+          ],
+        );
+      }
+      ),
+    );
+  }
+
+  Column _buildToggleCategoryCheckedColumn(CategoryController addProductProvider, ProductController productProvider) {
+    return Column(
+      children: [
+        ListView.builder(
+          itemCount: addProductProvider.categoryList?.length,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemBuilder: (context, index){
+            if (!productProvider.categorySeeMore && index > 3) return const SizedBox.shrink();
+            return Column(
+              children: [
+                _CheckboxItem(
+                title: addProductProvider.categoryList?[index].name,
+                  checked: addProductProvider.categoryList?[index].checked ?? false,
+                  showDropdown: addProductProvider.categoryList?[index].subCategories?.isNotEmpty,
+                  onTap: () {
+                    _onCloseKeyboard(minPriceController, maxPriceController);
+                    addProductProvider.toggleCategoryChecked(index);
+                  },
+                ),
+
+                // Sub Categories
+                if((addProductProvider.categoryList?[index].checked ?? false) && addProductProvider.categoryList?[index].subCategories != null && addProductProvider.categoryList![index].subCategories!.isNotEmpty)
+                ListView.builder(
+                  itemCount: addProductProvider.categoryList?[index].subCategories?.length,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemBuilder: (context, subIndex){
+                    return _buildToggleSubCategoryCheckedColumn(addProductProvider, index, subIndex);
+                  },
+                ),
+              ],
+            );
+          },
+        ),
+        SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+    );
+  }
+
+  Column _buildToggleSubCategoryCheckedColumn(CategoryController addProductProvider, int index, int subIndex) {
+    return Column(
+      children: [
+        _CheckboxItem(
+          isSubCategory: true,
+          title: addProductProvider.categoryList?[index].subCategories?[subIndex].name,
+          checked: addProductProvider.categoryList?[index].subCategories?[subIndex].checked ?? false,
+          showDropdown: addProductProvider.categoryList?[subIndex].subCategories?.isNotEmpty,
+          onTap: () {
+            //_onCloseKeyboard(minPriceController, maxPriceController);
+            addProductProvider.toggleSubCategoryChecked(index, subIndex);
+          },
+        ),
+
+
+        // Sub Sub Categories
+        if((addProductProvider.categoryList?[index].subCategories![subIndex].checked ?? false) && addProductProvider.categoryList?[index].subCategories![subIndex].subSubCategories != null && addProductProvider.categoryList![index].subCategories![subIndex].subSubCategories!.isNotEmpty)
+          ListView.builder(
+            itemCount: addProductProvider.categoryList?[index].subCategories![subIndex].subSubCategories?.length,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemBuilder: (context, subSubindex){
+              return _CheckboxItem(
+                isSubSubCategory: true,
+                title: addProductProvider.categoryList?[index].subCategories![subIndex].subSubCategories![subSubindex].name,
+                checked: addProductProvider.categoryList?[index].subCategories![subIndex].subSubCategories![subSubindex].checked ?? false,
+                showDropdown: false,
+                onTap: () {
+                  //_onCloseKeyboard(minPriceController, maxPriceController);
+                  addProductProvider.toggleSubSubCategoryChecked(index, subIndex, subSubindex);
+                },
+              );
+            },
+          ),
+      ],
     );
   }
 }
@@ -555,54 +607,12 @@ class _CheckboxItem extends StatelessWidget {
               : MainAxisAlignment.spaceBetween,
           children: [
             if (isStart!) ...[
-              Container(
-                width: 20,
-                height: 20,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(
-                    color: checked
-                        ? Theme.of(context).primaryColor
-                        : Theme.of(context).hintColor.withValues(alpha: 0.5),
-                    width: 1.5,
-                  ),
-                  color: checked
-                      ? Theme.of(context).primaryColor
-                      : Colors.transparent,
-                ),
-                child: checked
-                    ? const Icon(Icons.check, size: 14, color: Colors.white)
-                    : null,
-              ),
+              _buildCheckContainer(context),
               SizedBox(width: Dimensions.paddingSizeSmall),
             ],
 
             Expanded(
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: isSubCategory! ? Dimensions.paddingSizeDefault : isSubSubCategory! ? Dimensions.paddingSizeButton : 0,
-                  ),
-
-                  Flexible(
-                    child: Text(
-                      title ?? '',
-                      style: robotoRegular.copyWith(
-                        color: Theme.of(context).textTheme.bodyLarge?.color,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-
-                  if (showDropdown ?? false)
-                    Icon(
-                      checked ? Icons.keyboard_arrow_down_outlined : Icons.keyboard_arrow_right,
-                      size: Dimensions.iconSizeMedium,
-                      color: Theme.of(context).textTheme.headlineMedium?.color,
-                    ),
-                ],
-              ),
+              child: _buildKeyboardArrowDownOutlinedRow(context),
             ),
 
 
@@ -623,6 +633,56 @@ class _CheckboxItem extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Container _buildCheckContainer(BuildContext context) {
+    return Container(
+      width: 20,
+      height: 20,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(
+          color: checked
+              ? Theme.of(context).primaryColor
+              : Theme.of(context).hintColor.withValues(alpha: 0.5),
+          width: 1.5,
+        ),
+        color: checked
+            ? Theme.of(context).primaryColor
+            : Colors.transparent,
+      ),
+      child: checked
+          ? const Icon(Icons.check, size: 14, color: Colors.white)
+          : null,
+    );
+  }
+
+  Row _buildKeyboardArrowDownOutlinedRow(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: isSubCategory! ? Dimensions.paddingSizeDefault : isSubSubCategory! ? Dimensions.paddingSizeButton : 0,
+        ),
+
+        Flexible(
+          child: Text(
+            title ?? '',
+            style: robotoRegular.copyWith(
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+
+        if (showDropdown ?? false)
+          Icon(
+            checked ? Icons.keyboard_arrow_down_outlined : Icons.keyboard_arrow_right,
+            size: Dimensions.iconSizeMedium,
+            color: Theme.of(context).textTheme.headlineMedium?.color,
+          ),
+      ],
     );
   }
 }
@@ -648,41 +708,7 @@ class _PublisherFilterItemWidget extends StatelessWidget {
                 children: [
                   TitleWidget(title: getTranslated('publisher', context)!),
 
-                  Container(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                    ),
-                    child: Column(
-                      children: [
-                        Consumer<ProductController>(builder: (context, productController, _) {
-                          return Column(
-                            children: [
-                              ListView.builder(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount: digitalProductController.publishingHouseList?.length ?? 0,
-                                itemBuilder: (context, index){
-                                  if (!productController.publishingHouseSeeMore && index > 3) return const SizedBox.shrink();
-                                  if(digitalProductController.publishingHouseList?[index].id == null) return const SizedBox.shrink();
-
-                                  return _CheckboxItem(
-                                    title: digitalProductController.publishingHouseList?[index].name,
-                                    checked: productController.selectedPublishingHouseIds.contains(digitalProductController.publishingHouseList?[index].id),
-                                    onTap: () => productController.onChangePublisherIds(digitalProductController.publishingHouseList![index].id!),
-                                  );
-                                },
-                              ),
-                            ],
-                          );
-                        }),
-
-                        SizedBox(height: Dimensions.paddingSizeSmall),
-                      ],
-
-                    ),
-                  ),
+                  _buildListViewContainer2(context, digitalProductController),
 
                   if((digitalProductController.publishingHouseList?.length ?? 0) > 4)
                     _ViewMoreWidget(
@@ -703,6 +729,44 @@ class _PublisherFilterItemWidget extends StatelessWidget {
 
       });
     }
+    );
+  }
+
+  Container _buildListViewContainer2(BuildContext context, DigitalProductController digitalProductController) {
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Column(
+        children: [
+          Consumer<ProductController>(builder: (context, productController, _) {
+            return Column(
+              children: [
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: digitalProductController.publishingHouseList?.length ?? 0,
+                  itemBuilder: (context, index){
+                    if (!productController.publishingHouseSeeMore && index > 3) return const SizedBox.shrink();
+                    if(digitalProductController.publishingHouseList?[index].id == null) return const SizedBox.shrink();
+
+                    return _CheckboxItem(
+                      title: digitalProductController.publishingHouseList?[index].name,
+                      checked: productController.selectedPublishingHouseIds.contains(digitalProductController.publishingHouseList?[index].id),
+                      onTap: () => productController.onChangePublisherIds(digitalProductController.publishingHouseList![index].id!),
+                    );
+                  },
+                ),
+              ],
+            );
+          }),
+
+          SizedBox(height: Dimensions.paddingSizeSmall),
+        ],
+
+      ),
     );
   }
 }
@@ -729,35 +793,7 @@ class _AuthorFilterItemWidget extends StatelessWidget {
                 children: [
                   TitleWidget(title: getTranslated('author', context)!),
 
-                  Container(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                    ),
-                    child: Column(
-                      children: [
-                        ListView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: digitalProductController.authorsList?.length ?? 0,
-                          itemBuilder: (context, index){
-                            if (!productController.authorSeeMore && index > 3) return const SizedBox.shrink();
-                            if(digitalProductController.authorsList?[index].id == null) return const SizedBox.shrink();
-
-                            return _CheckboxItem(
-                              title: digitalProductController.authorsList?[index].name,
-                              checked: productController.selectedAuthorIds.contains(digitalProductController.authorsList?[index].id),
-                              onTap: () => productController.onChangeAuthorIds(digitalProductController.authorsList![index].id!),
-                            );
-                          },
-                        ),
-
-                        SizedBox(height: Dimensions.paddingSizeSmall),
-                      ],
-
-                    ),
-                  ),
+                  _buildListViewContainer(context, digitalProductController, productController),
 
                   if((digitalProductController.authorsList?.length ?? 0) > 4)
                     _ViewMoreWidget(
@@ -778,6 +814,38 @@ class _AuthorFilterItemWidget extends StatelessWidget {
 
       });
     });
+  }
+
+  Container _buildListViewContainer(BuildContext context, DigitalProductController digitalProductController, ProductController productController) {
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Column(
+        children: [
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: digitalProductController.authorsList?.length ?? 0,
+            itemBuilder: (context, index){
+              if (!productController.authorSeeMore && index > 3) return const SizedBox.shrink();
+              if(digitalProductController.authorsList?[index].id == null) return const SizedBox.shrink();
+
+              return _CheckboxItem(
+                title: digitalProductController.authorsList?[index].name,
+                checked: productController.selectedAuthorIds.contains(digitalProductController.authorsList?[index].id),
+                onTap: () => productController.onChangeAuthorIds(digitalProductController.authorsList![index].id!),
+              );
+            },
+          ),
+
+          SizedBox(height: Dimensions.paddingSizeSmall),
+        ],
+
+      ),
+    );
   }
 }
 
@@ -878,41 +946,45 @@ class _ButtonWidget extends StatelessWidget {
           )),
           const SizedBox(width: Dimensions.paddingSizeSmall),
 
-          Expanded(child: CustomButtonWidget(
-            isLoading: productController.sellerProductModel == null,
-            btnTxt: '${getTranslated('filter', context)}',
-            backgroundColor: _canFilter(productController.sellerProductModel, context) ? Theme.of(context).primaryColor : Theme.of(context).disabledColor.withValues(alpha: 0.6),
-            onTap: !_canFilter(productController.sellerProductModel, context) ? null : () async {
-              final priceRange = _getPriceRange(min: productController.minPrice, max: productController.maxPrice, context: ctx);
-
-              await productController.getSellerProductList(
-                '${Provider.of<ProfileController>(context, listen: false).userId}',
-                productController.sellerProductModel?.offset ?? 1,
-                'en',
-                productController.sellerProductModel?.search ?? '',
-                  filterSearchModel: productController.filterModel.copyWith(
-                  brandIds: productController.selectedBrandIds.toList(),
-                  categoryIds: _getSelectedCategoryIds(context),
-                  filterSubCategoryIds: _getSelectedSubCategoryIds(context),
-                  filterSubSubCategoryIds: _getSelectedSubSubCategoryIds(context),
-                  isUpdate: true,
-                  productType: productController.filterModel.productType,
-                  minPrice: priceRange.minPrice,
-                  maxPrice: priceRange.maxPrice,
-                  startDate: productController.startDate,
-                  endDate: productController.endDate,
-                  publishingHouseIds: productController.selectedPublishingHouseIds.toList(),
-                  authorIds: productController.selectedAuthorIds.toList(),
-                  isApproved: productController.filterModel.isApproved,
-                  status: productController.filterModel.status,
-                  sorting: _getSortingValue(productController.filterSortIndex),
-                )
-              );
-              if(context.mounted) Navigator.pop(context);
-            },
-          )),
+          Expanded(child: _buildFilterCustomButtonWidget(productController, context, ctx)),
         ]);
       }),
+    );
+  }
+
+  CustomButtonWidget _buildFilterCustomButtonWidget(ProductController productController, BuildContext context, BuildContext ctx) {
+    return CustomButtonWidget(
+      isLoading: productController.sellerProductModel == null,
+      btnTxt: '${getTranslated('filter', context)}',
+      backgroundColor: _canFilter(productController.sellerProductModel, context) ? Theme.of(context).primaryColor : Theme.of(context).disabledColor.withValues(alpha: 0.6),
+      onTap: !_canFilter(productController.sellerProductModel, context) ? null : () async {
+        final priceRange = _getPriceRange(min: productController.minPrice, max: productController.maxPrice, context: ctx);
+
+        await productController.getSellerProductList(
+          '${Provider.of<ProfileController>(context, listen: false).userId}',
+          productController.sellerProductModel?.offset ?? 1,
+          'en',
+          productController.sellerProductModel?.search ?? '',
+            filterSearchModel: productController.filterModel.copyWith(
+            brandIds: productController.selectedBrandIds.toList(),
+            categoryIds: _getSelectedCategoryIds(context),
+            filterSubCategoryIds: _getSelectedSubCategoryIds(context),
+            filterSubSubCategoryIds: _getSelectedSubSubCategoryIds(context),
+            isUpdate: true,
+            productType: productController.filterModel.productType,
+            minPrice: priceRange.minPrice,
+            maxPrice: priceRange.maxPrice,
+            startDate: productController.startDate,
+            endDate: productController.endDate,
+            publishingHouseIds: productController.selectedPublishingHouseIds.toList(),
+            authorIds: productController.selectedAuthorIds.toList(),
+            isApproved: productController.filterModel.isApproved,
+            status: productController.filterModel.status,
+            sorting: _getSortingValue(productController.filterSortIndex),
+          )
+        );
+        if(context.mounted) Navigator.pop(context);
+      },
     );
   }
 

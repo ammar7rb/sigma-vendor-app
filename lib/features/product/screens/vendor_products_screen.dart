@@ -356,117 +356,133 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppDesign.radiusSmall),
-                child: SizedBox(
-                  width: 84,
-                  height: 84,
-                  child: imageUrl.isEmpty
-                      ? Image.asset(Images.placeholderImage, fit: BoxFit.cover)
-                      : FadeInImage.assetNetwork(
-                          placeholder: Images.placeholderImage,
-                          image: imageUrl,
-                          fit: BoxFit.cover,
-                          imageErrorBuilder: (_, __, ___) => Image.asset(
-                              Images.placeholderImage,
-                              fit: BoxFit.cover),
-                        ),
-                ),
-              ),
+              _buildPlaceholderImageClipRRect(imageUrl),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            product.name ?? '',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                        PopupMenuButton<String>(
-                          padding: EdgeInsets.zero,
-                          icon: const Icon(Icons.more_horiz),
-                          onSelected: (value) => switch (value) {
-                            'edit' => _open(AddProductTabView(
-                                product: product, fromHome: false)),
-                            'delete' => _delete(product),
-                            _ => _open(
-                                ProductDetailsScreen(productModel: product)),
-                          },
-                          itemBuilder: (_) => [
-                            PopupMenuItem(
-                                value: 'details',
-                                child: Text(
-                                    getTranslated('product_details', context) ??
-                                        'Details')),
-                            PopupMenuItem(
-                                value: 'edit',
-                                child: Text(
-                                    getTranslated('edit', context) ?? 'Edit')),
-                            PopupMenuItem(
-                                value: 'delete',
-                                child: Text(getTranslated('delete', context) ??
-                                    'Delete')),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Text(
-                        product.privateReference != null
-                            ? 'AD-${product.privateReference}'
-                            : 'P${product.id ?? ''}',
-                        style: theme.textTheme.bodySmall),
-                    const SizedBox(height: 4),
-                    Text(
-                      PriceConverter.convertPrice(
-                          context, product.unitPrice ?? 0),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: AppDesign.foregroundAccent(theme.brightness),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Wrap(spacing: 6, runSpacing: 6, children: [
-                      if (_inSlot != null)
-                        _inSlot!.contains(product.id)
-                            ? _chip(
-                                icon: Icons.grid_view_outlined,
-                                text: _label('في مساحة', 'In a slot'),
-                                color: AppDesign.success)
-                            : _chip(
-                                icon: Icons.grid_off_outlined,
-                                text: _label('خارج المساحات', 'Not in a slot'),
-                                color: theme.hintColor),
-                      _chip(
-                        icon: stock <= 0
-                            ? Icons.error_outline
-                            : lowStock
-                                ? Icons.warning_amber_outlined
-                                : Icons.inventory_2_outlined,
-                        text: '${_label('المخزون', 'Stock')}: $stock',
-                        color: stockColor,
-                      ),
-                      _chip(
-                        icon: Icons.visibility_outlined,
-                        text: '${product.productViewCount ?? 0}',
-                        color: AppDesign.primary,
-                      ),
-                    ]),
-                  ],
-                ),
+                child: _buildNameColumn(product, theme, stock, lowStock, stockColor),
               ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  ClipRRect _buildPlaceholderImageClipRRect(String imageUrl) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppDesign.radiusSmall),
+      child: SizedBox(
+        width: 84,
+        height: 84,
+        child: imageUrl.isEmpty
+            ? Image.asset(Images.placeholderImage, fit: BoxFit.cover)
+            : FadeInImage.assetNetwork(
+                placeholder: Images.placeholderImage,
+                image: imageUrl,
+                fit: BoxFit.cover,
+                imageErrorBuilder: (_, __, ___) => Image.asset(
+                    Images.placeholderImage,
+                    fit: BoxFit.cover),
+              ),
+      ),
+    );
+  }
+
+  Column _buildNameColumn(Product product, ThemeData theme, int stock, bool lowStock, Color stockColor) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                product.name ?? '',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+            _buildProductDetailsPopupMenuButton(product),
+          ],
+        ),
+        Text(
+            product.privateReference != null
+                ? 'AD-${product.privateReference}'
+                : 'P${product.id ?? ''}',
+            style: theme.textTheme.bodySmall),
+        const SizedBox(height: 4),
+        Text(
+          PriceConverter.convertPrice(
+              context, product.unitPrice ?? 0),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: AppDesign.foregroundAccent(theme.brightness),
+          ),
+        ),
+        const SizedBox(height: 6),
+        _buildIdWrap(product, theme, stock, lowStock, stockColor),
+      ],
+    );
+  }
+
+  PopupMenuButton<String> _buildProductDetailsPopupMenuButton(Product product) {
+    return PopupMenuButton<String>(
+      padding: EdgeInsets.zero,
+      icon: const Icon(Icons.more_horiz),
+      onSelected: (value) => switch (value) {
+        'edit' => _open(AddProductTabView(
+            product: product, fromHome: false)),
+        'delete' => _delete(product),
+        _ => _open(
+            ProductDetailsScreen(productModel: product)),
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(
+            value: 'details',
+            child: Text(
+                getTranslated('product_details', context) ??
+                    'Details')),
+        PopupMenuItem(
+            value: 'edit',
+            child: Text(
+                getTranslated('edit', context) ?? 'Edit')),
+        PopupMenuItem(
+            value: 'delete',
+            child: Text(getTranslated('delete', context) ??
+                'Delete')),
+      ],
+    );
+  }
+
+  Wrap _buildIdWrap(Product product, ThemeData theme, int stock, bool lowStock, Color stockColor) {
+    return Wrap(spacing: 6, runSpacing: 6, children: [
+      if (_inSlot != null)
+        _inSlot!.contains(product.id)
+            ? _chip(
+                icon: Icons.grid_view_outlined,
+                text: _label('في مساحة', 'In a slot'),
+                color: AppDesign.success)
+            : _chip(
+                icon: Icons.grid_off_outlined,
+                text: _label('خارج المساحات', 'Not in a slot'),
+                color: theme.hintColor),
+      _chip(
+        icon: stock <= 0
+            ? Icons.error_outline
+            : lowStock
+                ? Icons.warning_amber_outlined
+                : Icons.inventory_2_outlined,
+        text: '${_label('المخزون', 'Stock')}: $stock',
+        color: stockColor,
+      ),
+      _chip(
+        icon: Icons.visibility_outlined,
+        text: '${product.productViewCount ?? 0}',
+        color: AppDesign.primary,
+      ),
+    ]);
   }
 
   Widget _chip(

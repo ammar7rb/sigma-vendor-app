@@ -23,44 +23,48 @@ class RestockCalenderWidgetState extends State<RestockCalenderWidget> {
       builder: (context, themeController, _) {
         return Consumer<RestockController>(
             builder: (context,restockController,_) {
-              return Dialog(
-                child: SizedBox(
-                  height: 400,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
-                    child: Container(
-                      color: themeController.darkTheme ? Theme.of(context).dividerColor : Theme.of(context).canvasColor,
-                      child: SfDateRangePicker(
-                        confirmText: getTranslated('ok', context)!,
-                        showActionButtons: true,
-                        cancelText: getTranslated('cancel', context)!,
-                        onCancel: ()=> Navigator.pop(context),
-                        onSubmit: (value){
-                          if(value is PickerDateRange) {
-                            restockController.selectDate(
-                              context,
-                              DateFormat('yyyy-MM-dd').format(value.startDate!),
-                              DateFormat('yyyy-MM-dd').format(value.endDate ?? value.startDate!),
-                            );
-                            Navigator.pop(context);
-                          }
-                        },
-                        todayHighlightColor: Theme.of(context).primaryColor,
-                        selectionMode: DateRangePickerSelectionMode.range,
-                        rangeSelectionColor: Theme.of(context).primaryColor.withValues(alpha:.25),
-                        view: DateRangePickerView.month,
-                        startRangeSelectionColor: Theme.of(context).primaryColor,
-                        endRangeSelectionColor: Theme.of(context).primaryColor,
-                        initialSelectedRange: PickerDateRange(
-                            restockController.startDate != null? DateTime.parse(restockController.startDate!): DateTime.now().subtract(const Duration(days: 2)),
-                            restockController.endDate != null? DateTime.parse(restockController.endDate!): DateTime.now().add(const Duration(days: 2))),
-                      ),),
-                  ),
-                ),
-              );
+              return _buildCancelDialog(themeController, context, restockController);
             }
         );
       }
+    );
+  }
+
+  Dialog _buildCancelDialog(ThemeController themeController, BuildContext context, RestockController restockController) {
+    return Dialog(
+      child: SizedBox(
+        height: 400,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
+          child: Container(
+            color: themeController.darkTheme ? Theme.of(context).dividerColor : Theme.of(context).canvasColor,
+            child: SfDateRangePicker(
+              confirmText: getTranslated('ok', context)!,
+              showActionButtons: true,
+              cancelText: getTranslated('cancel', context)!,
+              onCancel: ()=> Navigator.pop(context),
+              onSubmit: (value){
+                if(value is PickerDateRange) {
+                  restockController.selectDate(
+                    context,
+                    DateFormat('yyyy-MM-dd').format(value.startDate!),
+                    DateFormat('yyyy-MM-dd').format(value.endDate ?? value.startDate!),
+                  );
+                  Navigator.pop(context);
+                }
+              },
+              todayHighlightColor: Theme.of(context).primaryColor,
+              selectionMode: DateRangePickerSelectionMode.range,
+              rangeSelectionColor: Theme.of(context).primaryColor.withValues(alpha:.25),
+              view: DateRangePickerView.month,
+              startRangeSelectionColor: Theme.of(context).primaryColor,
+              endRangeSelectionColor: Theme.of(context).primaryColor,
+              initialSelectedRange: PickerDateRange(
+                  restockController.startDate != null? DateTime.parse(restockController.startDate!): DateTime.now().subtract(const Duration(days: 2)),
+                  restockController.endDate != null? DateTime.parse(restockController.endDate!): DateTime.now().add(const Duration(days: 2))),
+            ),),
+        ),
+      ),
     );
   }
 }

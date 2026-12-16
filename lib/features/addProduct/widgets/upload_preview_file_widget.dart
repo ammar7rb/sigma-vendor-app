@@ -44,147 +44,171 @@ class _UploadPreviewFileWidgetState extends State<UploadPreviewFileWidget> {
             top : Dimensions.paddingSizeDefault,
             bottom : Dimensions.paddingSizeDefault,
           ),
+          child: _buildUploadPreviewFileContainer(context, digitalProductController),
+        );
+      }
+    );
+  }
+
+  Container _buildUploadPreviewFileContainer(BuildContext context, DigitalProductController digitalProductController) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        color: Theme.of(context).cardColor,
+      ),
+      padding: EdgeInsets.all(Dimensions.paddingSizeMedium),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+        Text(
+          getTranslated('upload_preview_file', context)!,
+          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
+          overflow: TextOverflow.ellipsis,
+        ),
+        SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        _buildFileTypeJpgJpegRichText(context),
+        SizedBox(height: Dimensions.paddingSizeSmall),
+
+
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+
+
+            _buildDigitalProductControllerContainer(context, digitalProductController),
+
+
+        ],
+        ),
+      ],
+      ),
+    );
+  }
+
+  RichText _buildFileTypeJpgJpegRichText(BuildContext context) {
+    return RichText(
+      text: TextSpan(
+        style: DefaultTextStyle.of(context).style.copyWith(
+          color: Theme.of(context).hintColor,
+          fontSize: Dimensions.fontSizeSmall,
+        ),
+        children: <InlineSpan>[
+          TextSpan(text: getTranslated('file_type_jpg_jpeg', context) ?? ''),
+        ],
+      ),
+      textAlign: TextAlign.justify,
+    );
+  }
+
+  Container _buildDigitalProductControllerContainer(BuildContext context, DigitalProductController digitalProductController) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
+        color: Theme.of(context).highlightColor,
+      ),
+      child: DottedBorder(
+          options: RoundedRectDottedBorderOptions (
+            padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+            dashPattern: const [4,5],
+            color: (!digitalProductController.isPreviewNull || digitalProductController.digitalProductPreview != null ) ? Theme.of(context).primaryColor : Theme.of(context).hintColor,
+            radius: const Radius.circular(Dimensions.paddingEye),
+          ),
           child: Container(
+            height: 110,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
               color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
             ),
-            padding: EdgeInsets.all(Dimensions.paddingSizeMedium),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Stack(
               children: [
-              Text(
-                getTranslated('upload_preview_file', context)!,
-                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
-                overflow: TextOverflow.ellipsis,
-              ),
-              SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-              RichText(
-                text: TextSpan(
-                  style: DefaultTextStyle.of(context).style.copyWith(
-                    color: Theme.of(context).hintColor,
-                    fontSize: Dimensions.fontSizeSmall,
+                if(!digitalProductController.isPreviewNull || digitalProductController.digitalProductPreview != null )
+                  _buildProductPositioned(digitalProductController),
+
+                Positioned.fill(
+                  child: Center(
+                    child:_buildProductColumn(digitalProductController, context),
                   ),
-                  children: <InlineSpan>[
-                    TextSpan(text: getTranslated('file_type_jpg_jpeg', context) ?? ''),
-                  ],
                 ),
-                textAlign: TextAlign.justify,
-              ),
-              SizedBox(height: Dimensions.paddingSizeSmall),
 
-
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-
-
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
-                      color: Theme.of(context).highlightColor,
-                    ),
-                    child: DottedBorder(
-                        options: RoundedRectDottedBorderOptions (
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                          dashPattern: const [4,5],
-                          color: (!digitalProductController.isPreviewNull || digitalProductController.digitalProductPreview != null ) ? Theme.of(context).primaryColor : Theme.of(context).hintColor,
-                          radius: const Radius.circular(Dimensions.paddingEye),
-                        ),
-                        child: Container(
-                          height: 110,
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                          ),
-                          child: Stack(
-                            children: [
-
-                              if(!digitalProductController.isPreviewNull || digitalProductController.digitalProductPreview != null )
-                                Positioned(
-                                    top: 10,
-                                    right: 10,
-                                    child: InkWell(
-                                        onTap: () {
-                                          if(!digitalProductController.isPreviewNull) {
-                                            digitalProductController.deleteDigitalPreviewFile(widget.product?.id);
-                                          } else {
-                                            digitalProductController.deleteDigitalPreviewFile(null);
-                                          }
-                                        } ,
-                                        child: digitalProductController.isPreviewLoading ? const Center(child: SizedBox(height: 25, width: 25, child: CircularProgressIndicator())) : Image.asset(width:25, Images.digitalPreviewDeleteIcon))
-                                ),
-
-                              Positioned.fill(
-                                child: Center(
-                                  child:Column(
-                                    mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center,
-                                    children: [
-
-                                      if(digitalProductController.digitalProductPreview == null && digitalProductController.isPreviewNull)
-                                        ...[
-                                          InkWell(
-                                            onTap: () => digitalProductController.pickFileDigitalProductPreview(),
-                                            child: Column(
-                                              children: [
-                                                SizedBox(width: 30, child: CustomAssetImageWidget(Images.addImageIcon, height: 30, width: 30, color: Theme.of(context).hintColor.withValues(alpha: .7))),
-                                                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                                                Text(getTranslated('click_to_add', context)!,
-                                                  style: robotoRegular.copyWith( fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodySmall?.color))
-                                              ],
-                                            ),
-                                          )
-                                        ],
-
-
-                                      if(digitalProductController.digitalProductPreview != null)
-                                      ...[
-                                        Column(
-                                          children: [
-                                            SizedBox(width: 30, child: Image.asset(Images.digitalPreviewFileIcon) ),
-                                            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                                            Text(digitalProductController.digitalProductPreview?.name ?? '',
-                                                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), overflow: TextOverflow.ellipsis,)
-                                          ],
-                                        )
-                                      ],
-
-
-                                      if(digitalProductController.digitalProductPreview == null && !digitalProductController.isPreviewNull)
-                                      ...[
-                                        Column(
-                                          children: [
-                                            SizedBox(width: 30, child: Image.asset(Images.digitalPreviewFileIcon)),
-                                            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                                            Text(widget.product?.previewFileFullUrl?.key ?? '',
-                                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)
-                                            )
-                                          ],
-                                        )
-                                      ],
-
-                                    ],
-                                  ),
-                                ),
-                              ),
-
-
-
-                            ],
-                          )
-                      )
-                    ),
-                  ),
 
 
               ],
-              ),
+            )
+        )
+      ),
+    );
+  }
+
+  Positioned _buildProductPositioned(DigitalProductController digitalProductController) {
+    return Positioned(
+        top: 10,
+        right: 10,
+        child: InkWell(
+            onTap: () {
+              if(!digitalProductController.isPreviewNull) {
+                digitalProductController.deleteDigitalPreviewFile(widget.product?.id);
+              } else {
+                digitalProductController.deleteDigitalPreviewFile(null);
+              }
+            } ,
+            child: digitalProductController.isPreviewLoading ? const Center(child: SizedBox(height: 25, width: 25, child: CircularProgressIndicator())) : Image.asset(width:25, Images.digitalPreviewDeleteIcon))
+    );
+  }
+
+  Column _buildProductColumn(DigitalProductController digitalProductController, BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+
+        if(digitalProductController.digitalProductPreview == null && digitalProductController.isPreviewNull)
+          ...[
+            _buildClickToAddInkWell(digitalProductController, context)
+          ],
+
+
+        if(digitalProductController.digitalProductPreview != null)
+        ...[
+          Column(
+            children: [
+              SizedBox(width: 30, child: Image.asset(Images.digitalPreviewFileIcon) ),
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              Text(digitalProductController.digitalProductPreview?.name ?? '',
+                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), overflow: TextOverflow.ellipsis,)
             ],
-            ),
-          ),
-        );
-      }
+          )
+        ],
+
+
+        if(digitalProductController.digitalProductPreview == null && !digitalProductController.isPreviewNull)
+        ...[
+          Column(
+            children: [
+              SizedBox(width: 30, child: Image.asset(Images.digitalPreviewFileIcon)),
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              Text(widget.product?.previewFileFullUrl?.key ?? '',
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)
+              )
+            ],
+          )
+        ],
+
+      ],
+    );
+  }
+
+  InkWell _buildClickToAddInkWell(DigitalProductController digitalProductController, BuildContext context) {
+    return InkWell(
+      onTap: () => digitalProductController.pickFileDigitalProductPreview(),
+      child: Column(
+        children: [
+          SizedBox(width: 30, child: CustomAssetImageWidget(Images.addImageIcon, height: 30, width: 30, color: Theme.of(context).hintColor.withValues(alpha: .7))),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          Text(getTranslated('click_to_add', context)!,
+            style: robotoRegular.copyWith( fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodySmall?.color))
+        ],
+      ),
     );
   }
 }

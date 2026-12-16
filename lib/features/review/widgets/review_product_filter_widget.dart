@@ -1,3 +1,4 @@
+import 'package:sixvalley_vendor_app/features/product/domain/models/product_model.dart' show Product;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sixvalley_vendor_app/features/product/controllers/product_controller.dart';
@@ -44,38 +45,42 @@ class _ReviewProductFilterWidgetState extends State<ReviewProductFilterWidget> {
 
                 totalSize: productProvider.sellerProductModel?.totalSize,
                 offset: productProvider.sellerProductModel?.offset,
-                itemView: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: List.generate(products.length, (index) {
-                    final product = products[index];
-                    return InkWell(
-                      onTap: () {
-                        Provider.of<ProductReviewController>(context, listen: false).setReviewProductIndex(index, product.id, product.name, true);
-                      },
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: EdgeInsets.only(left: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeSmall, bottom: Dimensions.paddingSizeSmall),
-                            child: Text(
-                              product.name ?? '',
-                              style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          Divider(color: Theme.of(context).hintColor)
-                        ],
-                      ),
-                    );
-                  }),
-                ),
+                itemView: _buildIdColumn(products, context),
 
               ),
             );
           },
         ),
       ),
+    );
+  }
+
+  Column _buildIdColumn(List<Product> products, BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: List.generate(products.length, (index) {
+        final product = products[index];
+        return InkWell(
+          onTap: () {
+            Provider.of<ProductReviewController>(context, listen: false).setReviewProductIndex(index, product.id, product.name, true);
+          },
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: EdgeInsets.only(left: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeSmall, bottom: Dimensions.paddingSizeSmall),
+                child: Text(
+                  product.name ?? '',
+                  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Divider(color: Theme.of(context).hintColor)
+            ],
+          ),
+        );
+      }),
     );
   }
 }

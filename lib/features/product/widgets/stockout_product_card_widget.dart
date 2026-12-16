@@ -45,102 +45,9 @@ class _StockOutProductWidgetState extends State<StockOutProductWidget> {
       child: Slidable(
         key: const ValueKey(0),
 
-        startActionPane: ActionPane(
-          motion: const ScrollMotion(),
-          dragDismissible: false,
-          dismissible: DismissiblePane(onDismissed: () {
-            ConfirmationDialogWidget(icon: Images.deleteProduct,
-                refund: false,
-                description: getTranslated('are_you_sure_want_to_delete_this_product', context),
-                onYesPressed: () {
-                  Provider.of<ProductController>(context, listen:false).deleteProduct(context ,widget.productModel.id).then((value) {
-                    Provider.of<ProductController>(Get.context!, listen: false).getStockOutProductList(1, 'en');
-                    Provider.of<ProductController>(Get.context!, listen: false).getSellerProductList(Provider.of<ProfileController>(Get.context!, listen: false).
-                    userInfoModel!.id.toString(), 1, 'en','',
-                      filterSearchModel:  FilterModel(
-                      reload: true
-                    ),
-                    );
-                  });
-                }
-            );
-          }),
-          children:  [
-            SlidableAction(
-              onPressed: (value){
-                showDialog(context: context, builder: (BuildContext context){
-                  return ConfirmationDialogWidget(icon: Images.deleteProduct,
-                      refund: false,
-                      description: getTranslated('are_you_sure_want_to_delete_this_product', context),
-                      onYesPressed: () {
-                        Provider.of<ProductController>(context, listen:false).deleteProduct(context ,widget.productModel.id).then((value) {
-                          Provider.of<ProductController>(Get.context!, listen: false).getStockOutProductList(1, 'en');
-                          Provider.of<ProductController>(Get.context!, listen: false).getSellerProductList(Provider.of<ProfileController>(Get.context!, listen: false).
-                          userInfoModel!.id.toString(), 1, 'en','',
-                            filterSearchModel:  FilterModel(
-                            reload: true
-                          ),
-                          );
-                        });
-                      }
-                  );});
-              },
-              backgroundColor: Theme.of(context).colorScheme.error.withValues(alpha:.05),
-              foregroundColor: Theme.of(context).colorScheme.error,
-              icon: Icons.delete_forever_rounded,
-              label: getTranslated('delete', context),
-            ),
-            SlidableAction(
-              onPressed: (value){
-                Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddProductTabView(product: widget.productModel, fromHome: false)));
-              },
-              backgroundColor: Theme.of(context).primaryColor.withValues(alpha:.05),
-              foregroundColor: Theme.of(context).primaryColor,
-              icon: Icons.edit,
-              label: getTranslated('edit', context),
-            ),
-          ],
-        ),
+        startActionPane: _buildAreYouSureWantToDeleteThisProductActionPane(context),
 
-        endActionPane: ActionPane(
-          motion: const ScrollMotion(),
-          children: [
-            SlidableAction(
-              onPressed: (value){
-                showDialog(context: context, builder: (BuildContext context){
-                  return ConfirmationDialogWidget(icon: Images.deleteProduct,
-                    refund: false,
-                    description: getTranslated('are_you_sure_want_to_delete_this_product', context),
-                    onYesPressed: () {
-                      Provider.of<ProductController>(context, listen:false).deleteProduct(context ,widget.productModel.id).then((value) {
-                        Provider.of<ProductController>(Get.context!, listen: false).getStockOutProductList(1, 'en');
-                        Provider.of<ProductController>(Get.context!, listen: false).getSellerProductList(Provider.of<ProfileController>(Get.context!, listen: false).
-                        userInfoModel!.id.toString(), 1, 'en','',
-                          filterSearchModel:  FilterModel(
-                          reload: true
-                        ),
-                        );
-                      });
-                    }
-                  );
-                });
-              },
-              backgroundColor: Theme.of(context).colorScheme.error.withValues(alpha:.05),
-              foregroundColor: Theme.of(context).colorScheme.error,
-              icon: Icons.delete_forever_rounded,
-              label: getTranslated('delete', context),
-            ),
-            SlidableAction(
-              onPressed: (value){
-                Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddProductTabView(product: widget.productModel, fromHome: false,)));
-              },
-              backgroundColor: Theme.of(context).primaryColor.withValues(alpha:.05),
-              foregroundColor: Theme.of(context).primaryColor,
-              icon: Icons.edit,
-              label: getTranslated('edit', context),
-            ),
-          ],
-        ),
+        endActionPane: _buildEditActionPane(context),
 
         child: Container(
           padding: const EdgeInsets.only(left : Dimensions.paddingSizeSmall),
@@ -155,21 +62,7 @@ class _StockOutProductWidgetState extends State<StockOutProductWidget> {
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
                   child: Row(mainAxisAlignment: MainAxisAlignment.start,crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Padding(padding: EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall,
-                            right: Provider.of<LocalizationController>(context, listen: false).isLtr? 0: Dimensions.fontSizeSmall),
-
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).primaryColor.withValues(alpha:.10),
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),),
-                          width: Dimensions.stockOutImageSize,
-                          height: Dimensions.stockOutImageSize,
-                          child: ClipRRect(
-                              borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                              child: CustomImageWidget(image: '${widget.productModel.thumbnailFullUrl?.path}')
-                          ),
-                        ),
-                      ),
+                      _buildProductModelPadding(context),
                       const SizedBox(width: Dimensions.paddingSizeSmall,),
 
 
@@ -179,27 +72,7 @@ class _StockOutProductWidgetState extends State<StockOutProductWidget> {
                               maxLines: 2, overflow: TextOverflow.ellipsis),
                           const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                          Row(children: [
-
-                              Container(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeExtraSmall,
-                                    Dimensions.paddingSizeVeryTiny, Dimensions.paddingSizeExtraSmall,
-                                    Dimensions.paddingSizeVeryTiny),
-                                decoration: BoxDecoration(borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                                  color :widget.productModel.currentStock == 0?
-                                  Theme.of(context).colorScheme.error:
-                                  Theme.of(context).colorScheme.onSecondary),
-
-
-                                child:widget.productModel.currentStock == 0?
-                                Text('${widget.productModel.currentStock.toString()} ${getTranslated('stock_out', context)}'
-                                    , style: robotoRegular.copyWith(color: Colors.white),
-                                    maxLines: 1, overflow: TextOverflow.ellipsis):
-                                Text('${widget.productModel.currentStock.toString()} ${getTranslated('in_stock', context)}'
-                                    , style: robotoRegular.copyWith(color: Colors.white),
-                                    maxLines: 1, overflow: TextOverflow.ellipsis),
-                              ),
-                            ],
-                          ),
+                          _buildStockOutRow(context),
                           const SizedBox(height: Dimensions.paddingSizeSmall),
 
                           variationLength != 0?
@@ -212,60 +85,219 @@ class _StockOutProductWidgetState extends State<StockOutProductWidget> {
               ),
 
 
-              Consumer<RestockController>(
-                  builder: (context, productProvider, _) {
-                    return Positioned(bottom: 13, right: Provider.of<LocalizationController>(context, listen: false).isLtr? 15 : null,
-                      left: Provider.of<LocalizationController>(context, listen: false).isLtr? null : 5,
-                      child: Container(height: 35, width: 35,
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).primaryColor.withValues(alpha:.75),
-                        borderRadius: BorderRadius.circular(20),),
-                      child: Center(child:  InkWell(
-                          onTap: (){
-                            showDialog(
-                              context: context,
-                              builder: (BuildContext context) {
-                                return LimitedStockQuantityUpdateDialogWidget(
-                                    stockQuantityController: _stockQuantityController,
-                                    product: widget.productModel,
-                                    title: getTranslated('product_variations', context),
-                                    onYesPressed: () {
-                                      bool isEmpty = false;
-
-                                      if(productProvider.variationQuantityController.isNotEmpty){
-                                        for (int i=0; i< productProvider.variationQuantityController.length; i++) {
-                                          if(productProvider.variationQuantityController[i].text == '' && !isEmpty) {
-                                            isEmpty = true;
-                                          }
-                                        }
-                                      }
-
-                                      if(isEmpty) {
-                                        showCustomSnackBarWidget(getTranslated('variation_quantity_is_required', context), sanckBarType: SnackBarType.error, context);
-                                      } else if(_stockQuantityController.text.toString().isEmpty){
-                                        showCustomSnackBarWidget(getTranslated('product_quantity_is_required', context), context);
-                                        if (kDebugMode) {
-                                          print(widget.productModel.id);
-                                        }
-                                      }else{
-                                        productProvider.updateProductQuantity(context, widget.productModel.id, int.parse(_stockQuantityController.text.toString()), widget.productModel.variation!);
-                                      }
-                                    }
-                                );
-                              },
-                            );
-                          },
-                          child: const Center(child: Icon(Icons.add, color: Colors.white))),
-                      ),
-                    ),);
-                  }
-              ),
+              _buildConsumer(),
             ],
           ),
         ),
       ),
     );
 
+  }
+
+  ActionPane _buildAreYouSureWantToDeleteThisProductActionPane(BuildContext context) {
+    return ActionPane(
+      motion: const ScrollMotion(),
+      dragDismissible: false,
+      dismissible: DismissiblePane(onDismissed: () {
+        ConfirmationDialogWidget(icon: Images.deleteProduct,
+            refund: false,
+            description: getTranslated('are_you_sure_want_to_delete_this_product', context),
+            onYesPressed: () {
+              Provider.of<ProductController>(context, listen:false).deleteProduct(context ,widget.productModel.id).then((value) {
+                Provider.of<ProductController>(Get.context!, listen: false).getStockOutProductList(1, 'en');
+                Provider.of<ProductController>(Get.context!, listen: false).getSellerProductList(Provider.of<ProfileController>(Get.context!, listen: false).
+                userInfoModel!.id.toString(), 1, 'en','',
+                  filterSearchModel:  FilterModel(
+                  reload: true
+                ),
+                );
+              });
+            }
+        );
+      }),
+      children:  [
+        _buildAreYouSureWantToDeleteThisProductSlidableAction2(context),
+        SlidableAction(
+          onPressed: (value){
+            Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddProductTabView(product: widget.productModel, fromHome: false)));
+          },
+          backgroundColor: Theme.of(context).primaryColor.withValues(alpha:.05),
+          foregroundColor: Theme.of(context).primaryColor,
+          icon: Icons.edit,
+          label: getTranslated('edit', context),
+        ),
+      ],
+    );
+  }
+
+  SlidableAction _buildAreYouSureWantToDeleteThisProductSlidableAction2(BuildContext context) {
+    return SlidableAction(
+      onPressed: (value){
+        showDialog(context: context, builder: (BuildContext context){
+          return ConfirmationDialogWidget(icon: Images.deleteProduct,
+              refund: false,
+              description: getTranslated('are_you_sure_want_to_delete_this_product', context),
+              onYesPressed: () {
+                Provider.of<ProductController>(context, listen:false).deleteProduct(context ,widget.productModel.id).then((value) {
+                  Provider.of<ProductController>(Get.context!, listen: false).getStockOutProductList(1, 'en');
+                  Provider.of<ProductController>(Get.context!, listen: false).getSellerProductList(Provider.of<ProfileController>(Get.context!, listen: false).
+                  userInfoModel!.id.toString(), 1, 'en','',
+                    filterSearchModel:  FilterModel(
+                    reload: true
+                  ),
+                  );
+                });
+              }
+          );});
+      },
+      backgroundColor: Theme.of(context).colorScheme.error.withValues(alpha:.05),
+      foregroundColor: Theme.of(context).colorScheme.error,
+      icon: Icons.delete_forever_rounded,
+      label: getTranslated('delete', context),
+    );
+  }
+
+  ActionPane _buildEditActionPane(BuildContext context) {
+    return ActionPane(
+      motion: const ScrollMotion(),
+      children: [
+        _buildAreYouSureWantToDeleteThisProductSlidableAction(context),
+        SlidableAction(
+          onPressed: (value){
+            Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddProductTabView(product: widget.productModel, fromHome: false,)));
+          },
+          backgroundColor: Theme.of(context).primaryColor.withValues(alpha:.05),
+          foregroundColor: Theme.of(context).primaryColor,
+          icon: Icons.edit,
+          label: getTranslated('edit', context),
+        ),
+      ],
+    );
+  }
+
+  SlidableAction _buildAreYouSureWantToDeleteThisProductSlidableAction(BuildContext context) {
+    return SlidableAction(
+      onPressed: (value){
+        showDialog(context: context, builder: (BuildContext context){
+          return ConfirmationDialogWidget(icon: Images.deleteProduct,
+            refund: false,
+            description: getTranslated('are_you_sure_want_to_delete_this_product', context),
+            onYesPressed: () {
+              Provider.of<ProductController>(context, listen:false).deleteProduct(context ,widget.productModel.id).then((value) {
+                Provider.of<ProductController>(Get.context!, listen: false).getStockOutProductList(1, 'en');
+                Provider.of<ProductController>(Get.context!, listen: false).getSellerProductList(Provider.of<ProfileController>(Get.context!, listen: false).
+                userInfoModel!.id.toString(), 1, 'en','',
+                  filterSearchModel:  FilterModel(
+                  reload: true
+                ),
+                );
+              });
+            }
+          );
+        });
+      },
+      backgroundColor: Theme.of(context).colorScheme.error.withValues(alpha:.05),
+      foregroundColor: Theme.of(context).colorScheme.error,
+      icon: Icons.delete_forever_rounded,
+      label: getTranslated('delete', context),
+    );
+  }
+
+  Padding _buildProductModelPadding(BuildContext context) {
+    return Padding(padding: EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall,
+          right: Provider.of<LocalizationController>(context, listen: false).isLtr? 0: Dimensions.fontSizeSmall),
+
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).primaryColor.withValues(alpha:.10),
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),),
+        width: Dimensions.stockOutImageSize,
+        height: Dimensions.stockOutImageSize,
+        child: ClipRRect(
+            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+            child: CustomImageWidget(image: '${widget.productModel.thumbnailFullUrl?.path}')
+        ),
+      ),
+    );
+  }
+
+  Row _buildStockOutRow(BuildContext context) {
+    return Row(children: [
+
+        Container(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeExtraSmall,
+              Dimensions.paddingSizeVeryTiny, Dimensions.paddingSizeExtraSmall,
+              Dimensions.paddingSizeVeryTiny),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+            color :widget.productModel.currentStock == 0?
+            Theme.of(context).colorScheme.error:
+            Theme.of(context).colorScheme.onSecondary),
+
+
+          child:widget.productModel.currentStock == 0?
+          Text('${widget.productModel.currentStock.toString()} ${getTranslated('stock_out', context)}'
+              , style: robotoRegular.copyWith(color: Colors.white),
+              maxLines: 1, overflow: TextOverflow.ellipsis):
+          Text('${widget.productModel.currentStock.toString()} ${getTranslated('in_stock', context)}'
+              , style: robotoRegular.copyWith(color: Colors.white),
+              maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+      ],
+    );
+  }
+
+  Consumer<RestockController> _buildConsumer() {
+    return Consumer<RestockController>(
+        builder: (context, productProvider, _) {
+          return Positioned(bottom: 13, right: Provider.of<LocalizationController>(context, listen: false).isLtr? 15 : null,
+            left: Provider.of<LocalizationController>(context, listen: false).isLtr? null : 5,
+            child: Container(height: 35, width: 35,
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
+            decoration: BoxDecoration(
+              color: Theme.of(context).primaryColor.withValues(alpha:.75),
+              borderRadius: BorderRadius.circular(20),),
+            child: Center(child:  _buildProductVariationsInkWell(context, productProvider),
+            ),
+          ),);
+        }
+    );
+  }
+
+  InkWell _buildProductVariationsInkWell(BuildContext context, RestockController productProvider) {
+    return InkWell(
+    onTap: (){
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return LimitedStockQuantityUpdateDialogWidget(
+              stockQuantityController: _stockQuantityController,
+              product: widget.productModel,
+              title: getTranslated('product_variations', context),
+              onYesPressed: () {
+                bool isEmpty = false;
+
+                if(productProvider.variationQuantityController.isNotEmpty){
+                  for (int i=0; i< productProvider.variationQuantityController.length; i++) {
+                    if(productProvider.variationQuantityController[i].text == '' && !isEmpty) {
+                      isEmpty = true;
+                    }
+                  }
+                }
+
+                if(isEmpty) {
+                  showCustomSnackBarWidget(getTranslated('variation_quantity_is_required', context), sanckBarType: SnackBarType.error, context);
+                } else if(_stockQuantityController.text.toString().isEmpty){
+                  showCustomSnackBarWidget(getTranslated('product_quantity_is_required', context), context);
+                  if (kDebugMode) {
+                    print(widget.productModel.id);
+                  }
+                }else{
+                  productProvider.updateProductQuantity(context, widget.productModel.id, int.parse(_stockQuantityController.text.toString()), widget.productModel.variation!);
+                }
+              }
+          );
+        },
+      );
+    },
+    child: const Center(child: Icon(Icons.add, color: Colors.white)));
   }
 }

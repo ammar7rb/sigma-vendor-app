@@ -64,35 +64,7 @@ class _ProductReviewScreenState extends State<ProductReviewScreen> {
           return
           Column(children: [
             //const SizedBox(height: Dimensions.paddingSizeSmall),
-            Container(height: 70,
-              color: Theme.of(context).canvasColor,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Dimensions.paddingSizeSmall, 0,
-                  Dimensions.paddingSizeSmall, 0
-                ),
-                child: CustomSearchFieldWidget(
-                  controller: searchController,
-                  hint: getTranslated('search_by_product_name', context),
-                  prefix: Images.iconsSearch,
-                  iconPressed: () => () {},
-                  onSubmit: (text) => () {},
-                  onChanged: (value) {
-                    _debounce.run(() async {
-                      await reviewProvider.searchReviewList(context, value);
-                    });
-                  },
-                  isFilter: true,
-                  filterAction: () {
-                    showModalBottomSheet(
-                      backgroundColor: Colors.transparent,
-                      isScrollControlled: true,
-                      context: context, builder: (_) => const ReviewFilterBottomSheetWidget()
-                    );
-                  },
-                ),
-              ),
-            ),
+            _buildSearchByProductNameContainer(context, reviewProvider),
 
             (!reviewProvider.isLoading || !reviewProvider.isSearching) ? reviewList.isNotEmpty?
             Expanded(
@@ -115,6 +87,38 @@ class _ProductReviewScreenState extends State<ProductReviewScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+
+  Container _buildSearchByProductNameContainer(BuildContext context, ProductReviewController reviewProvider) {
+    return Container(height: 70,
+      color: Theme.of(context).canvasColor,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Dimensions.paddingSizeSmall, 0,
+          Dimensions.paddingSizeSmall, 0
+        ),
+        child: CustomSearchFieldWidget(
+          controller: searchController,
+          hint: getTranslated('search_by_product_name', context),
+          prefix: Images.iconsSearch,
+          iconPressed: () => () {},
+          onSubmit: (text) => () {},
+          onChanged: (value) {
+            _debounce.run(() async {
+              await reviewProvider.searchReviewList(context, value);
+            });
+          },
+          isFilter: true,
+          filterAction: () {
+            showModalBottomSheet(
+              backgroundColor: Colors.transparent,
+              isScrollControlled: true,
+              context: context, builder: (_) => const ReviewFilterBottomSheetWidget()
+            );
+          },
+        ),
       ),
     );
   }

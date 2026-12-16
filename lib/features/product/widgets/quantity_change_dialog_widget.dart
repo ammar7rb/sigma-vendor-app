@@ -79,82 +79,94 @@ class _QuantityUpdateDialogWidgetState extends State<QuantityUpdateDialogWidget>
 
                 widget.stockQuantityController!.text = variationController.totalQuantityController.text;
 
-                return SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                    child: Column(mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Stack(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeDefault),
-                              child: Column(mainAxisSize: MainAxisSize.min, children: [
-
-
-                                 Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                                  child: Text(
-                                    widget.title!, textAlign: TextAlign.center,
-                                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraLarge),
-                                  ),
-                                ),
-
-
-                                variationController.attributeList != null?
-                                AttributeViewWidget(product: widget.product, colorOn: variationController.attributeList![0].active, onlyQuantity: true):const CircularProgressIndicator(),
-
-
-                                Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                                    bottom: Dimensions.paddingSizeSmall),
-                                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                      Text(getTranslated('total_quantity', context)!,
-                                          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault)),
-                                      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                                      CustomTextFieldWidget(
-                                        border: true,
-                                        textInputType: TextInputType.number,
-                                        controller: widget.stockQuantityController,
-                                        textInputAction: TextInputAction.next,
-                                        isAmount: true,
-                                        hintText: '${getTranslated('example', context)}: 500',
-                                      ),
-                                    ],)),
-
-
-                                const SizedBox(height: Dimensions.paddingSizeDefault),
-                                Consumer<AddProductController>(builder: (context, shippingProvider, child) {
-                                  return !shippingProvider.isLoading ? Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                                    child: SizedBox(height: 40,
-                                      child: CustomButtonWidget(
-                                        borderRadius: 10,
-                                        btnTxt: getTranslated('update_quantity',context),
-                                        onTap: () =>  widget.onYesPressed(),
-                                      ),
-                                    ),
-                                  ) : const Center(child: CircularProgressIndicator());
-                                }),
-                              ]),
-                            ),
-                            Align(
-                              alignment: Alignment.topRight,
-                              child: GestureDetector(
-                                onTap: () => Navigator.pop(context),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                                  child: SizedBox(width: 18,child: Image.asset(Images.cross)),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                );
+                return _buildCrossSingleChildScrollView(variationController, context);
               }
             );
           }
         ));
+  }
+
+  SingleChildScrollView _buildCrossSingleChildScrollView(VariationController variationController, BuildContext context) {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        child: Column(mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeDefault),
+                  child: _buildTotalQuantityColumn(variationController, context),
+                ),
+                Align(
+                  alignment: Alignment.topRight,
+                  child: GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Padding(
+                      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                      child: SizedBox(width: 18,child: Image.asset(Images.cross)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Column _buildTotalQuantityColumn(VariationController variationController, BuildContext context) {
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+
+
+       Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+        child: Text(
+          widget.title!, textAlign: TextAlign.center,
+          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraLarge),
+        ),
+      ),
+
+
+      variationController.attributeList != null?
+      AttributeViewWidget(product: widget.product, colorOn: variationController.attributeList![0].active, onlyQuantity: true):const CircularProgressIndicator(),
+
+
+      Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
+          bottom: Dimensions.paddingSizeSmall),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(getTranslated('total_quantity', context)!,
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault)),
+            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+            CustomTextFieldWidget(
+              border: true,
+              textInputType: TextInputType.number,
+              controller: widget.stockQuantityController,
+              textInputAction: TextInputAction.next,
+              isAmount: true,
+              hintText: '${getTranslated('example', context)}: 500',
+            ),
+          ],)),
+
+
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      _buildUpdateQuantityConsumer(),
+    ]);
+  }
+
+  Consumer<AddProductController> _buildUpdateQuantityConsumer() {
+    return Consumer<AddProductController>(builder: (context, shippingProvider, child) {
+      return !shippingProvider.isLoading ? Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        child: SizedBox(height: 40,
+          child: CustomButtonWidget(
+            borderRadius: 10,
+            btnTxt: getTranslated('update_quantity',context),
+            onTap: () =>  widget.onYesPressed(),
+          ),
+        ),
+      ) : const Center(child: CircularProgressIndicator());
+    });
   }
 }

@@ -35,59 +35,12 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> {
           // const SizedBox(height: Dimensions.paddingSizeSmall,),
 
         if(Provider.of<SplashController>(context,listen: false).configModel?.isAiFeatureActive == 1)
-        Consumer<AiController>(
-          builder: (context, aiController, child){
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  InkWell(
-                    onTap: () {
-                      if(widget.resProvider.titleControllerList[widget.index].text.isEmpty) {
-                        showCustomSnackBarWidget('${getTranslated('product_name_required', context)}', context);
-                      }else{
-                        aiController.generateTitle(
-                          title: widget.resProvider.titleControllerList[widget.index].text.trim(),
-                          langCode: widget.langCode,
-                        ).then((value) {
-                          if(aiController.titleModel != null) {
-                            widget.resProvider.titleControllerList[widget.index].text = aiController.titleModel?.data ?? '';
-                            setState(() {});
-                          }
-                        });
-                      }
-                    },
-                    child: !aiController.titleLoading ? Icon(Icons.auto_awesome, color: Colors.blue) : Shimmer.fromColors(
-                      baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
-                      highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
-                      child: Row(children: [
-                        Icon(Icons.auto_awesome, color: Colors.blue),
-                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                        Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: Colors.blue)),
-                      ]),
-                    ),
-                  ),
-                ],
-              );
-            }
-          ),
+        _buildProductNameRequiredConsumer(),
 
 
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
-          CustomTextFieldWidget(
-            formProduct: true,
-            textInputAction: TextInputAction.next,
-            controller: TextEditingController(text: widget.resProvider.titleControllerList[widget.index].text),
-            textInputType: TextInputType.name,
-            required: true,
-            hintText: getTranslated('product_name', context),
-            border: true,
-            borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
-            onChanged: (String text) {
-              widget.resProvider.setTitle(widget.index, text);
-            },
-          ),
+          _buildProductNameCustomTextFieldWidget(context),
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
 
@@ -103,60 +56,123 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> {
           // ),
 
           if(Provider.of<SplashController>(context,listen: false).configModel?.isAiFeatureActive == 1)
-          Consumer<AiController>(
-            builder: (context, aiController, child){
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  InkWell(
-                    onTap: () {
-                      if(widget.resProvider.titleControllerList[widget.index].text.isEmpty) {
-                        showCustomSnackBarWidget('${getTranslated('product_name_required', context)}', context);
-                      }else{
-                        aiController.generateDescription (
-                          title: widget.resProvider.titleControllerList[widget.index].text.trim(),
-                          langCode: widget.langCode,
-                        ).then((value) {
-                          if(aiController.description?.data != null && aiController.description!.data!.isNotEmpty) {
-                            widget.resProvider.descriptionControllerList[widget.index].text = aiController.description?.data ?? '';
-                            setState(() {});
-                          }
-                        });
-                      }
-                    },
-                    child: !aiController.descLoading ? Icon(Icons.auto_awesome, color: Colors.blue) : Shimmer.fromColors(
-                      baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
-                      highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
-                      child: Row(children: [
-                        Icon(Icons.auto_awesome, color: Colors.blue),
-                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                        Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: Colors.blue)),
-                      ]),
-                    ),
-                  ),
-                ],
-              );
-            }
-          ),
+          _buildProductNameRequiredConsumer2(),
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
-          CustomTextFieldWidget(
-            formProduct: true,
-            required: true,
-            isDescription: true,
-            controller: TextEditingController(text: widget.resProvider.descriptionControllerList[widget.index].text),
-            onChanged: (String text) => widget.resProvider.setDescription(widget.index, text),
-            textInputType: TextInputType.multiline,
-            maxLine: 3,
-            border: true,
-            borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
-            hintText: getTranslated('product_description', context),
-          ),
+          _buildProductDescriptionCustomTextFieldWidget(context),
           const SizedBox(height: Dimensions.paddingSizeSmall,),
 
         ],
       ),
+    );
+  }
+
+  Consumer<AiController> _buildProductNameRequiredConsumer() {
+    return Consumer<AiController>(
+    builder: (context, aiController, child){
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            InkWell(
+              onTap: () {
+                if(widget.resProvider.titleControllerList[widget.index].text.isEmpty) {
+                  showCustomSnackBarWidget('${getTranslated('product_name_required', context)}', context);
+                }else{
+                  aiController.generateTitle(
+                    title: widget.resProvider.titleControllerList[widget.index].text.trim(),
+                    langCode: widget.langCode,
+                  ).then((value) {
+                    if(aiController.titleModel != null) {
+                      widget.resProvider.titleControllerList[widget.index].text = aiController.titleModel?.data ?? '';
+                      setState(() {});
+                    }
+                  });
+                }
+              },
+              child: !aiController.titleLoading ? Icon(Icons.auto_awesome, color: Colors.blue) : Shimmer.fromColors(
+                baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
+                highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
+                child: Row(children: [
+                  Icon(Icons.auto_awesome, color: Colors.blue),
+                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+                  Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: Colors.blue)),
+                ]),
+              ),
+            ),
+          ],
+        );
+      }
+    );
+  }
+
+  CustomTextFieldWidget _buildProductNameCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      formProduct: true,
+      textInputAction: TextInputAction.next,
+      controller: TextEditingController(text: widget.resProvider.titleControllerList[widget.index].text),
+      textInputType: TextInputType.name,
+      required: true,
+      hintText: getTranslated('product_name', context),
+      border: true,
+      borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
+      onChanged: (String text) {
+        widget.resProvider.setTitle(widget.index, text);
+      },
+    );
+  }
+
+  Consumer<AiController> _buildProductNameRequiredConsumer2() {
+    return Consumer<AiController>(
+      builder: (context, aiController, child){
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            InkWell(
+              onTap: () {
+                if(widget.resProvider.titleControllerList[widget.index].text.isEmpty) {
+                  showCustomSnackBarWidget('${getTranslated('product_name_required', context)}', context);
+                }else{
+                  aiController.generateDescription (
+                    title: widget.resProvider.titleControllerList[widget.index].text.trim(),
+                    langCode: widget.langCode,
+                  ).then((value) {
+                    if(aiController.description?.data != null && aiController.description!.data!.isNotEmpty) {
+                      widget.resProvider.descriptionControllerList[widget.index].text = aiController.description?.data ?? '';
+                      setState(() {});
+                    }
+                  });
+                }
+              },
+              child: !aiController.descLoading ? Icon(Icons.auto_awesome, color: Colors.blue) : Shimmer.fromColors(
+                baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
+                highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
+                child: Row(children: [
+                  Icon(Icons.auto_awesome, color: Colors.blue),
+                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+                  Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: Colors.blue)),
+                ]),
+              ),
+            ),
+          ],
+        );
+      }
+    );
+  }
+
+  CustomTextFieldWidget _buildProductDescriptionCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      formProduct: true,
+      required: true,
+      isDescription: true,
+      controller: TextEditingController(text: widget.resProvider.descriptionControllerList[widget.index].text),
+      onChanged: (String text) => widget.resProvider.setDescription(widget.index, text),
+      textInputType: TextInputType.multiline,
+      maxLine: 3,
+      border: true,
+      borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
+      hintText: getTranslated('product_description', context),
     );
   }
 }

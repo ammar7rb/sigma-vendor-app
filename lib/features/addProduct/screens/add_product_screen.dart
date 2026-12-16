@@ -325,42 +325,7 @@ class AddProductScreenState extends State<AddProductScreen>
               1)
           ? Padding(
               padding: const EdgeInsets.only(bottom: 70),
-              child: FloatingActionButton(
-                backgroundColor: Colors.transparent,
-                shape: const CircleBorder(),
-                child:
-                    CustomAssetImageWidget(Images.useAi, height: 56, width: 56),
-                onPressed: () {
-                  showModalBottomSheet(
-                    backgroundColor: Theme.of(context).cardColor,
-                    useSafeArea: true,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(20),
-                      ),
-                    ),
-                    isScrollControlled: true,
-                    context: context,
-                    builder: (BuildContext context) {
-                      return AiGeneratorBottomSheet(
-                        languageList: Provider.of<SplashController>(context,
-                                listen: false)
-                            .configModel
-                            ?.languageList,
-                        tabController: _tabController,
-                        nameControllerList: Provider.of<AddProductController>(
-                                context,
-                                listen: false)
-                            .titleControllerList,
-                        descriptionControllerList:
-                            Provider.of<AddProductController>(context,
-                                    listen: false)
-                                .descriptionControllerList,
-                      );
-                    },
-                  );
-                },
-              ),
+              child: _buildUseAiFloatingActionButton(context),
             )
           : null,
       body: Consumer<VariationController>(
@@ -493,20 +458,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                                   ),
                                                   SizedBox(
                                                       height: 235,
-                                                      child: AnimatedBuilder(
-                                                        animation:
-                                                            _tabController!,
-                                                        builder: (BuildContext
-                                                                context,
-                                                            Widget? child) {
-                                                          return TabBarView(
-                                                              controller:
-                                                                  _tabController,
-                                                              children: _generateTabPage(
-                                                                  resProvider,
-                                                                  _tabController));
-                                                        },
-                                                      )),
+                                                      child: _buildTabBarViewAnimatedBuilder(resProvider)),
                                                 ],
                                               ),
                                             ),
@@ -518,264 +470,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                                   const EdgeInsets.symmetric(
                                                       horizontal: Dimensions
                                                           .paddingSizeSmall),
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Row(
-                                                    children: [
-                                                      Text(
-                                                          getTranslated(
-                                                              'upload_thumbnail',
-                                                              context)!,
-                                                          style: robotoBold.copyWith(
-                                                              fontSize: Dimensions
-                                                                  .fontSizeDefault,
-                                                              color: Theme.of(
-                                                                      context)
-                                                                  .textTheme
-                                                                  .bodyLarge
-                                                                  ?.color)),
-                                                    ],
-                                                  ),
-                                                  Text(
-                                                    getTranslated(
-                                                            'seller_product_main_image',
-                                                            context) ??
-                                                        '',
-                                                    style:
-                                                        robotoRegular.copyWith(
-                                                      color: Theme.of(context)
-                                                          .hintColor,
-                                                      fontSize: Dimensions
-                                                          .fontSizeSmall,
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                      height: Dimensions
-                                                          .paddingSizeSmall),
-                                                  Consumer<
-                                                          AddProductImageController>(
-                                                      builder: (context,
-                                                          addProductImageController,
-                                                          child) {
-                                                    return DottedBorder(
-                                                      options:
-                                                          RoundedRectDottedBorderOptions(
-                                                        dashPattern: const [
-                                                          4,
-                                                          5
-                                                        ],
-                                                        color: Theme.of(context)
-                                                            .hintColor,
-                                                        radius: const Radius
-                                                            .circular(Dimensions
-                                                                .radiusDefault),
-                                                      ),
-                                                      child: Stack(
-                                                        children: [
-                                                          Container(
-                                                            width:
-                                                                double.infinity,
-                                                            decoration:
-                                                                BoxDecoration(
-                                                              borderRadius:
-                                                                  BorderRadius.circular(
-                                                                      Dimensions
-                                                                          .paddingSizeExtraSmall),
-                                                            ),
-                                                            child: Align(
-                                                                alignment:
-                                                                    Alignment
-                                                                        .center,
-                                                                child: Stack(
-                                                                    children: [
-                                                                      Padding(
-                                                                        padding: const EdgeInsets
-                                                                            .all(
-                                                                            0),
-                                                                        child:
-                                                                            ClipRRect(
-                                                                          borderRadius:
-                                                                              BorderRadius.circular(0),
-                                                                          child: addProductImageController.selectedLogoFile != null
-                                                                              ? Image.file(
-                                                                                  File(addProductImageController.selectedLogoFile!.path),
-                                                                                  width: double.infinity,
-                                                                                  height: 150,
-                                                                                  fit: BoxFit.cover,
-                                                                                )
-                                                                              : widget.product != null
-                                                                                  ? FadeInImage.assetNetwork(
-                                                                                      placeholder: Images.placeholderImage,
-                                                                                      image: widget.product!.thumbnailFullUrl?.path ?? '',
-                                                                                      height: 150,
-                                                                                      width: double.infinity,
-                                                                                      fit: BoxFit.cover,
-                                                                                      imageErrorBuilder: (c, o, s) => const SizedBox(height: 150, width: 150),
-                                                                                    )
-                                                                                  : const SizedBox(height: 150, width: 150),
-                                                                        ),
-                                                                      ),
-                                                                    ])),
-                                                          ),
-                                                          Positioned(
-                                                            bottom: 0,
-                                                            right: 0,
-                                                            top: 0,
-                                                            left: 0,
-                                                            child: InkWell(
-                                                              splashColor: Colors
-                                                                  .transparent,
-                                                              // Empty main image: pick several photos at once
-                                                              // (the first becomes the main image, like the website).
-                                                              onTap: () {
-                                                                final hasThumbnail = addProductImageController.selectedLogoFile != null ||
-                                                                    (widget.product?.thumbnailFullUrl?.path ?? '').isNotEmpty;
-                                                                if (hasThumbnail) {
-                                                                  addProductImageController.pickImage(true, false, false, null,
-                                                                      isAddProduct: widget.product == null);
-                                                                  return;
-                                                                }
-                                                                addProductImageController.pickAdditionalImages(
-                                                                  existingCount: widget.product?.imagesFullUrl
-                                                                          ?.where((image) => image.path?.isNotEmpty ?? false)
-                                                                          .length ??
-                                                                      0,
-                                                                  colorImageCount: 0,
-                                                                  hasExistingThumbnail: false,
-                                                                );
-                                                              },
-                                                              child: Container(
-                                                                width: double
-                                                                    .infinity,
-                                                                decoration:
-                                                                    BoxDecoration(
-                                                                  borderRadius:
-                                                                      BorderRadius.circular(
-                                                                          Dimensions
-                                                                              .paddingSizeSmall),
-                                                                ),
-                                                                child: (addProductImageController.selectedLogoFile ==
-                                                                            null &&
-                                                                        (widget.product?.thumbnailFullUrl?.path ==
-                                                                                null ||
-                                                                            widget.product!.thumbnailFullUrl?.path ==
-                                                                                ''))
-                                                                    ? Column(
-                                                                        mainAxisAlignment:
-                                                                            MainAxisAlignment.center,
-                                                                        children: [
-                                                                          CustomAssetImageWidget(
-                                                                              Images.addImageIcon,
-                                                                              height: 30,
-                                                                              width: 30,
-                                                                              color: Theme.of(context).hintColor.withValues(alpha: .7)),
-                                                                          Text(
-                                                                              getTranslated('click_to_add', context)!,
-                                                                              style: robotoRegular.copyWith(
-                                                                                color: Theme.of(context).hintColor.withValues(alpha: .7),
-                                                                              ))
-                                                                        ],
-                                                                      )
-                                                                    : const SizedBox
-                                                                        .shrink(),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          if (addProductImageController
-                                                                      .selectedLogoFile !=
-                                                                  null ||
-                                                              (widget
-                                                                      .product
-                                                                      ?.thumbnailFullUrl
-                                                                      ?.path
-                                                                      ?.isNotEmpty ??
-                                                                  false))
-                                                            Positioned(
-                                                                right: 10,
-                                                                top: 10,
-                                                                child: SizedBox(
-                                                                  width: 25,
-                                                                  height: 25,
-                                                                  child:
-                                                                      InkWell(
-                                                                    onTap: () {
-                                                                      addProductImageController.pickImage(
-                                                                          true,
-                                                                          false,
-                                                                          false,
-                                                                          null,
-                                                                          isAddProduct:
-                                                                              widget.product == null);
-                                                                    },
-                                                                    child:
-                                                                        const Column(
-                                                                      mainAxisSize:
-                                                                          MainAxisSize
-                                                                              .min,
-                                                                      mainAxisAlignment:
-                                                                          MainAxisAlignment
-                                                                              .center,
-                                                                      children: [
-                                                                        CustomAssetImageWidget(
-                                                                            Images
-                                                                                .editImageIcon,
-                                                                            height:
-                                                                                25,
-                                                                            width:
-                                                                                25),
-                                                                      ],
-                                                                    ),
-                                                                  ),
-                                                                )),
-                                                        ],
-                                                      ),
-                                                    );
-                                                  }),
-                                                  SizedBox(
-                                                      height: Dimensions
-                                                          .paddingSizeSmall),
-                                                  Center(
-                                                    child: RichText(
-                                                      text: TextSpan(
-                                                        style: DefaultTextStyle
-                                                                .of(context)
-                                                            .style
-                                                            .copyWith(
-                                                              color: Theme.of(
-                                                                      context)
-                                                                  .hintColor,
-                                                              fontSize: Dimensions
-                                                                  .fontSizeDefault,
-                                                            ),
-                                                        children: <InlineSpan>[
-                                                          TextSpan(
-                                                              text: getTranslated(
-                                                                      'jpg_png_less_then_1_mb',
-                                                                      context) ??
-                                                                  ''),
-                                                          TextSpan(
-                                                            text: getTranslated(
-                                                                    'ratio_1_1',
-                                                                    context) ??
-                                                                '',
-                                                            style: TextStyle(
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .hintColor),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      textAlign:
-                                                          TextAlign.justify,
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                      height: Dimensions
-                                                          .paddingSizeDefault),
-                                                ],
-                                              ),
+                                              child: _buildSellerProductMainImageColumn(context),
                                             ),
                                           ],
                                         );
@@ -784,448 +479,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                           height:
                                               Dimensions.paddingSizeDefault),
                                       // Product photos come right after the name and main image.
-                                      AddProductSectionWidget(
-                                        title: getTranslated(
-                                            'additional_product_images',
-                                            context)!,
-                                        subTitle: getTranslated(
-                                            'upload_any_additional_images_for',
-                                            context)!,
-                                        childrens: <Widget>[
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: Dimensions
-                                                    .paddingSizeDefault,
-                                                vertical: Dimensions
-                                                    .paddingSizeSmall),
-                                            child: Consumer<
-                                                    AddProductImageController>(
-                                                builder: (context,
-                                                    imageController, _) {
-                                              final existingCount = _update
-                                                  ? (widget.product
-                                                          ?.imagesFullUrl
-                                                          ?.where((image) =>
-                                                              image.path
-                                                                  ?.isNotEmpty ??
-                                                              false)
-                                                          .length ??
-                                                      0)
-                                                  : 0;
-                                              final colorCount = imageController
-                                                  .imagesWithColor
-                                                  .where((image) =>
-                                                      image.image != null)
-                                                  .length;
-                                              final count = existingCount +
-                                                  imageController
-                                                      .withoutColor.length +
-                                                  colorCount;
-                                              final isComplete = count >= 5;
-                                              return Row(children: [
-                                                Icon(
-                                                    isComplete
-                                                        ? Icons
-                                                            .check_circle_outline
-                                                        : Icons
-                                                            .photo_library_outlined,
-                                                    color: isComplete
-                                                        ? Colors.green
-                                                        : Theme.of(context)
-                                                            .colorScheme
-                                                            .error),
-                                                const SizedBox(
-                                                    width: Dimensions
-                                                        .paddingSizeSmall),
-                                                Text(
-                                                    '${getTranslated('seller_product_images_count', context)}: $count/5',
-                                                    style:
-                                                        robotoMedium.copyWith(
-                                                            color: isComplete
-                                                                ? Colors.green
-                                                                : Theme.of(
-                                                                        context)
-                                                                    .colorScheme
-                                                                    .error)),
-                                              ]);
-                                            }),
-                                          ),
-                                          if (_update)
-                                            Padding(
-                                              padding: EdgeInsets.symmetric(
-                                                  horizontal: Dimensions
-                                                      .paddingSizeDefault,
-                                                  vertical: Dimensions
-                                                      .paddingSizeSmall),
-                                              child:
-                                                  Consumer<VariationController>(
-                                                      builder: (context,
-                                                          variationController,
-                                                          _) {
-                                                return Consumer<
-                                                        AddProductImageController>(
-                                                    builder: (context,
-                                                        addProductImageController,
-                                                        _) {
-                                                  return GridView.builder(
-                                                      gridDelegate:
-                                                          const SliverGridDelegateWithFixedCrossAxisCount(
-                                                              childAspectRatio:
-                                                                  1,
-                                                              crossAxisCount: 2,
-                                                              crossAxisSpacing:
-                                                                  10,
-                                                              mainAxisSpacing:
-                                                                  10),
-                                                      shrinkWrap: true,
-                                                      physics:
-                                                          const NeverScrollableScrollPhysics(),
-                                                      itemCount:
-                                                          addProductImageController
-                                                              .imagesWithoutColor
-                                                              .length,
-                                                      itemBuilder:
-                                                          (BuildContext context,
-                                                              index) {
-                                                        return Stack(children: [
-                                                          DottedBorder(
-                                                            options:
-                                                                RoundedRectDottedBorderOptions(
-                                                              dashPattern: const [
-                                                                4,
-                                                                5
-                                                              ],
-                                                              color: Theme.of(
-                                                                      context)
-                                                                  .hintColor,
-                                                              radius:
-                                                                  const Radius
-                                                                      .circular(
-                                                                      15),
-                                                            ),
-                                                            child: Container(
-                                                              decoration: const BoxDecoration(
-                                                                  color: Colors
-                                                                      .white,
-                                                                  borderRadius:
-                                                                      BorderRadius.all(
-                                                                          Radius.circular(
-                                                                              20))),
-                                                              child: ClipRRect(
-                                                                borderRadius: const BorderRadius
-                                                                    .all(
-                                                                    Radius.circular(
-                                                                        Dimensions
-                                                                            .paddingSizeSmall)),
-                                                                child:
-                                                                    CustomImageWidget(
-                                                                  image: addProductImageController
-                                                                          .imagesWithoutColor[
-                                                                      index],
-                                                                  width: MediaQuery.of(
-                                                                              context)
-                                                                          .size
-                                                                          .width /
-                                                                      2.3,
-                                                                  height: MediaQuery.of(
-                                                                              context)
-                                                                          .size
-                                                                          .width /
-                                                                      2.3,
-                                                                  fit: BoxFit
-                                                                      .cover,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          Positioned(
-                                                              top: 5,
-                                                              right: 5,
-                                                              child: InkWell(
-                                                                splashColor: Colors
-                                                                    .transparent,
-                                                                onTap: () =>
-                                                                    addProductImageController
-                                                                        .deleteProductImage(
-                                                                  '${widget.product?.id}',
-                                                                  _getFilenameFromFullImagePath(
-                                                                      addProductImageController
-                                                                              .imagesWithoutColor[
-                                                                          index]),
-                                                                  null,
-                                                                ),
-                                                                child:
-                                                                    Container(
-                                                                  decoration:
-                                                                      BoxDecoration(
-                                                                    color: Colors
-                                                                        .white,
-                                                                    boxShadow: [
-                                                                      BoxShadow(
-                                                                        color: Theme.of(context)
-                                                                            .hintColor
-                                                                            .withValues(alpha: .25),
-                                                                        blurRadius:
-                                                                            1,
-                                                                        spreadRadius:
-                                                                            1,
-                                                                        offset: const Offset(
-                                                                            0,
-                                                                            0),
-                                                                      )
-                                                                    ],
-                                                                    borderRadius:
-                                                                        const BorderRadius
-                                                                            .all(
-                                                                            Radius.circular(Dimensions.paddingSizeDefault)),
-                                                                  ),
-                                                                  child:
-                                                                      const Padding(
-                                                                    padding:
-                                                                        EdgeInsets.all(
-                                                                            4.0),
-                                                                    child: Icon(
-                                                                      Icons
-                                                                          .delete_forever_rounded,
-                                                                      color: Colors
-                                                                          .red,
-                                                                      size: 25,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              )),
-                                                        ]);
-                                                      });
-                                                });
-                                              }),
-                                            ),
-                                          Padding(
-                                            padding: EdgeInsets.symmetric(
-                                                horizontal: Dimensions
-                                                    .paddingSizeDefault,
-                                                vertical: Dimensions
-                                                    .paddingSizeSmall),
-                                            child: Consumer<
-                                                    AddProductImageController>(
-                                                builder: (context,
-                                                    addProductImageController,
-                                                    child) {
-                                              return GridView.builder(
-                                                  gridDelegate:
-                                                      const SliverGridDelegateWithFixedCrossAxisCount(
-                                                    childAspectRatio: 1,
-                                                    crossAxisCount: 2,
-                                                    crossAxisSpacing: 10,
-                                                    mainAxisSpacing: 10,
-                                                  ),
-                                                  shrinkWrap: true,
-                                                  physics:
-                                                      const NeverScrollableScrollPhysics(),
-                                                  itemCount:
-                                                      addProductImageController
-                                                              .withoutColor
-                                                              .length +
-                                                          1,
-                                                  itemBuilder:
-                                                      (BuildContext context,
-                                                          index) {
-                                                    return index ==
-                                                            addProductImageController
-                                                                .withoutColor
-                                                                .length
-                                                        ? GestureDetector(
-                                                            onTap: () {
-                                                              final existingCount = _update
-                                                                  ? (widget
-                                                                          .product
-                                                                          ?.imagesFullUrl
-                                                                          ?.where((image) =>
-                                                                              image.path?.isNotEmpty ??
-                                                                              false)
-                                                                          .length ??
-                                                                      0)
-                                                                  : 0;
-                                                              final colorImageCount =
-                                                                  addProductImageController
-                                                                      .imagesWithColor
-                                                                      .where((image) =>
-                                                                          image
-                                                                              .image !=
-                                                                          null)
-                                                                      .length;
-                                                              addProductImageController
-                                                                  .pickAdditionalImages(
-                                                                existingCount:
-                                                                    existingCount,
-                                                                colorImageCount:
-                                                                    colorImageCount,
-                                                                hasExistingThumbnail:
-                                                                    (widget.product?.thumbnailFullUrl?.path ?? '').isNotEmpty,
-                                                              );
-                                                            },
-                                                            child: Stack(
-                                                              children: [
-                                                                DottedBorder(
-                                                                  options:
-                                                                      RoundedRectDottedBorderOptions(
-                                                                    dashPattern: const [
-                                                                      4,
-                                                                      5
-                                                                    ],
-                                                                    color: Theme.of(
-                                                                            context)
-                                                                        .hintColor,
-                                                                    radius: const Radius
-                                                                        .circular(
-                                                                        15),
-                                                                  ),
-                                                                  child:
-                                                                      ClipRRect(
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            Dimensions.paddingSizeSmall),
-                                                                    child: Image
-                                                                        .asset(
-                                                                      Images
-                                                                          .placeholderImage,
-                                                                      height: MediaQuery.of(context)
-                                                                              .size
-                                                                              .width /
-                                                                          2.3,
-                                                                      width: MediaQuery.of(context)
-                                                                              .size
-                                                                              .width /
-                                                                          2.3,
-                                                                      fit: BoxFit
-                                                                          .cover,
-                                                                      color: Theme.of(
-                                                                              context)
-                                                                          .highlightColor,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                Positioned(
-                                                                  bottom: 0,
-                                                                  right: 0,
-                                                                  top: 0,
-                                                                  left: 0,
-                                                                  child: Align(
-                                                                    alignment:
-                                                                        Alignment
-                                                                            .center,
-                                                                    child: Column(
-                                                                        mainAxisAlignment:
-                                                                            MainAxisAlignment.center,
-                                                                        children: [
-                                                                          CustomAssetImageWidget(
-                                                                              Images.addImageIcon,
-                                                                              height: 30,
-                                                                              width: 30,
-                                                                              color: Theme.of(context).hintColor.withValues(alpha: .7)),
-                                                                          const SizedBox(
-                                                                              height: Dimensions.paddingSizeSmall),
-                                                                          Text(
-                                                                              getTranslated('click_to_add', context)!,
-                                                                              style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineMedium?.color))
-                                                                        ]),
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          )
-                                                        : Stack(
-                                                            children: [
-                                                              DottedBorder(
-                                                                options:
-                                                                    RoundedRectDottedBorderOptions(
-                                                                  dashPattern: const [
-                                                                    4,
-                                                                    5
-                                                                  ],
-                                                                  color: Theme.of(
-                                                                          context)
-                                                                      .hintColor,
-                                                                  radius: const Radius
-                                                                      .circular(
-                                                                      15),
-                                                                ),
-                                                                child:
-                                                                    Container(
-                                                                  decoration:
-                                                                      const BoxDecoration(
-                                                                    color: Colors
-                                                                        .white,
-                                                                    borderRadius:
-                                                                        BorderRadius.all(
-                                                                            Radius.circular(20)),
-                                                                  ),
-                                                                  child:
-                                                                      ClipRRect(
-                                                                    borderRadius:
-                                                                        const BorderRadius
-                                                                            .all(
-                                                                            Radius.circular(Dimensions.paddingSizeSmall)),
-                                                                    child: Image
-                                                                        .file(
-                                                                      File(addProductImageController
-                                                                          .withoutColor[
-                                                                              index]
-                                                                          .image!
-                                                                          .path),
-                                                                      width: MediaQuery.of(context)
-                                                                              .size
-                                                                              .width /
-                                                                          2.3,
-                                                                      height: MediaQuery.of(context)
-                                                                              .size
-                                                                              .width /
-                                                                          2.3,
-                                                                      fit: BoxFit
-                                                                          .cover,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                              Positioned(
-                                                                top: 5,
-                                                                right: 5,
-                                                                child: InkWell(
-                                                                  splashColor:
-                                                                      Colors
-                                                                          .transparent,
-                                                                  onTap: () => addProductImageController
-                                                                      .removeImage(
-                                                                          index,
-                                                                          false),
-                                                                  child: Container(
-                                                                      decoration: BoxDecoration(
-                                                                          color: Colors.white,
-                                                                          boxShadow: [
-                                                                            BoxShadow(
-                                                                                color: Theme.of(context).hintColor.withValues(alpha: .25),
-                                                                                blurRadius: 1,
-                                                                                spreadRadius: 1,
-                                                                                offset: const Offset(0, 0))
-                                                                          ],
-                                                                          borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))),
-                                                                      child: const Padding(
-                                                                          padding: EdgeInsets.all(4.0),
-                                                                          child: Icon(
-                                                                            Icons.delete_forever_rounded,
-                                                                            color:
-                                                                                Colors.red,
-                                                                            size:
-                                                                                25,
-                                                                          ))),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          );
-                                                  });
-                                            }),
-                                          ),
-                                        ],
-                                      ),
+                                      _buildAdditionalProductImagesAddProductSectionWidget(context),
                                       const SizedBox(
                                           height:
                                               Dimensions.paddingSizeDefault),
@@ -1304,39 +558,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                                           .generalSetupLoading
                                                       ? Icon(Icons.auto_awesome,
                                                           color: Colors.blue)
-                                                      : Shimmer.fromColors(
-                                                          baseColor:
-                                                              Theme.of(context)
-                                                                  .hintColor
-                                                                  .withValues(
-                                                                      alpha:
-                                                                          0.18),
-                                                          highlightColor:
-                                                              Theme.of(context)
-                                                                  .hintColor
-                                                                  .withValues(
-                                                                      alpha:
-                                                                          0.06),
-                                                          child: Row(children: [
-                                                            Icon(
-                                                                Icons
-                                                                    .auto_awesome,
-                                                                color: Colors
-                                                                    .blue),
-                                                            const SizedBox(
-                                                                width: Dimensions
-                                                                    .paddingSizeExtraSmall),
-                                                            Text(
-                                                                getTranslated(
-                                                                        'generating',
-                                                                        context) ??
-                                                                    '',
-                                                                style: robotoBold
-                                                                    .copyWith(
-                                                                        color: Colors
-                                                                            .blue)),
-                                                          ]),
-                                                        ),
+                                                      : _buildGeneratingShimmer(context),
                                                 ),
                                               ],
                                             );
@@ -1409,102 +631,12 @@ class AddProductScreenState extends State<AddProductScreen>
                                                             }
                                                           }
 
-                                                          return DropdownDecoratorWidget(
-                                                            child:
-                                                                DropdownButton<
-                                                                    int>(
-                                                              value:
-                                                                  productController
-                                                                      .brandIndex,
-                                                              icon: const Icon(Icons
-                                                                  .keyboard_arrow_down_outlined),
-                                                              borderRadius: const BorderRadius
-                                                                  .all(
-                                                                  Radius.circular(
-                                                                      Dimensions
-                                                                          .paddingEye)),
-                                                              items: brandIds
-                                                                  .map((int?
-                                                                      value) {
-                                                                return DropdownMenuItem<
-                                                                    int>(
-                                                                  value: brandIds
-                                                                      .indexOf(
-                                                                          value),
-                                                                  child: Text(
-                                                                    value == -3
-                                                                        ? 'أخرى'
-                                                                        : value == 0
-                                                                        ? getTranslated(
-                                                                            'no_brand',
-                                                                            context)!
-                                                                        : value ==
-                                                                                -1
-                                                                            ? getTranslated('select_brand',
-                                                                                context)!
-                                                                            : productController.brandList![(brandIds.indexOf(value) - 2)].name!,
-                                                                    style: robotoMedium.copyWith(
-                                                                        color: value ==
-                                                                                -1
-                                                                            ? Theme.of(context).hintColor
-                                                                            : null),
-                                                                  ),
-                                                                );
-                                                              }).toList(),
-                                                              onChanged:
-                                                                  (int? value) {
-                                                                productController
-                                                                    .setBrandIndex(
-                                                                        value,
-                                                                        true);
-                                                                // resProvider.changeBrandSelectedIndex(value);
-                                                              },
-                                                              isExpanded: true,
-                                                              underline:
-                                                                  const SizedBox(),
-                                                            ),
-                                                          );
+                                                          return _buildProductControllerDropdownDecoratorWidget(productController, context);
                                                         }),
                                                         // «أخرى» is the last entry: after "select" (-1), "no brand" (0) and the brands.
                                                         Consumer<ProductController>(builder: (context, brandState, _) =>
                                                             brandState.brandIndex == (brandState.brandList?.length ?? 0) + 2
-                                                                ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                                                        const SizedBox(
-                                                            height: Dimensions
-                                                                .paddingSizeSmall),
-                                                        CustomTextFieldWidget(
-                                                          controller:
-                                                              _brandNameController,
-                                                          formProduct: true,
-                                                          border: true,
-                                                          textInputType:
-                                                              TextInputType
-                                                                  .text,
-                                                          hintText: getTranslated(
-                                                              'enter_brand_name_if_not_listed',
-                                                              context),
-                                                        ),
-                                                        const SizedBox(
-                                                            height: Dimensions
-                                                                .paddingSizeExtraSmall),
-                                                        Align(
-                                                          alignment:
-                                                              AlignmentDirectional
-                                                                  .centerStart,
-                                                          child: Text(
-                                                            getTranslated(
-                                                                    'choose_an_existing_brand_or_enter_a_new_name',
-                                                                    context) ??
-                                                                '',
-                                                            style: robotoRegular.copyWith(
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .hintColor,
-                                                                fontSize: Dimensions
-                                                                    .fontSizeSmall),
-                                                          ),
-                                                        ),
-                                                                  ])
+                                                                ? _buildEnterBrandNameIfNotListedColumn(context)
                                                                 : const SizedBox.shrink()),
                                                         const SizedBox(
                                                             height: Dimensions
@@ -1513,268 +645,12 @@ class AddProductScreenState extends State<AddProductScreen>
                                                     ),
                                                   )
                                                 : const SizedBox(),
-                                            CheckboxListTile(
-                                                value: resProvider
-                                                    .noProductionExpiryDates,
-                                                onChanged: (v) => resProvider
-                                                    .setNoProductionExpiryDates(
-                                                        v ?? false),
-                                                title: Text(getTranslated(
-                                                        'no_production_expiry_dates',
-                                                        context) ??
-                                                    'No production or expiry dates')),
+                                            _buildNoProductionExpiryDatesCheckboxListTile(resProvider, context),
                                             if (!resProvider
                                                 .noProductionExpiryDates)
-                                              Padding(
-                                                padding:
-                                                    const EdgeInsets.fromLTRB(
-                                                        Dimensions
-                                                            .paddingSizeMedium,
-                                                        Dimensions
-                                                            .paddingSizeMedium,
-                                                        Dimensions
-                                                            .paddingSizeMedium,
-                                                        0),
-                                                child: Row(children: [
-                                                  Expanded(
-                                                      child: InkWell(
-                                                    onTap: () => _selectProductDate(
-                                                        resProvider
-                                                            .productionDateController,
-                                                        false),
-                                                    child: IgnorePointer(
-                                                        child: CustomTextFieldWidget(
-                                                            formProduct: true,
-                                                            required: false,
-                                                            border: true,
-                                                            readOnly: true,
-                                                            controller: resProvider
-                                                                .productionDateController,
-                                                            hintText: getTranslated(
-                                                                'production_date',
-                                                                context)!)),
-                                                  )),
-                                                  const SizedBox(
-                                                      width: Dimensions
-                                                          .paddingSizeSmall),
-                                                  Expanded(
-                                                      child: InkWell(
-                                                    onTap: () => _selectProductDate(
-                                                        resProvider
-                                                            .expiryDateController,
-                                                        true),
-                                                    child: IgnorePointer(
-                                                        child: CustomTextFieldWidget(
-                                                            formProduct: true,
-                                                            required: false,
-                                                            border: true,
-                                                            readOnly: true,
-                                                            controller: resProvider
-                                                                .expiryDateController,
-                                                            hintText:
-                                                                getTranslated(
-                                                                    'expiry_date',
-                                                                    context)!)),
-                                                  )),
-                                                ]),
-                                              ),
+                                              _buildProductionDatePadding(resProvider, context),
                                             resProvider.productTypeIndex == 0
-                                                ? Padding(
-                                                    padding: const EdgeInsets
-                                                        .fromLTRB(
-                                                        Dimensions
-                                                            .paddingSizeMedium,
-                                                        Dimensions
-                                                            .paddingSizeMedium,
-                                                        Dimensions
-                                                            .paddingSizeMedium,
-                                                        0),
-                                                    child: Column(
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .start,
-                                                        children: [
-                                                          Text(
-                                                              getTranslated(
-                                                                  'seller_product_sale_unit_and_measurements',
-                                                                  context)!,
-                                                              style: robotoBold.copyWith(
-                                                                  color: Theme.of(
-                                                                          context)
-                                                                      .textTheme
-                                                                      .bodyLarge
-                                                                      ?.color)),
-                                                          const SizedBox(
-                                                              height: Dimensions
-                                                                  .paddingSizeSmall),
-                                                          const SizedBox(
-                                                              height: Dimensions
-                                                                  .paddingSizeSmall),
-                                                          Text(
-                                                              getTranslated(
-                                                                  'seller_product_optional_dimensions',
-                                                                  context)!,
-                                                              style: robotoRegular.copyWith(
-                                                                  color: Theme.of(
-                                                                          context)
-                                                                      .hintColor)),
-                                                          const SizedBox(
-                                                              height: Dimensions
-                                                                  .paddingSizeSmall),
-                                                          Row(children: [
-                                                            Expanded(
-                                                                child: CustomTextFieldWidget(
-                                                                    formProduct:
-                                                                        true,
-                                                                    border:
-                                                                        true,
-                                                                    controller:
-                                                                        resProvider
-                                                                            .lengthController,
-                                                                    textInputType:
-                                                                        TextInputType
-                                                                            .number,
-                                                                    textInputAction:
-                                                                        TextInputAction
-                                                                            .next,
-                                                                    hintText: getTranslated(
-                                                                        'seller_product_length',
-                                                                        context)!)),
-                                                            const SizedBox(
-                                                                width: Dimensions
-                                                                    .paddingSizeSmall),
-                                                            Expanded(
-                                                                child: CustomTextFieldWidget(
-                                                                    formProduct:
-                                                                        true,
-                                                                    border:
-                                                                        true,
-                                                                    controller:
-                                                                        resProvider
-                                                                            .widthController,
-                                                                    textInputType:
-                                                                        TextInputType
-                                                                            .number,
-                                                                    textInputAction:
-                                                                        TextInputAction
-                                                                            .next,
-                                                                    hintText: getTranslated(
-                                                                        'seller_product_width',
-                                                                        context)!)),
-                                                            const SizedBox(
-                                                                width: Dimensions
-                                                                    .paddingSizeSmall),
-                                                            Expanded(
-                                                                child: CustomTextFieldWidget(
-                                                                    formProduct:
-                                                                        true,
-                                                                    border:
-                                                                        true,
-                                                                    controller:
-                                                                        resProvider
-                                                                            .heightController,
-                                                                    textInputType:
-                                                                        TextInputType
-                                                                            .number,
-                                                                    textInputAction:
-                                                                        TextInputAction
-                                                                            .next,
-                                                                    hintText: getTranslated(
-                                                                        'seller_product_height',
-                                                                        context)!)),
-                                                          ]),
-                                                          DropdownDecoratorWidget(
-                                                            title:
-                                                                'seller_product_dimension_unit',
-                                                            child:
-                                                                DropdownButton<
-                                                                    String>(
-                                                              value: resProvider
-                                                                  .dimensionUnit,
-                                                              isExpanded: true,
-                                                              underline:
-                                                                  const SizedBox(),
-                                                              items: const [
-                                                                'cm',
-                                                                'm'
-                                                              ]
-                                                                  .map((value) => DropdownMenuItem<
-                                                                          String>(
-                                                                      value:
-                                                                          value,
-                                                                      child: Text(
-                                                                          value)))
-                                                                  .toList(),
-                                                              onChanged:
-                                                                  (value) {
-                                                                if (value !=
-                                                                    null)
-                                                                  resProvider
-                                                                      .setDimensionUnit(
-                                                                          value);
-                                                              },
-                                                            ),
-                                                          ),
-                                                          Row(children: [
-                                                            Expanded(
-                                                                child: CustomTextFieldWidget(
-                                                                    formProduct:
-                                                                        true,
-                                                                    border:
-                                                                        true,
-                                                                    controller:
-                                                                        resProvider
-                                                                            .weightController,
-                                                                    textInputType:
-                                                                        TextInputType
-                                                                            .number,
-                                                                    textInputAction:
-                                                                        TextInputAction
-                                                                            .done,
-                                                                    hintText: getTranslated(
-                                                                        'seller_product_weight',
-                                                                        context)!)),
-                                                            const SizedBox(
-                                                                width: Dimensions
-                                                                    .paddingSizeSmall),
-                                                            Expanded(
-                                                                child:
-                                                                    DropdownDecoratorWidget(
-                                                              title:
-                                                                  'seller_product_weight_unit',
-                                                              child:
-                                                                  DropdownButton<
-                                                                      String>(
-                                                                value: resProvider
-                                                                    .weightUnit,
-                                                                isExpanded:
-                                                                    true,
-                                                                underline:
-                                                                    const SizedBox(),
-                                                                items: const [
-                                                                  'g',
-                                                                  'kg'
-                                                                ]
-                                                                    .map((value) => DropdownMenuItem<
-                                                                            String>(
-                                                                        value:
-                                                                            value,
-                                                                        child: Text(
-                                                                            value)))
-                                                                    .toList(),
-                                                                onChanged:
-                                                                    (value) {
-                                                                  if (value !=
-                                                                      null)
-                                                                    resProvider
-                                                                        .setWeightUnit(
-                                                                            value);
-                                                                },
-                                                              ),
-                                                            )),
-                                                          ]),
-                                                        ]),
-                                                  )
+                                                ? _buildResProviderPadding(context, resProvider)
                                                 : const SizedBox(),
                                             const SizedBox(),
                                             Consumer<DigitalProductController>(
@@ -1978,24 +854,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                                                               option);
                                                                         },
                                                                         child:
-                                                                            Builder(
-                                                                          builder:
-                                                                              (BuildContext context) {
-                                                                            final bool
-                                                                                highlight =
-                                                                                AutocompleteHighlightedOption.of(context) == index;
-                                                                            if (highlight) {
-                                                                              SchedulerBinding.instance.addPostFrameCallback((Duration timeStamp) {
-                                                                                Scrollable.ensureVisible(context, alignment: 0.5);
-                                                                              }, debugLabel: 'AutocompleteOptions.ensureVisible');
-                                                                            }
-                                                                            return Container(
-                                                                              color: highlight ? Theme.of(context).focusColor : null,
-                                                                              padding: const EdgeInsets.all(16.0),
-                                                                              child: Text(option),
-                                                                            );
-                                                                          },
-                                                                        ),
+                                                                            _buildOptionBuilder(index, option),
                                                                       );
                                                                     },
                                                                   ),
@@ -2017,76 +876,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                                           .symmetric(
                                                           horizontal: Dimensions
                                                               .paddingSizeMedium),
-                                                      child: SizedBox(
-                                                        height: (resProvider
-                                                                        .productTypeIndex ==
-                                                                    1 &&
-                                                                digitalProductController
-                                                                    .selectedAuthors!
-                                                                    .isNotEmpty)
-                                                            ? 40
-                                                            : 0,
-                                                        child: (digitalProductController
-                                                                .selectedAuthors!
-                                                                .isNotEmpty)
-                                                            ? ListView.builder(
-                                                                itemCount:
-                                                                    digitalProductController
-                                                                        .selectedAuthors!
-                                                                        .length,
-                                                                scrollDirection:
-                                                                    Axis.horizontal,
-                                                                itemBuilder:
-                                                                    (context,
-                                                                        index) {
-                                                                  return Padding(
-                                                                    padding: const EdgeInsets
-                                                                        .all(
-                                                                        Dimensions
-                                                                            .paddingSizeVeryTiny),
-                                                                    child:
-                                                                        Container(
-                                                                      padding: const EdgeInsets
-                                                                          .symmetric(
-                                                                          horizontal:
-                                                                              Dimensions.paddingSizeMedium),
-                                                                      margin: const EdgeInsets
-                                                                          .only(
-                                                                          right:
-                                                                              Dimensions.paddingSizeSmall),
-                                                                      decoration:
-                                                                          BoxDecoration(
-                                                                        color: Theme.of(context)
-                                                                            .primaryColor
-                                                                            .withValues(alpha: .20),
-                                                                        borderRadius:
-                                                                            BorderRadius.circular(Dimensions.paddingSizeDefault),
-                                                                      ),
-                                                                      child: Row(
-                                                                          children: [
-                                                                            Consumer<SplashController>(builder: (ctx,
-                                                                                colorP,
-                                                                                child) {
-                                                                              return Text(
-                                                                                digitalProductController.selectedAuthors![index],
-                                                                                style: robotoRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
-                                                                              );
-                                                                            }),
-                                                                            const SizedBox(width: Dimensions.paddingSizeSmall),
-                                                                            InkWell(
-                                                                              splashColor: Colors.transparent,
-                                                                              onTap: () {
-                                                                                digitalProductController.removeAuthor(index);
-                                                                              },
-                                                                              child: Icon(Icons.close, size: 15, color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
-                                                                            ),
-                                                                          ]),
-                                                                    ),
-                                                                  );
-                                                                },
-                                                              )
-                                                            : const SizedBox(),
-                                                      ),
+                                                      child: _buildListViewSizedBox(resProvider, digitalProductController),
                                                     ),
 
                                                   const SizedBox(
@@ -2280,24 +1070,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                                                               option);
                                                                         },
                                                                         child:
-                                                                            Builder(
-                                                                          builder:
-                                                                              (BuildContext context) {
-                                                                            final bool
-                                                                                highlight =
-                                                                                AutocompleteHighlightedOption.of(context) == index;
-                                                                            if (highlight) {
-                                                                              SchedulerBinding.instance.addPostFrameCallback((Duration timeStamp) {
-                                                                                Scrollable.ensureVisible(context, alignment: 0.5);
-                                                                              }, debugLabel: 'AutocompleteOptions.ensureVisible');
-                                                                            }
-                                                                            return Container(
-                                                                              color: highlight ? Theme.of(context).focusColor : null,
-                                                                              padding: const EdgeInsets.all(16.0),
-                                                                              child: Text(option),
-                                                                            );
-                                                                          },
-                                                                        ),
+                                                                            _buildOptionBuilder2(index, option),
                                                                       );
                                                                     },
                                                                   ),
@@ -2319,76 +1092,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                                           .symmetric(
                                                           horizontal: Dimensions
                                                               .paddingSizeMedium),
-                                                      child: SizedBox(
-                                                        height: (resProvider
-                                                                        .productTypeIndex ==
-                                                                    1 &&
-                                                                digitalProductController
-                                                                    .selectedPublishingHouse!
-                                                                    .isNotEmpty)
-                                                            ? 40
-                                                            : 0,
-                                                        child: (digitalProductController
-                                                                .selectedPublishingHouse!
-                                                                .isNotEmpty)
-                                                            ? ListView.builder(
-                                                                itemCount:
-                                                                    digitalProductController
-                                                                        .selectedPublishingHouse!
-                                                                        .length,
-                                                                scrollDirection:
-                                                                    Axis.horizontal,
-                                                                itemBuilder:
-                                                                    (context,
-                                                                        index) {
-                                                                  return Padding(
-                                                                    padding: const EdgeInsets
-                                                                        .all(
-                                                                        Dimensions
-                                                                            .paddingSizeVeryTiny),
-                                                                    child:
-                                                                        Container(
-                                                                      padding: const EdgeInsets
-                                                                          .symmetric(
-                                                                          horizontal:
-                                                                              Dimensions.paddingSizeMedium),
-                                                                      margin: const EdgeInsets
-                                                                          .only(
-                                                                          right:
-                                                                              Dimensions.paddingSizeSmall),
-                                                                      decoration:
-                                                                          BoxDecoration(
-                                                                        color: Theme.of(context)
-                                                                            .primaryColor
-                                                                            .withValues(alpha: .20),
-                                                                        borderRadius:
-                                                                            BorderRadius.circular(Dimensions.paddingSizeDefault),
-                                                                      ),
-                                                                      child: Row(
-                                                                          children: [
-                                                                            Consumer<SplashController>(builder: (ctx,
-                                                                                colorP,
-                                                                                child) {
-                                                                              return Text(
-                                                                                digitalProductController.selectedPublishingHouse![index],
-                                                                                style: robotoRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
-                                                                              );
-                                                                            }),
-                                                                            const SizedBox(width: Dimensions.paddingSizeSmall),
-                                                                            InkWell(
-                                                                              splashColor: Colors.transparent,
-                                                                              onTap: () {
-                                                                                digitalProductController.removePublishingHouse(index);
-                                                                              },
-                                                                              child: Icon(Icons.close, size: 15, color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
-                                                                            ),
-                                                                          ]),
-                                                                    ),
-                                                                  );
-                                                                },
-                                                              )
-                                                            : const SizedBox(),
-                                                      ),
+                                                      child: _buildListViewSizedBox2(resProvider, digitalProductController),
                                                     ),
                                                   //End Author Publishing
 
@@ -2398,60 +1102,7 @@ class AddProductScreenState extends State<AddProductScreen>
 
                                                   resProvider.productTypeIndex ==
                                                           1
-                                                      ? Padding(
-                                                          padding: const EdgeInsets
-                                                              .symmetric(
-                                                              horizontal: Dimensions
-                                                                  .paddingSizeMedium),
-                                                          child: Column(
-                                                              crossAxisAlignment:
-                                                                  CrossAxisAlignment
-                                                                      .start,
-                                                              children: [
-                                                                DropdownDecoratorWidget(
-                                                                  title:
-                                                                      'delivery_type',
-                                                                  child:
-                                                                      DropdownButton<
-                                                                          String>(
-                                                                    icon: const Icon(
-                                                                        Icons
-                                                                            .keyboard_arrow_down_outlined),
-                                                                    borderRadius:
-                                                                        const BorderRadius
-                                                                            .all(
-                                                                            Radius.circular(Dimensions.paddingEye)),
-                                                                    value: digitalProductController.digitalProductTypeIndex ==
-                                                                            0
-                                                                        ? 'ready_after_sell'
-                                                                        : 'ready_product',
-                                                                    items: deliveryTypeList
-                                                                        .map((String
-                                                                            value) {
-                                                                      return DropdownMenuItem<
-                                                                              String>(
-                                                                          value:
-                                                                              value,
-                                                                          child: Text(
-                                                                              getTranslated(value, context)!,
-                                                                              style: robotoMedium));
-                                                                    }).toList(),
-                                                                    onChanged:
-                                                                        (value) {
-                                                                      digitalProductController.setDigitalProductTypeIndex(
-                                                                          value == 'ready_after_sell'
-                                                                              ? 0
-                                                                              : 1,
-                                                                          true);
-                                                                    },
-                                                                    isExpanded:
-                                                                        true,
-                                                                    underline:
-                                                                        const SizedBox(),
-                                                                  ),
-                                                                ),
-                                                              ]),
-                                                        )
+                                                      ? _buildDropdownDecoratorWidgetPadding(digitalProductController, context)
                                                       : const SizedBox(),
                                                 ],
                                               );
@@ -2640,112 +1291,8 @@ class AddProductScreenState extends State<AddProductScreen>
                                                               },
                                                         child: aiController
                                                                 .addProductSetupLoading
-                                                            ? Container(
-                                                                width: MediaQuery.of(
-                                                                        context)
-                                                                    .size
-                                                                    .width,
-                                                                height: 40,
-                                                                padding: EdgeInsets.symmetric(
-                                                                    horizontal:
-                                                                        Dimensions
-                                                                            .paddingSizeDefault),
-                                                                decoration:
-                                                                    BoxDecoration(
-                                                                  color: Theme.of(
-                                                                          context)
-                                                                      .primaryColor
-                                                                      .withValues(
-                                                                          alpha:
-                                                                              0.30),
-                                                                  borderRadius:
-                                                                      BorderRadius.circular(
-                                                                          Dimensions
-                                                                              .paddingSizeExtraSmall),
-                                                                ),
-                                                                child: Row(
-                                                                  children: [
-                                                                    Expanded(
-                                                                        child:
-                                                                            Text(
-                                                                      getTranslated(
-                                                                              'ai_is_generating_product_details',
-                                                                              context) ??
-                                                                          '',
-                                                                      style: robotoMedium.copyWith(
-                                                                          color: Theme.of(context)
-                                                                              .textTheme
-                                                                              .bodyLarge
-                                                                              ?.color,
-                                                                          fontSize:
-                                                                              Dimensions.fontSizeSmall),
-                                                                      maxLines:
-                                                                          2,
-                                                                    )),
-                                                                    SizedBox(
-                                                                        width: Dimensions
-                                                                            .paddingSizeExtraSmall),
-                                                                    Shimmer
-                                                                        .fromColors(
-                                                                      baseColor: Theme.of(
-                                                                              context)
-                                                                          .hintColor
-                                                                          .withValues(
-                                                                              alpha: 0.18),
-                                                                      highlightColor: Theme.of(
-                                                                              context)
-                                                                          .hintColor
-                                                                          .withValues(
-                                                                              alpha: 0.06),
-                                                                      child: Row(
-                                                                          children: [
-                                                                            Icon(Icons.auto_awesome,
-                                                                                color: Theme.of(context).primaryColor),
-                                                                            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                                                                            Text(getTranslated('generating', context) ?? '',
-                                                                                style: robotoBold.copyWith(color: Theme.of(context).primaryColor)),
-                                                                          ]),
-                                                                    ),
-                                                                  ],
-                                                                ))
-                                                            : Container(
-                                                                width: MediaQuery.of(
-                                                                        context)
-                                                                    .size
-                                                                    .width,
-                                                                height: 40,
-                                                                decoration:
-                                                                    BoxDecoration(
-                                                                  color: categoryController
-                                                                              .categoryList ==
-                                                                          null
-                                                                      ? Theme.of(
-                                                                              context)
-                                                                          .hintColor
-                                                                      : Theme.of(
-                                                                              context)
-                                                                          .primaryColor,
-                                                                  borderRadius:
-                                                                      BorderRadius.circular(
-                                                                          Dimensions
-                                                                              .paddingSizeExtraSmall),
-                                                                ),
-                                                                child: Center(
-                                                                    child: Text(
-                                                                  getTranslated(
-                                                                      'next',
-                                                                      context)!,
-                                                                  style: const TextStyle(
-                                                                      color: Colors
-                                                                          .white,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w600,
-                                                                      fontSize:
-                                                                          Dimensions
-                                                                              .fontSizeLarge),
-                                                                )),
-                                                              ),
+                                                            ? _buildContainer2(context)
+                                                            : _buildNextContainer(context, categoryController),
                                                       );
                                                     });
                                                   }),
@@ -2760,6 +1307,1671 @@ class AddProductScreenState extends State<AddProductScreen>
           },
         );
       }),
+    );
+  }
+
+  FloatingActionButton _buildUseAiFloatingActionButton(BuildContext context) {
+    return FloatingActionButton(
+      backgroundColor: Colors.transparent,
+      shape: const CircleBorder(),
+      child:
+          CustomAssetImageWidget(Images.useAi, height: 56, width: 56),
+      onPressed: () {
+        showModalBottomSheet(
+          backgroundColor: Theme.of(context).cardColor,
+          useSafeArea: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(20),
+            ),
+          ),
+          isScrollControlled: true,
+          context: context,
+          builder: (BuildContext context) {
+            return AiGeneratorBottomSheet(
+              languageList: Provider.of<SplashController>(context,
+                      listen: false)
+                  .configModel
+                  ?.languageList,
+              tabController: _tabController,
+              nameControllerList: Provider.of<AddProductController>(
+                      context,
+                      listen: false)
+                  .titleControllerList,
+              descriptionControllerList:
+                  Provider.of<AddProductController>(context,
+                          listen: false)
+                      .descriptionControllerList,
+            );
+          },
+        );
+      },
+    );
+  }
+
+  AnimatedBuilder _buildTabBarViewAnimatedBuilder(AddProductController resProvider) {
+    return AnimatedBuilder(
+      animation:
+          _tabController!,
+      builder: (BuildContext
+              context,
+          Widget? child) {
+        return TabBarView(
+            controller:
+                _tabController,
+            children: _generateTabPage(
+                resProvider,
+                _tabController));
+      },
+    );
+  }
+
+  Column _buildSellerProductMainImageColumn(BuildContext context) {
+    return Column(
+      crossAxisAlignment:
+          CrossAxisAlignment.start,
+      children: [
+        _buildUploadThumbnailRow(context),
+        Text(
+          getTranslated(
+                  'seller_product_main_image',
+                  context) ??
+              '',
+          style:
+              robotoRegular.copyWith(
+            color: Theme.of(context)
+                .hintColor,
+            fontSize: Dimensions
+                .fontSizeSmall,
+          ),
+        ),
+        SizedBox(
+            height: Dimensions
+                .paddingSizeSmall),
+        _buildConsumer(),
+        SizedBox(
+            height: Dimensions
+                .paddingSizeSmall),
+        Center(
+          child: _buildJpgPngLessThenMbRichText(context),
+        ),
+        SizedBox(
+            height: Dimensions
+                .paddingSizeDefault),
+      ],
+    );
+  }
+
+  Row _buildUploadThumbnailRow(BuildContext context) {
+    return Row(
+      children: [
+        Text(
+            getTranslated(
+                'upload_thumbnail',
+                context)!,
+            style: robotoBold.copyWith(
+                fontSize: Dimensions
+                    .fontSizeDefault,
+                color: Theme.of(
+                        context)
+                    .textTheme
+                    .bodyLarge
+                    ?.color)),
+      ],
+    );
+  }
+
+  Consumer<AddProductImageController> _buildConsumer() {
+    return Consumer<
+            AddProductImageController>(
+        builder: (context,
+            addProductImageController,
+            child) {
+      return DottedBorder(
+        options:
+            RoundedRectDottedBorderOptions(
+          dashPattern: const [
+            4,
+            5
+          ],
+          color: Theme.of(context)
+              .hintColor,
+          radius: const Radius
+              .circular(Dimensions
+                  .radiusDefault),
+        ),
+        child: _buildAddProductImageControllerStack(addProductImageController, context),
+      );
+    });
+  }
+
+  Stack _buildAddProductImageControllerStack(AddProductImageController addProductImageController, BuildContext context) {
+    return Stack(
+      children: [
+        Container(
+          width:
+              double.infinity,
+          decoration:
+              BoxDecoration(
+            borderRadius:
+                BorderRadius.circular(
+                    Dimensions
+                        .paddingSizeExtraSmall),
+          ),
+          child: _buildProductAlign(addProductImageController),
+        ),
+        _buildProductPositioned2(addProductImageController, context),
+        if (addProductImageController
+                    .selectedLogoFile !=
+                null ||
+            (widget
+                    .product
+                    ?.thumbnailFullUrl
+                    ?.path
+                    ?.isNotEmpty ??
+                false))
+          _buildProductPositioned(addProductImageController),
+      ],
+    );
+  }
+
+  Align _buildProductAlign(AddProductImageController addProductImageController) {
+    return Align(
+    alignment:
+        Alignment
+            .center,
+    child: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets
+                .all(
+                0),
+            child:
+                ClipRRect(
+              borderRadius:
+                  BorderRadius.circular(0),
+              child: addProductImageController.selectedLogoFile != null
+                  ? Image.file(
+                      File(addProductImageController.selectedLogoFile!.path),
+                      width: double.infinity,
+                      height: 150,
+                      fit: BoxFit.cover,
+                    )
+                  : widget.product != null
+                      ? FadeInImage.assetNetwork(
+                          placeholder: Images.placeholderImage,
+                          image: widget.product!.thumbnailFullUrl?.path ?? '',
+                          height: 150,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          imageErrorBuilder: (c, o, s) => const SizedBox(height: 150, width: 150),
+                        )
+                      : const SizedBox(height: 150, width: 150),
+            ),
+          ),
+        ]));
+  }
+
+  Positioned _buildProductPositioned2(AddProductImageController addProductImageController, BuildContext context) {
+    return Positioned(
+      bottom: 0,
+      right: 0,
+      top: 0,
+      left: 0,
+      child: InkWell(
+        splashColor: Colors
+            .transparent,
+        // Empty main image: pick several photos at once
+        // (the first becomes the main image, like the website).
+        onTap: () {
+          final hasThumbnail = addProductImageController.selectedLogoFile != null ||
+              (widget.product?.thumbnailFullUrl?.path ?? '').isNotEmpty;
+          if (hasThumbnail) {
+            addProductImageController.pickImage(true, false, false, null,
+                isAddProduct: widget.product == null);
+            return;
+          }
+          addProductImageController.pickAdditionalImages(
+            existingCount: widget.product?.imagesFullUrl
+                    ?.where((image) => image.path?.isNotEmpty ?? false)
+                    .length ??
+                0,
+            colorImageCount: 0,
+            hasExistingThumbnail: false,
+          );
+        },
+        child: _buildClickToAddContainer(addProductImageController, context),
+      ),
+    );
+  }
+
+  Container _buildClickToAddContainer(AddProductImageController addProductImageController, BuildContext context) {
+    return Container(
+      width: double
+          .infinity,
+      decoration:
+          BoxDecoration(
+        borderRadius:
+            BorderRadius.circular(
+                Dimensions
+                    .paddingSizeSmall),
+      ),
+      child: (addProductImageController.selectedLogoFile ==
+                  null &&
+              (widget.product?.thumbnailFullUrl?.path ==
+                      null ||
+                  widget.product!.thumbnailFullUrl?.path ==
+                      ''))
+          ? Column(
+              mainAxisAlignment:
+                  MainAxisAlignment.center,
+              children: [
+                CustomAssetImageWidget(
+                    Images.addImageIcon,
+                    height: 30,
+                    width: 30,
+                    color: Theme.of(context).hintColor.withValues(alpha: .7)),
+                Text(
+                    getTranslated('click_to_add', context)!,
+                    style: robotoRegular.copyWith(
+                      color: Theme.of(context).hintColor.withValues(alpha: .7),
+                    ))
+              ],
+            )
+          : const SizedBox
+              .shrink(),
+    );
+  }
+
+  Positioned _buildProductPositioned(AddProductImageController addProductImageController) {
+    return Positioned(
+    right: 10,
+    top: 10,
+    child: SizedBox(
+      width: 25,
+      height: 25,
+      child:
+          InkWell(
+        onTap: () {
+          addProductImageController.pickImage(
+              true,
+              false,
+              false,
+              null,
+              isAddProduct:
+                  widget.product == null);
+        },
+        child:
+            const Column(
+          mainAxisSize:
+              MainAxisSize
+                  .min,
+          mainAxisAlignment:
+              MainAxisAlignment
+                  .center,
+          children: [
+            CustomAssetImageWidget(
+                Images
+                    .editImageIcon,
+                height:
+                    25,
+                width:
+                    25),
+          ],
+        ),
+      ),
+    ));
+  }
+
+  RichText _buildJpgPngLessThenMbRichText(BuildContext context) {
+    return RichText(
+      text: TextSpan(
+        style: DefaultTextStyle
+                .of(context)
+            .style
+            .copyWith(
+              color: Theme.of(
+                      context)
+                  .hintColor,
+              fontSize: Dimensions
+                  .fontSizeDefault,
+            ),
+        children: <InlineSpan>[
+          TextSpan(
+              text: getTranslated(
+                      'jpg_png_less_then_1_mb',
+                      context) ??
+                  ''),
+          TextSpan(
+            text: getTranslated(
+                    'ratio_1_1',
+                    context) ??
+                '',
+            style: TextStyle(
+                color: Theme.of(
+                        context)
+                    .hintColor),
+          ),
+        ],
+      ),
+      textAlign:
+          TextAlign.justify,
+    );
+  }
+
+  AddProductSectionWidget _buildAdditionalProductImagesAddProductSectionWidget(BuildContext context) {
+    return AddProductSectionWidget(
+      title: getTranslated(
+          'additional_product_images',
+          context)!,
+      subTitle: getTranslated(
+          'upload_any_additional_images_for',
+          context)!,
+      childrens: <Widget>[
+        _buildProductPadding(),
+        if (_update)
+          Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal: Dimensions
+                    .paddingSizeDefault,
+                vertical: Dimensions
+                    .paddingSizeSmall),
+            child:
+                _buildGridViewConsumer(),
+          ),
+        Padding(
+          padding: EdgeInsets.symmetric(
+              horizontal: Dimensions
+                  .paddingSizeDefault,
+              vertical: Dimensions
+                  .paddingSizeSmall),
+          child: _buildGridViewConsumer2(),
+        ),
+      ],
+    );
+  }
+
+  Padding _buildProductPadding() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          horizontal: Dimensions
+              .paddingSizeDefault,
+          vertical: Dimensions
+              .paddingSizeSmall),
+      child: Consumer<
+              AddProductImageController>(
+          builder: (context,
+              imageController, _) {
+        final existingCount = _update
+            ? (widget.product
+                    ?.imagesFullUrl
+                    ?.where((image) =>
+                        image.path
+                            ?.isNotEmpty ??
+                        false)
+                    .length ??
+                0)
+            : 0;
+        final colorCount = imageController
+            .imagesWithColor
+            .where((image) =>
+                image.image != null)
+            .length;
+        final count = existingCount +
+            imageController
+                .withoutColor.length +
+            colorCount;
+        final isComplete = count >= 5;
+        return _buildSellerProductImagesCountRow(isComplete, context, count);
+      }),
+    );
+  }
+
+  Row _buildSellerProductImagesCountRow(bool isComplete, BuildContext context, int count) {
+    return Row(children: [
+      Icon(
+          isComplete
+              ? Icons
+                  .check_circle_outline
+              : Icons
+                  .photo_library_outlined,
+          color: isComplete
+              ? Colors.green
+              : Theme.of(context)
+                  .colorScheme
+                  .error),
+      const SizedBox(
+          width: Dimensions
+              .paddingSizeSmall),
+      Text(
+          '${getTranslated('seller_product_images_count', context)}: $count/5',
+          style:
+              robotoMedium.copyWith(
+                  color: isComplete
+                      ? Colors.green
+                      : Theme.of(
+                              context)
+                          .colorScheme
+                          .error)),
+    ]);
+  }
+
+  Consumer<VariationController> _buildGridViewConsumer() {
+    return Consumer<VariationController>(
+            builder: (context,
+                variationController,
+                _) {
+      return Consumer<
+              AddProductImageController>(
+          builder: (context,
+              addProductImageController,
+              _) {
+        return GridView.builder(
+            gridDelegate:
+                const SliverGridDelegateWithFixedCrossAxisCount(
+                    childAspectRatio:
+                        1,
+                    crossAxisCount: 2,
+                    crossAxisSpacing:
+                        10,
+                    mainAxisSpacing:
+                        10),
+            shrinkWrap: true,
+            physics:
+                const NeverScrollableScrollPhysics(),
+            itemCount:
+                addProductImageController
+                    .imagesWithoutColor
+                    .length,
+            itemBuilder:
+                (BuildContext context,
+                    index) {
+              return _buildProductStack(context, addProductImageController, index);
+            });
+      });
+    });
+  }
+
+  Stack _buildProductStack(BuildContext context, AddProductImageController addProductImageController, int index) {
+    return Stack(children: [
+      DottedBorder(
+        options:
+            RoundedRectDottedBorderOptions(
+          dashPattern: const [
+            4,
+            5
+          ],
+          color: Theme.of(
+                  context)
+              .hintColor,
+          radius:
+              const Radius
+                  .circular(
+                  15),
+        ),
+        child: _buildCustomImageWidgetContainer(addProductImageController, index, context),
+      ),
+      Positioned(
+          top: 5,
+          right: 5,
+          child: InkWell(
+            splashColor: Colors
+                .transparent,
+            onTap: () =>
+                addProductImageController
+                    .deleteProductImage(
+              '${widget.product?.id}',
+              _getFilenameFromFullImagePath(
+                  addProductImageController
+                          .imagesWithoutColor[
+                      index]),
+              null,
+            ),
+            child:
+                _buildContainer(context),
+          )),
+    ]);
+  }
+
+  Container _buildCustomImageWidgetContainer(AddProductImageController addProductImageController, int index, BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+          color: Colors
+              .white,
+          borderRadius:
+              BorderRadius.all(
+                  Radius.circular(
+                      20))),
+      child: ClipRRect(
+        borderRadius: const BorderRadius
+            .all(
+            Radius.circular(
+                Dimensions
+                    .paddingSizeSmall)),
+        child:
+            CustomImageWidget(
+          image: addProductImageController
+                  .imagesWithoutColor[
+              index],
+          width: MediaQuery.of(
+                      context)
+                  .size
+                  .width /
+              2.3,
+          height: MediaQuery.of(
+                      context)
+                  .size
+                  .width /
+              2.3,
+          fit: BoxFit
+              .cover,
+        ),
+      ),
+    );
+  }
+
+  Container _buildContainer(BuildContext context) {
+    return Container(
+      decoration:
+          BoxDecoration(
+        color: Colors
+            .white,
+        boxShadow: [
+          BoxShadow(
+            color: Theme.of(context)
+                .hintColor
+                .withValues(alpha: .25),
+            blurRadius:
+                1,
+            spreadRadius:
+                1,
+            offset: const Offset(
+                0,
+                0),
+          )
+        ],
+        borderRadius:
+            const BorderRadius
+                .all(
+                Radius.circular(Dimensions.paddingSizeDefault)),
+      ),
+      child:
+          const Padding(
+        padding:
+            EdgeInsets.all(
+                4.0),
+        child: Icon(
+          Icons
+              .delete_forever_rounded,
+          color: Colors
+              .red,
+          size: 25,
+        ),
+      ),
+    );
+  }
+
+  Consumer<AddProductImageController> _buildGridViewConsumer2() {
+    return Consumer<
+            AddProductImageController>(
+        builder: (context,
+            addProductImageController,
+            child) {
+      return GridView.builder(
+          gridDelegate:
+              const SliverGridDelegateWithFixedCrossAxisCount(
+            childAspectRatio: 1,
+            crossAxisCount: 2,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+          ),
+          shrinkWrap: true,
+          physics:
+              const NeverScrollableScrollPhysics(),
+          itemCount:
+              addProductImageController
+                      .withoutColor
+                      .length +
+                  1,
+          itemBuilder:
+              (BuildContext context,
+                  index) {
+            return index ==
+                    addProductImageController
+                        .withoutColor
+                        .length
+                ? _buildProductGestureDetector(addProductImageController, context)
+                : _buildAddProductImageControllerStack2(context, addProductImageController, index);
+          });
+    });
+  }
+
+  GestureDetector _buildProductGestureDetector(AddProductImageController addProductImageController, BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        final existingCount = _update
+            ? (widget
+                    .product
+                    ?.imagesFullUrl
+                    ?.where((image) =>
+                        image.path?.isNotEmpty ??
+                        false)
+                    .length ??
+                0)
+            : 0;
+        final colorImageCount =
+            addProductImageController
+                .imagesWithColor
+                .where((image) =>
+                    image
+                        .image !=
+                    null)
+                .length;
+        addProductImageController
+            .pickAdditionalImages(
+          existingCount:
+              existingCount,
+          colorImageCount:
+              colorImageCount,
+          hasExistingThumbnail:
+              (widget.product?.thumbnailFullUrl?.path ?? '').isNotEmpty,
+        );
+      },
+      child: _buildStack(context),
+    );
+  }
+
+  Stack _buildStack(BuildContext context) {
+    return Stack(
+      children: [
+        DottedBorder(
+          options:
+              RoundedRectDottedBorderOptions(
+            dashPattern: const [
+              4,
+              5
+            ],
+            color: Theme.of(
+                    context)
+                .hintColor,
+            radius: const Radius
+                .circular(
+                15),
+          ),
+          child:
+              _buildClipRRect(context),
+        ),
+        _buildClickToAddPositioned(context),
+      ],
+    );
+  }
+
+  ClipRRect _buildClipRRect(BuildContext context) {
+    return ClipRRect(
+      borderRadius:
+          BorderRadius.circular(
+              Dimensions.paddingSizeSmall),
+      child: Image
+          .asset(
+        Images
+            .placeholderImage,
+        height: MediaQuery.of(context)
+                .size
+                .width /
+            2.3,
+        width: MediaQuery.of(context)
+                .size
+                .width /
+            2.3,
+        fit: BoxFit
+            .cover,
+        color: Theme.of(
+                context)
+            .highlightColor,
+      ),
+    );
+  }
+
+  Positioned _buildClickToAddPositioned(BuildContext context) {
+    return Positioned(
+      bottom: 0,
+      right: 0,
+      top: 0,
+      left: 0,
+      child: Align(
+        alignment:
+            Alignment
+                .center,
+        child: Column(
+            mainAxisAlignment:
+                MainAxisAlignment.center,
+            children: [
+              CustomAssetImageWidget(
+                  Images.addImageIcon,
+                  height: 30,
+                  width: 30,
+                  color: Theme.of(context).hintColor.withValues(alpha: .7)),
+              const SizedBox(
+                  height: Dimensions.paddingSizeSmall),
+              Text(
+                  getTranslated('click_to_add', context)!,
+                  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineMedium?.color))
+            ]),
+      ),
+    );
+  }
+
+  Stack _buildAddProductImageControllerStack2(BuildContext context, AddProductImageController addProductImageController, int index) {
+    return Stack(
+      children: [
+        DottedBorder(
+          options:
+              RoundedRectDottedBorderOptions(
+            dashPattern: const [
+              4,
+              5
+            ],
+            color: Theme.of(
+                    context)
+                .hintColor,
+            radius: const Radius
+                .circular(
+                15),
+          ),
+          child:
+              _buildAddProductImageControllerContainer(addProductImageController, index, context),
+        ),
+        _buildDeleteForeverRoundedPositioned(addProductImageController, index, context),
+      ],
+    );
+  }
+
+  Container _buildAddProductImageControllerContainer(AddProductImageController addProductImageController, int index, BuildContext context) {
+    return Container(
+      decoration:
+          const BoxDecoration(
+        color: Colors
+            .white,
+        borderRadius:
+            BorderRadius.all(
+                Radius.circular(20)),
+      ),
+      child:
+          ClipRRect(
+        borderRadius:
+            const BorderRadius
+                .all(
+                Radius.circular(Dimensions.paddingSizeSmall)),
+        child: Image
+            .file(
+          File(addProductImageController
+              .withoutColor[
+                  index]
+              .image!
+              .path),
+          width: MediaQuery.of(context)
+                  .size
+                  .width /
+              2.3,
+          height: MediaQuery.of(context)
+                  .size
+                  .width /
+              2.3,
+          fit: BoxFit
+              .cover,
+        ),
+      ),
+    );
+  }
+
+  Positioned _buildDeleteForeverRoundedPositioned(AddProductImageController addProductImageController, int index, BuildContext context) {
+    return Positioned(
+      top: 5,
+      right: 5,
+      child: InkWell(
+        splashColor:
+            Colors
+                .transparent,
+        onTap: () => addProductImageController
+            .removeImage(
+                index,
+                false),
+        child: Container(
+            decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                      color: Theme.of(context).hintColor.withValues(alpha: .25),
+                      blurRadius: 1,
+                      spreadRadius: 1,
+                      offset: const Offset(0, 0))
+                ],
+                borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))),
+            child: const Padding(
+                padding: EdgeInsets.all(4.0),
+                child: Icon(
+                  Icons.delete_forever_rounded,
+                  color:
+                      Colors.red,
+                  size:
+                      25,
+                ))),
+      ),
+    );
+  }
+
+  Shimmer _buildGeneratingShimmer(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor:
+          Theme.of(context)
+              .hintColor
+              .withValues(
+                  alpha:
+                      0.18),
+      highlightColor:
+          Theme.of(context)
+              .hintColor
+              .withValues(
+                  alpha:
+                      0.06),
+      child: Row(children: [
+        Icon(
+            Icons
+                .auto_awesome,
+            color: Colors
+                .blue),
+        const SizedBox(
+            width: Dimensions
+                .paddingSizeExtraSmall),
+        Text(
+            getTranslated(
+                    'generating',
+                    context) ??
+                '',
+            style: robotoBold
+                .copyWith(
+                    color: Colors
+                        .blue)),
+      ]),
+    );
+  }
+
+  DropdownDecoratorWidget _buildProductControllerDropdownDecoratorWidget(ProductController productController, BuildContext context) {
+    return DropdownDecoratorWidget(
+      child:
+          DropdownButton<
+              int>(
+        value:
+            productController
+                .brandIndex,
+        icon: const Icon(Icons
+            .keyboard_arrow_down_outlined),
+        borderRadius: const BorderRadius
+            .all(
+            Radius.circular(
+                Dimensions
+                    .paddingEye)),
+        items: brandIds
+            .map((int?
+                value) {
+          return _buildNoBrandDropdownMenuItem(value, context, productController);
+        }).toList(),
+        onChanged:
+            (int? value) {
+          productController
+              .setBrandIndex(
+                  value,
+                  true);
+          // resProvider.changeBrandSelectedIndex(value);
+        },
+        isExpanded: true,
+        underline:
+            const SizedBox(),
+      ),
+    );
+  }
+
+  DropdownMenuItem<int> _buildNoBrandDropdownMenuItem(int? value, BuildContext context, ProductController productController) {
+    return DropdownMenuItem<
+        int>(
+      value: brandIds
+          .indexOf(
+              value),
+      child: Text(
+        value == -3
+            ? 'أخرى'
+            : value == 0
+            ? getTranslated(
+                'no_brand',
+                context)!
+            : value ==
+                    -1
+                ? getTranslated('select_brand',
+                    context)!
+                : productController.brandList![(brandIds.indexOf(value) - 2)].name!,
+        style: robotoMedium.copyWith(
+            color: value ==
+                    -1
+                ? Theme.of(context).hintColor
+                : null),
+      ),
+    );
+  }
+
+  Column _buildEnterBrandNameIfNotListedColumn(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    const SizedBox(
+        height: Dimensions
+            .paddingSizeSmall),
+    CustomTextFieldWidget(
+      controller:
+          _brandNameController,
+      formProduct: true,
+      border: true,
+      textInputType:
+          TextInputType
+              .text,
+      hintText: getTranslated(
+          'enter_brand_name_if_not_listed',
+          context),
+    ),
+    const SizedBox(
+        height: Dimensions
+            .paddingSizeExtraSmall),
+    Align(
+      alignment:
+          AlignmentDirectional
+              .centerStart,
+      child: Text(
+        getTranslated(
+                'choose_an_existing_brand_or_enter_a_new_name',
+                context) ??
+            '',
+        style: robotoRegular.copyWith(
+            color: Theme.of(
+                    context)
+                .hintColor,
+            fontSize: Dimensions
+                .fontSizeSmall),
+      ),
+    ),
+              ]);
+  }
+
+  CheckboxListTile _buildNoProductionExpiryDatesCheckboxListTile(AddProductController resProvider, BuildContext context) {
+    return CheckboxListTile(
+    value: resProvider
+        .noProductionExpiryDates,
+    onChanged: (v) => resProvider
+        .setNoProductionExpiryDates(
+            v ?? false),
+    title: Text(getTranslated(
+            'no_production_expiry_dates',
+            context) ??
+        'No production or expiry dates'));
+  }
+
+  Padding _buildProductionDatePadding(AddProductController resProvider, BuildContext context) {
+    return Padding(
+      padding:
+          const EdgeInsets.fromLTRB(
+              Dimensions
+                  .paddingSizeMedium,
+              Dimensions
+                  .paddingSizeMedium,
+              Dimensions
+                  .paddingSizeMedium,
+              0),
+      child: Row(children: [
+        Expanded(
+            child: InkWell(
+          onTap: () => _selectProductDate(
+              resProvider
+                  .productionDateController,
+              false),
+          child: IgnorePointer(
+              child: CustomTextFieldWidget(
+                  formProduct: true,
+                  required: false,
+                  border: true,
+                  readOnly: true,
+                  controller: resProvider
+                      .productionDateController,
+                  hintText: getTranslated(
+                      'production_date',
+                      context)!)),
+        )),
+        const SizedBox(
+            width: Dimensions
+                .paddingSizeSmall),
+        Expanded(
+            child: _buildExpiryDateInkWell(resProvider, context)),
+      ]),
+    );
+  }
+
+  InkWell _buildExpiryDateInkWell(AddProductController resProvider, BuildContext context) {
+    return InkWell(
+      onTap: () => _selectProductDate(
+          resProvider
+              .expiryDateController,
+          true),
+      child: IgnorePointer(
+          child: CustomTextFieldWidget(
+              formProduct: true,
+              required: false,
+              border: true,
+              readOnly: true,
+              controller: resProvider
+                  .expiryDateController,
+              hintText:
+                  getTranslated(
+                      'expiry_date',
+                      context)!)),
+    );
+  }
+
+  Padding _buildResProviderPadding(BuildContext context, AddProductController resProvider) {
+    return Padding(
+      padding: const EdgeInsets
+          .fromLTRB(
+          Dimensions
+              .paddingSizeMedium,
+          Dimensions
+              .paddingSizeMedium,
+          Dimensions
+              .paddingSizeMedium,
+          0),
+      child: _buildSellerProductSaleUnitAndMeasurementsColumn(context, resProvider),
+    );
+  }
+
+  Column _buildSellerProductSaleUnitAndMeasurementsColumn(BuildContext context, AddProductController resProvider) {
+    return Column(
+    crossAxisAlignment:
+        CrossAxisAlignment
+            .start,
+    children: [
+      Text(
+          getTranslated(
+              'seller_product_sale_unit_and_measurements',
+              context)!,
+          style: robotoBold.copyWith(
+              color: Theme.of(
+                      context)
+                  .textTheme
+                  .bodyLarge
+                  ?.color)),
+      const SizedBox(
+          height: Dimensions
+              .paddingSizeSmall),
+      const SizedBox(
+          height: Dimensions
+              .paddingSizeSmall),
+      Text(
+          getTranslated(
+              'seller_product_optional_dimensions',
+              context)!,
+          style: robotoRegular.copyWith(
+              color: Theme.of(
+                      context)
+                  .hintColor)),
+      const SizedBox(
+          height: Dimensions
+              .paddingSizeSmall),
+      _buildSellerProductHeightRow(resProvider, context),
+      _buildResProviderDropdownDecoratorWidget2(resProvider),
+      _buildSellerProductWeightRow(resProvider, context),
+    ]);
+  }
+
+  Row _buildSellerProductHeightRow(AddProductController resProvider, BuildContext context) {
+    return Row(children: [
+      Expanded(
+          child: _buildSellerProductLengthCustomTextFieldWidget(resProvider, context)),
+      const SizedBox(
+          width: Dimensions
+              .paddingSizeSmall),
+      Expanded(
+          child: _buildSellerProductWidthCustomTextFieldWidget(resProvider, context)),
+      const SizedBox(
+          width: Dimensions
+              .paddingSizeSmall),
+      Expanded(
+          child: CustomTextFieldWidget(
+              formProduct:
+                  true,
+              border:
+                  true,
+              controller:
+                  resProvider
+                      .heightController,
+              textInputType:
+                  TextInputType
+                      .number,
+              textInputAction:
+                  TextInputAction
+                      .next,
+              hintText: getTranslated(
+                  'seller_product_height',
+                  context)!)),
+    ]);
+  }
+
+  CustomTextFieldWidget _buildSellerProductLengthCustomTextFieldWidget(AddProductController resProvider, BuildContext context) {
+    return CustomTextFieldWidget(
+    formProduct:
+        true,
+    border:
+        true,
+    controller:
+        resProvider
+            .lengthController,
+    textInputType:
+        TextInputType
+            .number,
+    textInputAction:
+        TextInputAction
+            .next,
+    hintText: getTranslated(
+        'seller_product_length',
+        context)!);
+  }
+
+  CustomTextFieldWidget _buildSellerProductWidthCustomTextFieldWidget(AddProductController resProvider, BuildContext context) {
+    return CustomTextFieldWidget(
+    formProduct:
+        true,
+    border:
+        true,
+    controller:
+        resProvider
+            .widthController,
+    textInputType:
+        TextInputType
+            .number,
+    textInputAction:
+        TextInputAction
+            .next,
+    hintText: getTranslated(
+        'seller_product_width',
+        context)!);
+  }
+
+  DropdownDecoratorWidget _buildResProviderDropdownDecoratorWidget2(AddProductController resProvider) {
+    return DropdownDecoratorWidget(
+      title:
+          'seller_product_dimension_unit',
+      child:
+          DropdownButton<
+              String>(
+        value: resProvider
+            .dimensionUnit,
+        isExpanded: true,
+        underline:
+            const SizedBox(),
+        items: const [
+          'cm',
+          'm'
+        ]
+            .map((value) => DropdownMenuItem<
+                    String>(
+                value:
+                    value,
+                child: Text(
+                    value)))
+            .toList(),
+        onChanged:
+            (value) {
+          if (value !=
+              null)
+            resProvider
+                .setDimensionUnit(
+                    value);
+        },
+      ),
+    );
+  }
+
+  Row _buildSellerProductWeightRow(AddProductController resProvider, BuildContext context) {
+    return Row(children: [
+      Expanded(
+          child: CustomTextFieldWidget(
+              formProduct:
+                  true,
+              border:
+                  true,
+              controller:
+                  resProvider
+                      .weightController,
+              textInputType:
+                  TextInputType
+                      .number,
+              textInputAction:
+                  TextInputAction
+                      .done,
+              hintText: getTranslated(
+                  'seller_product_weight',
+                  context)!)),
+      const SizedBox(
+          width: Dimensions
+              .paddingSizeSmall),
+      Expanded(
+          child:
+              _buildResProviderDropdownDecoratorWidget(resProvider)),
+    ]);
+  }
+
+  DropdownDecoratorWidget _buildResProviderDropdownDecoratorWidget(AddProductController resProvider) {
+    return DropdownDecoratorWidget(
+      title:
+          'seller_product_weight_unit',
+      child:
+          DropdownButton<
+              String>(
+        value: resProvider
+            .weightUnit,
+        isExpanded:
+            true,
+        underline:
+            const SizedBox(),
+        items: const [
+          'g',
+          'kg'
+        ]
+            .map((value) => DropdownMenuItem<
+                    String>(
+                value:
+                    value,
+                child: Text(
+                    value)))
+            .toList(),
+        onChanged:
+            (value) {
+          if (value !=
+              null)
+            resProvider
+                .setWeightUnit(
+                    value);
+        },
+      ),
+    );
+  }
+
+  Builder _buildOptionBuilder(int index, String option) {
+    return Builder(
+      builder:
+          (BuildContext context) {
+        final bool
+            highlight =
+            AutocompleteHighlightedOption.of(context) == index;
+        if (highlight) {
+          SchedulerBinding.instance.addPostFrameCallback((Duration timeStamp) {
+            Scrollable.ensureVisible(context, alignment: 0.5);
+          }, debugLabel: 'AutocompleteOptions.ensureVisible');
+        }
+        return Container(
+          color: highlight ? Theme.of(context).focusColor : null,
+          padding: const EdgeInsets.all(16.0),
+          child: Text(option),
+        );
+      },
+    );
+  }
+
+  SizedBox _buildListViewSizedBox(AddProductController resProvider, DigitalProductController digitalProductController) {
+    return SizedBox(
+      height: (resProvider
+                      .productTypeIndex ==
+                  1 &&
+              digitalProductController
+                  .selectedAuthors!
+                  .isNotEmpty)
+          ? 40
+          : 0,
+      child: (digitalProductController
+              .selectedAuthors!
+              .isNotEmpty)
+          ? ListView.builder(
+              itemCount:
+                  digitalProductController
+                      .selectedAuthors!
+                      .length,
+              scrollDirection:
+                  Axis.horizontal,
+              itemBuilder:
+                  (context,
+                      index) {
+                return Padding(
+                  padding: const EdgeInsets
+                      .all(
+                      Dimensions
+                          .paddingSizeVeryTiny),
+                  child:
+                      _buildCloseContainer(context, digitalProductController, index),
+                );
+              },
+            )
+          : const SizedBox(),
+    );
+  }
+
+  Container _buildCloseContainer(BuildContext context, DigitalProductController digitalProductController, int index) {
+    return Container(
+      padding: const EdgeInsets
+          .symmetric(
+          horizontal:
+              Dimensions.paddingSizeMedium),
+      margin: const EdgeInsets
+          .only(
+          right:
+              Dimensions.paddingSizeSmall),
+      decoration:
+          BoxDecoration(
+        color: Theme.of(context)
+            .primaryColor
+            .withValues(alpha: .20),
+        borderRadius:
+            BorderRadius.circular(Dimensions.paddingSizeDefault),
+      ),
+      child: Row(
+          children: [
+            Consumer<SplashController>(builder: (ctx,
+                colorP,
+                child) {
+              return Text(
+                digitalProductController.selectedAuthors![index],
+                style: robotoRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
+              );
+            }),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+            InkWell(
+              splashColor: Colors.transparent,
+              onTap: () {
+                digitalProductController.removeAuthor(index);
+              },
+              child: Icon(Icons.close, size: 15, color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
+            ),
+          ]),
+    );
+  }
+
+  Builder _buildOptionBuilder2(int index, String option) {
+    return Builder(
+      builder:
+          (BuildContext context) {
+        final bool
+            highlight =
+            AutocompleteHighlightedOption.of(context) == index;
+        if (highlight) {
+          SchedulerBinding.instance.addPostFrameCallback((Duration timeStamp) {
+            Scrollable.ensureVisible(context, alignment: 0.5);
+          }, debugLabel: 'AutocompleteOptions.ensureVisible');
+        }
+        return Container(
+          color: highlight ? Theme.of(context).focusColor : null,
+          padding: const EdgeInsets.all(16.0),
+          child: Text(option),
+        );
+      },
+    );
+  }
+
+  SizedBox _buildListViewSizedBox2(AddProductController resProvider, DigitalProductController digitalProductController) {
+    return SizedBox(
+      height: (resProvider
+                      .productTypeIndex ==
+                  1 &&
+              digitalProductController
+                  .selectedPublishingHouse!
+                  .isNotEmpty)
+          ? 40
+          : 0,
+      child: (digitalProductController
+              .selectedPublishingHouse!
+              .isNotEmpty)
+          ? ListView.builder(
+              itemCount:
+                  digitalProductController
+                      .selectedPublishingHouse!
+                      .length,
+              scrollDirection:
+                  Axis.horizontal,
+              itemBuilder:
+                  (context,
+                      index) {
+                return Padding(
+                  padding: const EdgeInsets
+                      .all(
+                      Dimensions
+                          .paddingSizeVeryTiny),
+                  child:
+                      _buildCloseContainer2(context, digitalProductController, index),
+                );
+              },
+            )
+          : const SizedBox(),
+    );
+  }
+
+  Container _buildCloseContainer2(BuildContext context, DigitalProductController digitalProductController, int index) {
+    return Container(
+      padding: const EdgeInsets
+          .symmetric(
+          horizontal:
+              Dimensions.paddingSizeMedium),
+      margin: const EdgeInsets
+          .only(
+          right:
+              Dimensions.paddingSizeSmall),
+      decoration:
+          BoxDecoration(
+        color: Theme.of(context)
+            .primaryColor
+            .withValues(alpha: .20),
+        borderRadius:
+            BorderRadius.circular(Dimensions.paddingSizeDefault),
+      ),
+      child: Row(
+          children: [
+            Consumer<SplashController>(builder: (ctx,
+                colorP,
+                child) {
+              return Text(
+                digitalProductController.selectedPublishingHouse![index],
+                style: robotoRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
+              );
+            }),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+            InkWell(
+              splashColor: Colors.transparent,
+              onTap: () {
+                digitalProductController.removePublishingHouse(index);
+              },
+              child: Icon(Icons.close, size: 15, color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
+            ),
+          ]),
+    );
+  }
+
+  Padding _buildDropdownDecoratorWidgetPadding(DigitalProductController digitalProductController, BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets
+          .symmetric(
+          horizontal: Dimensions
+              .paddingSizeMedium),
+      child: Column(
+          crossAxisAlignment:
+              CrossAxisAlignment
+                  .start,
+          children: [
+            DropdownDecoratorWidget(
+              title:
+                  'delivery_type',
+              child:
+                  _buildDigitalProductControllerDropdownButton(digitalProductController, context),
+            ),
+          ]),
+    );
+  }
+
+  DropdownButton<String> _buildDigitalProductControllerDropdownButton(DigitalProductController digitalProductController, BuildContext context) {
+    return DropdownButton<
+            String>(
+      icon: const Icon(
+          Icons
+              .keyboard_arrow_down_outlined),
+      borderRadius:
+          const BorderRadius
+              .all(
+              Radius.circular(Dimensions.paddingEye)),
+      value: digitalProductController.digitalProductTypeIndex ==
+              0
+          ? 'ready_after_sell'
+          : 'ready_product',
+      items: deliveryTypeList
+          .map((String
+              value) {
+        return DropdownMenuItem<
+                String>(
+            value:
+                value,
+            child: Text(
+                getTranslated(value, context)!,
+                style: robotoMedium));
+      }).toList(),
+      onChanged:
+          (value) {
+        digitalProductController.setDigitalProductTypeIndex(
+            value == 'ready_after_sell'
+                ? 0
+                : 1,
+            true);
+      },
+      isExpanded:
+          true,
+      underline:
+          const SizedBox(),
+    );
+  }
+
+  Container _buildContainer2(BuildContext context) {
+    return Container(
+    width: MediaQuery.of(
+            context)
+        .size
+        .width,
+    height: 40,
+    padding: EdgeInsets.symmetric(
+        horizontal:
+            Dimensions
+                .paddingSizeDefault),
+    decoration:
+        BoxDecoration(
+      color: Theme.of(
+              context)
+          .primaryColor
+          .withValues(
+              alpha:
+                  0.30),
+      borderRadius:
+          BorderRadius.circular(
+              Dimensions
+                  .paddingSizeExtraSmall),
+    ),
+    child: _buildAiIsGeneratingProductDetailsRow(context));
+  }
+
+  Row _buildAiIsGeneratingProductDetailsRow(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+            child:
+                Text(
+          getTranslated(
+                  'ai_is_generating_product_details',
+                  context) ??
+              '',
+          style: robotoMedium.copyWith(
+              color: Theme.of(context)
+                  .textTheme
+                  .bodyLarge
+                  ?.color,
+              fontSize:
+                  Dimensions.fontSizeSmall),
+          maxLines:
+              2,
+        )),
+        SizedBox(
+            width: Dimensions
+                .paddingSizeExtraSmall),
+        _buildGeneratingShimmer2(context),
+      ],
+    );
+  }
+
+  Shimmer _buildGeneratingShimmer2(BuildContext context) {
+    return Shimmer
+        .fromColors(
+      baseColor: Theme.of(
+              context)
+          .hintColor
+          .withValues(
+              alpha: 0.18),
+      highlightColor: Theme.of(
+              context)
+          .hintColor
+          .withValues(
+              alpha: 0.06),
+      child: Row(
+          children: [
+            Icon(Icons.auto_awesome,
+                color: Theme.of(context).primaryColor),
+            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+            Text(getTranslated('generating', context) ?? '',
+                style: robotoBold.copyWith(color: Theme.of(context).primaryColor)),
+          ]),
+    );
+  }
+
+  Container _buildNextContainer(BuildContext context, CategoryController categoryController) {
+    return Container(
+      width: MediaQuery.of(
+              context)
+          .size
+          .width,
+      height: 40,
+      decoration:
+          BoxDecoration(
+        color: categoryController
+                    .categoryList ==
+                null
+            ? Theme.of(
+                    context)
+                .hintColor
+            : Theme.of(
+                    context)
+                .primaryColor,
+        borderRadius:
+            BorderRadius.circular(
+                Dimensions
+                    .paddingSizeExtraSmall),
+      ),
+      child: Center(
+          child: Text(
+        getTranslated(
+            'next',
+            context)!,
+        style: const TextStyle(
+            color: Colors
+                .white,
+            fontWeight:
+                FontWeight
+                    .w600,
+            fontSize:
+                Dimensions
+                    .fontSizeLarge),
+      )),
     );
   }
 

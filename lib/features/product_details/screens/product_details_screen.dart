@@ -90,36 +90,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           ),
           body: product == null
               ? const Center(child: CircularProgressIndicator())
-              : RefreshIndicator(
-                  onRefresh: _load,
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
-                    children: [
-                      if (product.privateReference != null)
-                        _VendorWorkspaceNotice(product: product),
-                      ImageFiltered(
-                          imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-                          enabled: product.advertisingVisible == false,
-                          child: _ProductImage(
-                              image: product.thumbnailFullUrl?.path)),
-                      const SizedBox(height: 12),
-                      _ProductHeader(product: product),
-                      if (product.imagesFullUrl?.isNotEmpty ?? false) ...[
-                        const SizedBox(height: 12),
-                        _ProductGallery(product: product),
-                      ],
-                      const SizedBox(height: 12),
-                      _DetailsCard(product: product),
-                      if (product.details?.trim().isNotEmpty ?? false) ...[
-                        const SizedBox(height: 12),
-                        _SectionCard(
-                          title: getTranslated('description', context) ?? '',
-                          child: Html(data: product.details ?? ''),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
+              : _buildDescriptionRefreshIndicator(product, context),
           bottomNavigationBar: product == null
               ? null
               : SafeArea(
@@ -135,38 +106,75 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         ),
                       ),
                     ),
-                    child: Row(children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => AddProductTabView(
-                                product: product,
-                                addProduct: null,
-                                fromHome: false,
-                              ),
-                            ),
-                          ),
-                          icon: const Icon(Icons.edit_outlined),
-                          label: Text(getTranslated('edit', context) ?? ''),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        flex: 2,
-                        child: FilledButton.icon(
-                          onPressed: () => _openRestockDialog(product),
-                          icon: const Icon(Icons.inventory_outlined),
-                          label: Text(getTranslated('restock', context) ?? ''),
-                        ),
-                      ),
-                    ]),
+                    child: _buildEditRow(context, product),
                   ),
                 ),
         );
       },
     );
+  }
+
+  RefreshIndicator _buildDescriptionRefreshIndicator(Product product, BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+        children: [
+          if (product.privateReference != null)
+            _VendorWorkspaceNotice(product: product),
+          ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+              enabled: product.advertisingVisible == false,
+              child: _ProductImage(
+                  image: product.thumbnailFullUrl?.path)),
+          const SizedBox(height: 12),
+          _ProductHeader(product: product),
+          if (product.imagesFullUrl?.isNotEmpty ?? false) ...[
+            const SizedBox(height: 12),
+            _ProductGallery(product: product),
+          ],
+          const SizedBox(height: 12),
+          _DetailsCard(product: product),
+          if (product.details?.trim().isNotEmpty ?? false) ...[
+            const SizedBox(height: 12),
+            _SectionCard(
+              title: getTranslated('description', context) ?? '',
+              child: Html(data: product.details ?? ''),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Row _buildEditRow(BuildContext context, Product product) {
+    return Row(children: [
+      Expanded(
+        child: OutlinedButton.icon(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AddProductTabView(
+                product: product,
+                addProduct: null,
+                fromHome: false,
+              ),
+            ),
+          ),
+          icon: const Icon(Icons.edit_outlined),
+          label: Text(getTranslated('edit', context) ?? ''),
+        ),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
+        flex: 2,
+        child: FilledButton.icon(
+          onPressed: () => _openRestockDialog(product),
+          icon: const Icon(Icons.inventory_outlined),
+          label: Text(getTranslated('restock', context) ?? ''),
+        ),
+      ),
+    ]);
   }
 }
 
@@ -205,35 +213,7 @@ class _ProductHeader extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(product.name ?? '',
-                    style: robotoBold.copyWith(fontSize: 18)),
-                Text(
-                  '${getTranslated('product_views', context) ?? 'View count'}: ${product.productViewCount ?? 0}',
-                  style: robotoRegular.copyWith(fontSize: 14),
-                ),
-                if (product.totalQtySold != null)
-                  Text('${Localizations.localeOf(context).languageCode == 'ar' ? 'الكمية المباعة' : 'Units sold'}: ${product.totalQtySold}'),
-                if (product.totalSoldAmount != null)
-                  Text('${Localizations.localeOf(context).languageCode == 'ar' ? 'إجمالي المبيعات' : 'Total sales'}: ${PriceConverter.convertPrice(context, product.totalSoldAmount)}'),
-                if (product.administrativeViewAdditions > 0)
-                  Text(
-                    '${getTranslated('administrative_view_additions', context) ?? 'Administrative additions'}: ${product.administrativeViewAdditions}',
-                    style: robotoRegular.copyWith(fontSize: 12),
-                  ),
-                Text(
-                  PriceConverter.convertPrice(context, product.unitPrice),
-                  style: robotoBold.copyWith(
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? AppDesign.brandLight
-                        : Theme.of(context).primaryColor,
-                    fontSize: 18,
-                  ),
-                ),
-              ],
-            ),
+            child: _buildProductViewsColumn(context),
           ),
           Text(
             getTranslated(isActive ? 'active' : 'inactive', context) ?? '',
@@ -261,6 +241,38 @@ class _ProductHeader extends StatelessWidget {
             ),
         ]),
       ]),
+    );
+  }
+
+  Column _buildProductViewsColumn(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(product.name ?? '',
+            style: robotoBold.copyWith(fontSize: 18)),
+        Text(
+          '${getTranslated('product_views', context) ?? 'View count'}: ${product.productViewCount ?? 0}',
+          style: robotoRegular.copyWith(fontSize: 14),
+        ),
+        if (product.totalQtySold != null)
+          Text('${Localizations.localeOf(context).languageCode == 'ar' ? 'الكمية المباعة' : 'Units sold'}: ${product.totalQtySold}'),
+        if (product.totalSoldAmount != null)
+          Text('${Localizations.localeOf(context).languageCode == 'ar' ? 'إجمالي المبيعات' : 'Total sales'}: ${PriceConverter.convertPrice(context, product.totalSoldAmount)}'),
+        if (product.administrativeViewAdditions > 0)
+          Text(
+            '${getTranslated('administrative_view_additions', context) ?? 'Administrative additions'}: ${product.administrativeViewAdditions}',
+            style: robotoRegular.copyWith(fontSize: 12),
+          ),
+        Text(
+          PriceConverter.convertPrice(context, product.unitPrice),
+          style: robotoBold.copyWith(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? AppDesign.brandLight
+                : Theme.of(context).primaryColor,
+            fontSize: 18,
+          ),
+        ),
+      ],
     );
   }
 }

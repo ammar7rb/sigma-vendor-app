@@ -35,65 +35,7 @@ class SelectCategoryWidgetState extends State<SelectCategoryWidget> {
                   ? categoryController.categoryList!.isNotEmpty
                       ? Column(
                           children: [
-                            DropdownDecoratorWidget(
-                                child: DropdownButton<int>(
-                                    icon: const Icon(
-                                        Icons.keyboard_arrow_down_outlined),
-                                    borderRadius: const BorderRadius.all(
-                                        Radius.circular(Dimensions.paddingEye)),
-                                    value: categoryController
-                                            .categoryIds.isEmpty
-                                        ? 0
-                                        : categoryController.categoryIndex == -1
-                                            ? 0
-                                            : categoryController.categoryIndex,
-                                    items: [
-                                      DropdownMenuItem<int>(
-                                          value: -2,
-                                          child: Text(getTranslated(
-                                                  'other_category', context) ??
-                                              'Other')),
-                                      ...categoryController.categoryIds
-                                          .map((int? value) {
-                                        return DropdownMenuItem<int>(
-                                          value: categoryController.categoryIds
-                                              .indexOf(value),
-                                          child: Text(
-                                            value != 0
-                                                ? categoryController
-                                                    .categoryList![
-                                                        (categoryController
-                                                                .categoryIds
-                                                                .indexOf(
-                                                                    value) -
-                                                            1)]
-                                                    .name!
-                                                : getTranslated(
-                                                    'select_category',
-                                                    context)!,
-                                            style: robotoMedium.copyWith(
-                                                color: value == 0
-                                                    ? Theme.of(context)
-                                                        .hintColor
-                                                    : null),
-                                          ),
-                                        );
-                                      }).toList()
-                                    ],
-                                    onChanged: (int? value) {
-                                      categoryController.setCategoryIndex(
-                                          value, true);
-                                      categoryController.getSubCategoryList(
-                                          context,
-                                          value != 0
-                                              ? categoryController
-                                                  .categorySelectedIndex
-                                              : 0,
-                                          true,
-                                          widget.product);
-                                    },
-                                    isExpanded: true,
-                                    underline: const SizedBox())),
+                            _buildOtherCategoryDropdownDecoratorWidget(categoryController, context),
                             addProductController.productTypeIndex == 0
                                 ? const SizedBox(
                                     height: Dimensions.paddingSizeMedium)
@@ -106,60 +48,7 @@ class SelectCategoryWidgetState extends State<SelectCategoryWidget> {
                   : const SizedBox.shrink(),
               categoryController.subCategoryList != null
                   ? categoryController.subCategoryList!.isNotEmpty
-                      ? Column(
-                          children: [
-                            DropdownDecoratorWidget(
-                              child: DropdownButton<int>(
-                                icon: const Icon(
-                                    Icons.keyboard_arrow_down_outlined),
-                                borderRadius: const BorderRadius.all(
-                                    Radius.circular(Dimensions.paddingEye)),
-                                value: categoryController.subCategoryIndex == -1
-                                    ? 0
-                                    : categoryController.subCategoryIndex,
-                                items: categoryController.subCategoryIds
-                                    .map((int? value) {
-                                  return DropdownMenuItem<int>(
-                                    value: categoryController.subCategoryIds
-                                        .indexOf(value),
-                                    child: Text(
-                                      value != 0
-                                          ? categoryController
-                                              .subCategoryList![
-                                                  (categoryController
-                                                          .subCategoryIds
-                                                          .indexOf(value) -
-                                                      1)]
-                                              .name!
-                                          : getTranslated(
-                                              'sub_category', context)!,
-                                      style: robotoMedium.copyWith(
-                                          color: value == 0
-                                              ? Theme.of(context).hintColor
-                                              : null),
-                                    ),
-                                  );
-                                }).toList(),
-                                onChanged: (int? value) {
-                                  categoryController.setSubCategoryIndex(
-                                      value, true);
-                                  categoryController.getSubSubCategoryList(
-                                      value != 0
-                                          ? categoryController
-                                              .subCategorySelectedIndex
-                                          : 0,
-                                      true);
-                                },
-                                isExpanded: true,
-                                underline: const SizedBox(),
-                              ),
-                            ),
-                            addProductController.productTypeIndex == 0
-                                ? const SizedBox(
-                                    height: Dimensions.paddingSizeMedium)
-                                : const SizedBox.shrink(),
-                          ],
-                        )
+                      ? _buildKeyboardArrowDownOutlinedColumn(categoryController, context, addProductController)
                       : const SizedBox.shrink()
                   : const SizedBox.shrink(),
             ],
@@ -167,5 +56,132 @@ class SelectCategoryWidgetState extends State<SelectCategoryWidget> {
         },
       );
     });
+  }
+
+  DropdownDecoratorWidget _buildOtherCategoryDropdownDecoratorWidget(CategoryController categoryController, BuildContext context) {
+    return DropdownDecoratorWidget(
+    child: DropdownButton<int>(
+        icon: const Icon(
+            Icons.keyboard_arrow_down_outlined),
+        borderRadius: const BorderRadius.all(
+            Radius.circular(Dimensions.paddingEye)),
+        value: categoryController
+                .categoryIds.isEmpty
+            ? 0
+            : categoryController.categoryIndex == -1
+                ? 0
+                : categoryController.categoryIndex,
+        items: [
+          DropdownMenuItem<int>(
+              value: -2,
+              child: Text(getTranslated(
+                      'other_category', context) ??
+                  'Other')),
+          ...categoryController.categoryIds
+              .map((int? value) {
+            return _buildSelectCategoryDropdownMenuItem(categoryController, value, context);
+          }).toList()
+        ],
+        onChanged: (int? value) {
+          categoryController.setCategoryIndex(
+              value, true);
+          categoryController.getSubCategoryList(
+              context,
+              value != 0
+                  ? categoryController
+                      .categorySelectedIndex
+                  : 0,
+              true,
+              widget.product);
+        },
+        isExpanded: true,
+        underline: const SizedBox()));
+  }
+
+  DropdownMenuItem<int> _buildSelectCategoryDropdownMenuItem(CategoryController categoryController, int? value, BuildContext context) {
+    return DropdownMenuItem<int>(
+      value: categoryController.categoryIds
+          .indexOf(value),
+      child: Text(
+        value != 0
+            ? categoryController
+                .categoryList![
+                    (categoryController
+                            .categoryIds
+                            .indexOf(
+                                value) -
+                        1)]
+                .name!
+            : getTranslated(
+                'select_category',
+                context)!,
+        style: robotoMedium.copyWith(
+            color: value == 0
+                ? Theme.of(context)
+                    .hintColor
+                : null),
+      ),
+    );
+  }
+
+  Column _buildKeyboardArrowDownOutlinedColumn(CategoryController categoryController, BuildContext context, AddProductController addProductController) {
+    return Column(
+      children: [
+        DropdownDecoratorWidget(
+          child: DropdownButton<int>(
+            icon: const Icon(
+                Icons.keyboard_arrow_down_outlined),
+            borderRadius: const BorderRadius.all(
+                Radius.circular(Dimensions.paddingEye)),
+            value: categoryController.subCategoryIndex == -1
+                ? 0
+                : categoryController.subCategoryIndex,
+            items: categoryController.subCategoryIds
+                .map((int? value) {
+              return _buildSubCategoryDropdownMenuItem(categoryController, value, context);
+            }).toList(),
+            onChanged: (int? value) {
+              categoryController.setSubCategoryIndex(
+                  value, true);
+              categoryController.getSubSubCategoryList(
+                  value != 0
+                      ? categoryController
+                          .subCategorySelectedIndex
+                      : 0,
+                  true);
+            },
+            isExpanded: true,
+            underline: const SizedBox(),
+          ),
+        ),
+        addProductController.productTypeIndex == 0
+            ? const SizedBox(
+                height: Dimensions.paddingSizeMedium)
+            : const SizedBox.shrink(),
+      ],
+    );
+  }
+
+  DropdownMenuItem<int> _buildSubCategoryDropdownMenuItem(CategoryController categoryController, int? value, BuildContext context) {
+    return DropdownMenuItem<int>(
+      value: categoryController.subCategoryIds
+          .indexOf(value),
+      child: Text(
+        value != 0
+            ? categoryController
+                .subCategoryList![
+                    (categoryController
+                            .subCategoryIds
+                            .indexOf(value) -
+                        1)]
+                .name!
+            : getTranslated(
+                'sub_category', context)!,
+        style: robotoMedium.copyWith(
+            color: value == 0
+                ? Theme.of(context).hintColor
+                : null),
+      ),
+    );
   }
 }

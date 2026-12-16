@@ -139,6 +139,10 @@ class _AddProductTabViewState extends State<AddProductTabView>
       );
     }
 
+    return _buildUpdateProductDefaultTabController(productTabs, context);
+  }
+
+  DefaultTabController _buildUpdateProductDefaultTabController(List<Tab> productTabs, BuildContext context) {
     return DefaultTabController(
       length: productTabs.length,
       child: Scaffold(
@@ -168,58 +172,66 @@ class _AddProductTabViewState extends State<AddProductTabView>
               height: 60,
               child: AddProductTitleBar(tabController: _tabController),
             ),
-            Flexible(
-              child: TabBarView(
-                controller: _tabController,
-                children: <Widget>[
-                  AddProductScreen(
-                      product: widget.product,
-                      addProduct: widget.addProduct,
-                      fromHome: widget.fromHome,
-                      onTabChanged: _navigateToTab,
-                      key: _firstTabKey),
-                  AddProductNextScreen(
-                    key: _secondTabKey,
-                    categoryId: productGeneralInfoData?.categoryId,
-                    subCategoryId: productGeneralInfoData?.subCategoryId,
-                    subSubCategoryId: productGeneralInfoData?.subSubCategoryId,
-                    brandId: productGeneralInfoData?.brandId,
-                    brandName: productGeneralInfoData?.brandName,
-                    unit: productGeneralInfoData?.unit,
-                    product: widget.product,
-                    addProduct: productGeneralInfoData?.addProduct,
-                    title: productGeneralInfoData?.title,
-                    description: productGeneralInfoData?.description,
-                    onTabChanged: _navigateToTab,
-                  ),
-                  AddProductSeoScreen(
-                    slotId: widget.slotId,
-                    slotReservationToken: widget.slotReservationToken,
-                    unitPrice: productCombinedData?.unitPrice,
-                    tax: productCombinedData?.tax,
-                    unit: productCombinedData?.unit,
-                    categoryId: productCombinedData?.categoryId,
-                    subCategoryId: productCombinedData?.subCategoryId,
-                    subSubCategoryId: productCombinedData?.subSubCategoryId,
-                    brandyId: productCombinedData?.brandId,
-                    brandName: productCombinedData?.brandName,
-                    discount: productCombinedData?.discount,
-                    currentStock: productCombinedData?.currentStock,
-                    minimumOrderQuantity:
-                        productCombinedData?.minimumOrderQuantity,
-                    shippingCost: productCombinedData?.shippingCost,
-                    product: widget.product,
-                    addProduct: productCombinedData?.addProduct,
-                    title: productCombinedData?.title,
-                    description: productCombinedData?.description,
-                    onTabChanged: _navigateToTab,
-                  ),
-                ],
-              ),
-            )
+            _buildProductFlexible()
           ],
         ),
       ),
+    );
+  }
+
+  Flexible _buildProductFlexible() {
+    return Flexible(
+      child: TabBarView(
+        controller: _tabController,
+        children: <Widget>[
+          AddProductScreen(
+              product: widget.product,
+              addProduct: widget.addProduct,
+              fromHome: widget.fromHome,
+              onTabChanged: _navigateToTab,
+              key: _firstTabKey),
+          AddProductNextScreen(
+            key: _secondTabKey,
+            categoryId: productGeneralInfoData?.categoryId,
+            subCategoryId: productGeneralInfoData?.subCategoryId,
+            subSubCategoryId: productGeneralInfoData?.subSubCategoryId,
+            brandId: productGeneralInfoData?.brandId,
+            brandName: productGeneralInfoData?.brandName,
+            unit: productGeneralInfoData?.unit,
+            product: widget.product,
+            addProduct: productGeneralInfoData?.addProduct,
+            title: productGeneralInfoData?.title,
+            description: productGeneralInfoData?.description,
+            onTabChanged: _navigateToTab,
+          ),
+          _buildSlotIdAddProductSeoScreen(),
+        ],
+      ),
+    );
+  }
+
+  AddProductSeoScreen _buildSlotIdAddProductSeoScreen() {
+    return AddProductSeoScreen(
+      slotId: widget.slotId,
+      slotReservationToken: widget.slotReservationToken,
+      unitPrice: productCombinedData?.unitPrice,
+      tax: productCombinedData?.tax,
+      unit: productCombinedData?.unit,
+      categoryId: productCombinedData?.categoryId,
+      subCategoryId: productCombinedData?.subCategoryId,
+      subSubCategoryId: productCombinedData?.subSubCategoryId,
+      brandyId: productCombinedData?.brandId,
+      brandName: productCombinedData?.brandName,
+      discount: productCombinedData?.discount,
+      currentStock: productCombinedData?.currentStock,
+      minimumOrderQuantity:
+          productCombinedData?.minimumOrderQuantity,
+      shippingCost: productCombinedData?.shippingCost,
+      product: widget.product,
+      addProduct: productCombinedData?.addProduct,
+      title: productCombinedData?.title,
+      description: productCombinedData?.description,
+      onTabChanged: _navigateToTab,
     );
   }
 

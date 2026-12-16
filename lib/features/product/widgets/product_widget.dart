@@ -231,24 +231,7 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
                                     ),
                                   );
                                 },
-                                itemView: ListView.builder(
-                                  itemCount: prodProvider
-                                      .sellerProductModel!.products!.length,
-                                  padding: const EdgeInsets.all(0),
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  shrinkWrap: true,
-                                  itemBuilder:
-                                      (BuildContext context, int index) {
-                                    return Padding(
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal:
-                                                Dimensions.paddingSizeSmall),
-                                        child: _SellerProductCard(
-                                            product: prodProvider
-                                                .sellerProductModel!
-                                                .products![index]));
-                                  },
-                                ),
+                                itemView: _buildProdProviderListView(prodProvider),
                               ),
                             ),
                           )
@@ -256,42 +239,67 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
                     : const OrderShimmer(),
                 if (widget.keyboardHeight == 0) ...[
                   if (!endScroll)
-                    Positioned(
-                      bottom: 20,
-                      right: Provider.of<LocalizationController>(context,
-                                  listen: false)
-                              .isLtr
-                          ? 20
-                          : null,
-                      left: Provider.of<LocalizationController>(context,
-                                  listen: false)
-                              .isLtr
-                          ? null
-                          : 20,
-                      child: Align(
-                        alignment: Alignment.bottomRight,
-                        child: FloatingActionButton.extended(
-                          backgroundColor: Theme.of(context).primaryColor,
-                          foregroundColor: Colors.white,
-                          icon: const Icon(Icons.add_rounded),
-                          label: Text(getTranslated('add_product', context)!,
-                              style: robotoBold.copyWith(color: Colors.white)),
-                          onPressed: () {
-                            Navigator.of(context).push(MaterialPageRoute(
-                                builder: (_) => AddProductTabView(
-                                      product: null,
-                                      addProduct: null,
-                                      fromHome: false,
-                                    )));
-                          },
-                        ),
-                      ),
-                    ),
+                    _buildAddProductPositioned(context),
                 ],
               ],
             ),
           );
         },
+      ),
+    );
+  }
+
+  ListView _buildProdProviderListView(ProductController prodProvider) {
+    return ListView.builder(
+      itemCount: prodProvider
+          .sellerProductModel!.products!.length,
+      padding: const EdgeInsets.all(0),
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      itemBuilder:
+          (BuildContext context, int index) {
+        return Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal:
+                    Dimensions.paddingSizeSmall),
+            child: _SellerProductCard(
+                product: prodProvider
+                    .sellerProductModel!
+                    .products![index]));
+      },
+    );
+  }
+
+  Positioned _buildAddProductPositioned(BuildContext context) {
+    return Positioned(
+      bottom: 20,
+      right: Provider.of<LocalizationController>(context,
+                  listen: false)
+              .isLtr
+          ? 20
+          : null,
+      left: Provider.of<LocalizationController>(context,
+                  listen: false)
+              .isLtr
+          ? null
+          : 20,
+      child: Align(
+        alignment: Alignment.bottomRight,
+        child: FloatingActionButton.extended(
+          backgroundColor: Theme.of(context).primaryColor,
+          foregroundColor: Colors.white,
+          icon: const Icon(Icons.add_rounded),
+          label: Text(getTranslated('add_product', context)!,
+              style: robotoBold.copyWith(color: Colors.white)),
+          onPressed: () {
+            Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => AddProductTabView(
+                      product: null,
+                      addProduct: null,
+                      fromHome: false,
+                    )));
+          },
+        ),
       ),
     );
   }
@@ -319,131 +327,147 @@ class _SellerProductCard extends StatelessWidget {
           context,
           MaterialPageRoute(
               builder: (_) => ProductDetailsScreen(productModel: product))),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(AppDesign.radiusLarge),
-          border: Border.all(
-              color: Theme.of(context).dividerColor.withValues(alpha: .45)),
-          boxShadow: AppDesign.softShadow(Theme.of(context).brightness),
-        ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppDesign.radiusMedium),
-            child: imageUrl.isEmpty
-                ? Image.asset(Images.placeholderImage,
-                    width: 92, height: 92, fit: BoxFit.cover)
-                : FadeInImage.assetNetwork(
-                    placeholder: Images.placeholderImage,
-                    image: imageUrl,
-                    width: 92,
-                    height: 92,
-                    fit: BoxFit.cover,
-                    imageErrorBuilder: (_, __, ___) => Image.asset(
-                        Images.placeholderImage,
-                        width: 92,
-                        height: 92,
-                        fit: BoxFit.cover),
-                  ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(
-                    child: Text(product.name ?? '',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: robotoBold.copyWith(fontSize: 16))),
-                PopupMenuButton<String>(
-                  padding: EdgeInsets.zero,
-                  icon: const Icon(Icons.more_horiz_rounded),
-                  onSelected: (value) {
-                    if (value == 'edit') {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => AddProductTabView(
-                                  product: product,
-                                  addProduct: null,
-                                  fromHome: false)));
-                    } else {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) =>
-                                  ProductDetailsScreen(productModel: product)));
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    PopupMenuItem(
-                        value: 'details',
-                        child: Text(
-                            getTranslated('product_details', context) ?? '')),
-                    PopupMenuItem(
-                        value: 'edit',
-                        child: Text(getTranslated('edit', context) ?? '')),
-                  ],
-                ),
-              ]),
-              Text('P${product.id}',
-                  style: Theme.of(context).textTheme.bodySmall),
-              Text(
-                '${getTranslated('product_views', context) ?? 'View count'}: ${product.productViewCount ?? 0}',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              if (product.administrativeViewAdditions > 0)
-                Text(
-                  '${getTranslated('administrative_view_additions', context) ?? 'Administrative additions'}: ${product.administrativeViewAdditions}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              const SizedBox(height: 6),
-              Text(getTranslated('product_price', context) ?? '',
-                  style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(height: 4),
-              Text(PriceConverter.convertPrice(context, product.unitPrice),
-                  style: robotoBold.copyWith(
-                      color: Theme.of(context).brightness == Brightness.dark
-                          ? AppDesign.brandLight
-                          : Theme.of(context).primaryColor,
-                      fontSize: 17)),
-              const SizedBox(height: 7),
-              Wrap(spacing: 8, runSpacing: 6, children: [
-                _StatusChip(
-                  label: getTranslated(
-                          isActive ? 'active' : 'inactive', context) ??
-                      '',
-                  color: isActive ? AppDesign.success : AppDesign.warning,
-                ),
-                _StatusChip(
-                  label:
-                      '${getTranslated('current_stock', context)}: ${product.currentStock ?? 0}',
-                  color: (product.currentStock ?? 0) > 0
-                      ? AppDesign.primary
-                      : AppDesign.danger,
-                  muted: true,
-                ),
-                _StatusChip(
-                  label:
-                      '${getTranslated('orders', context)}: ${product.sellerOrdersCount ?? 0}',
-                  color: AppDesign.primary,
-                  muted: true,
-                ),
-                if (isNearExpiry)
-                  _StatusChip(
-                    label:
-                        getTranslated('near_expiry', context) ?? 'Near expiry',
-                    color: AppDesign.warning,
-                  ),
-              ]),
-            ]),
-          ),
-        ]),
-      ),
+      child: _buildPlaceholderImageContainer(context, imageUrl, isActive, isNearExpiry),
     );
+  }
+
+  Container _buildPlaceholderImageContainer(BuildContext context, String imageUrl, bool isActive, bool isNearExpiry) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(AppDesign.radiusLarge),
+        border: Border.all(
+            color: Theme.of(context).dividerColor.withValues(alpha: .45)),
+        boxShadow: AppDesign.softShadow(Theme.of(context).brightness),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppDesign.radiusMedium),
+          child: imageUrl.isEmpty
+              ? Image.asset(Images.placeholderImage,
+                  width: 92, height: 92, fit: BoxFit.cover)
+              : FadeInImage.assetNetwork(
+                  placeholder: Images.placeholderImage,
+                  image: imageUrl,
+                  width: 92,
+                  height: 92,
+                  fit: BoxFit.cover,
+                  imageErrorBuilder: (_, __, ___) => Image.asset(
+                      Images.placeholderImage,
+                      width: 92,
+                      height: 92,
+                      fit: BoxFit.cover),
+                ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child:
+              _buildProductViewsColumn(context, isActive, isNearExpiry),
+        ),
+      ]),
+    );
+  }
+
+  Column _buildProductViewsColumn(BuildContext context, bool isActive, bool isNearExpiry) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _buildProductDetailsRow(context),
+      Text('P${product.id}',
+          style: Theme.of(context).textTheme.bodySmall),
+      Text(
+        '${getTranslated('product_views', context) ?? 'View count'}: ${product.productViewCount ?? 0}',
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+      if (product.administrativeViewAdditions > 0)
+        Text(
+          '${getTranslated('administrative_view_additions', context) ?? 'Administrative additions'}: ${product.administrativeViewAdditions}',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      const SizedBox(height: 6),
+      Text(getTranslated('product_price', context) ?? '',
+          style: Theme.of(context).textTheme.bodySmall),
+      const SizedBox(height: 4),
+      Text(PriceConverter.convertPrice(context, product.unitPrice),
+          style: robotoBold.copyWith(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppDesign.brandLight
+                  : Theme.of(context).primaryColor,
+              fontSize: 17)),
+      const SizedBox(height: 7),
+      _buildCurrentStockWrap(isActive, context, isNearExpiry),
+    ]);
+  }
+
+  Row _buildProductDetailsRow(BuildContext context) {
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(
+          child: Text(product.name ?? '',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: robotoBold.copyWith(fontSize: 16))),
+      PopupMenuButton<String>(
+        padding: EdgeInsets.zero,
+        icon: const Icon(Icons.more_horiz_rounded),
+        onSelected: (value) {
+          if (value == 'edit') {
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => AddProductTabView(
+                        product: product,
+                        addProduct: null,
+                        fromHome: false)));
+          } else {
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) =>
+                        ProductDetailsScreen(productModel: product)));
+          }
+        },
+        itemBuilder: (_) => [
+          PopupMenuItem(
+              value: 'details',
+              child: Text(
+                  getTranslated('product_details', context) ?? '')),
+          PopupMenuItem(
+              value: 'edit',
+              child: Text(getTranslated('edit', context) ?? '')),
+        ],
+      ),
+    ]);
+  }
+
+  Wrap _buildCurrentStockWrap(bool isActive, BuildContext context, bool isNearExpiry) {
+    return Wrap(spacing: 8, runSpacing: 6, children: [
+      _StatusChip(
+        label: getTranslated(
+                isActive ? 'active' : 'inactive', context) ??
+            '',
+        color: isActive ? AppDesign.success : AppDesign.warning,
+      ),
+      _StatusChip(
+        label:
+            '${getTranslated('current_stock', context)}: ${product.currentStock ?? 0}',
+        color: (product.currentStock ?? 0) > 0
+            ? AppDesign.primary
+            : AppDesign.danger,
+        muted: true,
+      ),
+      _StatusChip(
+        label:
+            '${getTranslated('orders', context)}: ${product.sellerOrdersCount ?? 0}',
+        color: AppDesign.primary,
+        muted: true,
+      ),
+      if (isNearExpiry)
+        _StatusChip(
+          label:
+              getTranslated('near_expiry', context) ?? 'Near expiry',
+          color: AppDesign.warning,
+        ),
+    ]);
   }
 }
 

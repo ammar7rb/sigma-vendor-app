@@ -36,111 +36,131 @@ class TopMostProductWidget extends StatelessWidget{
             boxShadow: [BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme?Theme.of(context).primaryColor.withValues(alpha:0):
             Theme.of(context).primaryColor.withValues(alpha:.125), blurRadius: 1,spreadRadius: 1,offset: const Offset(1,2))]
           ),
-          child: Column(children: [
-            Stack(
-              children: [
-                Container(decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withValues(alpha:.10),
-                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),),
-                  width: MediaQuery.of(context).size.width/2,
-                  height: MediaQuery.of(context).size.width/2-50,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(Dimensions.paddingSizeExtraSmall),
-                      topRight: Radius.circular(Dimensions.paddingSizeExtraSmall),
-                    ),
-                    child: CachedNetworkImage(
-                      placeholder: (ctx, url) => Image.asset(Images.placeholderImage,
-                        height: Dimensions.imageSize,width: Dimensions.imageSize,fit: BoxFit.cover,),
-                      fit: BoxFit.cover,
-                      height: Dimensions.imageSize,width: Dimensions.imageSize,
-                      errorWidget: (ctx,url,err) => Image.asset(Images.placeholderImage,fit: BoxFit.cover,
-                        height: Dimensions.imageSize,width: Dimensions.imageSize,),
-                      imageUrl: productModel?.thumbnailFullUrl?.path ?? ''),
-                  ),
-                ),
-
-
-                isPopular ? SizedBox() : Positioned(
-                  left: 0, right: 0, bottom: 10,
-                  child: Center(child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall, horizontal: Dimensions.paddingSizeSmall),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).primaryColor,
-                      borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge)
-                    ),
-                    child: Text('${NumberFormat.compact().format(double.parse(totalSold!))} ${getTranslated('sold', context)}',
-                      style: robotoMedium.copyWith(color: Colors.white),),
-                  )),
-                ),
-
-
-
-               if(hasDiscount())
-                 DiscountTagWidget(positionedTop: 5, positionedLeft: 0, positionedRight: 0, productModel: productModel!),
-
-
-              ],
-            ),
-            Padding(padding: const EdgeInsets.fromLTRB( Dimensions.paddingSizeExtraSmall, 0,Dimensions.paddingSizeExtraSmall,Dimensions.paddingSizeExtraSmall,),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                Text(productModel!.name!.trim(), textAlign: TextAlign.center, style: robotoMedium.copyWith(
-                  fontSize: Dimensions.fontSizeDefault,
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                ), maxLines: 1, overflow: TextOverflow.ellipsis),
-                // const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                if(hasDiscount())
-                  Text(PriceConverter.convertPrice(context, productModel?.unitPrice), style: robotoRegular.copyWith(
-                    color: Theme.of(context).hintColor,
-                    decoration: TextDecoration.lineThrough,
-                    decorationColor: Theme.of(context).hintColor,
-                    fontSize: Dimensions.fontSizeSmall,
-                  )),
-
-                Text(
-                  PriceConverter.convertPrice(
-                    context, productModel?.unitPrice,
-                    discountType: (productModel?.clearanceSale?.discountAmount ?? 0) > 0
-                      ? productModel?.clearanceSale?.discountType
-                      : productModel?.discountType,
-                    discount: (productModel?.clearanceSale?.discountAmount ?? 0) > 0
-                      ? productModel?.clearanceSale?.discountAmount
-                      : productModel?.discount
-                  ),
-                  style: robotoBold.copyWith(color:  Provider.of<ThemeController>(context).darkTheme ?
-                  Theme.of(context).textTheme.bodyLarge?.color :
-                  Theme.of(context).primaryColor,fontSize: Dimensions.fontSizeDefault),
-                ),
-
-
-                if(ratting > 0) Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  const Icon(Icons.star_rate_rounded, color: Colors.orange, size: Dimensions.paddingSizeDefault),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                    child: Text(ratting.toStringAsFixed(1), style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    )),
-                  ),
-
-                  Text('(${PriceConverter.longToShortPrice(productModel?.reviewsCount?.toDouble() ?? 0, withDecimalPoint: false)})',
-                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color),
-                  ),
-                ]),
-
-
-
-
-
-              ]),
-            ),
-          ]),
+          child: _buildRattingColumn(context, ratting),
         ),
       ),
     );
+  }
+
+  Column _buildRattingColumn(BuildContext context, double ratting) {
+    return Column(children: [
+      _buildSoldStack(context),
+      Padding(padding: const EdgeInsets.fromLTRB( Dimensions.paddingSizeExtraSmall, 0,Dimensions.paddingSizeExtraSmall,Dimensions.paddingSizeExtraSmall,),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          Text(productModel!.name!.trim(), textAlign: TextAlign.center, style: robotoMedium.copyWith(
+            fontSize: Dimensions.fontSizeDefault,
+            color: Theme.of(context).textTheme.bodyLarge?.color,
+          ), maxLines: 1, overflow: TextOverflow.ellipsis),
+          // const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+          if(hasDiscount())
+            Text(PriceConverter.convertPrice(context, productModel?.unitPrice), style: robotoRegular.copyWith(
+              color: Theme.of(context).hintColor,
+              decoration: TextDecoration.lineThrough,
+              decorationColor: Theme.of(context).hintColor,
+              fontSize: Dimensions.fontSizeSmall,
+            )),
+
+          _buildBodyLargeText(context),
+
+
+          if(ratting > 0) _buildStarRateRoundedRow(ratting, context),
+
+
+
+
+
+        ]),
+      ),
+    ]);
+  }
+
+  Stack _buildSoldStack(BuildContext context) {
+    return Stack(
+      children: [
+        _buildPlaceholderImageContainer(context),
+
+
+        isPopular ? SizedBox() : Positioned(
+          left: 0, right: 0, bottom: 10,
+          child: Center(child: Container(
+            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall, horizontal: Dimensions.paddingSizeSmall),
+            decoration: BoxDecoration(
+              color: Theme.of(context).primaryColor,
+              borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge)
+            ),
+            child: Text('${NumberFormat.compact().format(double.parse(totalSold!))} ${getTranslated('sold', context)}',
+              style: robotoMedium.copyWith(color: Colors.white),),
+          )),
+        ),
+
+
+
+       if(hasDiscount())
+         DiscountTagWidget(positionedTop: 5, positionedLeft: 0, positionedRight: 0, productModel: productModel!),
+
+
+      ],
+    );
+  }
+
+  Container _buildPlaceholderImageContainer(BuildContext context) {
+    return Container(decoration: BoxDecoration(
+      color: Theme.of(context).primaryColor.withValues(alpha:.10),
+      borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),),
+      width: MediaQuery.of(context).size.width/2,
+      height: MediaQuery.of(context).size.width/2-50,
+      child: ClipRRect(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(Dimensions.paddingSizeExtraSmall),
+          topRight: Radius.circular(Dimensions.paddingSizeExtraSmall),
+        ),
+        child: CachedNetworkImage(
+          placeholder: (ctx, url) => Image.asset(Images.placeholderImage,
+            height: Dimensions.imageSize,width: Dimensions.imageSize,fit: BoxFit.cover,),
+          fit: BoxFit.cover,
+          height: Dimensions.imageSize,width: Dimensions.imageSize,
+          errorWidget: (ctx,url,err) => Image.asset(Images.placeholderImage,fit: BoxFit.cover,
+            height: Dimensions.imageSize,width: Dimensions.imageSize,),
+          imageUrl: productModel?.thumbnailFullUrl?.path ?? ''),
+      ),
+    );
+  }
+
+  Text _buildBodyLargeText(BuildContext context) {
+    return Text(
+      PriceConverter.convertPrice(
+        context, productModel?.unitPrice,
+        discountType: (productModel?.clearanceSale?.discountAmount ?? 0) > 0
+          ? productModel?.clearanceSale?.discountType
+          : productModel?.discountType,
+        discount: (productModel?.clearanceSale?.discountAmount ?? 0) > 0
+          ? productModel?.clearanceSale?.discountAmount
+          : productModel?.discount
+      ),
+      style: robotoBold.copyWith(color:  Provider.of<ThemeController>(context).darkTheme ?
+      Theme.of(context).textTheme.bodyLarge?.color :
+      Theme.of(context).primaryColor,fontSize: Dimensions.fontSizeDefault),
+    );
+  }
+
+  Row _buildStarRateRoundedRow(double ratting, BuildContext context) {
+    return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+      const Icon(Icons.star_rate_rounded, color: Colors.orange, size: Dimensions.paddingSizeDefault),
+
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2.0),
+        child: Text(ratting.toStringAsFixed(1), style: robotoRegular.copyWith(
+          fontSize: Dimensions.fontSizeSmall,
+          color: Theme.of(context).textTheme.bodyLarge?.color,
+        )),
+      ),
+
+      Text('(${PriceConverter.longToShortPrice(productModel?.reviewsCount?.toDouble() ?? 0, withDecimalPoint: false)})',
+        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color),
+      ),
+    ]);
   }
 
   bool hasDiscount() => (productModel?.discount != null && productModel!.discount! > 0) || (productModel?.clearanceSale?.discountAmount ?? 0) > 0;

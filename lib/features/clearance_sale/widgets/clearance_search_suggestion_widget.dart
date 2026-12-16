@@ -72,70 +72,7 @@ class _SearchSuggestionState extends State<SearchSuggestion> with WidgetsBinding
                 fieldViewBuilder: (context, controller, focusNode, onEditingComplete) {
                   searchController = controller;
                   searchFocusNode = focusNode;
-                  return Material(child: TextFormField (
-                    controller: searchController,
-                    focusNode: searchFocusNode,
-                    textInputAction: TextInputAction.search,
-                    onChanged: (val) {
-                      if(val.isNotEmpty) {
-                      } else {
-                        clearanceController.emptySearchListAddList();
-                      }
-                    },
-                    onFieldSubmitted: (value) {
-                      if(controller.text.trim().isNotEmpty) {
-
-                      }else {
-                        showCustomSnackBarWidget(getTranslated('enter_somethings', context), context);
-                      }
-                    },
-
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
-                    decoration: InputDecoration(
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                        border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                            borderSide: BorderSide(color: Colors.grey[300]!)),
-                        focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                            borderSide: BorderSide(color: Colors.grey[300]!)),
-                        enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                            borderSide: BorderSide(color: Colors.grey[300]!)),
-                       hintText: getTranslated('search_products', context),
-                        hintStyle: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-                        suffixIcon: SizedBox(width: controller.text.isNotEmpty? 70 : 50,
-                          child: Row(children: [
-                            if(controller.text.isNotEmpty)
-                              InkWell(onTap: (){
-                                setState(() {
-                                  controller.clear();
-                                });
-                              }, child: const Icon(Icons.clear, size: 20,)),
-
-
-                            InkWell(onTap: (){
-                              if(controller.text.trim().isNotEmpty) {
-                                focusNode.unfocus();
-                              } else{
-                                showCustomSnackBarWidget(getTranslated('enter_somethings', context), context);
-                              }
-                            },
-                              child: Padding(padding: const EdgeInsets.all(5),
-                                child: Container(width: 40, height: 50,decoration: BoxDecoration(color: Theme.of(context).primaryColor,
-                                    borderRadius: const BorderRadius.all( Radius.circular(Dimensions.paddingSizeSmall))),
-                                    child: SizedBox(width : 18,height: 18, child: Padding(
-                                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                                      child: Image.asset(Images.search, color: Colors.white),
-                                    ))),
-                              ),
-                            ),
-                          ],
-                          ),
-                        )
-                    ),
-                  ),
+                  return Material(child: _buildEnterSomethingsTextFormField(clearanceController, controller, context, focusNode),
                   );
                 },
 
@@ -197,17 +134,7 @@ class _SearchSuggestionState extends State<SearchSuggestion> with WidgetsBinding
                                       child: Row(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Container(
-                                            height: 50, width: 50,
-                                            decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                                border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.05), width: .75)
-                                            ),
-                                            child: ClipRRect(
-                                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                                child: CustomImageWidget(
-                                                    image: product.thumbnailFullUrl?.path ?? '')),
-                                          ),
+                                          _buildThumbnailFullUrlContainer(context, product),
                                           const SizedBox(width: Dimensions.paddingSizeSmall),
                     
                     
@@ -220,25 +147,7 @@ class _SearchSuggestionState extends State<SearchSuggestion> with WidgetsBinding
                                                 ),
                                                 const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                     
-                                                Row(
-                                                  children: [
-                                                    Text(PriceConverter.convertPrice(context,
-                                                      product.unitPrice,
-                                                      discount: product.discount,
-                                                      discountType: product.discountType
-                                                    ),
-                                                    style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge)),
-                                                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    
-                                                    product.discount! > 0 ?
-                                                    Text(PriceConverter.convertPrice(context, product.unitPrice),
-                                                        maxLines: 1,overflow: TextOverflow.ellipsis,
-                                                        style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error,
-                                                          decoration: TextDecoration.lineThrough,
-                                                          fontSize: Dimensions.fontSizeSmall,
-                                                        )): const SizedBox.shrink(),
-                                                  ],
-                                                ),
+                                                _buildUnitPriceRow(context, product),
                                                 const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                     
                                                 Wrap(
@@ -313,6 +222,113 @@ class _SearchSuggestionState extends State<SearchSuggestion> with WidgetsBinding
           );
         }
       ),
+    );
+  }
+
+  TextFormField _buildEnterSomethingsTextFormField(ClearanceSaleController clearanceController, TextEditingController controller, BuildContext context, FocusNode focusNode) {
+    return TextFormField (
+      controller: searchController,
+      focusNode: searchFocusNode,
+      textInputAction: TextInputAction.search,
+      onChanged: (val) {
+        if(val.isNotEmpty) {
+        } else {
+          clearanceController.emptySearchListAddList();
+        }
+      },
+      onFieldSubmitted: (value) {
+        if(controller.text.trim().isNotEmpty) {
+
+        }else {
+          showCustomSnackBarWidget(getTranslated('enter_somethings', context), context);
+        }
+      },
+
+      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
+      decoration: InputDecoration(
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+              borderSide: BorderSide(color: Colors.grey[300]!)),
+          focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+              borderSide: BorderSide(color: Colors.grey[300]!)),
+          enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+              borderSide: BorderSide(color: Colors.grey[300]!)),
+         hintText: getTranslated('search_products', context),
+          hintStyle: robotoRegular.copyWith(color: Theme.of(context).hintColor),
+          suffixIcon: SizedBox(width: controller.text.isNotEmpty? 70 : 50,
+            child: _buildEnterSomethingsRow(controller, focusNode, context),
+          )
+      ),
+    );
+  }
+
+  Row _buildEnterSomethingsRow(TextEditingController controller, FocusNode focusNode, BuildContext context) {
+    return Row(children: [
+      if(controller.text.isNotEmpty)
+        InkWell(onTap: (){
+          setState(() {
+            controller.clear();
+          });
+        }, child: const Icon(Icons.clear, size: 20,)),
+
+
+      InkWell(onTap: (){
+        if(controller.text.trim().isNotEmpty) {
+          focusNode.unfocus();
+        } else{
+          showCustomSnackBarWidget(getTranslated('enter_somethings', context), context);
+        }
+      },
+        child: Padding(padding: const EdgeInsets.all(5),
+          child: Container(width: 40, height: 50,decoration: BoxDecoration(color: Theme.of(context).primaryColor,
+              borderRadius: const BorderRadius.all( Radius.circular(Dimensions.paddingSizeSmall))),
+              child: SizedBox(width : 18,height: 18, child: Padding(
+                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                child: Image.asset(Images.search, color: Colors.white),
+              ))),
+        ),
+      ),
+    ],
+    );
+  }
+
+  Container _buildThumbnailFullUrlContainer(BuildContext context, Product product) {
+    return Container(
+      height: 50, width: 50,
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.05), width: .75)
+      ),
+      child: ClipRRect(
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          child: CustomImageWidget(
+              image: product.thumbnailFullUrl?.path ?? '')),
+    );
+  }
+
+  Row _buildUnitPriceRow(BuildContext context, Product product) {
+    return Row(
+      children: [
+        Text(PriceConverter.convertPrice(context,
+          product.unitPrice,
+          discount: product.discount,
+          discountType: product.discountType
+        ),
+        style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge)),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+
+        product.discount! > 0 ?
+        Text(PriceConverter.convertPrice(context, product.unitPrice),
+            maxLines: 1,overflow: TextOverflow.ellipsis,
+            style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error,
+              decoration: TextDecoration.lineThrough,
+              fontSize: Dimensions.fontSizeSmall,
+            )): const SizedBox.shrink(),
+      ],
     );
   }
 }

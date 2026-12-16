@@ -54,51 +54,59 @@ class _DownloadPreviewState extends State<DownloadPreview> {
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
       ),
-      child: Column(
-        children: [
-          Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              SizedBox(
-                  height: 20, width: 20,
-                  child: IconButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: ()=> Navigator.of(context, rootNavigator: true).pop(),
-                      icon: Icon(Icons.close, color: Theme.of(context).hintColor, size: 20,)
-                  )
-              ),
-            ],
+      child: _buildDownloadPreviewFileColumn(context),
+    );
+  }
+
+  Column _buildDownloadPreviewFileColumn(BuildContext context) {
+    return Column(
+      children: [
+        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+            SizedBox(
+                height: 20, width: 20,
+                child: IconButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: ()=> Navigator.of(context, rootNavigator: true).pop(),
+                    icon: Icon(Icons.close, color: Theme.of(context).hintColor, size: 20,)
+                )
+            ),
+          ],
+        ),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+
+        Image.asset(width:50, height: 50, Images.downloadPreviewIcon),
+
+        const SizedBox(height: Dimensions.paddingSizeLarge),
+
+        Text('${getTranslated('download_preview_file', context)}',
+          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge)),
+        const SizedBox(height: Dimensions.paddingSizeLarge),
+
+        Text(widget.fileName,
+          style: robotoRegular.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeDefault)),
+        const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+
+
+        _buildDownloadNowConsumer(),
+
+
+      ],
+    );
+  }
+
+  Consumer<ProductDetailsController> _buildDownloadNowConsumer() {
+    return Consumer<ProductDetailsController>(
+      builder: (context, productDetailsController, _) {
+        return productDetailsController.isDownloadLoading ? const Center(child: SizedBox(height: 40, width: 40, child: CircularProgressIndicator())): SizedBox(
+          width: 150,
+          child: CustomButtonWidget(
+            btnTxt: getTranslated('download_now', context),
+            onTap: () {
+              productDetailsController.previewDownload(url: widget.url, fileName: widget.fileName);
+            },
           ),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-          Image.asset(width:50, height: 50, Images.downloadPreviewIcon),
-
-          const SizedBox(height: Dimensions.paddingSizeLarge),
-
-          Text('${getTranslated('download_preview_file', context)}',
-            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge)),
-          const SizedBox(height: Dimensions.paddingSizeLarge),
-
-          Text(widget.fileName,
-            style: robotoRegular.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeDefault)),
-          const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-
-          Consumer<ProductDetailsController>(
-            builder: (context, productDetailsController, _) {
-              return productDetailsController.isDownloadLoading ? const Center(child: SizedBox(height: 40, width: 40, child: CircularProgressIndicator())): SizedBox(
-                width: 150,
-                child: CustomButtonWidget(
-                  btnTxt: getTranslated('download_now', context),
-                  onTap: () {
-                    productDetailsController.previewDownload(url: widget.url, fileName: widget.fileName);
-                  },
-                ),
-              );
-            }
-          ),
-
-
-        ],
-      ),
+        );
+      }
     );
   }
 }

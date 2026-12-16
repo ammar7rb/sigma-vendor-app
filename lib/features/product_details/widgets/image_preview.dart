@@ -24,36 +24,40 @@ class _ImagePreviewState extends State<ImagePreview> {
           color: Theme.of(context).hintColor.withValues(alpha:0.50),
           borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
       ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(widget.fileName,
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge), maxLines: 1, overflow: TextOverflow.ellipsis),
-              ),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
+      child: _buildFileNameColumn(context),
+    );
+  }
 
-
-              SizedBox(
-                  height: 20, width: 20,
-                  child: IconButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: ()=> Navigator.of(context, rootNavigator: true).pop(),
-                      icon: Icon(Icons.close, color: Theme.of(context).hintColor, size: 20,)
-                  )
-              ),
-            ],
-          ),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-          Expanded(
-            child: CustomImageWidget(
-              image: widget.url
+  Column _buildFileNameColumn(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(widget.fileName,
+                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge), maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
-          )
-        ],
-      ),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+
+
+            SizedBox(
+                height: 20, width: 20,
+                child: IconButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: ()=> Navigator.of(context, rootNavigator: true).pop(),
+                    icon: Icon(Icons.close, color: Theme.of(context).hintColor, size: 20,)
+                )
+            ),
+          ],
+        ),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+
+        Expanded(
+          child: CustomImageWidget(
+            image: widget.url
+          ),
+        )
+      ],
     );
   }
 }

@@ -48,22 +48,7 @@ class _ColorVariationImageWidgetState extends State<ColorVariationImageWidget> {
                 ),
                 SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-                RichText(
-                  text: TextSpan(
-                    style: DefaultTextStyle.of(context).style.copyWith(
-                      color: Theme.of(context).hintColor,
-                      fontSize: Dimensions.fontSizeSmall,
-                    ),
-                    children: <InlineSpan>[
-                      TextSpan(text: getTranslated('jpg_png_less_then_1_mb', context) ?? ''),
-                      TextSpan(
-                        text: getTranslated('ratio_1_1', context) ?? '',
-                        style: TextStyle(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeSmall),
-                      ),
-                    ],
-                  ),
-                  textAlign: TextAlign.justify,
-                ),
+                _buildJpgPngLessThenMbRichText(context),
                 const SizedBox(height: Dimensions.paddingSizeDefault),
 
                 if(variationController.attributeList![0].active && variationController.attributeList![0].variants.isNotEmpty)
@@ -100,44 +85,10 @@ class _ColorVariationImageWidgetState extends State<ColorVariationImageWidget> {
                                 addProductImageController.pickImage(false, false, false, index, update: _update);
                               },
                               child: Stack(children: [
-                                DottedBorder(
-                                  options: RoundedRectDottedBorderOptions (
-                                    dashPattern: const [4,5],
-                                    color: Theme.of(context).hintColor,
-                                    radius: const Radius.circular(15),
-                                  ),
-                                  child:  ClipRRect(
-                                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                                    child: (_update) ? (addProductImageController.imagesWithColor[index].colorImage?.imageName?.path != null && addProductImageController.imagesWithColor[index].colorImage?.imageName?.path != '') ?
-                                    CustomImageWidget(
-                                      placeholder: Images.placeholderImage,
-                                      image: addProductImageController.imagesWithColor[index].colorImage?.imageName?.path ?? "",
-                                      width: MediaQuery.of(context).size.width/2.3,
-                                      height: MediaQuery.of(context).size.width/2.3,
-                                      fit: BoxFit.cover
-                                    ): SizedBox(
-                                      width: MediaQuery.of(context).size.width/2.3,
-                                      height: MediaQuery.of(context).size.width/2.3,
-                                    ) : SizedBox(
-                                      width: MediaQuery.of(context).size.width/2.3,
-                                      height: MediaQuery.of(context).size.width/2.3,
-                                    ),
-                                  )
-                                ),
+                                _buildPlaceholderImageDottedBorder(context, _update, addProductImageController, index),
 
                                 if(addProductImageController.imagesWithColor[index].colorImage?.imageName?.path == null || addProductImageController.imagesWithColor[index].colorImage?.imageName?.path == '')
-                                Positioned(bottom: 0, right: 0, top: 0, left: 0,
-                                  child: Align(
-                                    alignment: Alignment.center,
-                                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                      CustomAssetImageWidget(Images.addImageIcon, height: 30, width: 30, color: Theme.of(context).hintColor.withValues(alpha: .7)),
-
-                                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                                      Text(getTranslated('click_to_add', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineMedium?.color))
-                                    ]),
-
-                                  ),
-                                ),
+                                _buildClickToAddPositioned(context),
 
                                 Positioned(left: 10, top: 10,
                                   child: Container(width: 25, height: 25,
@@ -152,42 +103,12 @@ class _ColorVariationImageWidgetState extends State<ColorVariationImageWidget> {
 
 
                                 if(addProductImageController.imagesWithColor[index].colorImage?.imageName?.path != null && addProductImageController.imagesWithColor[index].colorImage?.imageName?.path != '')
-                                Positioned(right: 10, top: 10,
-                                  child: SizedBox(width: 25, height: 25,
-                                    child: InkWell(
-                                      onTap: () {
-                                        addProductImageController.pickImage(false, false, false, index);
-                                      },
-                                      child: const Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          CustomAssetImageWidget(Images.editImageIcon, height: 25, width: 25),
-                                        ],
-                                      ),
-                                    ),
-                                  )
-                                ),
+                                _buildEditImageIconPositioned(addProductImageController, index),
 
 
                               ]),
                             ) : Stack(children: [
-                              DottedBorder(
-                                options: RoundedRectDottedBorderOptions (
-                                  dashPattern: const [4,5],
-                                  color: Theme.of(context).hintColor,
-                                  radius: const Radius.circular(15),
-                                ),
-                                child: Container(decoration: const BoxDecoration(color: Colors.white,
-                                  borderRadius: BorderRadius.all(Radius.circular(20)),),
-                                    child: ClipRRect(borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall)),
-                                      child: Image.file(File(addProductImageController.imagesWithColor[index].image!.path),
-                                        width: MediaQuery.of(context).size.width/2.3,
-                                        height: MediaQuery.of(context).size.width/2.3,
-                                        fit: BoxFit.cover)
-                                    )
-                                )
-                              ),
+                              _buildAddProductImageControllerDottedBorder(context, addProductImageController, index),
 
                               // Positioned(bottom: 0, right: 0, top: 0, left: 0,
                               //   child: Align(alignment: Alignment.center,
@@ -214,22 +135,7 @@ class _ColorVariationImageWidgetState extends State<ColorVariationImageWidget> {
                               ),
 
 
-                              Positioned(right: 10, top: 10,
-                                child: SizedBox(width: 25, height: 25,
-                                  child: InkWell(
-                                    onTap: () {
-                                      addProductImageController.pickImage(false, false, false, index);
-                                    },
-                                    child: const Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        CustomAssetImageWidget(Images.editImageIcon, height: 25, width: 25),
-                                      ],
-                                    ),
-                                  ),
-                                )
-                              ),
+                              _buildEditImageIconPositioned2(addProductImageController, index),
                             ]),
                           );
                       });
@@ -241,6 +147,124 @@ class _ColorVariationImageWidgetState extends State<ColorVariationImageWidget> {
           ),
         );
       }
+    );
+  }
+
+  RichText _buildJpgPngLessThenMbRichText(BuildContext context) {
+    return RichText(
+      text: TextSpan(
+        style: DefaultTextStyle.of(context).style.copyWith(
+          color: Theme.of(context).hintColor,
+          fontSize: Dimensions.fontSizeSmall,
+        ),
+        children: <InlineSpan>[
+          TextSpan(text: getTranslated('jpg_png_less_then_1_mb', context) ?? ''),
+          TextSpan(
+            text: getTranslated('ratio_1_1', context) ?? '',
+            style: TextStyle(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeSmall),
+          ),
+        ],
+      ),
+      textAlign: TextAlign.justify,
+    );
+  }
+
+  DottedBorder _buildPlaceholderImageDottedBorder(BuildContext context, bool _update, AddProductImageController addProductImageController, int index) {
+    return DottedBorder(
+      options: RoundedRectDottedBorderOptions (
+        dashPattern: const [4,5],
+        color: Theme.of(context).hintColor,
+        radius: const Radius.circular(15),
+      ),
+      child:  ClipRRect(
+        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+        child: (_update) ? (addProductImageController.imagesWithColor[index].colorImage?.imageName?.path != null && addProductImageController.imagesWithColor[index].colorImage?.imageName?.path != '') ?
+        CustomImageWidget(
+          placeholder: Images.placeholderImage,
+          image: addProductImageController.imagesWithColor[index].colorImage?.imageName?.path ?? "",
+          width: MediaQuery.of(context).size.width/2.3,
+          height: MediaQuery.of(context).size.width/2.3,
+          fit: BoxFit.cover
+        ): SizedBox(
+          width: MediaQuery.of(context).size.width/2.3,
+          height: MediaQuery.of(context).size.width/2.3,
+        ) : SizedBox(
+          width: MediaQuery.of(context).size.width/2.3,
+          height: MediaQuery.of(context).size.width/2.3,
+        ),
+      )
+    );
+  }
+
+  Positioned _buildClickToAddPositioned(BuildContext context) {
+    return Positioned(bottom: 0, right: 0, top: 0, left: 0,
+      child: Align(
+        alignment: Alignment.center,
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          CustomAssetImageWidget(Images.addImageIcon, height: 30, width: 30, color: Theme.of(context).hintColor.withValues(alpha: .7)),
+
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Text(getTranslated('click_to_add', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineMedium?.color))
+        ]),
+
+      ),
+    );
+  }
+
+  Positioned _buildEditImageIconPositioned(AddProductImageController addProductImageController, int index) {
+    return Positioned(right: 10, top: 10,
+      child: SizedBox(width: 25, height: 25,
+        child: InkWell(
+          onTap: () {
+            addProductImageController.pickImage(false, false, false, index);
+          },
+          child: const Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CustomAssetImageWidget(Images.editImageIcon, height: 25, width: 25),
+            ],
+          ),
+        ),
+      )
+    );
+  }
+
+  DottedBorder _buildAddProductImageControllerDottedBorder(BuildContext context, AddProductImageController addProductImageController, int index) {
+    return DottedBorder(
+      options: RoundedRectDottedBorderOptions (
+        dashPattern: const [4,5],
+        color: Theme.of(context).hintColor,
+        radius: const Radius.circular(15),
+      ),
+      child: Container(decoration: const BoxDecoration(color: Colors.white,
+        borderRadius: BorderRadius.all(Radius.circular(20)),),
+          child: ClipRRect(borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall)),
+            child: Image.file(File(addProductImageController.imagesWithColor[index].image!.path),
+              width: MediaQuery.of(context).size.width/2.3,
+              height: MediaQuery.of(context).size.width/2.3,
+              fit: BoxFit.cover)
+          )
+      )
+    );
+  }
+
+  Positioned _buildEditImageIconPositioned2(AddProductImageController addProductImageController, int index) {
+    return Positioned(right: 10, top: 10,
+      child: SizedBox(width: 25, height: 25,
+        child: InkWell(
+          onTap: () {
+            addProductImageController.pickImage(false, false, false, index);
+          },
+          child: const Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CustomAssetImageWidget(Images.editImageIcon, height: 25, width: 25),
+            ],
+          ),
+        ),
+      )
     );
   }
 }

@@ -54,28 +54,7 @@ class _ReviewFilterBottomSheetWidgetState extends State<ReviewFilterBottomSheetW
 
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeDefault),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const SizedBox(width: 30),
-
-                              Text(getTranslated('filter_data', context)!,
-                                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
-                              ),
-
-                              InkWell(
-                                onTap: () => Navigator.pop(context),
-                                child: Container(
-                                  width: 30, height: 30,
-                                  decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Theme.of(context).hintColor.withValues(alpha: 0.1)
-                                  ),
-                                  child: Icon(Icons.close, size: 20, color: Theme.of(context).textTheme.bodyLarge?.color),
-                                ),
-                              ),
-                            ],
-                          ),
+                          child: _buildFilterDataRow(context),
                         ),
 
                         Divider(color: Theme.of(context).hintColor.withValues(alpha: 0.1), height: 1),
@@ -93,120 +72,18 @@ class _ReviewFilterBottomSheetWidgetState extends State<ReviewFilterBottomSheetW
                           ),
 
 
-                        Consumer<CouponController>(
-                          builder: (context,cartController,_) {
-                            return InkWell(
-                              onTap: ()=> Navigator.push(context, MaterialPageRoute(builder: (_)=> const CustomerSearchScreen(isCoupon: true))),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                                child: ClipRRect(borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                                  child: Container(width: MediaQuery.of(context).size.width,
-                                    decoration: BoxDecoration(
-                                      border: Border.all(width: .25, color: Theme.of(context).hintColor.withValues(alpha:.75)),
-                                      color: Theme.of(context).cardColor,
-                                      boxShadow: ThemeShadow.getShadow(context),
-                                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)
-                                    ),
-                                    child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSize),
-                                      child: Row(children: [
-                                        Expanded(child: Text(cartController.searchCustomerController.text.trim().isNotEmpty?
-                                        cartController.searchCustomerController.text: '${getTranslated('select_customer', context)}',
-                                            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))),
-                                        const Icon(Icons.arrow_drop_down_sharp)
-                                      ],
-                                      ),
-                                    )),
-                                ),
-                              ));
-                          }
-                        ),
+                        _buildSelectCustomerConsumer(),
 
 
-                        CustomDropDownItemWidget(
-                          widget: DropdownButtonFormField<String>(
-                            initialValue: reviewProvider.reviewStatusName,
-                            isExpanded: true,
-                            decoration: const InputDecoration(border: InputBorder.none),
-                            iconSize: 24, elevation: 16, style: robotoRegular,
-                            onChanged: (value){
-                              reviewProvider.setReviewStatusIndex(value == 'select_status'? 0 : value == 'active'? 1 :2);
-                            },
-                            items: reviewProvider.reviewStatusList.map<DropdownMenuItem<String>>((String value) {
-                              return DropdownMenuItem<String>(
-                                value: value,
-                                child: Text(getTranslated(value, context)!,
-                                  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color)),
-                              );
-                            }).toList(),
-                          ),
-                        ),
+                        _buildReviewProviderCustomDropDownItemWidget(reviewProvider, context),
 
 
-                        Row(children: [
-                          Expanded(child: CustomDatePickerWidget(
-                            prefixIcon: false,
-                            title: getTranslated('from', context),
-                            image: Images.reviewCalenderIcon,
-                            text: reviewProvider.startDate != null ?
-                            reviewProvider.dateFormat.format(reviewProvider.startDate!).toString() : getTranslated('select_date', context),
-                            selectDate: () => reviewProvider.selectDate("start", context),
-                          )),
-                          Expanded(child: CustomDatePickerWidget(
-                            prefixIcon: false,
-                            title: getTranslated('to', context),
-                            image: Images.reviewCalenderIcon,
-                            text: reviewProvider.endDate != null ?
-                            reviewProvider.dateFormat.format(reviewProvider.endDate!).toString() : getTranslated('select_date', context),
-                            selectDate: () => reviewProvider.selectDate("end", context),
-                          )),
-                        ]),
+                        _buildFromRow(context, reviewProvider),
                         const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
                         Padding(
                           padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: CustomButtonWidget(
-                                  btnTxt: getTranslated('clear_filter', context),
-                                  backgroundColor: Theme.of(context).hintColor.withValues(alpha: 0.1),
-                                  fontColor: Theme.of(context).textTheme.bodyLarge?.color,
-                                  onTap: () {
-                                    reviewProvider.resetReviewData();
-                                    reviewProvider.getReviewList(context);
-                                    Navigator.pop(context);
-                                  },
-                                ),
-                              ),
-                              const SizedBox(width: Dimensions.paddingSizeDefault),
-
-
-                              Expanded(
-                                child: CustomButtonWidget(
-                                  isLoading: reviewProvider.isLoading,
-                                  btnTxt: getTranslated('filter', context),
-                                  onTap: () {
-                                    if(reviewProvider.startDate == null && reviewProvider.endDate == null && reviewProvider.reviewStatusIndex == 0 && Provider.of<CustomerController>(context, listen: false).customerId == 0 && Provider.of<ProductReviewController>(context, listen: false).selectedProductId == 0) {
-                                      showCustomToast(message: getTranslated('select_all_fields', context)!, context:  context, isSuccess: false);
-                                    } else if ((reviewProvider.startDate != null &&  reviewProvider.endDate == null) || (reviewProvider.startDate == null &&  reviewProvider.endDate != null)) {
-                                      showCustomToast(message: getTranslated('select_start_and_end_time', context)!, context:  context, isSuccess: false);
-                                    } else if(reviewProvider.startDate != null && reviewProvider.endDate != null && !isEndDateValid(reviewProvider.startDate!, reviewProvider.endDate!)) {
-                                      showCustomToast(message: getTranslated('end_date_should_not_before_start_date', context)!, context:  context, isSuccess: false);
-                                    } else{
-                                      reviewProvider.setAllFieldSelected(true);
-                                      int?  productId = Provider.of<ProductReviewController>(context, listen: false).selectedProductId;
-                                      int?  customerId = Provider.of<CouponController>(context, listen: false).customerId;
-
-                                      String selectedCustomerId = customerId == 0 ? 'all' : customerId.toString();
-                                      reviewProvider.filterReviewList(context, productId, selectedCustomerId);
-                                      // Navigator.pop(context); // Close sheet after filter
-                                    }
-                                  }
-                                ),
-                              ),
-
-                            ],
-                          ),
+                          child: _buildClearFilterRow(context, reviewProvider),
                         ),
                         const SizedBox(height: Dimensions.paddingSizeDefault),
 
@@ -217,6 +94,153 @@ class _ReviewFilterBottomSheetWidgetState extends State<ReviewFilterBottomSheetW
             );
           }
       ),
+    );
+  }
+
+  Row _buildFilterDataRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        const SizedBox(width: 30),
+
+        Text(getTranslated('filter_data', context)!,
+          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
+        ),
+
+        InkWell(
+          onTap: () => Navigator.pop(context),
+          child: Container(
+            width: 30, height: 30,
+            decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Theme.of(context).hintColor.withValues(alpha: 0.1)
+            ),
+            child: Icon(Icons.close, size: 20, color: Theme.of(context).textTheme.bodyLarge?.color),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Consumer<CouponController> _buildSelectCustomerConsumer() {
+    return Consumer<CouponController>(
+      builder: (context,cartController,_) {
+        return InkWell(
+          onTap: ()=> Navigator.push(context, MaterialPageRoute(builder: (_)=> const CustomerSearchScreen(isCoupon: true))),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+            child: ClipRRect(borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+              child: Container(width: MediaQuery.of(context).size.width,
+                decoration: BoxDecoration(
+                  border: Border.all(width: .25, color: Theme.of(context).hintColor.withValues(alpha:.75)),
+                  color: Theme.of(context).cardColor,
+                  boxShadow: ThemeShadow.getShadow(context),
+                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)
+                ),
+                child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSize),
+                  child: Row(children: [
+                    Expanded(child: Text(cartController.searchCustomerController.text.trim().isNotEmpty?
+                    cartController.searchCustomerController.text: '${getTranslated('select_customer', context)}',
+                        style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))),
+                    const Icon(Icons.arrow_drop_down_sharp)
+                  ],
+                  ),
+                )),
+            ),
+          ));
+      }
+    );
+  }
+
+  CustomDropDownItemWidget _buildReviewProviderCustomDropDownItemWidget(ProductReviewController reviewProvider, BuildContext context) {
+    return CustomDropDownItemWidget(
+      widget: DropdownButtonFormField<String>(
+        initialValue: reviewProvider.reviewStatusName,
+        isExpanded: true,
+        decoration: const InputDecoration(border: InputBorder.none),
+        iconSize: 24, elevation: 16, style: robotoRegular,
+        onChanged: (value){
+          reviewProvider.setReviewStatusIndex(value == 'select_status'? 0 : value == 'active'? 1 :2);
+        },
+        items: reviewProvider.reviewStatusList.map<DropdownMenuItem<String>>((String value) {
+          return DropdownMenuItem<String>(
+            value: value,
+            child: Text(getTranslated(value, context)!,
+              style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color)),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Row _buildFromRow(BuildContext context, ProductReviewController reviewProvider) {
+    return Row(children: [
+      Expanded(child: CustomDatePickerWidget(
+        prefixIcon: false,
+        title: getTranslated('from', context),
+        image: Images.reviewCalenderIcon,
+        text: reviewProvider.startDate != null ?
+        reviewProvider.dateFormat.format(reviewProvider.startDate!).toString() : getTranslated('select_date', context),
+        selectDate: () => reviewProvider.selectDate("start", context),
+      )),
+      Expanded(child: CustomDatePickerWidget(
+        prefixIcon: false,
+        title: getTranslated('to', context),
+        image: Images.reviewCalenderIcon,
+        text: reviewProvider.endDate != null ?
+        reviewProvider.dateFormat.format(reviewProvider.endDate!).toString() : getTranslated('select_date', context),
+        selectDate: () => reviewProvider.selectDate("end", context),
+      )),
+    ]);
+  }
+
+  Row _buildClearFilterRow(BuildContext context, ProductReviewController reviewProvider) {
+    return Row(
+      children: [
+        Expanded(
+          child: CustomButtonWidget(
+            btnTxt: getTranslated('clear_filter', context),
+            backgroundColor: Theme.of(context).hintColor.withValues(alpha: 0.1),
+            fontColor: Theme.of(context).textTheme.bodyLarge?.color,
+            onTap: () {
+              reviewProvider.resetReviewData();
+              reviewProvider.getReviewList(context);
+              Navigator.pop(context);
+            },
+          ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeDefault),
+
+
+        Expanded(
+          child: _buildFilterCustomButtonWidget(reviewProvider, context),
+        ),
+
+      ],
+    );
+  }
+
+  CustomButtonWidget _buildFilterCustomButtonWidget(ProductReviewController reviewProvider, BuildContext context) {
+    return CustomButtonWidget(
+      isLoading: reviewProvider.isLoading,
+      btnTxt: getTranslated('filter', context),
+      onTap: () {
+        if(reviewProvider.startDate == null && reviewProvider.endDate == null && reviewProvider.reviewStatusIndex == 0 && Provider.of<CustomerController>(context, listen: false).customerId == 0 && Provider.of<ProductReviewController>(context, listen: false).selectedProductId == 0) {
+          showCustomToast(message: getTranslated('select_all_fields', context)!, context:  context, isSuccess: false);
+        } else if ((reviewProvider.startDate != null &&  reviewProvider.endDate == null) || (reviewProvider.startDate == null &&  reviewProvider.endDate != null)) {
+          showCustomToast(message: getTranslated('select_start_and_end_time', context)!, context:  context, isSuccess: false);
+        } else if(reviewProvider.startDate != null && reviewProvider.endDate != null && !isEndDateValid(reviewProvider.startDate!, reviewProvider.endDate!)) {
+          showCustomToast(message: getTranslated('end_date_should_not_before_start_date', context)!, context:  context, isSuccess: false);
+        } else{
+          reviewProvider.setAllFieldSelected(true);
+          int?  productId = Provider.of<ProductReviewController>(context, listen: false).selectedProductId;
+          int?  customerId = Provider.of<CouponController>(context, listen: false).customerId;
+
+          String selectedCustomerId = customerId == 0 ? 'all' : customerId.toString();
+          reviewProvider.filterReviewList(context, productId, selectedCustomerId);
+          // Navigator.pop(context); // Close sheet after filter
+        }
+      }
     );
   }
 

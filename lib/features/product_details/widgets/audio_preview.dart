@@ -108,44 +108,48 @@ class _AudioPreviewState extends State<AudioPreview> {
           ),
           const SizedBox(height: Dimensions.paddingSizeDefault),
 
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-              color: Theme.of(context).cardColor,
-            ),
-            child: Row(
-              children: [
+          _buildPauseContainer(context)
+        ],
+      ),
+    );
+  }
 
-                IconButton(
-                  onPressed: _playPause,
-                  icon : Icon(isPlaying ? Icons.pause : Icons.play_arrow),
-                ),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
+  Container _buildPauseContainer(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+        color: Theme.of(context).cardColor,
+      ),
+      child: Row(
+        children: [
 
-                Slider(
-                  value: _position.inSeconds.toDouble(),
-                  min: 0.0,
-                  inactiveColor: Theme.of(context).hintColor,
-                  max: _duration.inSeconds.toDouble(),
-                  onChanged: (double value) {
-                    setState(() {
-                      _audioPlayer.seek(Duration(seconds: value.toInt()));
-                    });
-                  },
-                ),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
+          IconButton(
+            onPressed: _playPause,
+            icon : Icon(isPlaying ? Icons.pause : Icons.play_arrow),
+          ),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
 
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(_formatDuration(_position)),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    Text(_formatDuration(_duration)),
-                  ],
-                ),
-              ],
-            ),
-          )
+          Slider(
+            value: _position.inSeconds.toDouble(),
+            min: 0.0,
+            inactiveColor: Theme.of(context).hintColor,
+            max: _duration.inSeconds.toDouble(),
+            onChanged: (double value) {
+              setState(() {
+                _audioPlayer.seek(Duration(seconds: value.toInt()));
+              });
+            },
+          ),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(_formatDuration(_position)),
+              const SizedBox(width: Dimensions.paddingSizeSmall),
+              Text(_formatDuration(_duration)),
+            ],
+          ),
         ],
       ),
     );

@@ -60,17 +60,7 @@ class StockOutProductView extends StatelessWidget {
         return Column(children: [
 
           isHome && productList.isNotEmpty ?
-          Padding(padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeDefault,
-            vertical: Dimensions.paddingSizeSmall),
-            child: Row(children: [
-              SizedBox(width: Dimensions.iconSizeDefault, child: Image.asset(Images.limitedStockIcon)),
-              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-              Expanded(child: TitleRowWidget(title: '${getTranslated('stock_out_product', context)}',
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StockOutProductScreen()))),
-              ),
-              ],
-            ),
-          ):const SizedBox(),
+          _buildStockOutProductPadding(context):const SizedBox(),
 
           prodProvider.stockOutProductList != null ? productList.isNotEmpty ?
           Expanded(child: Container(
@@ -100,6 +90,20 @@ class StockOutProductView extends StatelessWidget {
 
         ]);
       },
+    );
+  }
+
+  Padding _buildStockOutProductPadding(BuildContext context) {
+    return Padding(padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeDefault,
+      vertical: Dimensions.paddingSizeSmall),
+      child: Row(children: [
+        SizedBox(width: Dimensions.iconSizeDefault, child: Image.asset(Images.limitedStockIcon)),
+        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+        Expanded(child: TitleRowWidget(title: '${getTranslated('stock_out_product', context)}',
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StockOutProductScreen()))),
+        ),
+        ],
+      ),
     );
   }
 }

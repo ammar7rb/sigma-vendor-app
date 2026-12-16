@@ -64,175 +64,203 @@ class _ClearanceSaleScreenState extends State<ClearanceSaleScreen> {
         ),
       ),
 
-      body: Consumer<ClearanceSaleController>(
-        builder: (context, clearanceController, child) {
-          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            ClearanceSaleSectionWidget(
-              title: getTranslated('active_clearance_sale_offer', context)!,
-              childrens: [
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeSmall),
-                  margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                    border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.50))
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(getTranslated('show_your_offer_in_the_store_details', context)!,
-                          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color)
-                        )
-                      ),
+      body: _buildActiveClearanceSaleOfferConsumer(),
+    );
+  }
 
-
-                      FlutterSwitch(width: 40.0, height: 20.0, toggleSize: 18.0,
-                        value: clearanceController.clearanceConfigModel?.isActive == 1,
-                        borderRadius: 20.0,
-                        activeColor: Theme.of(context).primaryColor,
-                        padding: 1.0,
-                        onToggle: (bool isActive) async {
-                          final clearanceController =
-                          Provider.of<ClearanceSaleController>(context, listen: false);
-
-                          if (isActive) {
-                            if (clearanceController.clearanceConfigModel?.id == null) {
-                              showCustomSnackBarWidget(getTranslated('please_setup_the_configuration_first', context), context, sanckBarType: SnackBarType.warning);
-                              return;
-                            }
-                            showModalBottomSheet(context: context, builder: (ctx) => ShowConfirmationBottomSheetWidget(isActive: true));
-                          }
-                          else {
-                            await clearanceController.updateConfigStatus(0);
-                          }
-                        },
-                      )
-                    ],
-                  ),
+  Consumer<ClearanceSaleController> _buildActiveClearanceSaleOfferConsumer() {
+    return Consumer<ClearanceSaleController>(
+      builder: (context, clearanceController, child) {
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ClearanceSaleSectionWidget(
+            title: getTranslated('active_clearance_sale_offer', context)!,
+            childrens: [
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeSmall),
+                margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                  border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.50))
                 ),
-              ],
+                child: _buildShowYourOfferInTheStoreDetailsRow(context, clearanceController),
+              ),
+            ],
+          ),
+
+          Expanded(child: _buildClearanceControllerSingleChildScrollView(context, clearanceController)),
+
+
+        ]);
+      }
+    );
+  }
+
+  Row _buildShowYourOfferInTheStoreDetailsRow(BuildContext context, ClearanceSaleController clearanceController) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(getTranslated('show_your_offer_in_the_store_details', context)!,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color)
+          )
+        ),
+
+
+        FlutterSwitch(width: 40.0, height: 20.0, toggleSize: 18.0,
+          value: clearanceController.clearanceConfigModel?.isActive == 1,
+          borderRadius: 20.0,
+          activeColor: Theme.of(context).primaryColor,
+          padding: 1.0,
+          onToggle: (bool isActive) async {
+            final clearanceController =
+            Provider.of<ClearanceSaleController>(context, listen: false);
+
+            if (isActive) {
+              if (clearanceController.clearanceConfigModel?.id == null) {
+                showCustomSnackBarWidget(getTranslated('please_setup_the_configuration_first', context), context, sanckBarType: SnackBarType.warning);
+                return;
+              }
+              showModalBottomSheet(context: context, builder: (ctx) => ShowConfirmationBottomSheetWidget(isActive: true));
+            }
+            else {
+              await clearanceController.updateConfigStatus(0);
+            }
+          },
+        )
+      ],
+    );
+  }
+
+  SingleChildScrollView _buildClearanceControllerSingleChildScrollView(BuildContext context, ClearanceSaleController clearanceController) {
+    return SingleChildScrollView(
+      child: IgnorePointer(
+        ignoring: false,
+        child: Opacity(
+          opacity: 1,
+          child: Column(children: [
+            const ClearanceOfferSetupWidget(),
+
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
+              child: _buildClearAllRow(context, clearanceController),
             ),
 
-            Expanded(child: SingleChildScrollView(
-              child: IgnorePointer(
-                ignoring: false,
-                child: Opacity(
-                  opacity: 1,
-                  child: Column(children: [
-                    const ClearanceOfferSetupWidget(),
+            clearanceController.clearanceSaleProductModel != null ?
+            clearanceController.clearanceSaleProductModel!.products!.isNotEmpty ?
+            _buildClearanceControllerPaginatedListViewWidget(clearanceController) : _buildAddProductShowInTheClearanceContainer(context) : const Padding(
+                padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
+                child: SizedBox(height: 500 , child: OrderShimmer())
+            ),
+
+            (clearanceController.clearanceSaleProductModel != null
+              && clearanceController.clearanceSaleProductModel!.products!.isNotEmpty) ?
+            const SizedBox(height: 50) : const SizedBox(),
 
 
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(mainAxisSize: MainAxisSize.min, children: [
-                            Text(getTranslated('product_list', context)!,
-                              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 2,
-                            ),
+          ]),
+        ),
+      ),
+    );
+  }
 
-                            if (clearanceController.clearanceSaleProductModel != null &&
-                            clearanceController.clearanceSaleProductModel!.products!.isNotEmpty
-                            && clearanceController.clearanceSaleProductModel?.totalSize != 0)...[
-                              const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                              Container(
-                                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                                child: Text(clearanceController.clearanceSaleProductModel?.totalSize.toString() ?? '', style: robotoRegular.copyWith(color: Theme.of(context).cardColor)),
-                              )
-                            ]
-                          ]),
+  Row _buildClearAllRow(BuildContext context, ClearanceSaleController clearanceController) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        _buildProductListRow(context, clearanceController),
 
 
 
 
-                
-                          (clearanceController.clearanceSaleProductModel != null && clearanceController.clearanceSaleProductModel!.products!.isNotEmpty) ?
-                          InkWell(
-                            onTap: () {
-                              showDialog(context: context, builder: (_)=> const DeleteConfirmationDialogWidget(null, null));
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeExtraSmall),
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                                  color: Theme.of(context).colorScheme.error.withValues(alpha:0.05),
-                                  border: Border.all(color: Theme.of(context).colorScheme.error.withValues(alpha:0.15), width: 1)
-                              ),
-                              child: Text( getTranslated('clear_all', context)!,
-                                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).colorScheme.error),
-                              ),
-                            ),
-                          ) : const SizedBox(),
-                        ],
-                      ),
-                    ),
-                
-                    clearanceController.clearanceSaleProductModel != null ?
-                    clearanceController.clearanceSaleProductModel!.products!.isNotEmpty ?
-                    PaginatedListViewWidget(
-                      reverse: false,
-                      scrollController: scrollController,
-                      totalSize: clearanceController.clearanceSaleProductModel?.totalSize ?? 0,
-                      offset: clearanceController.clearanceSaleProductModel?.offset,
-                      onPaginate: (int? offset) async {
-                        clearanceController.getClearanceSaleProductList(offset!);
-                        if (kDebugMode) {
-                          print('========offset======>$offset');
-                        }
-                      },
-                      itemView: ListView.builder(
-                        itemCount: clearanceController.clearanceSaleProductModel?.products?.length ?? 0,
-                        padding: const EdgeInsets.all(0),
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        itemBuilder: (BuildContext context, int index) {
-                          return ClearanceProductWidget(products: clearanceController.clearanceSaleProductModel!.products![index], index: index);
-                        },
-                      ),
-                    ) : Container(
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraLarge),
-                      height: 200, width: double.infinity,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Image.asset(height: 45, width: 45,Images.noProductImage),
-                
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-                
-                          Text(getTranslated('add_product_show_in_the_clearance', context)!,
-                            textAlign: TextAlign.center,
-                            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
-                          ),
 
-                          const SizedBox(height: 75)
+        (clearanceController.clearanceSaleProductModel != null && clearanceController.clearanceSaleProductModel!.products!.isNotEmpty) ?
+        InkWell(
+          onTap: () {
+            showDialog(context: context, builder: (_)=> const DeleteConfirmationDialogWidget(null, null));
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeExtraSmall),
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                color: Theme.of(context).colorScheme.error.withValues(alpha:0.05),
+                border: Border.all(color: Theme.of(context).colorScheme.error.withValues(alpha:0.15), width: 1)
+            ),
+            child: Text( getTranslated('clear_all', context)!,
+              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+        ) : const SizedBox(),
+      ],
+    );
+  }
 
-                        ],
-                      ),
-                    ) : const Padding(
-                        padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
-                        child: SizedBox(height: 500 , child: OrderShimmer())
-                    ),
+  Row _buildProductListRow(BuildContext context, ClearanceSaleController clearanceController) {
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Text(getTranslated('product_list', context)!,
+        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 2,
+      ),
 
-                    (clearanceController.clearanceSaleProductModel != null
-                      && clearanceController.clearanceSaleProductModel!.products!.isNotEmpty) ?
-                    const SizedBox(height: 50) : const SizedBox(),
+      if (clearanceController.clearanceSaleProductModel != null &&
+      clearanceController.clearanceSaleProductModel!.products!.isNotEmpty
+      && clearanceController.clearanceSaleProductModel?.totalSize != 0)...[
+        const SizedBox(width: Dimensions.paddingSizeSmall),
 
+        Container(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Theme.of(context).colorScheme.error,
+          ),
+          child: Text(clearanceController.clearanceSaleProductModel?.totalSize.toString() ?? '', style: robotoRegular.copyWith(color: Theme.of(context).cardColor)),
+        )
+      ]
+    ]);
+  }
 
-                  ]),
-                ),
-              ),
-            )),
-
-
-          ]);
+  PaginatedListViewWidget _buildClearanceControllerPaginatedListViewWidget(ClearanceSaleController clearanceController) {
+    return PaginatedListViewWidget(
+      reverse: false,
+      scrollController: scrollController,
+      totalSize: clearanceController.clearanceSaleProductModel?.totalSize ?? 0,
+      offset: clearanceController.clearanceSaleProductModel?.offset,
+      onPaginate: (int? offset) async {
+        clearanceController.getClearanceSaleProductList(offset!);
+        if (kDebugMode) {
+          print('========offset======>$offset');
         }
+      },
+      itemView: ListView.builder(
+        itemCount: clearanceController.clearanceSaleProductModel?.products?.length ?? 0,
+        padding: const EdgeInsets.all(0),
+        physics: const NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        itemBuilder: (BuildContext context, int index) {
+          return ClearanceProductWidget(products: clearanceController.clearanceSaleProductModel!.products![index], index: index);
+        },
+      ),
+    );
+  }
+
+  Container _buildAddProductShowInTheClearanceContainer(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraLarge),
+      height: 200, width: double.infinity,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Image.asset(height: 45, width: 45,Images.noProductImage),
+
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+
+          Text(getTranslated('add_product_show_in_the_clearance', context)!,
+            textAlign: TextAlign.center,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
+          ),
+
+          const SizedBox(height: 75)
+
+        ],
       ),
     );
   }

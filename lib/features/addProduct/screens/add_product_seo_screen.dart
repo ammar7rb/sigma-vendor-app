@@ -230,102 +230,7 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
               return Column(
                 children: [
                   Expanded(
-                    child: SingleChildScrollView(
-                      child: (variationController.attributeList != null &&
-                              variationController.attributeList!.isNotEmpty &&
-                              categoryController.categoryList != null &&
-                              Provider.of<SplashController>(context,
-                                          listen: false)
-                                      .colorList !=
-                                  null)
-                          ? Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 0),
-                                    child: Column(
-                                      children: [
-                                        const SizedBox(
-                                            height:
-                                                Dimensions.paddingSizeSmall),
-                                        AddProductSectionWidget(
-                                          childrenPadding:
-                                              Dimensions.paddingSizeMedium,
-                                          title: getTranslated(
-                                              'seller_product_review_submit',
-                                              context)!,
-                                          subTitle: getTranslated(
-                                              'seller_product_review_hint',
-                                              context)!,
-                                          childrens: [
-                                            const SizedBox(
-                                                height: Dimensions
-                                                    .paddingSizeDefault),
-                                            _ReviewRow(
-                                              icon: Icons.inventory_2_outlined,
-                                              label: getTranslated(
-                                                      'product_name',
-                                                      context) ??
-                                                  '',
-                                              value: widget.title ??
-                                                  getTranslated(
-                                                      'finance_not_set',
-                                                      context) ??
-                                                  '',
-                                            ),
-                                            _ReviewRow(
-                                              icon: Icons.payments_outlined,
-                                              label: getTranslated(
-                                                      'unit_price', context) ??
-                                                  '',
-                                              value: widget.unitPrice == null
-                                                  ? getTranslated(
-                                                          'finance_not_set',
-                                                          context) ??
-                                                      ''
-                                                  : PriceConverter.convertPrice(
-                                                      context,
-                                                      double.tryParse(
-                                                          widget.unitPrice!)),
-                                            ),
-                                            _ReviewRow(
-                                              icon: Icons.inventory_outlined,
-                                              label: getTranslated(
-                                                      'current_stock',
-                                                      context) ??
-                                                  '',
-                                              value: (widget.currentStock ?? '').trim().isEmpty ||
-                                                      (int.tryParse(widget.currentStock!) ?? 0) >= 999999
-                                                  ? 'غير محدد'
-                                                  : widget.currentStock!,
-                                            ),
-                                            const SizedBox(
-                                                height: Dimensions
-                                                    .paddingSizeMedium),
-                                          ],
-                                        ),
-                                        const SizedBox(
-                                            height:
-                                                Dimensions.paddingSizeDefault),
-                                        const SizedBox(
-                                            height:
-                                                Dimensions.paddingSizeDefault),
-                                        const SizedBox(
-                                            height:
-                                                Dimensions.paddingSizeDefault),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(
-                                      height: Dimensions.paddingSizeExtraLarge),
-                                ])
-                          : const Padding(
-                              padding: EdgeInsets.only(top: 300.0),
-                              child: Center(child: CircularProgressIndicator()),
-                            ),
-                    ),
+                    child: _buildVariationControllerSingleChildScrollView(variationController, context),
                   ),
                   Consumer<AddProductController>(
                       builder: (context, resProvider, _) {
@@ -351,87 +256,13 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
                             ],
                           ),
                           child: aiController.addProductMetaScreenLoading
-                              ? Container(
-                                  width: MediaQuery.of(context).size.width,
-                                  height: 40,
-                                  margin: EdgeInsets.symmetric(
-                                      vertical: Dimensions.paddingSizeSmall),
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal:
-                                          Dimensions.paddingSizeDefault),
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context)
-                                        .primaryColor
-                                        .withValues(alpha: 0.30),
-                                    borderRadius: BorderRadius.circular(
-                                        Dimensions.paddingSizeExtraSmall),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                          child: Text(
-                                        getTranslated(
-                                                'ai_is_generating_product_details',
-                                                context) ??
-                                            '',
-                                        style: robotoMedium.copyWith(
-                                            color: Theme.of(context)
-                                                .textTheme
-                                                .bodyLarge
-                                                ?.color,
-                                            fontSize: Dimensions.fontSizeSmall),
-                                        maxLines: 2,
-                                      )),
-                                      SizedBox(
-                                          width:
-                                              Dimensions.paddingSizeExtraSmall),
-                                      Shimmer.fromColors(
-                                        baseColor: Theme.of(context)
-                                            .hintColor
-                                            .withValues(alpha: 0.18),
-                                        highlightColor: Theme.of(context)
-                                            .hintColor
-                                            .withValues(alpha: 0.06),
-                                        child: Row(children: [
-                                          Icon(Icons.auto_awesome,
-                                              color: Theme.of(context)
-                                                  .primaryColor),
-                                          const SizedBox(
-                                              width: Dimensions
-                                                  .paddingSizeExtraSmall),
-                                          Text(
-                                              getTranslated(
-                                                      'generating', context) ??
-                                                  '',
-                                              style: robotoBold.copyWith(
-                                                  color: Theme.of(context)
-                                                      .primaryColor)),
-                                        ]),
-                                      ),
-                                    ],
-                                  ))
+                              ? _buildAiIsGeneratingProductDetailsContainer(context)
                               : !resProvider.isLoading &&
                                       !addProductImageController.isLoading
                                   ? Row(
                                       children: [
                                         Expanded(
-                                            child: InkWell(
-                                          splashColor: Colors.transparent,
-                                          onTap: () {
-                                            widget.onTabChanged(1);
-                                            resProvider.setSelectedPageIndex(1,
-                                                isUpdate: true);
-                                          },
-                                          child: CustomButtonWidget(
-                                            isColor: true,
-                                            btnTxt:
-                                                '${getTranslated('go_back', context)}',
-                                            backgroundColor: Theme.of(context)
-                                                .hintColor
-                                                .withValues(alpha: .6),
-                                            buttonHeight: 55,
-                                          ),
-                                        )),
+                                            child: _buildGoBackInkWell(resProvider, context)),
                                         const SizedBox(
                                             width: Dimensions.paddingSizeSmall),
                                         Expanded(
@@ -827,6 +658,207 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
             },
           );
         })),
+      ),
+    );
+  }
+
+  SingleChildScrollView _buildVariationControllerSingleChildScrollView(VariationController variationController, BuildContext context) {
+    return SingleChildScrollView(
+      child: (variationController.attributeList != null &&
+              variationController.attributeList!.isNotEmpty &&
+              categoryController.categoryList != null &&
+              Provider.of<SplashController>(context,
+                          listen: false)
+                      .colorList !=
+                  null)
+          ? _buildColumn(context)
+          : const Padding(
+              padding: EdgeInsets.only(top: 300.0),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+    );
+  }
+
+  Column _buildColumn(BuildContext context) {
+    return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: 0),
+          child: Column(
+            children: [
+              const SizedBox(
+                  height:
+                      Dimensions.paddingSizeSmall),
+              _buildSellerProductReviewSubmitAddProductSectionWidget(context),
+              const SizedBox(
+                  height:
+                      Dimensions.paddingSizeDefault),
+              const SizedBox(
+                  height:
+                      Dimensions.paddingSizeDefault),
+              const SizedBox(
+                  height:
+                      Dimensions.paddingSizeDefault),
+            ],
+          ),
+        ),
+        const SizedBox(
+            height: Dimensions.paddingSizeExtraLarge),
+      ]);
+  }
+
+  AddProductSectionWidget _buildSellerProductReviewSubmitAddProductSectionWidget(BuildContext context) {
+    return AddProductSectionWidget(
+      childrenPadding:
+          Dimensions.paddingSizeMedium,
+      title: getTranslated(
+          'seller_product_review_submit',
+          context)!,
+      subTitle: getTranslated(
+          'seller_product_review_hint',
+          context)!,
+      childrens: [
+        const SizedBox(
+            height: Dimensions
+                .paddingSizeDefault),
+        _buildProductNameReviewRow(context),
+        _buildUnitPriceReviewRow(context),
+        _ReviewRow(
+          icon: Icons.inventory_outlined,
+          label: getTranslated(
+                  'current_stock',
+                  context) ??
+              '',
+          value: (widget.currentStock ?? '').trim().isEmpty ||
+                  (int.tryParse(widget.currentStock!) ?? 0) >= 999999
+              ? 'غير محدد'
+              : widget.currentStock!,
+        ),
+        const SizedBox(
+            height: Dimensions
+                .paddingSizeMedium),
+      ],
+    );
+  }
+
+  _ReviewRow _buildProductNameReviewRow(BuildContext context) {
+    return _ReviewRow(
+      icon: Icons.inventory_2_outlined,
+      label: getTranslated(
+              'product_name',
+              context) ??
+          '',
+      value: widget.title ??
+          getTranslated(
+              'finance_not_set',
+              context) ??
+          '',
+    );
+  }
+
+  _ReviewRow _buildUnitPriceReviewRow(BuildContext context) {
+    return _ReviewRow(
+      icon: Icons.payments_outlined,
+      label: getTranslated(
+              'unit_price', context) ??
+          '',
+      value: widget.unitPrice == null
+          ? getTranslated(
+                  'finance_not_set',
+                  context) ??
+              ''
+          : PriceConverter.convertPrice(
+              context,
+              double.tryParse(
+                  widget.unitPrice!)),
+    );
+  }
+
+  Container _buildAiIsGeneratingProductDetailsContainer(BuildContext context) {
+    return Container(
+    width: MediaQuery.of(context).size.width,
+    height: 40,
+    margin: EdgeInsets.symmetric(
+        vertical: Dimensions.paddingSizeSmall),
+    padding: EdgeInsets.symmetric(
+        horizontal:
+            Dimensions.paddingSizeDefault),
+    decoration: BoxDecoration(
+      color: Theme.of(context)
+          .primaryColor
+          .withValues(alpha: 0.30),
+      borderRadius: BorderRadius.circular(
+          Dimensions.paddingSizeExtraSmall),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+            child: Text(
+          getTranslated(
+                  'ai_is_generating_product_details',
+                  context) ??
+              '',
+          style: robotoMedium.copyWith(
+              color: Theme.of(context)
+                  .textTheme
+                  .bodyLarge
+                  ?.color,
+              fontSize: Dimensions.fontSizeSmall),
+          maxLines: 2,
+        )),
+        SizedBox(
+            width:
+                Dimensions.paddingSizeExtraSmall),
+        _buildGeneratingShimmer(context),
+      ],
+    ));
+  }
+
+  Shimmer _buildGeneratingShimmer(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: Theme.of(context)
+          .hintColor
+          .withValues(alpha: 0.18),
+      highlightColor: Theme.of(context)
+          .hintColor
+          .withValues(alpha: 0.06),
+      child: Row(children: [
+        Icon(Icons.auto_awesome,
+            color: Theme.of(context)
+                .primaryColor),
+        const SizedBox(
+            width: Dimensions
+                .paddingSizeExtraSmall),
+        Text(
+            getTranslated(
+                    'generating', context) ??
+                '',
+            style: robotoBold.copyWith(
+                color: Theme.of(context)
+                    .primaryColor)),
+      ]),
+    );
+  }
+
+  InkWell _buildGoBackInkWell(AddProductController resProvider, BuildContext context) {
+    return InkWell(
+      splashColor: Colors.transparent,
+      onTap: () {
+        widget.onTabChanged(1);
+        resProvider.setSelectedPageIndex(1,
+            isUpdate: true);
+      },
+      child: CustomButtonWidget(
+        isColor: true,
+        btnTxt:
+            '${getTranslated('go_back', context)}',
+        backgroundColor: Theme.of(context)
+            .hintColor
+            .withValues(alpha: .6),
+        buttonHeight: 55,
       ),
     );
   }

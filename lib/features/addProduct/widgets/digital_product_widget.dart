@@ -46,24 +46,7 @@ class _DigitalProductWidgetState extends State<DigitalProductWidget> {
       !widget.fromAddProductNextScreen ?
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-        child: DropdownDecoratorWidget(
-            title: 'product_type',
-            child: DropdownButton<String>(
-              icon: const Icon(Icons.keyboard_arrow_down_outlined),
-              borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
-              value: widget.resProvider!.productTypeIndex == 0 ? 'physical' : 'digital',
-              items: itemList.map((String value) {
-                return DropdownMenuItem<String>(
-                  value: value,
-                  child: Text(getTranslated(value, context)!, style: robotoMedium),
-                );
-              }).toList(),
-              onChanged: (value) {
-                widget.resProvider!.setProductTypeIndex(value == 'physical' ? 0 : 1, true);
-              },
-              isExpanded: true,
-              underline: const SizedBox(),
-            )),
+        child: _buildResProviderDropdownDecoratorWidget(context),
       ) : const SizedBox(),
 
       !widget.fromAddProductNextScreen ?
@@ -143,18 +126,7 @@ class _DigitalProductWidgetState extends State<DigitalProductWidget> {
                           ),
                           SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-                          RichText(
-                            text: TextSpan(
-                              style: DefaultTextStyle.of(context).style.copyWith(
-                                color: Theme.of(context).hintColor,
-                                fontSize: Dimensions.fontSizeSmall,
-                              ),
-                              children: <InlineSpan>[
-                                TextSpan(text: ''),
-                              ],
-                            ),
-                            textAlign: TextAlign.justify,
-                          ),
+                          _buildRichText(context),
                           SizedBox(height: Dimensions.paddingSizeSmall),
 
 
@@ -249,15 +221,7 @@ class _DigitalProductWidgetState extends State<DigitalProductWidget> {
 
                                                     if(fileNamed != null || widget.product?.digitalFileReady != null)
                                                       ...[
-                                                        Column(
-                                                          children: [
-                                                            SizedBox(width: 30, child: Image.asset(Images.digitalPreviewFileIcon)),
-                                                            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                                                            Text(fileNamed != null? fileNamed?.name??'':'${widget.product?.digitalFileReady}',
-                                                                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)
-                                                            )
-                                                          ],
-                                                        )
+                                                        _buildProductColumn(context)
                                                       ],
 
                                                   ],
@@ -292,5 +256,53 @@ class _DigitalProductWidgetState extends State<DigitalProductWidget> {
       const SizedBox(height: Dimensions.paddingSizeDefault) : const SizedBox(),
 
     ]);
+  }
+
+  DropdownDecoratorWidget _buildResProviderDropdownDecoratorWidget(BuildContext context) {
+    return DropdownDecoratorWidget(
+    title: 'product_type',
+    child: DropdownButton<String>(
+      icon: const Icon(Icons.keyboard_arrow_down_outlined),
+      borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
+      value: widget.resProvider!.productTypeIndex == 0 ? 'physical' : 'digital',
+      items: itemList.map((String value) {
+        return DropdownMenuItem<String>(
+          value: value,
+          child: Text(getTranslated(value, context)!, style: robotoMedium),
+        );
+      }).toList(),
+      onChanged: (value) {
+        widget.resProvider!.setProductTypeIndex(value == 'physical' ? 0 : 1, true);
+      },
+      isExpanded: true,
+      underline: const SizedBox(),
+    ));
+  }
+
+  RichText _buildRichText(BuildContext context) {
+    return RichText(
+      text: TextSpan(
+        style: DefaultTextStyle.of(context).style.copyWith(
+          color: Theme.of(context).hintColor,
+          fontSize: Dimensions.fontSizeSmall,
+        ),
+        children: <InlineSpan>[
+          TextSpan(text: ''),
+        ],
+      ),
+      textAlign: TextAlign.justify,
+    );
+  }
+
+  Column _buildProductColumn(BuildContext context) {
+    return Column(
+      children: [
+        SizedBox(width: 30, child: Image.asset(Images.digitalPreviewFileIcon)),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        Text(fileNamed != null? fileNamed?.name??'':'${widget.product?.digitalFileReady}',
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)
+        )
+      ],
+    );
   }
 }

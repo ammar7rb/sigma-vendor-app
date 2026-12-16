@@ -107,29 +107,7 @@ class TopSellingProductSectionShimmer extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (isMain)
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16, // Dimensions.paddingSizeDefault
-              vertical: 12, // Dimensions.paddingSizeSmall
-            ),
-            child: Row(
-              children: [
-                Container(
-                  height: 20,
-                  width: 20,
-                  color: shimmerColor,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Container(
-                    height: 14,
-                    width: double.infinity,
-                    color: shimmerColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _buildShimmerColorPadding(shimmerColor),
 
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12), // Dimensions.paddingSizeSmall
@@ -158,6 +136,32 @@ class TopSellingProductSectionShimmer extends StatelessWidget {
       ],
     );
   }
+
+  Padding _buildShimmerColorPadding(Color shimmerColor) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 16, // Dimensions.paddingSizeDefault
+        vertical: 12, // Dimensions.paddingSizeSmall
+      ),
+      child: Row(
+        children: [
+          Container(
+            height: 20,
+            width: 20,
+            color: shimmerColor,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Container(
+              height: 14,
+              width: double.infinity,
+              color: shimmerColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _ShimmerProductCard extends StatelessWidget {
@@ -183,40 +187,44 @@ class _ShimmerProductCard extends StatelessWidget {
             ),
           ],
         ),
-        child: Column(children: [
-
-          Padding(
-            padding: const EdgeInsets.all(6),
-            child: Container(
-              height: imageHeight,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(6),
-              ),
-            ),
-          ),
-
-          Padding(padding: const EdgeInsets.fromLTRB(6, 0, 6, 6), child: Column(children: [
-
-            Container(
-              height: 14,
-              width: double.infinity,
-              color: color,
-            ),
-            const SizedBox(height: 6),
-
-            Center(child: Container(
-              height: 20,
-              width: 80,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            )),
-          ])),
-        ]),
+        child: _buildImageHeightColumn(imageHeight),
       ),
     );
+  }
+
+  Column _buildImageHeightColumn(double imageHeight) {
+    return Column(children: [
+
+      Padding(
+        padding: const EdgeInsets.all(6),
+        child: Container(
+          height: imageHeight,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(6),
+          ),
+        ),
+      ),
+
+      Padding(padding: const EdgeInsets.fromLTRB(6, 0, 6, 6), child: Column(children: [
+
+        Container(
+          height: 14,
+          width: double.infinity,
+          color: color,
+        ),
+        const SizedBox(height: 6),
+
+        Center(child: Container(
+          height: 20,
+          width: 80,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        )),
+      ])),
+    ]);
   }
 }

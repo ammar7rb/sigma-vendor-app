@@ -34,130 +34,146 @@ class _ClearanceSearchProductScreenState extends State<ClearanceSearchProductScr
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: const Size(double.maxFinite, 50),
-        child: Container(
-          decoration: BoxDecoration(boxShadow: [
-            BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
-            Theme.of(context).primaryColor.withValues(alpha:.10),
-              offset: const Offset(0, 2.0), blurRadius: 4.0,
-            )
-          ]),
-          child: AppBar(
-            centerTitle: true,
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(getTranslated('clearance_sale', context)!,
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
-                ),
-                Text(getTranslated('product_list', context)!,
-                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 2,
-                ),
-              ],
-            ),
-            leading: IconButton(icon: const Icon(Icons.arrow_back_ios, size: Dimensions.iconSizeDefault),
-              color: Theme.of(context).textTheme.bodyLarge!.color,
-              onPressed: () => Navigator.pop(context)
-            ),
+      appBar: _buildClearanceSalePreferredSize(context),
+
+      body: _buildSingleChildScrollViewConsumer(),
+    );
+  }
+
+  PreferredSize _buildClearanceSalePreferredSize(BuildContext context) {
+    return PreferredSize(
+      preferredSize: const Size(double.maxFinite, 50),
+      child: Container(
+        decoration: BoxDecoration(boxShadow: [
+          BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
+          Theme.of(context).primaryColor.withValues(alpha:.10),
+            offset: const Offset(0, 2.0), blurRadius: 4.0,
+          )
+        ]),
+        child: AppBar(
+          centerTitle: true,
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(getTranslated('clearance_sale', context)!,
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+              ),
+              Text(getTranslated('product_list', context)!,
+                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 2,
+              ),
+            ],
+          ),
+          leading: IconButton(icon: const Icon(Icons.arrow_back_ios, size: Dimensions.iconSizeDefault),
+            color: Theme.of(context).textTheme.bodyLarge!.color,
+            onPressed: () => Navigator.pop(context)
           ),
         ),
       ),
+    );
+  }
 
-      body: Consumer<ClearanceSaleController>(
-          builder: (context, clearanceSaleController, child) {
-          return Column(
-            children: [
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-          
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const SearchSuggestion(),
+  Consumer<ClearanceSaleController> _buildSingleChildScrollViewConsumer() {
+    return Consumer<ClearanceSaleController>(
+        builder: (context, clearanceSaleController, child) {
+        return Column(
+          children: [
+            const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                    ListView.builder(
-                      itemCount: clearanceSaleController.selectedProductModel?.length,
-                      padding: const EdgeInsets.all(0),
-                      physics: const NeverScrollableScrollPhysics(),
-                      shrinkWrap: true,
-                      itemBuilder: (BuildContext context, int index) {
-                        return ClearanceAddListItem(
-                          product: clearanceSaleController.selectedProductModel![index],
-                          index: index,
-                          skuController: TextEditingController(),
-                          onDiscountTypeChanged: (String value) {},
-                        );
-                      },
-                    ),
-                  ]),
-                )
-              ),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const SearchSuggestion(),
 
-
-              Opacity(
-                opacity: clearanceSaleController.selectedProductModel!.isEmpty ? 0.5 : 1.0,
-                child: AbsorbPointer(
-                  absorbing: clearanceSaleController.selectedProductModel!.isEmpty,
-                  child: Container(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      boxShadow: [
-                        BoxShadow(color: Colors.grey[200]!, spreadRadius: 0.5, blurRadius: 0.3)
-                      ],
-                    ),
-                    height: 80,child: Row(children: [
-                      Expanded(child: InkWell(
-                        splashColor: Colors.transparent,
-                        onTap: () {
-                          clearanceSaleController.clearSelectedProducts();
-                        },
-                        child: CustomButtonWidget(
-                          isColor: true,
-                          btnTxt: '${getTranslated('cancel', context)}',
-                          backgroundColor: Theme.of(context).cardColor,
-                          fontColor: Theme.of(context).colorScheme.error,
-                          borderColor: Theme.of(context).colorScheme.error,
-                        ),
-                      )),
-                     const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                     Expanded(
-                       child: clearanceSaleController.isLoading ?
-                       const Center(
-                         child: SizedBox(
-                           height:  30, width: 30,
-                           child: CircularProgressIndicator(),
-                         ),
-                       ) : CustomButtonWidget(
-                        btnTxt:  getTranslated('add_products', context),
-                        onTap: () {
-                          bool isWrongAmount = false;
-
-                          for(ClearanceSaleAddModel product in clearanceSaleController.clearanceSaleAddModel){
-                            if(product.isWrongAmount == true) {
-                              isWrongAmount = true;
-                              break;
-                            }
-                          }
-
-                          if(clearanceSaleController.clearanceConfigModel?.discountType ==  'product_wise' && isWrongAmount) {
-                            showCustomSnackBarWidget(getTranslated('some_product_contains_wrong_amount', context), context, isError: false, sanckBarType: SnackBarType.warning);
-                          } else {
-                            clearanceSaleController.clearanceSaleProductAdd();
-                          }
-
-                        },
-                      )
-                     ),
-                  ])
+                  ListView.builder(
+                    itemCount: clearanceSaleController.selectedProductModel?.length,
+                    padding: const EdgeInsets.all(0),
+                    physics: const NeverScrollableScrollPhysics(),
+                    shrinkWrap: true,
+                    itemBuilder: (BuildContext context, int index) {
+                      return ClearanceAddListItem(
+                        product: clearanceSaleController.selectedProductModel![index],
+                        index: index,
+                        skuController: TextEditingController(),
+                        onDiscountTypeChanged: (String value) {},
+                      );
+                    },
                   ),
-                ),
+                ]),
               )
+            ),
+
+
+            _buildCancelOpacity(clearanceSaleController, context)
+          ],
+        );
+      }
+    );
+  }
+
+  Opacity _buildCancelOpacity(ClearanceSaleController clearanceSaleController, BuildContext context) {
+    return Opacity(
+      opacity: clearanceSaleController.selectedProductModel!.isEmpty ? 0.5 : 1.0,
+      child: AbsorbPointer(
+        absorbing: clearanceSaleController.selectedProductModel!.isEmpty,
+        child: Container(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            boxShadow: [
+              BoxShadow(color: Colors.grey[200]!, spreadRadius: 0.5, blurRadius: 0.3)
             ],
-          );
-        }
+          ),
+          height: 80,child: Row(children: [
+            Expanded(child: InkWell(
+              splashColor: Colors.transparent,
+              onTap: () {
+                clearanceSaleController.clearSelectedProducts();
+              },
+              child: CustomButtonWidget(
+                isColor: true,
+                btnTxt: '${getTranslated('cancel', context)}',
+                backgroundColor: Theme.of(context).cardColor,
+                fontColor: Theme.of(context).colorScheme.error,
+                borderColor: Theme.of(context).colorScheme.error,
+              ),
+            )),
+           const SizedBox(width: Dimensions.paddingSizeSmall),
+
+           _buildAddProductsExpanded(clearanceSaleController, context),
+        ])
+        ),
       ),
+    );
+  }
+
+  Expanded _buildAddProductsExpanded(ClearanceSaleController clearanceSaleController, BuildContext context) {
+    return Expanded(
+      child: clearanceSaleController.isLoading ?
+      const Center(
+        child: SizedBox(
+          height:  30, width: 30,
+          child: CircularProgressIndicator(),
+        ),
+      ) : CustomButtonWidget(
+       btnTxt:  getTranslated('add_products', context),
+       onTap: () {
+         bool isWrongAmount = false;
+
+         for(ClearanceSaleAddModel product in clearanceSaleController.clearanceSaleAddModel){
+           if(product.isWrongAmount == true) {
+             isWrongAmount = true;
+             break;
+           }
+         }
+
+         if(clearanceSaleController.clearanceConfigModel?.discountType ==  'product_wise' && isWrongAmount) {
+           showCustomSnackBarWidget(getTranslated('some_product_contains_wrong_amount', context), context, isError: false, sanckBarType: SnackBarType.warning);
+         } else {
+           clearanceSaleController.clearanceSaleProductAdd();
+         }
+
+       },
+     )
     );
   }
 }

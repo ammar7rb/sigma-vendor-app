@@ -35,115 +35,131 @@ class ReviewWidget extends StatelessWidget {
                 color: Theme.of(context).hintColor.withValues(alpha: 0.05)
               ),
               padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${getTranslated('review_id', context)} #${reviewModel!.id}',
-                        style: robotoMedium.copyWith(
-                          fontSize: Dimensions.fontSizeLarge,
-                          color: Theme.of(context).textTheme.bodyLarge?.color
-                        ),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                      Text(
-                        DateConverter.localDateToIsoStringAMPM(DateTime.parse(reviewModel!.createdAt!)),
-                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.headlineLarge?.color),
-                      ),
-                    ],
-                  ),
-
-                  Row(
-                    children: [
-                      Icon(Icons.star_outlined, color: Colors.orange, size: Dimensions.iconSizeDefault),
-                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                      Text(
-                        reviewModel!.rating!.toDouble().toStringAsFixed(1),
-                        style: robotoBold.copyWith(
-                          fontSize: Dimensions.fontSizeLarge,
-                          color: Theme.of(context).textTheme.bodyLarge?.color
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+              child: _buildReviewIdRow(context),
             ),
             SizedBox(height: Dimensions.paddingSizeSmall),
 
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Container(
-                  width: 50,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                    border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.1)),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                    child: CustomImageWidget(image: '${reviewModel!.product!.thumbnailFullUrl?.path}'),
-                  ),
-                ),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        reviewModel!.product!.name ?? '',
-                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                      Text(
-                        getTranslated(reviewModel!.product!.productType, context)!,
-                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.headlineLarge?.color),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                if (reviewModel!.customer != null)
-                  Row(
-                    children: [
-                      Container(
-                        width: 35,
-                        height: 35,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.1)),
-                        ),
-                        child: ClipOval(
-                          child: CustomImageWidget(image: '${reviewModel!.customer!.imageFullUrl?.path}'),
-                        ),
-                      ),
-                      const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 80),
-                        child: Text(
-                          '${reviewModel!.customer!.fName ?? ''} ${reviewModel!.customer!.lName ?? ''}',
-                          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.headlineLarge?.color),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
+            _buildCustomImageWidgetRow2(context),
           ],
         ),
       ),
+    );
+  }
+
+  Row _buildReviewIdRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${getTranslated('review_id', context)} #${reviewModel!.id}',
+              style: robotoMedium.copyWith(
+                fontSize: Dimensions.fontSizeLarge,
+                color: Theme.of(context).textTheme.bodyLarge?.color
+              ),
+            ),
+            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+            Text(
+              DateConverter.localDateToIsoStringAMPM(DateTime.parse(reviewModel!.createdAt!)),
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.headlineLarge?.color),
+            ),
+          ],
+        ),
+
+        Row(
+          children: [
+            Icon(Icons.star_outlined, color: Colors.orange, size: Dimensions.iconSizeDefault),
+            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+            Text(
+              reviewModel!.rating!.toDouble().toStringAsFixed(1),
+              style: robotoBold.copyWith(
+                fontSize: Dimensions.fontSizeLarge,
+                color: Theme.of(context).textTheme.bodyLarge?.color
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Row _buildCustomImageWidgetRow2(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          width: 50,
+          height: 50,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+            border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.1)),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+            child: CustomImageWidget(image: '${reviewModel!.product!.thumbnailFullUrl?.path}'),
+          ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+
+        Expanded(
+          child: _buildBodyLargeColumn(context),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+
+        if (reviewModel!.customer != null)
+          _buildCustomImageWidgetRow(context),
+      ],
+    );
+  }
+
+  Column _buildBodyLargeColumn(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          reviewModel!.product!.name ?? '',
+          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        Text(
+          getTranslated(reviewModel!.product!.productType, context)!,
+          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.headlineLarge?.color),
+        ),
+      ],
+    );
+  }
+
+  Row _buildCustomImageWidgetRow(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 35,
+          height: 35,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.1)),
+          ),
+          child: ClipOval(
+            child: CustomImageWidget(image: '${reviewModel!.customer!.imageFullUrl?.path}'),
+          ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 80),
+          child: Text(
+            '${reviewModel!.customer!.fName ?? ''} ${reviewModel!.customer!.lName ?? ''}',
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.headlineLarge?.color),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 }

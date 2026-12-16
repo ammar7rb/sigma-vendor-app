@@ -23,78 +23,7 @@ class ShowConfirmationBottomSheetWidget extends StatelessWidget {
         children: [
           Stack(
             children: [
-              Column(mainAxisSize: MainAxisSize.min, children: [
-
-                const SizedBox(height: 30),
-                Container(width: 52, height: 52, padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Theme.of(context).primaryColor.withValues(alpha: 0.15),
-                  ),
-                  child: Image.asset(
-                    Images.clearanceSaleImage,
-                  ),
-                ),
-
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                      Dimensions.paddingSizeDefault, 13,
-                      Dimensions.paddingSizeDefault, 0
-                  ),
-                  child: Text(getTranslated('clearance_sale_confirmation', context)!,
-                      style: titilliumSemiBold.copyWith(fontSize:Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
-                      textAlign: TextAlign.center),
-                ),
-
-
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, 13, Dimensions.paddingSizeLarge,0),
-                  child: Text(getTranslated('clearance_sale_customer_message', context)!,
-                      style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color),
-                      textAlign: TextAlign.center
-                  ),
-                ),
-
-                SizedBox(height: 80,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault,24,Dimensions.paddingSizeDefault,Dimensions.paddingSizeDefault),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 30),
-                      child: Row(children: [
-
-                        Expanded(
-                          child: CustomButtonWidget(borderRadius: 15,
-                            btnTxt: getTranslated('cancel', context),
-                            isColor: true,
-                            fontColor: Theme.of(context).textTheme.bodyLarge?.color,
-                            backgroundColor: Theme.of(context).hintColor.withValues(alpha:.25),
-                            onTap: () => Navigator.pop(context),
-                          ),
-                        ),
-                        const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                        Expanded(
-                          child: CustomButtonWidget(borderRadius: 15,
-                            btnTxt: getTranslated('ok', context),
-                            backgroundColor: Theme.of(context).primaryColor,
-                            fontColor: Colors.white,
-                            isColor: true,
-                            onTap: () async {
-                              final clearanceController = Provider.of<ClearanceSaleController>(context, listen: false);
-                              await clearanceController.updateConfigStatus(isActive ? 1 : 0);
-
-                              if (context.mounted) {
-                                Navigator.pop(context);
-                              }
-                            },
-                          ),
-                        ),
-
-                      ]),
-                    ),
-                  ),
-                ),
-              ]),
+              _buildClearanceSaleConfirmationColumn(context),
               Align(
                 alignment: Alignment.topRight,
                 child: GestureDetector(
@@ -111,6 +40,85 @@ class ShowConfirmationBottomSheetWidget extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Column _buildClearanceSaleConfirmationColumn(BuildContext context) {
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+
+      const SizedBox(height: 30),
+      Container(width: 52, height: 52, padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Theme.of(context).primaryColor.withValues(alpha: 0.15),
+        ),
+        child: Image.asset(
+          Images.clearanceSaleImage,
+        ),
+      ),
+
+      Padding(
+        padding: EdgeInsets.fromLTRB(
+            Dimensions.paddingSizeDefault, 13,
+            Dimensions.paddingSizeDefault, 0
+        ),
+        child: Text(getTranslated('clearance_sale_confirmation', context)!,
+            style: titilliumSemiBold.copyWith(fontSize:Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
+            textAlign: TextAlign.center),
+      ),
+
+
+      Padding(
+        padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, 13, Dimensions.paddingSizeLarge,0),
+        child: Text(getTranslated('clearance_sale_customer_message', context)!,
+            style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color),
+            textAlign: TextAlign.center
+        ),
+      ),
+
+      SizedBox(height: 80,
+        child: _buildCancelPadding(context),
+      ),
+    ]);
+  }
+
+  Padding _buildCancelPadding(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault,24,Dimensions.paddingSizeDefault,Dimensions.paddingSizeDefault),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 30),
+        child: Row(children: [
+
+          Expanded(
+            child: CustomButtonWidget(borderRadius: 15,
+              btnTxt: getTranslated('cancel', context),
+              isColor: true,
+              fontColor: Theme.of(context).textTheme.bodyLarge?.color,
+              backgroundColor: Theme.of(context).hintColor.withValues(alpha:.25),
+              onTap: () => Navigator.pop(context),
+            ),
+          ),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+
+          Expanded(
+            child: CustomButtonWidget(borderRadius: 15,
+              btnTxt: getTranslated('ok', context),
+              backgroundColor: Theme.of(context).primaryColor,
+              fontColor: Colors.white,
+              isColor: true,
+              onTap: () async {
+                final clearanceController = Provider.of<ClearanceSaleController>(context, listen: false);
+                await clearanceController.updateConfigStatus(isActive ? 1 : 0);
+
+                if (context.mounted) {
+                  Navigator.pop(context);
+                }
+              },
+            ),
+          ),
+
+        ]),
       ),
     );
   }

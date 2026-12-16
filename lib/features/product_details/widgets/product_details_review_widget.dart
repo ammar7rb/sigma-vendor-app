@@ -142,43 +142,7 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
                         ),
                         child: Row(
                           children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical:  Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeSmall),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    (review.productReviewModel?.averageRating ?? review.productReviewModel?.averageRating.toString()) ?? '',
-                                    style: robotoBold.copyWith(
-                                      color: Theme.of(context).primaryColor,
-                                      fontSize: 25
-                                    )
-                                  ),
-
-                                  RatingBarIndicatorWidget(
-                                    rating: review.productReviewModel?.averageRating != null? double.parse(review.productReviewModel!.averageRating.toString()) : 0,
-                                    itemBuilder: (context, index) => Icon(
-                                      Icons.star_rate_rounded,
-                                      color: Theme.of(context).colorScheme.secondary
-                                    ),
-                                    itemCount: 5,
-                                    itemSize: 16,
-                                    unratedColor: Theme.of(context).hintColor.withValues(alpha: 0.3),
-                                    direction: Axis.horizontal,
-                                  ),
-                                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                                  Text(
-                                    "${review.productReviewModel?.totalSize} ${getTranslated('reviews', context)}",
-                                    style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
-                                  ),
-                                ],
-                              ),
-                            ),
+                            _buildReviewsContainer(context, review),
 
 
 
@@ -212,27 +176,7 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
                         ),
                         const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                        PaginatedListViewWidget(
-                          reverse: false,
-                          scrollController: scrollController,
-                          totalSize: review.productReviewModel!.totalSize,
-                          offset: review.productReviewModel != null ? int.parse(review.productReviewModel!.offset!) : null,
-                          onPaginate: (int? offset) async {
-                            await review.getProductWiseReviewList(context, offset!, widget.productModel!.id);
-                          },
-                          itemView: ListView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: review.productReviewList.length,
-                            itemBuilder: (context, index){
-                              return ProductReviewItemWidget(
-                                reviewModel: review.productReviewList[index],
-                                index: index,
-                                productId: widget.productModel!.id!
-                              );
-                            },
-                          ),
-                        ),
+                        _buildProductModelPaginatedListViewWidget(review, context),
                       ],
 
                       if(review.productReviewModel == null || (review.productReviewModel?.totalSize ?? 0) == 0)
@@ -249,48 +193,116 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
     );
   }
 
+  Container _buildReviewsContainer(BuildContext context, ProductReviewController review) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
+      ),
+      padding: const EdgeInsets.symmetric(vertical:  Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeSmall),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            (review.productReviewModel?.averageRating ?? review.productReviewModel?.averageRating.toString()) ?? '',
+            style: robotoBold.copyWith(
+              color: Theme.of(context).primaryColor,
+              fontSize: 25
+            )
+          ),
+
+          RatingBarIndicatorWidget(
+            rating: review.productReviewModel?.averageRating != null? double.parse(review.productReviewModel!.averageRating.toString()) : 0,
+            itemBuilder: (context, index) => Icon(
+              Icons.star_rate_rounded,
+              color: Theme.of(context).colorScheme.secondary
+            ),
+            itemCount: 5,
+            itemSize: 16,
+            unratedColor: Theme.of(context).hintColor.withValues(alpha: 0.3),
+            direction: Axis.horizontal,
+          ),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+          Text(
+            "${review.productReviewModel?.totalSize} ${getTranslated('reviews', context)}",
+            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
+          ),
+        ],
+      ),
+    );
+  }
+
+  PaginatedListViewWidget _buildProductModelPaginatedListViewWidget(ProductReviewController review, BuildContext context) {
+    return PaginatedListViewWidget(
+      reverse: false,
+      scrollController: scrollController,
+      totalSize: review.productReviewModel!.totalSize,
+      offset: review.productReviewModel != null ? int.parse(review.productReviewModel!.offset!) : null,
+      onPaginate: (int? offset) async {
+        await review.getProductWiseReviewList(context, offset!, widget.productModel!.id);
+      },
+      itemView: ListView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: review.productReviewList.length,
+        itemBuilder: (context, index){
+          return ProductReviewItemWidget(
+            reviewModel: review.productReviewList[index],
+            index: index,
+            productId: widget.productModel!.id!
+          );
+        },
+      ),
+    );
+  }
+
   Widget _progressBar({required String title, required double percent, Color? colr}) {
     int percentageValue = (percent * 100).round();
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 80,
-            child: Text(
-              getTranslated(title, context)!,
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.headlineLarge?.color),
+      child: _buildLinearProgressIndicatorRow(title, percent, colr, percentageValue),
+    );
+  }
+
+  Row _buildLinearProgressIndicatorRow(String title, double percent, Color? colr, int percentageValue) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 80,
+          child: Text(
+            getTranslated(title, context)!,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.headlineLarge?.color),
+          ),
+        ),
+
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+            child: LinearProgressIndicator(
+              minHeight: 6,
+              value: percent,
+              valueColor: AlwaysStoppedAnimation<Color>(colr ?? Theme.of(context).primaryColor),
+              backgroundColor: Theme.of(context).primaryColor.withValues(alpha: 0.1),
             ),
           ),
+        ),
 
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-              child: LinearProgressIndicator(
-                minHeight: 6,
-                value: percent,
-                valueColor: AlwaysStoppedAnimation<Color>(colr ?? Theme.of(context).primaryColor),
-                backgroundColor: Theme.of(context).primaryColor.withValues(alpha: 0.1),
-              ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+
+        SizedBox(
+          width: 30,
+          child: Text(
+            '$percentageValue%',
+            style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: Theme.of(context).textTheme.headlineLarge?.color
             ),
+            textAlign: TextAlign.end,
           ),
-
-          const SizedBox(width: Dimensions.paddingSizeSmall),
-
-          SizedBox(
-            width: 30,
-            child: Text(
-              '$percentageValue%',
-              style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
-                color: Theme.of(context).textTheme.headlineLarge?.color
-              ),
-              textAlign: TextAlign.end,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

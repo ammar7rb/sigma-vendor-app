@@ -68,27 +68,11 @@ class ProductPriceRangeWidget extends StatelessWidget {
               ),
               handler: FlutterSliderHandler(
                 decoration: const BoxDecoration(),
-                child: Container(
-                  width: Dimensions.paddingSizeDefault,
-                  height: Dimensions.paddingSizeDefault,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Theme.of(context).primaryColor, width: 3),
-                    color: Theme.of(context).primaryColor,
-                  ),
-                ),
+                child: _buildContainer(context),
               ),
               rightHandler: FlutterSliderHandler(
                 decoration: const BoxDecoration(),
-                child: Container(
-                  width: Dimensions.paddingSizeDefault,
-                  height: Dimensions.paddingSizeDefault,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Theme.of(context).primaryColor, width: 3),
-                    color: Theme.of(context).primaryColor,
-                  ),
-                ),
+                child: _buildContainer2(context),
               ),
               handlerWidth: 40,
               handlerHeight: 20,
@@ -102,75 +86,107 @@ class ProductPriceRangeWidget extends StatelessWidget {
               },
             ),
 
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.iconSizeDefault),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-
-                    Text(getTranslated('min', context)!, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-
-                    CustomTextFieldWidget(
-                      controller: minPriceController,
-                      borderColor: Theme.of(context).hintColor.withValues(alpha: .5),
-                      border: true,
-                      variant: true,
-                      textInputType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'^[0-9]*$')), // Allow only digits
-                      ],
-                      onChanged: (String text) {
-
-                        final double tempMinPrice = double.tryParse(minPriceController.text) ?? 0;
-                        final double tempMaxPrice = double.tryParse(maxPriceController.text) ?? 0;
-
-                        if(tempMinPrice <= tempMaxPrice && tempMinPrice <= maxPriceRange && tempMaxPrice <= maxPriceRange) {
-                          productController.setPriceRange(
-                              tempMinPrice,
-                              tempMaxPrice
-                          );
-                        } else {
-                          productController.setPriceRangeValidity(minPrice: tempMinPrice, maxPrice: tempMaxPrice, isValid: false);
-                        }
-                      },
-                    )
-                  ]),
-                ),
-              ),
-
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.iconSizeDefault),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-                    Text(getTranslated('max', context)!, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-
-                    CustomTextFieldWidget(
-                      controller: maxPriceController,
-                      borderColor: Theme.of(context).hintColor.withValues(alpha: .5),
-                      border: true,
-                      variant: true,
-                      textInputType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'^[0-9]*$')), // Allow only digits
-                      ],
-                      onChanged: (String text) {
-
-                        final double tempMinPrice = double.tryParse(minPriceController.text) ?? 0;
-                        final double tempMaxPrice = double.tryParse(maxPriceController.text) ?? 0;
-
-                        if((tempMinPrice <= tempMaxPrice) && (tempMaxPrice <= maxPriceRange)){
-                          productController.setPriceRange(tempMinPrice, tempMaxPrice);
-                        } else {
-                          productController.setPriceRangeValidity(minPrice: tempMinPrice, maxPrice: tempMaxPrice, isValid: false);
-                        }
-                      },
-                    )
-                  ],),
-                ),
-              )
-            ],)
+            _buildMaxRow(context, maxPriceRange, productController)
           ]);
         }
+    );
+  }
+
+  Container _buildContainer(BuildContext context) {
+    return Container(
+      width: Dimensions.paddingSizeDefault,
+      height: Dimensions.paddingSizeDefault,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Theme.of(context).primaryColor, width: 3),
+        color: Theme.of(context).primaryColor,
+      ),
+    );
+  }
+
+  Container _buildContainer2(BuildContext context) {
+    return Container(
+      width: Dimensions.paddingSizeDefault,
+      height: Dimensions.paddingSizeDefault,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Theme.of(context).primaryColor, width: 3),
+        color: Theme.of(context).primaryColor,
+      ),
+    );
+  }
+
+  Row _buildMaxRow(BuildContext context, double maxPriceRange, ProductController productController) {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      _buildMinFlexible(context, maxPriceRange, productController),
+
+      Flexible(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.iconSizeDefault),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+            Text(getTranslated('max', context)!, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
+
+            CustomTextFieldWidget(
+              controller: maxPriceController,
+              borderColor: Theme.of(context).hintColor.withValues(alpha: .5),
+              border: true,
+              variant: true,
+              textInputType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'^[0-9]*$')), // Allow only digits
+              ],
+              onChanged: (String text) {
+
+                final double tempMinPrice = double.tryParse(minPriceController.text) ?? 0;
+                final double tempMaxPrice = double.tryParse(maxPriceController.text) ?? 0;
+
+                if((tempMinPrice <= tempMaxPrice) && (tempMaxPrice <= maxPriceRange)){
+                  productController.setPriceRange(tempMinPrice, tempMaxPrice);
+                } else {
+                  productController.setPriceRangeValidity(minPrice: tempMinPrice, maxPrice: tempMaxPrice, isValid: false);
+                }
+              },
+            )
+          ],),
+        ),
+      )
+    ],);
+  }
+
+  Flexible _buildMinFlexible(BuildContext context, double maxPriceRange, ProductController productController) {
+    return Flexible(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.iconSizeDefault),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+
+          Text(getTranslated('min', context)!, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
+
+          CustomTextFieldWidget(
+            controller: minPriceController,
+            borderColor: Theme.of(context).hintColor.withValues(alpha: .5),
+            border: true,
+            variant: true,
+            textInputType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'^[0-9]*$')), // Allow only digits
+            ],
+            onChanged: (String text) {
+
+              final double tempMinPrice = double.tryParse(minPriceController.text) ?? 0;
+              final double tempMaxPrice = double.tryParse(maxPriceController.text) ?? 0;
+
+              if(tempMinPrice <= tempMaxPrice && tempMinPrice <= maxPriceRange && tempMaxPrice <= maxPriceRange) {
+                productController.setPriceRange(
+                    tempMinPrice,
+                    tempMaxPrice
+                );
+              } else {
+                productController.setPriceRangeValidity(minPrice: tempMinPrice, maxPrice: tempMaxPrice, isValid: false);
+              }
+            },
+          )
+        ]),
+      ),
     );
   }
 }

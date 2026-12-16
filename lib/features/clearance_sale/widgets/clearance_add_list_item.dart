@@ -59,17 +59,7 @@ class _ClearanceAddListItemState extends State<ClearanceAddListItem> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
 
-                      Container(
-                        height: 50, width: 50,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                          border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.05), width: .75)
-                        ),
-                        child: ClipRRect(
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                            child: CustomImageWidget(
-                                image: widget.product.thumbnailFullUrl?.path ?? '')),
-                      ),
+                      _buildProductContainer(context),
                       const SizedBox(width: Dimensions.paddingSizeSmall),
 
 
@@ -82,24 +72,7 @@ class _ClearanceAddListItemState extends State<ClearanceAddListItem> {
                             ),
                             const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-                            Row(
-                              children: [
-                                Text(PriceConverter.convertPrice(context,
-                                    widget.product.unitPrice,
-                                    discountType: widget.product.discountType,
-                                    discount: widget.product.discount
-                                ), style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge)),
-                                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                                widget.product.discount! > 0 ?
-                                Text(PriceConverter.convertPrice(context, widget.product.unitPrice),
-                                  maxLines: 1,overflow: TextOverflow.ellipsis,
-                                  style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error,
-                                    decoration: TextDecoration.lineThrough,
-                                    fontSize: Dimensions.fontSizeSmall,
-                                  ),): const SizedBox.shrink(),
-                              ],
-                            ),
+                            _buildProductRow(context),
                             const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
                             Wrap(
@@ -149,32 +122,7 @@ class _ClearanceAddListItemState extends State<ClearanceAddListItem> {
 
                             if (clearanceSaleController.clearanceConfigModel?.discountType == 'product_wise')...[
                               const SizedBox(height: Dimensions.paddingSizeSmall),
-                              ClearanceProductDiscountTextFieldWidget(
-                                  formProduct: true,
-                                  border: true,
-                                  controller: clearanceSaleController.clearanceSaleAddModel[widget.index].amountController,
-                                  textInputAction: TextInputAction.done,
-                                  textInputType: TextInputType.number,
-                                  isAmount: false,
-                                  hintText: getTranslated('discount_amount', context)!,
-                                  onChanged: (value) {
-                                    TextEditingController controller =  clearanceSaleController.clearanceSaleAddModel[widget.index].amountController;
-                                    String discountType =  clearanceSaleController.clearanceSaleAddModel[widget.index].type!;
-
-                                    _validateDiscountAmount(controller, context, clearanceSaleController, discountType);
-
-                                  },
-                                  onDiscountTypeChanged : (String value) {
-                                    clearanceSaleController.setSelectedProductDiscountType(widget.index, value);
-
-
-                                    TextEditingController controller =  clearanceSaleController.clearanceSaleAddModel[widget.index].amountController;
-                                    String discountType =  clearanceSaleController.clearanceSaleAddModel[widget.index].type!;
-
-                                    _validateDiscountAmount(controller, context, clearanceSaleController, discountType);
-
-                                  }
-                              ),
+                              _buildDiscountAmountClearanceProductDiscountTextFieldWidget(clearanceSaleController, context),
                             ],
 
 
@@ -195,28 +143,96 @@ class _ClearanceAddListItemState extends State<ClearanceAddListItem> {
               ),
             ),
 
-            Positioned(
-              top: 2, right: 10,
-              child: InkWell(
-                onTap: () {
-                  clearanceSaleController.removeSelectedProduct(widget.index);
-                },
-                child: Container(
-                  height: 25, width: 25,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Theme.of(context).colorScheme.error
-                  ),
-                  child: Icon(Icons.close, size: 17, color: Theme.of(context).cardColor),
-                ),
-              )
-            ),
+            _buildIndexPositioned(clearanceSaleController, context),
 
 
 
           ],
         );
       }
+    );
+  }
+
+  Container _buildProductContainer(BuildContext context) {
+    return Container(
+      height: 50, width: 50,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.05), width: .75)
+      ),
+      child: ClipRRect(
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          child: CustomImageWidget(
+              image: widget.product.thumbnailFullUrl?.path ?? '')),
+    );
+  }
+
+  Row _buildProductRow(BuildContext context) {
+    return Row(
+      children: [
+        Text(PriceConverter.convertPrice(context,
+            widget.product.unitPrice,
+            discountType: widget.product.discountType,
+            discount: widget.product.discount
+        ), style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge)),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+
+        widget.product.discount! > 0 ?
+        Text(PriceConverter.convertPrice(context, widget.product.unitPrice),
+          maxLines: 1,overflow: TextOverflow.ellipsis,
+          style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error,
+            decoration: TextDecoration.lineThrough,
+            fontSize: Dimensions.fontSizeSmall,
+          ),): const SizedBox.shrink(),
+      ],
+    );
+  }
+
+  ClearanceProductDiscountTextFieldWidget _buildDiscountAmountClearanceProductDiscountTextFieldWidget(ClearanceSaleController clearanceSaleController, BuildContext context) {
+    return ClearanceProductDiscountTextFieldWidget(
+        formProduct: true,
+        border: true,
+        controller: clearanceSaleController.clearanceSaleAddModel[widget.index].amountController,
+        textInputAction: TextInputAction.done,
+        textInputType: TextInputType.number,
+        isAmount: false,
+        hintText: getTranslated('discount_amount', context)!,
+        onChanged: (value) {
+          TextEditingController controller =  clearanceSaleController.clearanceSaleAddModel[widget.index].amountController;
+          String discountType =  clearanceSaleController.clearanceSaleAddModel[widget.index].type!;
+
+          _validateDiscountAmount(controller, context, clearanceSaleController, discountType);
+
+        },
+        onDiscountTypeChanged : (String value) {
+          clearanceSaleController.setSelectedProductDiscountType(widget.index, value);
+
+
+          TextEditingController controller =  clearanceSaleController.clearanceSaleAddModel[widget.index].amountController;
+          String discountType =  clearanceSaleController.clearanceSaleAddModel[widget.index].type!;
+
+          _validateDiscountAmount(controller, context, clearanceSaleController, discountType);
+
+        }
+    );
+  }
+
+  Positioned _buildIndexPositioned(ClearanceSaleController clearanceSaleController, BuildContext context) {
+    return Positioned(
+      top: 2, right: 10,
+      child: InkWell(
+        onTap: () {
+          clearanceSaleController.removeSelectedProduct(widget.index);
+        },
+        child: Container(
+          height: 25, width: 25,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Theme.of(context).colorScheme.error
+          ),
+          child: Icon(Icons.close, size: 17, color: Theme.of(context).cardColor),
+        ),
+      )
     );
   }
 

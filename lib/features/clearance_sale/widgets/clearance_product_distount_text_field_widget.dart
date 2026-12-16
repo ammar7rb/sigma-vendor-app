@@ -150,66 +150,7 @@ class _ClearanceProductDiscountTextFieldWidgetState extends State<ClearanceProdu
               minHeight:widget.variant ? 5 : 20),
 
 
-          suffixIcon: Container(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-            height: 50,
-            decoration: BoxDecoration(
-              borderRadius: const BorderRadius.only(
-                topRight: Radius.circular(8),
-                bottomRight: Radius.circular(8),
-              ),
-              color: Theme.of(context).hintColor.withValues(alpha:0.15)
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(_isClearanceDiscountAmount ? splashProvider.myCurrency!.symbol ?? '' : '%'),
-
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-
-                PopupMenuButton<int>(
-                  // icon: const Icon(Icons.keyboard_arrow_down_sharp),
-                  offset: const Offset(0, 40),
-                  onSelected: (value) {
-                    if(_isClearanceDiscountAmount && value == 1) {
-                      _toggleClearanceDiscountType();
-                      widget.onDiscountTypeChanged!('percent');
-                    } else if(!_isClearanceDiscountAmount && value == 2) {
-                      _toggleClearanceDiscountType();
-                      widget.onDiscountTypeChanged!('amount');
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: 1,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('%',
-                            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 2,
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    PopupMenuItem(
-                      value: 2,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text( splashProvider.myCurrency!.symbol ?? '',
-                            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 2,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  child: const Icon(Icons.keyboard_arrow_down_sharp),
-                ),
-              ],
-            ),
-          ),
+          suffixIcon: _buildMyCurrencyContainer(context),
 
           // widget.isPassword? GestureDetector(onTap: _toggle,
             // child: Icon(_obscureText ? Icons.visibility_off : Icons.visibility)):const SizedBox.shrink(),
@@ -250,6 +191,77 @@ class _ClearanceProductDiscountTextFieldWidgetState extends State<ClearanceProdu
               TextSpan(text : ' *', style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error, fontSize: Dimensions.fontSizeLarge))
           ])) : null,
         ),
+      ),
+    );
+  }
+
+  Container _buildMyCurrencyContainer(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+      height: 50,
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.only(
+          topRight: Radius.circular(8),
+          bottomRight: Radius.circular(8),
+        ),
+        color: Theme.of(context).hintColor.withValues(alpha:0.15)
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(_isClearanceDiscountAmount ? splashProvider.myCurrency!.symbol ?? '' : '%'),
+
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+
+
+          _buildOnDiscountTypeChangedPopupMenuButton(),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuButton<int> _buildOnDiscountTypeChangedPopupMenuButton() {
+    return PopupMenuButton<int>(
+      // icon: const Icon(Icons.keyboard_arrow_down_sharp),
+      offset: const Offset(0, 40),
+      onSelected: (value) {
+        if(_isClearanceDiscountAmount && value == 1) {
+          _toggleClearanceDiscountType();
+          widget.onDiscountTypeChanged!('percent');
+        } else if(!_isClearanceDiscountAmount && value == 2) {
+          _toggleClearanceDiscountType();
+          widget.onDiscountTypeChanged!('amount');
+        }
+      },
+      itemBuilder: (context) => [
+        _buildPopupMenuItem(),
+
+        PopupMenuItem(
+          value: 2,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text( splashProvider.myCurrency!.symbol ?? '',
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 2,
+              ),
+            ],
+          ),
+        ),
+      ],
+      child: const Icon(Icons.keyboard_arrow_down_sharp),
+    );
+  }
+
+  PopupMenuItem<int> _buildPopupMenuItem() {
+    return PopupMenuItem(
+      value: 1,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text('%',
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 2,
+          ),
+        ],
       ),
     );
   }

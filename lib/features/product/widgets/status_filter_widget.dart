@@ -69,48 +69,52 @@ class _StatusFilterWidgetState extends State<StatusFilterWidget> {
                   return Padding(
                     padding: const EdgeInsets.only(
                         right: Dimensions.paddingSizeSmall),
-                    child: InkWell(
-                      onTap: () {
-                        setState(() {
-                          _selectedIndex = index;
-                        });
-                        _callApi(_filterList[index]);
-                      },
-                      borderRadius:
-                          BorderRadius.circular(Dimensions.radiusExtraLarge),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: Dimensions.paddingSizeExtraLarge),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? Theme.of(context).primaryColor
-                              : Theme.of(context)
-                                  .hintColor
-                                  .withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(
-                              Dimensions.radiusExtraLarge),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          '${getTranslated(_labelKey(_filterList[index]), context) ?? _filterList[index]}${_statusCount(controller, _filterList[index])}',
-                          style: isSelected
-                              ? robotoBold.copyWith(
-                                  color: Colors.white,
-                                  fontSize: Dimensions.fontSizeDefault)
-                              : robotoRegular.copyWith(
-                                  color: Theme.of(context)
-                                      .textTheme
-                                      .bodyLarge
-                                      ?.color
-                                      ?.withValues(alpha: 0.7),
-                                  fontSize: Dimensions.fontSizeDefault),
-                        ),
-                      ),
-                    ),
+                    child: _buildIsSelectedInkWell(index, isSelected, context, controller),
                   );
                 },
               ),
             ));
+  }
+
+  InkWell _buildIsSelectedInkWell(int index, bool isSelected, BuildContext context, ProductController controller) {
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _selectedIndex = index;
+        });
+        _callApi(_filterList[index]);
+      },
+      borderRadius:
+          BorderRadius.circular(Dimensions.radiusExtraLarge),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+            horizontal: Dimensions.paddingSizeExtraLarge),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? Theme.of(context).primaryColor
+              : Theme.of(context)
+                  .hintColor
+                  .withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(
+              Dimensions.radiusExtraLarge),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          '${getTranslated(_labelKey(_filterList[index]), context) ?? _filterList[index]}${_statusCount(controller, _filterList[index])}',
+          style: isSelected
+              ? robotoBold.copyWith(
+                  color: Colors.white,
+                  fontSize: Dimensions.fontSizeDefault)
+              : robotoRegular.copyWith(
+                  color: Theme.of(context)
+                      .textTheme
+                      .bodyLarge
+                      ?.color
+                      ?.withValues(alpha: 0.7),
+                  fontSize: Dimensions.fontSizeDefault),
+        ),
+      ),
+    );
   }
 
   String _statusCount(ProductController controller, String status) {

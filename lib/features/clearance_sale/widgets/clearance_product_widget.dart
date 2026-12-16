@@ -66,23 +66,7 @@ class _ClearanceProductWidgetState extends State<ClearanceProductWidget> {
       padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault, bottom: Dimensions.paddingSizeSmall),
       child: Slidable(
         key: const ValueKey(0),
-        endActionPane: ActionPane(extentRatio: .25,
-          motion: const ScrollMotion(),
-          children: [
-            SlidableAction(
-              onPressed: (value) {
-                showDialog(context: context, builder: (_)=> DeleteConfirmationDialogWidget(widget.products.productId, widget.index));
-              },
-              backgroundColor: Theme.of(context).primaryColor.withValues(alpha:0.30),
-              foregroundColor: Theme.of(context).colorScheme.error,
-              icon: CupertinoIcons.delete_solid,  // l
-              borderRadius: const BorderRadius.only(
-                topRight: Radius.circular(Dimensions.radiusDefault),
-                bottomRight: Radius.circular(Dimensions.radiusDefault),
-              ),// abel: getTranslated('delete', context)
-            )
-          ]
-        ),
+        endActionPane: _buildDeleteActionPane(context),
 
         child: Container(
           decoration: BoxDecoration(color: Theme.of(context).highlightColor,
@@ -100,17 +84,7 @@ class _ClearanceProductWidgetState extends State<ClearanceProductWidget> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      height: 50, width: 50,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.05), width: .75)
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        child: CustomImageWidget(
-                            image: widget.products.product?.thumbnailFullUrl?.path ?? '')),
-                    ),
+                    _buildProductsContainer(context),
                     const SizedBox(width: Dimensions.paddingSizeSmall),
 
                     Expanded(
@@ -125,15 +99,7 @@ class _ClearanceProductWidgetState extends State<ClearanceProductWidget> {
                     Consumer<ClearanceSaleController>(
                       builder: (context, clearanceController, child) {
                         return PopupMenuButton<int>(
-                          icon:  Container(
-                            height: 35, width: 35,
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(50),
-                                color: Theme.of(context).cardColor,
-                                border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.15), width: .75)
-                            ),
-                            child: Icon(Icons.more_vert, color: Theme.of(context).primaryColor),
-                          ),
+                          icon:  _buildMoreVertContainer(context),
                           offset: const Offset(0, 40),
                           onSelected: (value) {
 
@@ -178,35 +144,10 @@ class _ClearanceProductWidgetState extends State<ClearanceProductWidget> {
 
 
                             if (clearanceController.clearanceConfigModel?.discountType != 'flat' )...[
-                              PopupMenuItem(
-                                value: 2,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(getTranslated('edit_discount', context)!,
-                                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                                    ),
-                                    const SizedBox(width: 10),
-
-                                    Icon(Icons.edit, color: Theme.of(context).primaryColor),
-                                  ],
-                                ),
-                              )
+                              _buildEditDiscountPopupMenuItem(context)
                             ],
 
-                            PopupMenuItem(
-                              value: 3,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(getTranslated('delete_product', context)!,
-                                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Icon(Icons.delete, color: Theme.of(context).colorScheme.error),
-                                ],
-                              ),
-                            ),
+                            _buildDeleteProductPopupMenuItem(context),
                           ],
                         );
                       }
@@ -242,34 +183,13 @@ class _ClearanceProductWidgetState extends State<ClearanceProductWidget> {
 
                                 widget.products.product!.discount! > 0  || ((widget.products.product!.clearanceSale?.discountAmount ?? 0) > 0) ? showAmountAlert
                                 ? const SizedBox() :
-                                Padding( padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                                  child: Text(PriceConverter.convertPrice(context, widget.products.product!.unitPrice),
-                                    maxLines: 1,overflow: TextOverflow.ellipsis,
-                                    style: robotoRegular.copyWith(color: Theme.of(context).primaryColor.withValues(alpha:0.50),
-                                      decoration: TextDecoration.lineThrough,
-                                      decorationColor: Theme.of(context).primaryColor.withValues(alpha:0.50),
-                                      fontSize: Dimensions.fontSizeDefault,
-                                    )),
-                                ) : const SizedBox.shrink(),
+                                _buildProductsPadding(context) : const SizedBox.shrink(),
 
 
                                 showAmountAlert ?
                                 Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                                  child: JustTheTooltip(
-                                    backgroundColor: Colors.black87,
-                                    controller: tooltipController,
-                                    preferredDirection: AxisDirection.up,
-                                    tailLength: 10,
-                                    tailBaseWidth: 20,
-                                    content: Container(width: 250,
-                                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                                      child: Text(getTranslated('your_products_unit', context)!,
-                                      style: robotoRegular.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeDefault))
-                                    ),
-                                    child: InkWell(
-                                      onTap: ()=>  tooltipController.showTooltip(),
-                                      child: Image.asset(Images.discountAlertIcon, height: 15, width: 15,))),
+                                  child: _buildYourProductsUnitJustTheTooltip(context),
                                 ) : const SizedBox(),
                               ]),
 
@@ -322,23 +242,7 @@ class _ClearanceProductWidgetState extends State<ClearanceProductWidget> {
                         )
                     ),
 
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                        color: Theme.of(context).primaryColor.withValues(alpha:0.05),
-                        border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.15), width: 1)
-                      ),
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Text(widget.products.discountType == 'percentage' ?  '${widget.products.discountAmount}%' : PriceConverter.convertPrice(context, widget.products.discountAmount),
-                          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraLarge), maxLines: 2,
-                        ),
-
-                        Text(getTranslated('discount', context)!,
-                          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).disabledColor), maxLines: 2,
-                        ),
-                      ]),
-                    ),
+                    _buildDiscountContainer(context),
                   ],
                 ),
               ),
@@ -349,6 +253,134 @@ class _ClearanceProductWidgetState extends State<ClearanceProductWidget> {
           )
         ),
       ),
+    );
+  }
+
+  ActionPane _buildDeleteActionPane(BuildContext context) {
+    return ActionPane(extentRatio: .25,
+      motion: const ScrollMotion(),
+      children: [
+        SlidableAction(
+          onPressed: (value) {
+            showDialog(context: context, builder: (_)=> DeleteConfirmationDialogWidget(widget.products.productId, widget.index));
+          },
+          backgroundColor: Theme.of(context).primaryColor.withValues(alpha:0.30),
+          foregroundColor: Theme.of(context).colorScheme.error,
+          icon: CupertinoIcons.delete_solid,  // l
+          borderRadius: const BorderRadius.only(
+            topRight: Radius.circular(Dimensions.radiusDefault),
+            bottomRight: Radius.circular(Dimensions.radiusDefault),
+          ),// abel: getTranslated('delete', context)
+        )
+      ]
+    );
+  }
+
+  Container _buildProductsContainer(BuildContext context) {
+    return Container(
+      height: 50, width: 50,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.05), width: .75)
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        child: CustomImageWidget(
+            image: widget.products.product?.thumbnailFullUrl?.path ?? '')),
+    );
+  }
+
+  Container _buildMoreVertContainer(BuildContext context) {
+    return Container(
+      height: 35, width: 35,
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(50),
+          color: Theme.of(context).cardColor,
+          border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.15), width: .75)
+      ),
+      child: Icon(Icons.more_vert, color: Theme.of(context).primaryColor),
+    );
+  }
+
+  PopupMenuItem<int> _buildEditDiscountPopupMenuItem(BuildContext context) {
+    return PopupMenuItem(
+      value: 2,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(getTranslated('edit_discount', context)!,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+          ),
+          const SizedBox(width: 10),
+
+          Icon(Icons.edit, color: Theme.of(context).primaryColor),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<int> _buildDeleteProductPopupMenuItem(BuildContext context) {
+    return PopupMenuItem(
+      value: 3,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(getTranslated('delete_product', context)!,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+          ),
+          const SizedBox(width: 10),
+          Icon(Icons.delete, color: Theme.of(context).colorScheme.error),
+        ],
+      ),
+    );
+  }
+
+  Padding _buildProductsPadding(BuildContext context) {
+    return Padding( padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+      child: Text(PriceConverter.convertPrice(context, widget.products.product!.unitPrice),
+        maxLines: 1,overflow: TextOverflow.ellipsis,
+        style: robotoRegular.copyWith(color: Theme.of(context).primaryColor.withValues(alpha:0.50),
+          decoration: TextDecoration.lineThrough,
+          decorationColor: Theme.of(context).primaryColor.withValues(alpha:0.50),
+          fontSize: Dimensions.fontSizeDefault,
+        )),
+    );
+  }
+
+  JustTheTooltip _buildYourProductsUnitJustTheTooltip(BuildContext context) {
+    return JustTheTooltip(
+    backgroundColor: Colors.black87,
+    controller: tooltipController,
+    preferredDirection: AxisDirection.up,
+    tailLength: 10,
+    tailBaseWidth: 20,
+    content: Container(width: 250,
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      child: Text(getTranslated('your_products_unit', context)!,
+      style: robotoRegular.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeDefault))
+    ),
+    child: InkWell(
+      onTap: ()=>  tooltipController.showTooltip(),
+      child: Image.asset(Images.discountAlertIcon, height: 15, width: 15,)));
+  }
+
+  Container _buildDiscountContainer(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+        color: Theme.of(context).primaryColor.withValues(alpha:0.05),
+        border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.15), width: 1)
+      ),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Text(widget.products.discountType == 'percentage' ?  '${widget.products.discountAmount}%' : PriceConverter.convertPrice(context, widget.products.discountAmount),
+          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraLarge), maxLines: 2,
+        ),
+
+        Text(getTranslated('discount', context)!,
+          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).disabledColor), maxLines: 2,
+        ),
+      ]),
     );
   }
 }
