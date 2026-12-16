@@ -53,52 +53,65 @@ class SplashController extends ChangeNotifier {
 
   BuildContext? _buildContext;
 
-  ///Refector this
+  int _configGeneration = 0;
+  Timer? _maintenanceTimer;
+
+  @override
+  void dispose() {
+    _configGeneration++;
+    _maintenanceTimer?.cancel();
+    _buildContext = null;
+    super.dispose();
+  }
+
+  void _loadCurrencies(ConfigModel config) {
+    _defaultCurrency = null;
+    _usdCurrency = null;
+    _myCurrency = null;
+    _currencyIndex = null;
+    final currencyCode = serviceInterface.getCurrency();
+    final currencies = config.currencyList;
+    if (currencies == null) return;
+    for (final currency in currencies) {
+      if (currency.id == config.systemDefaultCurrency) {
+        _defaultCurrency = currency;
+      }
+      if (currency.code == 'USD') _usdCurrency = currency;
+    }
+    getCurrencyData(currencyCode.isEmpty ? _defaultCurrency?.code : currencyCode);
+  }
+
+  void _scheduleMaintenance(ConfigModel config) {
+    _maintenanceTimer?.cancel();
+    final mode = config.maintenanceModeData;
+    final duration = mode?.maintenanceTypeAndDuration;
+    if (mode?.maintenanceStatus != 0 ||
+        mode?.selectedMaintenanceSystem?.vendorApp != 1 ||
+        duration?.maintenanceDuration != 'customize') {
+      return;
+    }
+    final start = DateTime.tryParse(duration?.startDate ?? '');
+    if (start == null) {
+      debugPrint('Invalid scheduled maintenance start date');
+      return;
+    }
+    final minutes = start.difference(DateTime.now()).inMinutes;
+    if (minutes > 0 && minutes <= 60) _startTimer(start);
+  }
+
   Future<bool> initConfig() async {
+    final generation = ++_configGeneration;
     _configModel = null;
     _hasConnection = true;
-    ApiResponse apiResponse = await serviceInterface.getConfig();
+    final ApiResponse apiResponse = await serviceInterface.getConfig();
+    if (generation != _configGeneration) return false;
     bool isSuccess;
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      _configModel = ConfigModel.fromJson(apiResponse.response!.data);
-      _baseUrls = ConfigModel.fromJson(apiResponse.response!.data).baseUrls;
-      String? currencyCode = serviceInterface.getCurrency();
-      for (CurrencyList currencyList in _configModel!.currencyList!) {
-        if (currencyList.id == _configModel!.systemDefaultCurrency) {
-          if (currencyCode == null || currencyCode.isEmpty) {
-            currencyCode = currencyList.code;
-          }
-          _defaultCurrency = currencyList;
-        }
-        if (currencyList.code == 'USD') {
-          _usdCurrency = currencyList;
-        }
-      }
-
-      getCurrencyData(currencyCode);
-
-      if (_configModel?.maintenanceModeData?.maintenanceStatus == 0) {
-        if (_configModel
-                ?.maintenanceModeData?.selectedMaintenanceSystem?.vendorApp ==
-            1) {
-          if (_configModel?.maintenanceModeData?.maintenanceTypeAndDuration
-                  ?.maintenanceDuration ==
-              'customize') {
-            DateTime now = DateTime.now();
-            DateTime specifiedDateTime = DateTime.parse(_configModel!
-                .maintenanceModeData!.maintenanceTypeAndDuration!.startDate!);
-
-            Duration difference = specifiedDateTime.difference(now);
-
-            if (difference.inMinutes > 0 &&
-                (difference.inMinutes < 60 || difference.inMinutes == 60)) {
-              _startTimer(specifiedDateTime);
-            }
-          }
-        }
-      }
-
+    if (apiResponse.response?.statusCode == 200) {
+      final config = ConfigModel.fromJson(apiResponse.response!.data);
+      _configModel = config;
+      _baseUrls = config.baseUrls;
+      _loadCurrencies(config);
+      _scheduleMaintenance(config);
       isSuccess = true;
     } else {
       isSuccess = false;
@@ -189,7 +202,7 @@ class SplashController extends ChangeNotifier {
   }
 
   void _startTimer(DateTime startTime) {
-    Timer.periodic(const Duration(seconds: 30), (Timer timer) {
+    _maintenanceTimer = Timer.periodic(const Duration(seconds: 30), (Timer timer) {
       DateTime now = DateTime.now();
 
       if (now.isAfter(startTime) || now.isAtSameMomentAs(startTime)) {
