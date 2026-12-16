@@ -55,62 +55,74 @@ class _GenerateTitleBottomSheetState extends State<GenerateTitleBottomSheet> {
             Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-                  Text(getTranslated('great', context) ?? '', style: robotoBold.copyWith(color: Theme.of(context).textTheme.titleMedium?.color)),
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                  Text( getTranslated('now_tell_me_which_product_you_want_to_create_just_type_it_simply_like', context) ?? '', style: robotoBold.copyWith(color: Theme.of(context).textTheme.titleMedium?.color)),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  Row(children: [
-                    CircleAvatar(backgroundColor: Theme.of(context).hintColor, radius: 3),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                    Expanded(child: Text(getTranslated('enter_some_keywords_you_want_in_the_name', context) ?? '', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeSmall))),
-                  ]),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  Row(children: [
-                    CircleAvatar(backgroundColor: Theme.of(context).hintColor, radius: 3),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                    Expanded(child: Text(getTranslated('or_you_can_give_related_title_we_will_generate_some_new_title_for_you', context) ?? '', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeSmall))),
-                  ]),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  Text(getTranslated('feel_free_to_describe_it_your_own_way', context) ?? '', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeSmall)),
-                  SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-                  _buildClearContainer(context, aiController),
-                  const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-                  aiController.isLoading ? SizedBox() :
-                  _buildPleaseAddAKeywordToGenerateFoodNameCustomButtonWidget(aiController, context),
-                  SizedBox(height: !aiController.isLoading ? 0 : Dimensions.paddingSizeLarge),
-
-                  !aiController.isLoading ? SizedBox() : _buildGeneratingShimmer(context),
-                  SizedBox(height: aiController.titleSuggestionModel?.data?.titles != null && aiController.titleSuggestionModel!.data!.titles!.isNotEmpty ? Dimensions.paddingSizeLarge : 0),
-
-                  aiController.titleSuggestionModel?.data?.titles != null && aiController.titleSuggestionModel!.data!.titles!.isNotEmpty ?
-                  Text(getTranslated('suggested_food_name', context) ?? '', style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)) : SizedBox(),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  aiController.titleSuggestionModel?.data?.titles != null && aiController.titleSuggestionModel!.data!.titles!.isNotEmpty ? ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: aiController.titleSuggestionModel?.data?.titles?.length,
-                    itemBuilder: (context, index) {
-                      return _buildUseCard(context, aiController, index);
-                    },
-                  ) : SizedBox(),
-
-                ]),
+                child: _buildGreatColumn(context, aiController),
               ),
             ),
           ]);
           }
         ),
       ),
+    );
+  }
+
+  Column _buildGreatColumn(BuildContext context, AiController aiController) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+
+      Text(getTranslated('great', context) ?? '', style: robotoBold.copyWith(color: Theme.of(context).textTheme.titleMedium?.color)),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+      Text( getTranslated('now_tell_me_which_product_you_want_to_create_just_type_it_simply_like', context) ?? '', style: robotoBold.copyWith(color: Theme.of(context).textTheme.titleMedium?.color)),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildEnterSomeKeywordsYouWantInTheNameRow(context),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      Row(children: [
+        CircleAvatar(backgroundColor: Theme.of(context).hintColor, radius: 3),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+
+        Expanded(child: Text(getTranslated('or_you_can_give_related_title_we_will_generate_some_new_title_for_you', context) ?? '', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeSmall))),
+      ]),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      Text(getTranslated('feel_free_to_describe_it_your_own_way', context) ?? '', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeSmall)),
+      SizedBox(height: Dimensions.paddingSizeExtraLarge),
+
+      _buildClearContainer(context, aiController),
+      const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+      aiController.isLoading ? SizedBox() :
+      _buildPleaseAddAKeywordToGenerateFoodNameCustomButtonWidget(aiController, context),
+      SizedBox(height: !aiController.isLoading ? 0 : Dimensions.paddingSizeLarge),
+
+      !aiController.isLoading ? SizedBox() : _buildGeneratingShimmer(context),
+      SizedBox(height: aiController.titleSuggestionModel?.data?.titles != null && aiController.titleSuggestionModel!.data!.titles!.isNotEmpty ? Dimensions.paddingSizeLarge : 0),
+
+      aiController.titleSuggestionModel?.data?.titles != null && aiController.titleSuggestionModel!.data!.titles!.isNotEmpty ?
+      Text(getTranslated('suggested_food_name', context) ?? '', style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)) : SizedBox(),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      aiController.titleSuggestionModel?.data?.titles != null && aiController.titleSuggestionModel!.data!.titles!.isNotEmpty ? _buildAiControllerListView(aiController) : SizedBox(),
+
+    ]);
+  }
+
+  Row _buildEnterSomeKeywordsYouWantInTheNameRow(BuildContext context) {
+    return Row(children: [
+      CircleAvatar(backgroundColor: Theme.of(context).hintColor, radius: 3),
+      const SizedBox(width: Dimensions.paddingSizeSmall),
+
+      Expanded(child: Text(getTranslated('enter_some_keywords_you_want_in_the_name', context) ?? '', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeSmall))),
+    ]);
+  }
+
+  ListView _buildAiControllerListView(AiController aiController) {
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: aiController.titleSuggestionModel?.data?.titles?.length,
+      itemBuilder: (context, index) {
+        return _buildUseCard(context, aiController, index);
+      },
     );
   }
 

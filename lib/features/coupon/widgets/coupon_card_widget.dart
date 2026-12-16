@@ -70,13 +70,7 @@ class _CouponCardWidgetState extends State<CouponCardWidget> {
                       Image.asset(Images.couponIcon, width: 20, height: 20),
                       SizedBox(width: Dimensions.paddingSizeSmall),
 
-                      Expanded(
-                        child: Text(widget.coupons!.title ?? '',
-                          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
+                      _buildCouponsExpanded(context),
 
                       Consumer<CouponController>(
                         builder: (context, couponProvider, _) {
@@ -144,13 +138,7 @@ class _CouponCardWidgetState extends State<CouponCardWidget> {
                                   value: 'edit',
                                   child: Opacity(
                                     opacity: adminCoupon ? 0.5 : 1,
-                                    child: Row(
-                                      children: [
-                                        Image.asset(Images.editCouponIcon, width: 20, height: 20, color: Theme.of(context).primaryColor),
-                                        const SizedBox(width: Dimensions.paddingSizeSmall),
-                                        Text(getTranslated('edit', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                                      ],
-                                    ),
+                                    child: _buildEditRow(context),
                                   ),
                                 ),
 
@@ -158,13 +146,7 @@ class _CouponCardWidgetState extends State<CouponCardWidget> {
                                   value: 'delete',
                                   child: Opacity(
                                     opacity: adminCoupon ? 0.5 : 1,
-                                    child: Row(
-                                      children: [
-                                        Image.asset(Images.deleteCouponIcon, width: 20, height: 20, color: Theme.of(context).colorScheme.error),
-                                        const SizedBox(width: Dimensions.paddingSizeSmall),
-                                        Text(getTranslated('delete', context)!, style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error)),
-                                      ],
-                                    ),
+                                    child: _buildDeleteRow(context),
                                   ),
                                 ),
                               ],
@@ -189,6 +171,36 @@ class _CouponCardWidgetState extends State<CouponCardWidget> {
           ],
         ),
       ),
+    );
+  }
+
+  Expanded _buildCouponsExpanded(BuildContext context) {
+    return Expanded(
+      child: Text(widget.coupons!.title ?? '',
+        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  Row _buildEditRow(BuildContext context) {
+    return Row(
+      children: [
+        Image.asset(Images.editCouponIcon, width: 20, height: 20, color: Theme.of(context).primaryColor),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        Text(getTranslated('edit', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+      ],
+    );
+  }
+
+  Row _buildDeleteRow(BuildContext context) {
+    return Row(
+      children: [
+        Image.asset(Images.deleteCouponIcon, width: 20, height: 20, color: Theme.of(context).colorScheme.error),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        Text(getTranslated('delete', context)!, style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error)),
+      ],
     );
   }
 

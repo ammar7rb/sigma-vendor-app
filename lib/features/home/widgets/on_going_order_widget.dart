@@ -34,77 +34,7 @@ class OngoingOrderWidget extends StatelessWidget {
                   children: [
                     Padding(
                       padding: EdgeInsets.zero,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Text(getTranslated('business_analytics', context)!,
-                              style: robotoMedium.copyWith(
-                                  color: Theme.of(context)
-                                      .textTheme
-                                      .bodyLarge
-                                      ?.color,
-                                  fontSize: Dimensions.fontSizeLarge,
-                                  fontWeight: FontWeight.w800)),
-                          const Expanded(
-                              child: SizedBox(
-                            width: Dimensions.paddingSizeExtraLarge,
-                          )),
-                          Container(
-                            height: 40,
-                            width: 120,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: Dimensions.paddingSizeSmall),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).cardColor,
-                              border: Border.all(
-                                  width: .7,
-                                  color: Theme.of(context)
-                                      .hintColor
-                                      .withValues(alpha: .3)),
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: DropdownButton<String>(
-                              iconEnabledColor: Theme.of(context).primaryColor,
-                              value: bankInfoController.analyticsIndex == 0
-                                  ? 'overall'
-                                  : bankInfoController.analyticsIndex == 1
-                                      ? 'today'
-                                      : bankInfoController.analyticsIndex == 2
-                                          ? 'this_week'
-                                          : bankInfoController.analyticsIndex ==
-                                                  3
-                                              ? 'this_month'
-                                              : 'this_year',
-                              items: <String>[
-                                'overall',
-                                'today',
-                                'this_week',
-                                'this_month',
-                                'this_year'
-                              ].map((String value) {
-                                return _buildDropdownMenuItem(value, context);
-                              }).toList(),
-                              onChanged: (value) {
-                                bankInfoController.setAnalyticsFilterName(
-                                    context, value, true);
-                                bankInfoController.setAnalyticsFilterType(
-                                    value == 'overall'
-                                        ? 0
-                                        : value == 'today'
-                                            ? 1
-                                            : value == 'this_week'
-                                                ? 2
-                                                : value == 'this_month'
-                                                    ? 3
-                                                    : 4,
-                                    true);
-                              },
-                              isExpanded: true,
-                              underline: const SizedBox(),
-                            ),
-                          ),
-                        ],
-                      ),
+                      child: _buildBusinessAnalyticsRow(context, bankInfoController),
                     ),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
                     _buildProcessingConsumer(),
@@ -114,6 +44,86 @@ class OngoingOrderWidget extends StatelessWidget {
               );
       },
     );
+  }
+
+  Row _buildBusinessAnalyticsRow(BuildContext context, BankInfoController bankInfoController) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(getTranslated('business_analytics', context)!,
+            style: robotoMedium.copyWith(
+                color: Theme.of(context)
+                    .textTheme
+                    .bodyLarge
+                    ?.color,
+                fontSize: Dimensions.fontSizeLarge,
+                fontWeight: FontWeight.w800)),
+        const Expanded(
+            child: SizedBox(
+          width: Dimensions.paddingSizeExtraLarge,
+        )),
+        Container(
+          height: 40,
+          width: 120,
+          padding: const EdgeInsets.symmetric(
+              horizontal: Dimensions.paddingSizeSmall),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            border: Border.all(
+                width: .7,
+                color: Theme.of(context)
+                    .hintColor
+                    .withValues(alpha: .3)),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: _buildBankInfoControllerDropdownButton(context, bankInfoController),
+        ),
+      ],
+    );
+  }
+
+  DropdownButton<String> _buildBankInfoControllerDropdownButton(BuildContext context, BankInfoController bankInfoController) {
+    return DropdownButton<String>(
+      iconEnabledColor: Theme.of(context).primaryColor,
+      value: bankInfoController.analyticsIndex == 0
+          ? 'overall'
+          : bankInfoController.analyticsIndex == 1
+              ? 'today'
+              : bankInfoController.analyticsIndex == 2
+                  ? 'this_week'
+                  : bankInfoController.analyticsIndex ==
+                          3
+                      ? 'this_month'
+                      : 'this_year',
+      items: <String>[
+        'overall',
+        'today',
+        'this_week',
+        'this_month',
+        'this_year'
+      ].map((String value) {
+        return _buildDropdownMenuItem(value, context);
+      }).toList(),
+      onChanged: (value) => _handleBankInfoControllerChanged(bankInfoController, context, value),
+      isExpanded: true,
+      underline: const SizedBox(),
+    );
+  }
+
+  void _handleBankInfoControllerChanged(BankInfoController bankInfoController, BuildContext context, String? value) {
+    bankInfoController.setAnalyticsFilterName(
+        context, value, true);
+    bankInfoController.setAnalyticsFilterType(
+        value == 'overall'
+            ? 0
+            : value == 'today'
+                ? 1
+                : value == 'this_week'
+                    ? 2
+                    : value == 'this_month'
+                        ? 3
+                        : 4,
+        true);
   }
 
   DropdownMenuItem<String> _buildDropdownMenuItem(String value, BuildContext context) {

@@ -70,19 +70,9 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> with WidgetsBindi
           child: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Image.asset(Images.maintenance, width: 200, height: 200),
 
-              if(configModel?.maintenanceModeData?.maintenanceMessages?.maintenanceMessage != null && configModel!.maintenanceModeData!.maintenanceMessages!.maintenanceMessage!.isNotEmpty)...[
-                Text(configModel.maintenanceModeData?.maintenanceMessages?.maintenanceMessage ?? '', style: titilliumBold.copyWith(
-                  fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge!.color),
-                  textAlign: TextAlign.center,
-                ),
-              ],
+              if(configModel?.maintenanceModeData?.maintenanceMessages?.maintenanceMessage != null && configModel!.maintenanceModeData!.maintenanceMessages!.maintenanceMessage!.isNotEmpty)..._buildConfigModelChildren(configModel, context),
 
-              if(configModel?.maintenanceModeData?.maintenanceMessages?.maintenanceMessage == null || (configModel?.maintenanceModeData?.maintenanceMessages?.maintenanceMessage == null && configModel!.maintenanceModeData!.maintenanceMessages!.maintenanceMessage!.isEmpty))...[
-                Text(getTranslated('maintenance_title', context)!, style: titilliumBold.copyWith(
-                    fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge!.color),
-                  textAlign: TextAlign.center,
-                ),
-              ],
+              if(configModel?.maintenanceModeData?.maintenanceMessages?.maintenanceMessage == null || (configModel?.maintenanceModeData?.maintenanceMessages?.maintenanceMessage == null && configModel!.maintenanceModeData!.maintenanceMessages!.maintenanceMessage!.isEmpty))..._buildMaintenanceTitleChildren(context),
 
               const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
@@ -98,41 +88,63 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> with WidgetsBindi
               SizedBox(height: size.height * 0.07),
 
               if(configModel?.maintenanceModeData?.maintenanceMessages?.businessEmail == 1 ||
-              configModel?.maintenanceModeData?.maintenanceMessages?.businessNumber == 1) ...[
-
-              if( (configModel?.maintenanceModeData?.maintenanceMessages?.maintenanceMessage != null && configModel!.maintenanceModeData!.maintenanceMessages!.maintenanceMessage!.isNotEmpty) ||
-              (configModel?.maintenanceModeData?.maintenanceMessages?.messageBody != null && configModel!.maintenanceModeData!.maintenanceMessages!.messageBody!.isNotEmpty)) ...[
-
-                Row(
-                  children: List.generate(size.width ~/10, (index) => Expanded(
-                  child: Container(
-                  color: index%2==0?Colors.transparent :Theme.of(context).hintColor.withValues(alpha:0.2), height: 2),
-                  )),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-                ],
-
-
-                Text(getTranslated('any_query_feel_free_to_call', context)!,
-                  style: titilliumRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: Theme.of(context).textTheme.bodyMedium?.color,
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-                _buildLaunchUrlInkWell2(context, configModel),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                _buildLaunchUrlInkWell(context, configModel),
-              ]
+              configModel?.maintenanceModeData?.maintenanceMessages?.businessNumber == 1) ..._buildAnyQueryFeelFreeToCallChildren(configModel, size, context)
 
           ]),
           ),
         ),
       ),
     );
+  }
+
+  List<Widget> _buildConfigModelChildren(ConfigModel configModel, BuildContext context) {
+    return [
+      Text(configModel.maintenanceModeData?.maintenanceMessages?.maintenanceMessage ?? '', style: titilliumBold.copyWith(
+        fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge!.color),
+        textAlign: TextAlign.center,
+      ),
+    ];
+  }
+
+  List<Widget> _buildMaintenanceTitleChildren(BuildContext context) {
+    return [
+      Text(getTranslated('maintenance_title', context)!, style: titilliumBold.copyWith(
+          fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge!.color),
+        textAlign: TextAlign.center,
+      ),
+    ];
+  }
+
+  List<Widget> _buildAnyQueryFeelFreeToCallChildren(ConfigModel? configModel, Size size, BuildContext context) {
+    return [
+
+    if( (configModel?.maintenanceModeData?.maintenanceMessages?.maintenanceMessage != null && configModel!.maintenanceModeData!.maintenanceMessages!.maintenanceMessage!.isNotEmpty) ||
+    (configModel?.maintenanceModeData?.maintenanceMessages?.messageBody != null && configModel!.maintenanceModeData!.maintenanceMessages!.messageBody!.isNotEmpty)) ...[
+
+      Row(
+        children: List.generate(size.width ~/10, (index) => Expanded(
+        child: Container(
+        color: index%2==0?Colors.transparent :Theme.of(context).hintColor.withValues(alpha:0.2), height: 2),
+        )),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+      ],
+
+
+      Text(getTranslated('any_query_feel_free_to_call', context)!,
+        style: titilliumRegular.copyWith(
+          fontSize: Dimensions.fontSizeSmall,
+          color: Theme.of(context).textTheme.bodyMedium?.color,
+        ),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+
+      _buildLaunchUrlInkWell2(context, configModel),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+      _buildLaunchUrlInkWell(context, configModel),
+    ];
   }
 
   InkWell _buildLaunchUrlInkWell2(BuildContext context, ConfigModel? configModel) {

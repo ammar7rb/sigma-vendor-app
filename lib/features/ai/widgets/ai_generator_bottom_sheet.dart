@@ -33,52 +33,60 @@ class AiGeneratorBottomSheet extends StatelessWidget {
       ),
       child: Consumer<AddProductController>(
           builder: (context, resProvider, child){
-          return Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              height: 5, width: 50,
-              decoration: BoxDecoration(
-                color: Theme.of(context).hintColor.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            CustomAssetImageWidget(Images.aiAssistance, height: 70, width: 70),
-            const SizedBox(height: 10),
-
-            Text( getTranslated('hi_there', context) ?? '', style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.headlineLarge?.color), textAlign: TextAlign.center),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-            Text(getTranslated('i_am_here_to_help_you', context) ?? '', style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge), textAlign: TextAlign.center),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-              child: Text(getTranslated('ai_assistance_description', context) ?? '', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color), textAlign: TextAlign.center),
-            ),
-            const SizedBox(height: 40),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-              child: _buildUploadImageCustomButtonWidget(context),
-            ),
-            const SizedBox(height: 20),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-              child: _buildGenerateProductNameCustomButtonWidget(context),
-            ),
-
-            SizedBox(height: Dimensions.paddingSizeSmall),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-              child: Text(getTranslated('ai_may_make_mistakes', context) ?? '', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color), textAlign: TextAlign.center),
-            ),
-
-
-          ]);
+          return _buildHiThereColumn(context);
         }
       )
+    );
+  }
+
+  Column _buildHiThereColumn(BuildContext context) {
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      _buildContainer(context),
+      const SizedBox(height: 20),
+
+      CustomAssetImageWidget(Images.aiAssistance, height: 70, width: 70),
+      const SizedBox(height: 10),
+
+      Text( getTranslated('hi_there', context) ?? '', style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.headlineLarge?.color), textAlign: TextAlign.center),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      Text(getTranslated('i_am_here_to_help_you', context) ?? '', style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge), textAlign: TextAlign.center),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        child: Text(getTranslated('ai_assistance_description', context) ?? '', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color), textAlign: TextAlign.center),
+      ),
+      const SizedBox(height: 40),
+
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+        child: _buildUploadImageCustomButtonWidget(context),
+      ),
+      const SizedBox(height: 20),
+
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+        child: _buildGenerateProductNameCustomButtonWidget(context),
+      ),
+
+      SizedBox(height: Dimensions.paddingSizeSmall),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        child: Text(getTranslated('ai_may_make_mistakes', context) ?? '', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color), textAlign: TextAlign.center),
+      ),
+
+
+    ]);
+  }
+
+  Container _buildContainer(BuildContext context) {
+    return Container(
+      height: 5, width: 50,
+      decoration: BoxDecoration(
+        color: Theme.of(context).hintColor.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+      ),
     );
   }
 

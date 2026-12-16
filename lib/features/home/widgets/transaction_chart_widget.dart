@@ -84,14 +84,18 @@ class TransactionChartState extends State<TransactionChart> {
           }).toList();
         }
 
-        return AspectRatio(
-          aspectRatio: isEarningEmpty ? 1.3 : 1,
-          child: Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingEye),
-            child: _buildEarningsColumn2(context, bankInfoProvider, earningColor, comisssionColor),
-          ),
-        );
+        return _buildBankInfoProviderAspectRatio(context, bankInfoProvider, earningColor, comisssionColor);
       }
+    );
+  }
+
+  AspectRatio _buildBankInfoProviderAspectRatio(BuildContext context, BankInfoController bankInfoProvider, Color earningColor, Color comisssionColor) {
+    return AspectRatio(
+      aspectRatio: isEarningEmpty ? 1.3 : 1,
+      child: Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingEye),
+        child: _buildEarningsColumn2(context, bankInfoProvider, earningColor, comisssionColor),
+      ),
     );
   }
 

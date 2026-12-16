@@ -50,15 +50,7 @@ class DashboardScreenState extends State<DashboardScreen> {
     super.initState();
     VendorWorkspace.instance.start();
     if (widget.openAdvertisingSlots) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) =>
-                      const ProductListMenuScreen(showAdvertisingSlots: true)));
-        }
-      });
+      WidgetsBinding.instance.addPostFrameCallback((_) => _handleProductListMenuScreenAddPostFrameCallback());
     }
     if (widget.showWelcome) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -97,7 +89,23 @@ class DashboardScreenState extends State<DashboardScreen> {
       Provider.of<AiController>(context, listen: false).generateLimitCheck();
     }
 
-    _screens = [
+    _screens = _buildHomePageScreenChildren();
+
+    NetworkInfo.checkConnectivity(context);
+  }
+
+  void _handleProductListMenuScreenAddPostFrameCallback() {
+    if (mounted) {
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) =>
+                  const ProductListMenuScreen(showAdvertisingSlots: true)));
+    }
+  }
+
+  List<Widget> _buildHomePageScreenChildren() {
+    return [
       HomePageScreen(callback: () {
         setState(() {
           setPage(3);
@@ -107,8 +115,6 @@ class DashboardScreenState extends State<DashboardScreen> {
       const ProductListMenuScreen(fromDashboard: true),
       const OrderScreen(),
     ];
-
-    NetworkInfo.checkConnectivity(context);
   }
 
   SnackBar _buildVendorLoginWelcomeSnackBar() {

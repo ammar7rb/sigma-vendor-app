@@ -128,31 +128,14 @@ class _ProductWidgetState extends State<ProductWidget> {
                         child: Padding(padding: const EdgeInsets.all(8.0),
                             child: Image.asset(Images.editIcon)),
 
-                        onTap:() async {
-                        setState(() {
-                        isDialOpen.value = false;
-                        extend = false;
-                        });
-
-                        await Future.delayed(const Duration(milliseconds : 350));
-                          Navigator.of(Get.context!).push(MaterialPageRoute(builder: (_) => AddProductTabView(product: widget.productModel, fromHome: false)));
-                        },
+                        onTap:() => _handleProductModelTap(),
                       ),
                       SpeedDialChild( elevation: 0,
                         child: Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: Image.asset(Images.delete),
                         ),
-                        onTap: () async {
-                          setState(() {
-                            isDialOpen.value = false;
-                            extend = false;
-                          });
-
-                          await Future.delayed(const Duration(milliseconds : 350));
-                          showDialog(context: Get.context!, builder: (BuildContext context){
-                            return _buildAreYouSureWantToDeleteThisProductConfirmationDialogWidget(context);});
-                          },
+                        onTap: () => _handleShowDialogTap(),
                         ),
                     ],
                   ),
@@ -163,6 +146,27 @@ class _ProductWidgetState extends State<ProductWidget> {
         ),
       ),
     );
+  }
+
+  Future<void> _handleProductModelTap() async {
+    setState(() {
+    isDialOpen.value = false;
+    extend = false;
+    });
+
+    await Future.delayed(const Duration(milliseconds : 350));
+      Navigator.of(Get.context!).push(MaterialPageRoute(builder: (_) => AddProductTabView(product: widget.productModel, fromHome: false)));
+  }
+
+  Future<void> _handleShowDialogTap() async {
+    setState(() {
+      isDialOpen.value = false;
+      extend = false;
+    });
+
+    await Future.delayed(const Duration(milliseconds : 350));
+    showDialog(context: Get.context!, builder: (BuildContext context){
+      return _buildAreYouSureWantToDeleteThisProductConfirmationDialogWidget(context);});
   }
 
   Container _buildProductModelContainer(BuildContext context, double imageSize) {

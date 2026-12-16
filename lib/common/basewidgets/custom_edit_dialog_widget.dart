@@ -92,15 +92,7 @@ class CustomEditDialogWidgetState extends State<CustomEditDialogWidget> {
       }
 
       if(values == 'my_methods') {
-        dropdownItems.addAll(walletController.myMethodsIds.map((item) {
-          return DropdownMenuItem<MethodModel>(
-            value: item,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 16.0),
-              child: Text(item?.inputName ?? ''),
-            ),
-          );
-        }));
+        dropdownItems.addAll(walletController.myMethodsIds.map((item) => _handleDropdownMenuItemMap(item)));
       }
 
       if(values == 'other') {
@@ -120,6 +112,16 @@ class CustomEditDialogWidgetState extends State<CustomEditDialogWidget> {
 
     return SingleChildScrollView(
       child: _buildExistingTransactionPadding(context, dropdownItems),
+    );
+  }
+
+  DropdownMenuItem<MethodModel> _handleDropdownMenuItemMap(MethodModel? item) {
+    return DropdownMenuItem<MethodModel>(
+      value: item,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 16.0),
+        child: Text(item?.inputName ?? ''),
+      ),
     );
   }
 

@@ -79,56 +79,64 @@ class CustomAppBarWidget extends StatelessWidget
             blurRadius: 4.0,
           )
         ]),
-        child: AppBar(
-          surfaceTintColor: Theme.of(context).highlightColor,
-          shadowColor: isRemoveShadow
-              ? null
-              : Theme.of(context).primaryColor.withValues(alpha: .5),
-          titleSpacing: 0,
-          title: Text(title!,
-              style: titleTextStyle ??
-                  titilliumSemiBold.copyWith(
-                      fontSize: Dimensions.fontSizeLarge,
-                      color: Theme.of(context).textTheme.bodyLarge!.color)),
-          centerTitle: rootTab ? false : centerTitle,
-          leading: isBackButtonExist
-              ? IconButton(
-                  icon: const Icon(Icons.arrow_back_ios,
-                      size: Dimensions.iconSizeDefault),
-                  color: Theme.of(context).textTheme.bodyLarge!.color,
-                  onPressed: () => onBackPressed != null
-                      ? onBackPressed!()
-                      : Navigator.pop(context))
-              : Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Image.asset(Images.sigmaIcon),
-                ),
-          backgroundColor: Theme.of(context).highlightColor,
-          elevation: 0,
-          actions: [
-            if (addProductButton) const VendorAddProductButton(),
-            if (isAction)
-              isSwitch
-                  ? _buildFlutterSwitchConsumer()
-                  : isCart
-                      ? Consumer<CartController>(
-                          builder: (context, cartController, _) {
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 12.0),
-                            child: _buildCartIconButton(context, cartController),
-                          );
-                        })
-                      : (isFilter || isTooltip)
-                          ? Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                  end: Dimensions.paddingSizeDefault),
-                              child: widget,
-                            )
-                          : const SizedBox()
-          ],
-        ),
+        child: _buildArrowBackIosAppBar(context, rootTab),
       ),
     );
+  }
+
+  AppBar _buildArrowBackIosAppBar(BuildContext context, bool rootTab) {
+    return AppBar(
+      surfaceTintColor: Theme.of(context).highlightColor,
+      shadowColor: isRemoveShadow
+          ? null
+          : Theme.of(context).primaryColor.withValues(alpha: .5),
+      titleSpacing: 0,
+      title: Text(title!,
+          style: titleTextStyle ??
+              titilliumSemiBold.copyWith(
+                  fontSize: Dimensions.fontSizeLarge,
+                  color: Theme.of(context).textTheme.bodyLarge!.color)),
+      centerTitle: rootTab ? false : centerTitle,
+      leading: isBackButtonExist
+          ? IconButton(
+              icon: const Icon(Icons.arrow_back_ios,
+                  size: Dimensions.iconSizeDefault),
+              color: Theme.of(context).textTheme.bodyLarge!.color,
+              onPressed: () => onBackPressed != null
+                  ? onBackPressed!()
+                  : Navigator.pop(context))
+          : Padding(
+              padding: const EdgeInsets.all(10),
+              child: Image.asset(Images.sigmaIcon),
+            ),
+      backgroundColor: Theme.of(context).highlightColor,
+      elevation: 0,
+      actions: _buildVendorAddProductButtonChildren(),
+    );
+  }
+
+  List<Widget> _buildVendorAddProductButtonChildren() {
+    return [
+      if (addProductButton) const VendorAddProductButton(),
+      if (isAction)
+        isSwitch
+            ? _buildFlutterSwitchConsumer()
+            : isCart
+                ? Consumer<CartController>(
+                    builder: (context, cartController, _) {
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 12.0),
+                      child: _buildCartIconButton(context, cartController),
+                    );
+                  })
+                : (isFilter || isTooltip)
+                    ? Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                            end: Dimensions.paddingSizeDefault),
+                        child: widget,
+                      )
+                    : const SizedBox()
+    ];
   }
 
   Consumer<ProductDetailsController> _buildFlutterSwitchConsumer() {

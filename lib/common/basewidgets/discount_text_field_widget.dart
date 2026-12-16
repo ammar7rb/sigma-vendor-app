@@ -131,14 +131,7 @@ class _ProductDiscountTextFieldWidgetState extends State<ProductDiscountTextFiel
         onFieldSubmitted: widget.onFieldSubmit ?? (v) {
           FocusScope.of(context).requestFocus(widget.nextNode);
         },
-        validator: (input){
-          if(input!.isEmpty){
-            if(widget.isValidator){
-              return widget.validatorMessage??"";
-            }
-          }
-          return null;
-        },
+        validator: (input)=> _handleIsValidator(input),
         decoration: InputDecoration(
           prefixIconConstraints: BoxConstraints(minWidth: widget.variant ? 5 : 20, minHeight: widget.variant ? 5 : 20),
           prefixIcon: widget.prefixIconImage != null ?
@@ -194,6 +187,15 @@ class _ProductDiscountTextFieldWidgetState extends State<ProductDiscountTextFiel
         ),
       ),
     );
+  }
+
+  String? _handleIsValidator(String? input) {
+    if(input!.isEmpty){
+      if(widget.isValidator){
+        return widget.validatorMessage??"";
+      }
+    }
+    return null;
   }
 
   Container _buildAmountContainer(BuildContext context) {

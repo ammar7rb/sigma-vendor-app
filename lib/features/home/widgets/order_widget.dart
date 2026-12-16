@@ -76,18 +76,7 @@ class _OrderWidgetState extends State<OrderWidget> {
             borderRadius: BorderRadius.circular(AppDesign.radiusMedium),
             side: BorderSide(color: theme.dividerColor)),
         child: InkWell(
-          onTap: () async {
-            await Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => OrderDetailsScreen(
-                        orderId: order.id,
-                        accessToken: order.restrictedAccessToken)));
-            if (!context.mounted) return;
-            final orders = context.read<OrderController>();
-            await orders.getOrderList(
-                context, 1, orders.orderType, orders.filterModel);
-          },
+          onTap: () => _handleIdTap(context, order),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -119,23 +108,11 @@ class _OrderWidgetState extends State<OrderWidget> {
                           child: _buildLineRow(context, line, arabic, muted),
                         ),
                       if (lines.length > 2)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(
-                              arabic
-                                  ? 'و${lines.length - 2} منتجات أخرى'
-                                  : '+${lines.length - 2} more',
-                              style: muted),
-                        ),
+                        _buildArabicPadding(arabic, lines, muted),
                       Row(children: [
                         _buildStatusColorContainer(statusColor, status),
                         const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(city ?? '',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: muted),
-                        ),
+                        _buildCityExpanded(city, muted),
                         if (order.editedStatus == 1 &&
                             (due || (order.editReturnAmount ?? 0) > 0))
                           _buildInfoOutlineJustTheTooltip(due, context),
@@ -148,6 +125,39 @@ class _OrderWidgetState extends State<OrderWidget> {
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _handleIdTap(BuildContext context, Order order) async {
+    await Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) => OrderDetailsScreen(
+                orderId: order.id,
+                accessToken: order.restrictedAccessToken)));
+    if (!context.mounted) return;
+    final orders = context.read<OrderController>();
+    await orders.getOrderList(
+        context, 1, orders.orderType, orders.filterModel);
+  }
+
+  Padding _buildArabicPadding(bool arabic, List<OrderDetailsModel> lines, TextStyle muted) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+          arabic
+              ? 'و${lines.length - 2} منتجات أخرى'
+              : '+${lines.length - 2} more',
+          style: muted),
+    );
+  }
+
+  Expanded _buildCityExpanded(String? city, TextStyle muted) {
+    return Expanded(
+      child: Text(city ?? '',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: muted),
     );
   }
 

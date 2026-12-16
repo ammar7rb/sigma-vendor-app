@@ -92,12 +92,7 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
                     const SizedBox(height: Dimensions.paddingSizeSmall),
                     _buildCouponCustomDropDownItemWidget(coupon, context),
                           
-                    Align(
-                      alignment: Alignment.topLeft,
-                      child: Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault, Dimensions.paddingSizeExtraSmall),
-                        child: Text(getTranslated('select_customer', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))
-                      ),
-                    ),
+                    _buildSelectCustomerAlign(context),
 
                     _buildArrowDropDownGestureDetector(context, coupon),
                           
@@ -216,6 +211,15 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
                 ))
           ]);
         }
+      ),
+    );
+  }
+
+  Align _buildSelectCustomerAlign(BuildContext context) {
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault, Dimensions.paddingSizeExtraSmall),
+        child: Text(getTranslated('select_customer', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))
       ),
     );
   }

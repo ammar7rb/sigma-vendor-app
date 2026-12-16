@@ -98,12 +98,7 @@ class _AddNewDeliveryManScreenState extends State<AddNewDeliveryManScreen> with 
                 return Column(mainAxisSize: MainAxisSize.min,
                   children: [
                     Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
-                        child: LinearPercentIndicator(
-                            width: MediaQuery.of(context).size.width,
-                            lineHeight: 4.0,
-                            percent: deliveryManProvider.selectionTabIndex ==1?0.5:0.9,
-                            backgroundColor: Theme.of(context).hintColor,
-                            progressColor: Theme.of(context).primaryColor)),
+                        child: _buildDeliveryManProviderLinearPercentIndicator(context, deliveryManProvider)),
                     Container(height: 70,
                       padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                       decoration: BoxDecoration(
@@ -184,6 +179,15 @@ class _AddNewDeliveryManScreenState extends State<AddNewDeliveryManScreen> with 
           }
       ),
     );
+  }
+
+  LinearPercentIndicator _buildDeliveryManProviderLinearPercentIndicator(BuildContext context, DeliveryManController deliveryManProvider) {
+    return LinearPercentIndicator(
+    width: MediaQuery.of(context).size.width,
+    lineHeight: 4.0,
+    percent: deliveryManProvider.selectionTabIndex ==1?0.5:0.9,
+    backgroundColor: Theme.of(context).hintColor,
+    progressColor: Theme.of(context).primaryColor);
   }
 
   Column _buildDeliveryManInfoColumn(BuildContext context) {
