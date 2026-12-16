@@ -6,6 +6,7 @@ import 'package:sixvalley_vendor_app/common/basewidgets/custom_dialog_widget.dar
 import 'package:sixvalley_vendor_app/features/dashboard/screens/dashboard_screen.dart';
 import 'package:sixvalley_vendor_app/features/order/domain/models/order_model.dart';
 import 'package:sixvalley_vendor_app/features/order_details/controllers/order_details_controller.dart';
+import 'package:sixvalley_vendor_app/features/order_details/domain/models/order_details_model.dart';
 import 'package:sixvalley_vendor_app/features/order_details/widgets/change_amount_widget.dart';
 import 'package:sixvalley_vendor_app/features/order_details/widgets/due_ampunt_card.dart';
 import 'package:sixvalley_vendor_app/features/order_details/widgets/order_details_shimmer.dart';
@@ -97,7 +98,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
   Widget build(BuildContext context) {
     return PopScope(
       canPop: Navigator.canPop(context),
-      onPopInvokedWithResult: (didPop, result) => _handleFromNotificationPopInvokedWithResult(context),
+      onPopInvokedWithResult: (didPop, result) =>
+          _handleFromNotificationPopInvokedWithResult(context),
       child: Scaffold(
         key: _scaffoldKey,
         appBar: _buildOrderAppBar(context),
@@ -107,511 +109,444 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
               builder: (context, orderController, child) {
             return Consumer<OrderDetailsController>(
                 builder: (context, orderDetailsController, child) {
-              if (orderDetailsController.restrictedFulfillment != null) {
-                if (orderDetailsController.restrictedFulfillment!['fulfillment_eligibility']?['portion_actions_enabled'] == true) {
-                  return VendorFulfillmentView(order: orderDetailsController.restrictedFulfillment!, onRefresh: () => _loadData(context));
-                }
-                return VendorEligibilityView(
-                    order: orderDetailsController.restrictedFulfillment!,
-                    onRefresh: () => _loadData(context));
-              }
-              if (orderDetailsController.loadError != null) {
-                return _buildRefreshListView(orderDetailsController, context);
-              }
-
-              double itemsPrice = 0;
-              double discount = 0;
-              double? eeDiscount = 0;
-              double tax = 0;
-              double coupon = 0;
-              double shipping = 0;
-              double referAndEarnDiscount = 0;
-              bool isFreeShipping = false;
-
-              if (orderDetailsController.orderDetails != null &&
-                  orderDetailsController.orderDetails!.isNotEmpty) {
-                coupon = orderDetailsController
-                    .orderDetails![0].order!.discountAmount!;
-                shipping = orderDetailsController
-                    .orderDetails![0].order!.shippingCost!;
-                isFreeShipping = orderDetailsController
-                        .orderDetails?.firstOrNull?.order?.isShippingFree ??
-                    false;
-                for (var orderDetails in orderDetailsController.orderDetails!) {
-                  if (orderDetails.productDetails?.productType == "physical") {
-                    _onlyDigital = false;
-                  }
-                  itemsPrice =
-                      itemsPrice + (orderDetails.price! * orderDetails.qty!);
-                  discount = discount + orderDetails.discount!;
-                }
-                tax = orderDetailsController
-                        .orderDetails![0].order?.totalTaxAmount ??
-                    0;
-
-                if (orderDetailsController.orderDetails![0].order!.orderType ==
-                    'POS') {
-                  if (orderDetailsController
-                          .orderDetails![0].order!.extraDiscountType ==
-                      'percent') {
-                    eeDiscount = (itemsPrice - coupon - discount) *
-                        (orderDetailsController
-                                .orderDetails![0].order!.extraDiscount! /
-                            100);
-                  } else {
-                    eeDiscount = orderDetailsController
-                        .orderDetails![0].order!.extraDiscount;
-                  }
-                }
-
-                if (orderDetailsController.orderDetails != null &&
-                    orderDetailsController.orderDetails![0].order!.orderType !=
-                        'POS') {
-                  referAndEarnDiscount = orderDetailsController.orderDetails
-                          ?.firstOrNull?.order?.referAndEarnDiscount ??
-                      0;
-                }
-              }
-              double subTotal = itemsPrice + tax - discount;
-
-              double totalPrice = subTotal +
-                  (isFreeShipping ? 0 : shipping) -
-                  coupon -
-                  eeDiscount! -
-                  referAndEarnDiscount;
-
-              return orderDetailsController.orderDetails != null
-                  ? orderDetailsController.orderDetails!.isNotEmpty
-                      ? CustomScrollView(
-                          slivers: [
-                            SliverToBoxAdapter(
-                                child: Column(
-                              children: [
-                                Container(
-                                    height: 10,
-                                    color: Theme.of(context)
-                                        .primaryColor
-                                        .withValues(alpha: .1)),
-                                Container(
-                                    decoration: BoxDecoration(
-                                        color: Theme.of(context).cardColor,
-                                        boxShadow:
-                                            ThemeShadow.getShadow(context)),
-                                    child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          OrderPaymentInfoWidget(),
-                                          SellerShippingAssignmentWidget(
-                                              order: orderDetailsController
-                                                  .orderDetails![0].order!),
-                                          const SizedBox(
-                                              height:
-                                                  Dimensions.paddingSizeSmall),
-                                          if (orderDetailsController
-                                                      .orderDetails![0]
-                                                      .order
-                                                      ?.editedStatus ==
-                                                  1 &&
-                                              (orderDetailsController
-                                                          .orderDetails?[0]
-                                                          .latestEditHistory
-                                                          ?.orderDueAmount ??
-                                                      0) >
-                                                  0 &&
-                                              orderDetailsController
-                                                      .orderDetails![0]
-                                                      .latestEditHistory!
-                                                      .orderDuePaymentMethod !=
-                                                  'cash_on_delivery')
-                                            _buildAmountDueAmountDueCard(context, orderDetailsController),
-                                          if (orderDetailsController
-                                                      .orderDetails![0]
-                                                      .order
-                                                      ?.editedStatus ==
-                                                  1 &&
-                                              (orderDetailsController
-                                                          .orderDetails?[0]
-                                                          .latestEditHistory
-                                                          ?.orderReturnAmount ??
-                                                      0) >
-                                                  0 &&
-                                              orderDetailsController
-                                                      .orderDetails![0]
-                                                      .latestEditHistory!
-                                                      .orderReturnPaymentStatus !=
-                                                  'returned')
-                                            _buildNeedToReturnAmountDueCard(context, orderDetailsController),
-                                          if (orderDetailsController
-                                                      .orderDetails![0]
-                                                      .order
-                                                      ?.editedStatus ==
-                                                  1 &&
-                                              (orderDetailsController
-                                                          .orderDetails?[0]
-                                                          .latestEditHistory
-                                                          ?.orderDueAmount ??
-                                                      0) >
-                                                  0 &&
-                                              orderDetailsController
-                                                      .orderDetails![0]
-                                                      .latestEditHistory!
-                                                      .orderDuePaymentMethod !=
-                                                  'cash_on_delivery')
-                                            const SizedBox(
-                                                height: Dimensions
-                                                    .paddingSizeSmall),
-                                          orderDetailsController
-                                                      .orderDetails![0]
-                                                      .order!
-                                                      .orderType ==
-                                                  'POS'
-                                              ? const SizedBox()
-                                              : _buildOrderDetailsControllerShippingAndBillingWidget(orderDetailsController),
-                                          if (orderDetailsController
-                                                  .orderDetails![0]
-                                                  .order!
-                                                  .orderType !=
-                                              'POS')
-                                            const SizedBox(
-                                                height: Dimensions
-                                                    .paddingSizeSmall),
-                                          Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                _buildOrderIdProductListWidget(orderDetailsController),
-                                                const SizedBox(
-                                                    height: Dimensions
-                                                        .paddingSizeSmall),
-
-                                                CustomerContactWidget(
-                                                    orderModel:
-                                                        orderDetailsController
-                                                            .orderDetails![0]
-                                                            .order),
-                                                const SizedBox(
-                                                    height: Dimensions
-                                                        .paddingSizeSmall),
-
-                                                orderDetailsController
-                                                            .orderDetails![0]
-                                                            .order!
-                                                            .deliveryMan !=
-                                                        null
-                                                    ? _buildDeliveryManContactInformationWidgetPadding(orderDetailsController)
-                                                    : const SizedBox(),
-
-                                                // Container(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault,
-                                                //     Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, 0),
-                                                //   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                                //     Row(children: [
-                                                //       SizedBox(width: 15, child: Image.asset(Images.orderSummery)),
-                                                //       const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                                                //       Text(getTranslated('order_summery', context)!,
-                                                //         style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
-                                                //     ],
-                                                //     ),
-                                                //     const SizedBox(height: Dimensions.paddingSizeDefault,),
-                                                //
-                                                //     ListView.builder(
-                                                //       padding: const EdgeInsets.all(0),
-                                                //       shrinkWrap: true,
-                                                //       physics: const NeverScrollableScrollPhysics(),
-                                                //       itemCount: orderDetailsController.orderDetails!.length,
-                                                //       itemBuilder: (context, index) {
-                                                //         return OrderedProductListItemWidget(orderDetailsModel: orderDetailsController.orderDetails![index],
-                                                //           paymentStatus: orderController.paymentStatus,orderId: widget.orderId,
-                                                //           index: index, length: orderDetailsController.orderDetails!.length,
-                                                //         );
-                                                //       },
-                                                //     ),
-                                                //   ],
-                                                //   ),
-                                                // ),
-
-                                                /// bolling cummery section
-                                                Container(
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                      vertical: Dimensions
-                                                          .paddingSizeDefault),
-                                                  decoration: BoxDecoration(
-                                                    color: Theme.of(context)
-                                                        .cardColor,
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                          color:
-                                                              Theme.of(context)
-                                                                  .hintColor
-                                                                  .withValues(
-                                                                      alpha:
-                                                                          0.2),
-                                                          spreadRadius: 1.5,
-                                                          blurRadius: 3)
-                                                    ],
-                                                  ),
-                                                  child: Column(
-                                                    children: [
-                                                      _buildBillingSummeryPadding(context),
-                                                      SizedBox(
-                                                          height: Dimensions
-                                                              .paddingSizeSmall),
-                                                      _buildDivider(context),
-                                                      SizedBox(
-                                                          height: Dimensions
-                                                              .paddingSizeSmall),
-                                                      Padding(
-                                                        padding: EdgeInsets.symmetric(
-                                                            horizontal: Dimensions
-                                                                .paddingSizeDefault),
-                                                        child: Column(
-                                                          children: [
-                                                            orderDetailsController
-                                                                        .orderDetails![
-                                                                            0]
-                                                                        .order!
-                                                                        .editedStatus ==
-                                                                    1
-                                                                ? _buildTotalBillHasBeenUpdatedAfterContainer(context)
-                                                                : SizedBox(),
-
-                                                            orderDetailsController
-                                                                        .orderDetails![
-                                                                            0]
-                                                                        .order!
-                                                                        .editedStatus ==
-                                                                    1
-                                                                ? SizedBox(
-                                                                    height: Dimensions
-                                                                        .paddingSizeSmall)
-                                                                : SizedBox(),
-
-                                                            // Total
-                                                            Row(
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .spaceBetween,
-                                                                children: [
-                                                                  _buildSubTotalText(context),
-                                                                  Text(
-                                                                      PriceConverter.convertPrice(
-                                                                          context,
-                                                                          itemsPrice),
-                                                                      style: titilliumRegular.copyWith(
-                                                                          color: ColorHelper.blendColors(
-                                                                              Colors.white,
-                                                                              Theme.of(context).textTheme.bodyLarge!.color!,
-                                                                              0.7))),
-                                                                ]),
-                                                            const SizedBox(
-                                                                height: Dimensions
-                                                                    .paddingSizeSmall),
-
-                                                            Row(
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .spaceBetween,
-                                                                children: [
-                                                                  _buildTaxText(context),
-                                                                  Text(
-                                                                      ' + ${PriceConverter.convertPrice(context, tax)}',
-                                                                      style: titilliumRegular.copyWith(
-                                                                          color: ColorHelper.blendColors(
-                                                                              Colors.white,
-                                                                              Theme.of(context).textTheme.bodyLarge!.color!,
-                                                                              0.7))),
-                                                                ]),
-                                                            const SizedBox(
-                                                              height: Dimensions
-                                                                  .paddingSizeSmall,
-                                                            ),
-
-                                                            Row(
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .spaceBetween,
-                                                                children: [
-                                                                  _buildDiscountText(context),
-                                                                  Text(
-                                                                      '- ${PriceConverter.convertPrice(context, discount)}',
-                                                                      style: titilliumRegular
-                                                                          .copyWith(
-                                                                        color: ColorHelper.blendColors(
-                                                                            Colors.white,
-                                                                            Theme.of(context).textTheme.bodyLarge!.color!,
-                                                                            0.7),
-                                                                      )),
-                                                                ]),
-                                                            const SizedBox(
-                                                                height: Dimensions
-                                                                    .paddingSizeSmall),
-
-                                                            if (referAndEarnDiscount >
-                                                                0)
-                                                              Row(
-                                                                  mainAxisAlignment:
-                                                                      MainAxisAlignment
-                                                                          .spaceBetween,
-                                                                  children: [
-                                                                    _buildReferralDiscountText(context),
-                                                                    Text(
-                                                                        '- ${PriceConverter.convertPrice(context, referAndEarnDiscount)}',
-                                                                        style: titilliumRegular
-                                                                            .copyWith(
-                                                                          color: ColorHelper.blendColors(
-                                                                              Colors.white,
-                                                                              Theme.of(context).textTheme.bodyLarge!.color!,
-                                                                              0.7),
-                                                                        )),
-                                                                  ]),
-
-                                                            if (referAndEarnDiscount >
-                                                                0)
-                                                              const SizedBox(
-                                                                height: Dimensions
-                                                                    .paddingSizeSmall,
-                                                              ),
-
-                                                            orderDetailsController
-                                                                        .orderDetails![
-                                                                            0]
-                                                                        .order!
-                                                                        .orderType ==
-                                                                    "POS"
-                                                                ? Row(
-                                                                    mainAxisAlignment:
-                                                                        MainAxisAlignment
-                                                                            .spaceBetween,
-                                                                    children: [
-                                                                        Text(
-                                                                            getTranslated('extra_discount',
-                                                                                context)!,
-                                                                            style:
-                                                                                titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
-                                                                        Text(
-                                                                            '- ${PriceConverter.convertPrice(context, eeDiscount)}',
-                                                                            style:
-                                                                                titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
-                                                                      ])
-                                                                : const SizedBox(),
-                                                            _buildOrderDetailsControllerSizedBox(orderDetailsController),
-
-                                                            Row(
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .spaceBetween,
-                                                                children: [
-                                                                  _buildCouponDiscountText(context),
-                                                                  Text(
-                                                                      '- ${PriceConverter.convertPrice(context, coupon)}',
-                                                                      style: titilliumRegular.copyWith(
-                                                                          color: ColorHelper.blendColors(
-                                                                              Colors.white,
-                                                                              Theme.of(context).textTheme.bodyLarge!.color!,
-                                                                              0.7))),
-                                                                ]),
-                                                            const SizedBox(
-                                                              height: Dimensions
-                                                                  .paddingSizeSmall,
-                                                            ),
-
-                                                            if (!_onlyDigital)
-                                                              Row(
-                                                                  mainAxisAlignment:
-                                                                      MainAxisAlignment
-                                                                          .spaceBetween,
-                                                                  children: [
-                                                                    _buildShippingFeeText(context, orderDetailsController),
-                                                                    Text(
-                                                                        '${(isFreeShipping) ? '' : '+'} ${PriceConverter.convertPrice(context, shipping)}',
-                                                                        style: titilliumRegular.copyWith(
-                                                                            color: ColorHelper.blendColors(
-                                                                                Colors.white,
-                                                                                Theme.of(context).textTheme.bodyLarge!.color!,
-                                                                                0.7))),
-                                                                  ]),
-
-                                                            _buildCustomDividerWidgetPadding(),
-
-                                                            _buildTotalAmountRow(context, totalPrice),
-
-                                                            if (orderDetailsController
-                                                                    .orderDetails![
-                                                                        0]
-                                                                    .order!
-                                                                    .orderType ==
-                                                                'POS')
-                                                              _buildChangeAmountColumn(context, orderDetailsController, totalPrice),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                                SizedBox(
-                                                    height: Dimensions
-                                                        .paddingSizeSmall),
-
-                                                orderDetailsController
-                                                                .orderDetails![
-                                                                    0]
-                                                                .order!
-                                                                .orderNote !=
-                                                            null &&
-                                                        orderDetailsController
-                                                            .orderDetails![0]
-                                                            .order!
-                                                            .orderNote!
-                                                            .trim()
-                                                            .isNotEmpty
-                                                    ? _buildOrderDetailsControllerContainer2(context, orderDetailsController)
-                                                    : const SizedBox(),
-                                              ]),
-                                          _buildOrderControllerPaymentStatusWidget(orderController, orderDetailsController),
-                                          if (orderDetailsController
-                                                      .orderDetails![0]
-                                                      .orderEditHistory !=
-                                                  null &&
-                                              orderDetailsController
-                                                  .orderDetails![0]
-                                                  .orderEditHistory!
-                                                  .isNotEmpty) ..._buildOrderDetailsControllerChildren(context, orderDetailsController),
-                                          _buildOrderDetailsControllerChangeAmountWidget(orderDetailsController),
-                                          orderDetailsController
-                                                      .orderDetails![0]
-                                                      .order!
-                                                      .thirdPartyServiceName !=
-                                                  null
-                                              ? _buildThirdPartyDeliveryInfoWidgetPadding(orderDetailsController)
-                                              : const SizedBox.shrink(),
-                                          if (orderDetailsController
-                                                      .orderDetails !=
-                                                  null &&
-                                              orderDetailsController
-                                                      .orderDetails![0]
-                                                      .verificationImages !=
-                                                  null &&
-                                              orderDetailsController
-                                                  .orderDetails![0]
-                                                  .verificationImages!
-                                                  .isNotEmpty)
-                                            _buildCompletedServicePictureColumn(context, orderDetailsController),
-                                        ])),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeSmall),
-                              ],
-                            ))
-                          ],
-                        )
-                      : const NoDataScreen()
-                  : const OrderDetailsShimmer();
+              return _buildOrderDetailsContent(
+                  context, orderController, orderDetailsController);
             });
           }),
         ),
         bottomNavigationBar: _buildOrderDetailsConsumer(context),
       ),
     );
+  }
+
+  Widget _buildOrderDetailsContent(BuildContext context,
+      OrderController orderController,
+      OrderDetailsController orderDetailsController) {
+    if (orderDetailsController.restrictedFulfillment != null) {
+      if (orderDetailsController.restrictedFulfillment!
+              ['fulfillment_eligibility']?['portion_actions_enabled'] ==
+          true) {
+        return VendorFulfillmentView(
+            order: orderDetailsController.restrictedFulfillment!,
+            onRefresh: () => _loadData(context));
+      }
+      return VendorEligibilityView(
+          order: orderDetailsController.restrictedFulfillment!,
+          onRefresh: () => _loadData(context));
+    }
+    if (orderDetailsController.loadError != null) {
+      return _buildRefreshListView(orderDetailsController, context);
+    }
+    final summary = _buildOrderDetailsSummary(orderDetailsController);
+    final details = orderDetailsController.orderDetails;
+    if (details == null) return const OrderDetailsShimmer();
+    if (details.isEmpty) return const NoDataScreen();
+    return _buildOrderDetailsScroll(
+        context, orderController, orderDetailsController, summary);
+  }
+
+  _OrderDetailsSummary _buildOrderDetailsSummary(
+      OrderDetailsController orderDetailsController) {
+    final amounts =
+        _accumulateOrderAmounts(orderDetailsController.orderDetails);
+    return _OrderDetailsSummary(
+      itemsPrice: amounts.itemsPrice,
+      discount: amounts.discount,
+      eeDiscount: amounts.eeDiscount,
+      tax: amounts.tax,
+      coupon: amounts.coupon,
+      shipping: amounts.shipping,
+      referAndEarnDiscount: amounts.referAndEarnDiscount,
+      isFreeShipping: amounts.isFreeShipping,
+      totalPrice: _calculateOrderTotalPrice(
+          amounts.itemsPrice,
+          amounts.tax,
+          amounts.discount,
+          amounts.shipping,
+          amounts.coupon,
+          amounts.eeDiscount,
+          amounts.referAndEarnDiscount,
+          amounts.isFreeShipping),
+    );
+  }
+
+  ({
+    double itemsPrice,
+    double discount,
+    double? eeDiscount,
+    double tax,
+    double coupon,
+    double shipping,
+    double referAndEarnDiscount,
+    bool isFreeShipping
+  }) _accumulateOrderAmounts(List<OrderDetailsModel>? details) {
+    if (details == null || details.isEmpty) {
+      return (
+        itemsPrice: 0,
+        discount: 0,
+        eeDiscount: 0,
+        tax: 0,
+        coupon: 0,
+        shipping: 0,
+        referAndEarnDiscount: 0,
+        isFreeShipping: false,
+      );
+    }
+    final order = details[0].order!;
+    final coupon = order.discountAmount!;
+    final shipping = order.shippingCost!;
+    final isFreeShipping = details.firstOrNull?.order?.isShippingFree ?? false;
+    final lineTotals = _orderLineTotals(details);
+    final tax = order.totalTaxAmount ?? 0;
+    final eeDiscount = order.orderType == 'POS'
+        ? _calculatePosExtraDiscount(
+            details, lineTotals.itemsPrice, coupon, lineTotals.discount)
+        : 0.0;
+    final referAndEarnDiscount = order.orderType != 'POS'
+        ? (details.firstOrNull?.order?.referAndEarnDiscount ?? 0)
+        : 0.0;
+    return (
+      itemsPrice: lineTotals.itemsPrice,
+      discount: lineTotals.discount,
+      eeDiscount: eeDiscount,
+      tax: tax,
+      coupon: coupon,
+      shipping: shipping,
+      referAndEarnDiscount: referAndEarnDiscount,
+      isFreeShipping: isFreeShipping,
+    );
+  }
+
+  ({double itemsPrice, double discount}) _orderLineTotals(
+      List<OrderDetailsModel> details) {
+    double itemsPrice = 0;
+    double discount = 0;
+    for (var orderDetails in details) {
+      if (orderDetails.productDetails?.productType == "physical") {
+        _onlyDigital = false;
+      }
+      itemsPrice = itemsPrice + (orderDetails.price! * orderDetails.qty!);
+      discount = discount + orderDetails.discount!;
+    }
+    return (itemsPrice: itemsPrice, discount: discount);
+  }
+
+  double _calculateOrderTotalPrice(
+    double itemsPrice,
+    double tax,
+    double discount,
+    double shipping,
+    double coupon,
+    double? eeDiscount,
+    double referAndEarnDiscount,
+    bool isFreeShipping,
+  ) {
+    final subTotal = itemsPrice + tax - discount;
+    return subTotal +
+        (isFreeShipping ? 0 : shipping) -
+        coupon -
+        eeDiscount! -
+        referAndEarnDiscount;
+  }
+
+  double? _calculatePosExtraDiscount(List<OrderDetailsModel> details,
+      double itemsPrice, double coupon, double discount) {
+    final order = details[0].order!;
+    if (order.extraDiscountType == 'percent') {
+      return (itemsPrice - coupon - discount) * (order.extraDiscount! / 100);
+    }
+    return order.extraDiscount;
+  }
+
+  CustomScrollView _buildOrderDetailsScroll(
+    BuildContext context,
+    OrderController orderController,
+    OrderDetailsController orderDetailsController,
+    _OrderDetailsSummary summary,
+  ) {
+    return CustomScrollView(slivers: [
+      SliverToBoxAdapter(
+        child: Column(children: [
+          Container(
+              height: 10,
+              color: Theme.of(context).primaryColor.withValues(alpha: .1)),
+          _buildOrderDetailsHeaderCard(
+              context, orderController, orderDetailsController, summary),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+        ]),
+      ),
+    ]);
+  }
+
+  Container _buildOrderDetailsHeaderCard(
+    BuildContext context,
+    OrderController orderController,
+    OrderDetailsController orderDetailsController,
+    _OrderDetailsSummary summary,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          boxShadow: ThemeShadow.getShadow(context)),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: _buildOrderDetailsCardChildren(
+              context, orderController, orderDetailsController, summary)),
+    );
+  }
+
+  bool _showAmountDue(OrderDetailsController orderDetailsController) {
+    return orderDetailsController.orderDetails![0].order?.editedStatus == 1 &&
+        (orderDetailsController
+                    .orderDetails?[0].latestEditHistory?.orderDueAmount ??
+                0) >
+            0 &&
+        orderDetailsController
+                .orderDetails![0].latestEditHistory!.orderDuePaymentMethod !=
+            'cash_on_delivery';
+  }
+
+  bool _showReturnDue(OrderDetailsController orderDetailsController) {
+    return orderDetailsController.orderDetails![0].order?.editedStatus == 1 &&
+        (orderDetailsController
+                    .orderDetails?[0].latestEditHistory?.orderReturnAmount ??
+                0) >
+            0 &&
+        orderDetailsController.orderDetails![0].latestEditHistory!
+                .orderReturnPaymentStatus !=
+            'returned';
+  }
+
+  List<Widget> _buildOrderDetailsCardChildren(
+    BuildContext context,
+    OrderController orderController,
+    OrderDetailsController orderDetailsController,
+    _OrderDetailsSummary summary,
+  ) {
+    final order = orderDetailsController.orderDetails![0].order!;
+    final showAmountDue = _showAmountDue(orderDetailsController);
+    final detail = orderDetailsController.orderDetails![0];
+    return [
+      OrderPaymentInfoWidget(),
+      SellerShippingAssignmentWidget(order: order),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      if (showAmountDue)
+        _buildAmountDueAmountDueCard(context, orderDetailsController),
+      if (_showReturnDue(orderDetailsController))
+        _buildNeedToReturnAmountDueCard(context, orderDetailsController),
+      if (showAmountDue) const SizedBox(height: Dimensions.paddingSizeSmall),
+      order.orderType == 'POS'
+          ? const SizedBox()
+          : _buildOrderDetailsControllerShippingAndBillingWidget(
+              orderDetailsController),
+      if (order.orderType != 'POS')
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: _buildOrderDetailsBodyChildren(
+              context, orderDetailsController, summary)),
+      _buildOrderControllerPaymentStatusWidget(
+          orderController, orderDetailsController),
+      if (detail.orderEditHistory != null &&
+          detail.orderEditHistory!.isNotEmpty)
+        ..._buildOrderDetailsControllerChildren(
+            context, orderDetailsController),
+      _buildOrderDetailsControllerChangeAmountWidget(orderDetailsController),
+      order.thirdPartyServiceName != null
+          ? _buildThirdPartyDeliveryInfoWidgetPadding(orderDetailsController)
+          : const SizedBox.shrink(),
+      if (detail.verificationImages != null &&
+          detail.verificationImages!.isNotEmpty)
+        _buildCompletedServicePictureColumn(context, orderDetailsController),
+    ];
+  }
+
+  List<Widget> _buildOrderDetailsBodyChildren(
+    BuildContext context,
+    OrderDetailsController orderDetailsController,
+    _OrderDetailsSummary summary,
+  ) {
+    final detail = orderDetailsController.orderDetails![0];
+    return [
+      _buildOrderIdProductListWidget(orderDetailsController),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      CustomerContactWidget(orderModel: detail.order),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      detail.order!.deliveryMan != null
+          ? _buildDeliveryManContactInformationWidgetPadding(
+              orderDetailsController)
+          : const SizedBox(),
+      _buildBillingSummaryCard(context, orderDetailsController, summary),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      detail.order!.orderNote != null &&
+              detail.order!.orderNote!.trim().isNotEmpty
+          ? _buildOrderDetailsControllerContainer2(
+              context, orderDetailsController)
+          : const SizedBox(),
+    ];
+  }
+
+  Container _buildBillingSummaryCard(
+    BuildContext context,
+    OrderDetailsController orderDetailsController,
+    _OrderDetailsSummary summary,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+          vertical: Dimensions.paddingSizeDefault),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        boxShadow: [
+          BoxShadow(
+              color: Theme.of(context).hintColor.withValues(alpha: 0.2),
+              spreadRadius: 1.5,
+              blurRadius: 3)
+        ],
+      ),
+      child: Column(children: [
+        _buildBillingSummeryPadding(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _buildDivider(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: Dimensions.paddingSizeDefault),
+          child: _buildBillingSummaryRows(
+              context, orderDetailsController, summary),
+        ),
+      ]),
+    );
+  }
+
+  Column _buildBillingSummaryRows(
+    BuildContext context,
+    OrderDetailsController orderDetailsController,
+    _OrderDetailsSummary summary,
+  ) {
+    final order = orderDetailsController.orderDetails![0].order!;
+    return Column(children: [
+      order.editedStatus == 1
+          ? _buildTotalBillHasBeenUpdatedAfterContainer(context)
+          : const SizedBox(),
+      order.editedStatus == 1
+          ? const SizedBox(height: Dimensions.paddingSizeSmall)
+          : const SizedBox(),
+      ..._buildPrimaryBillingRows(context, summary, order),
+      ..._buildSecondaryBillingRows(context, orderDetailsController, summary, order),
+    ]);
+  }
+
+  List<Widget> _buildPrimaryBillingRows(
+      BuildContext context, _OrderDetailsSummary summary, Order order) {
+    return [
+      ..._buildBaseBillingRows(context, summary),
+      ..._buildAdjustmentBillingRows(context, summary, order),
+    ];
+  }
+
+  List<Widget> _buildBaseBillingRows(
+      BuildContext context, _OrderDetailsSummary summary) {
+    return [
+      Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _buildSubTotalText(context),
+            _buildAmountValueText(context,
+                PriceConverter.convertPrice(context, summary.itemsPrice)),
+          ]),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _buildTaxText(context),
+            _buildAmountValueText(context,
+                ' + ${PriceConverter.convertPrice(context, summary.tax)}'),
+          ]),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _buildDiscountText(context),
+            _buildAmountValueText(context,
+                '- ${PriceConverter.convertPrice(context, summary.discount)}'),
+          ]),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+    ];
+  }
+
+  List<Widget> _buildAdjustmentBillingRows(
+      BuildContext context, _OrderDetailsSummary summary, Order order) {
+    return [
+      if (summary.referAndEarnDiscount > 0)
+        Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildReferralDiscountText(context),
+              _buildAmountValueText(
+                  context,
+                  '- ${PriceConverter.convertPrice(context, summary.referAndEarnDiscount)}'),
+            ]),
+      if (summary.referAndEarnDiscount > 0)
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      order.orderType == "POS"
+          ? Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(getTranslated('extra_discount', context)!,
+                    style: titilliumRegular.copyWith(
+                        color: ColorHelper.blendColors(
+                            Colors.white,
+                            Theme.of(context).textTheme.bodyLarge!.color!,
+                            0.7))),
+                _buildAmountValueText(context,
+                    '- ${PriceConverter.convertPrice(context, summary.eeDiscount)}'),
+              ])
+          : const SizedBox(),
+    ];
+  }
+
+  List<Widget> _buildSecondaryBillingRows(
+    BuildContext context,
+    OrderDetailsController orderDetailsController,
+    _OrderDetailsSummary summary,
+    Order order,
+  ) {
+    return [
+      _buildOrderDetailsControllerSizedBox(orderDetailsController),
+      Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _buildCouponDiscountText(context),
+            _buildAmountValueText(
+                context,
+                '- ${PriceConverter.convertPrice(context, summary.coupon)}'),
+          ]),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      if (!_onlyDigital)
+        Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildShippingFeeText(context, orderDetailsController),
+              _buildAmountValueText(
+                  context,
+                  '${(summary.isFreeShipping) ? '' : '+'} ${PriceConverter.convertPrice(context, summary.shipping)}'),
+            ]),
+      _buildCustomDividerWidgetPadding(),
+      _buildTotalAmountRow(context, summary.totalPrice),
+      if (order.orderType == 'POS')
+        _buildChangeAmountColumn(
+            context, orderDetailsController, summary.totalPrice),
+    ];
+  }
+
+  Text _buildAmountValueText(BuildContext context, String value) {
+    return Text(
+        value,
+        style: titilliumRegular.copyWith(
+            color: ColorHelper.blendColors(
+                Colors.white,
+                Theme.of(context).textTheme.bodyLarge!.color!,
+                0.7)));
   }
 
   Future<void> _handleFromNotificationPopInvokedWithResult(BuildContext context) async {
@@ -1622,4 +1557,28 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
     }
     return '';
   }
+}
+
+class _OrderDetailsSummary {
+  final double itemsPrice;
+  final double discount;
+  final double? eeDiscount;
+  final double tax;
+  final double coupon;
+  final double shipping;
+  final double referAndEarnDiscount;
+  final bool isFreeShipping;
+  final double totalPrice;
+
+  const _OrderDetailsSummary({
+    required this.itemsPrice,
+    required this.discount,
+    required this.eeDiscount,
+    required this.tax,
+    required this.coupon,
+    required this.shipping,
+    required this.referAndEarnDiscount,
+    required this.isFreeShipping,
+    required this.totalPrice,
+  });
 }

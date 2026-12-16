@@ -101,6 +101,9 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
 
   @override
   void dispose() {
+    _unitPriceNode.dispose();
+    _totalQuantityNode.dispose();
+    _minimumOrderQuantityNode.dispose();
     _discountController.dispose();
     _taxController.dispose();
     _colorVariationController.dispose();
@@ -278,610 +281,472 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
     super.build(context);
     ThemeController themeProvider =
         Provider.of<ThemeController>(context, listen: false);
-
     final ConfigModel? configModel =
         Provider.of<SplashController>(Get.context!, listen: false).configModel;
-
+    const List<String> digitalVariation = [
+      'Audio',
+      'Video',
+      'Document',
+      'Software'
+    ];
     return PopScope(
       canPop: Navigator.canPop(context),
       onPopInvokedWithResult: (didPop, result) async {
         Provider.of<AddProductController>(context, listen: false)
             .setSelectedPageIndex(0, isUpdate: true);
       },
-      child: Scaffold(
-        // appBar: CustomAppBarWidget(title:  widget.product != null ?
-        // getTranslated('update_product', context) :
-        // getTranslated('add_product', context),
-        // onBackPressed: () {
-        //   Navigator.pop(context);
-        //   Provider.of<AddProductController>(context,listen: false).setSelectedPageIndex(0, isUpdate: true);
-        //   },
+      child: _buildScaffold(
+          context, themeProvider, configModel, digitalVariation),
+    );
+  }
 
-        body: Container(
-          decoration:
-              BoxDecoration(color: Theme.of(context).scaffoldBackgroundColor),
-          padding: const EdgeInsets.symmetric(
-              vertical: Dimensions.paddingSizeExtraSmall),
-          child: Consumer<VariationController>(
-              builder: (context, variationController, child) {
-            return Consumer<AddProductController>(
-              builder: (context, resProvider, child) {
-                List<int> brandIds = [];
-                List<String> digitalVariation = [
-                  'Audio',
-                  'Video',
-                  'Document',
-                  'Software'
-                ];
-                List<int> colors = [];
-                brandIds.add(0);
-
-                return GestureDetector(
-                  onTap: () {
-                    FocusScope.of(context).unfocus();
-                  },
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: Consumer<CategoryController>(
-                            builder: (context, categoryController, child) {
-                          return SingleChildScrollView(
-                            child:
-                                (variationController.attributeList != null &&
-                                        variationController
-                                            .attributeList!.isNotEmpty &&
-                                        categoryController.categoryList !=
-                                            null &&
-                                        Provider.of<SplashController>(context,
-                                                    listen: false)
-                                                .colorList !=
-                                            null)
-                                    ? Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                            _buildPricingAndOthersConsumer(resProvider, variationController, configModel, themeProvider),
-                                            SizedBox(
-                                                height: Dimensions
-                                                    .paddingSizeDefault),
-                                            Consumer<AiController>(builder:
-                                                (context, aiController, child) {
-                                              return AddProductSectionWidget(
-                                                isAiGenerating: aiController
-                                                    .variationLoading,
-                                                title: getTranslated(
-                                                    'variations', context)!,
-                                                subTitle: getTranslated(
-                                                    'enable_and_manage_different_variations',
-                                                    context)!,
-                                                aiWidget: _buildProductNameRequiredInkWell(context, aiController),
-                                                button: _buildFlutterSwitchPadding(resProvider, context),
-                                                childrens: [
-                                                  _buildSellerProductVariationHelpPadding(context),
-                                                  if (!resProvider
-                                                      .isAttributeActive)
-                                                    SizedBox(
-                                                        height: Dimensions
-                                                            .paddingSizeSmall),
-                                                  resProvider.productTypeIndex ==
-                                                              0 &&
-                                                          resProvider
-                                                              .isAttributeActive
-                                                      ? Column(children: [
-                                                          const SizedBox(
-                                                              height: Dimensions
-                                                                  .paddingSizeDefault),
-                                                          Padding(
-                                                            padding: const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal:
-                                                                    Dimensions
-                                                                        .paddingSizeMedium),
-                                                            child: Container(
-                                                              decoration: BoxDecoration(
-                                                                  borderRadius:
-                                                                      BorderRadius.circular(
-                                                                          Dimensions
-                                                                              .radiusDefault),
-                                                                  color: Theme.of(
-                                                                          context)
-                                                                      .primaryColor
-                                                                      .withValues(
-                                                                          alpha:
-                                                                              0.05)),
-                                                              padding: EdgeInsets
-                                                                  .all(Dimensions
-                                                                      .paddingSizeSmall),
-                                                              child: Column(
-                                                                children: [
-                                                                  _buildProductRow2(context, variationController),
-                                                                  Consumer<
-                                                                          AiController>(
-                                                                      builder: (context,
-                                                                          aiController,
-                                                                          child) {
-                                                                    TextEditingController?
-                                                                        _autoController;
-                                                                    FocusNode?
-                                                                        _autoFocusNode;
-
-                                                                    return Column(
-                                                                      children: [
-                                                                        const SizedBox(
-                                                                            height:
-                                                                                Dimensions.paddingSizeSmall),
-                                                                        variationController.attributeList![0].active
-                                                                            ? Consumer<SplashController>(builder: (ctx, colorProvider, child) {
-                                                                                if (colorProvider.colorList != null) {
-                                                                                  for (int index = 0; index < colorProvider.colorList!.length; index++) {
-                                                                                    colors.add(index);
-                                                                                  }
-                                                                                }
-                                                                                return Autocomplete<int>(
-                                                                                  optionsBuilder: (TextEditingValue value) => _renderColorsOptionsBuilder(value, colors, colorProvider, variationController),
-                                                                                  optionsViewBuilder: (context, Function(int) onSelected, Iterable<int> options) {
-                                                                                    return Align(
-                                                                                      alignment: Alignment.topLeft,
-                                                                                      child: Material(
-                                                                                        elevation: 4.0,
-                                                                                        color: Theme.of(context).cardColor,
-                                                                                        shape: RoundedRectangleBorder(
-                                                                                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                                                                                        ),
-                                                                                        child: SizedBox(
-                                                                                          width: MediaQuery.of(context).size.width - (Dimensions.paddingSizeDefault * 2),
-                                                                                          height: 250,
-                                                                                          child: ListView.builder(
-                                                                                            padding: EdgeInsets.zero,
-                                                                                            itemCount: options.length,
-                                                                                            itemBuilder: (BuildContext context, int index) {
-                                                                                              final int optionIndex = options.elementAt(index);
-                                                                                              final colorItem = colorProvider.colorList![optionIndex];
-
-                                                                                              String hexString = colorItem.code!.replaceAll('#', '');
-                                                                                              Color itemColor = Color(int.parse("0xFF$hexString"));
-
-                                                                                              return InkWell(
-                                                                                                onTap: () {
-                                                                                                  onSelected(optionIndex);
-                                                                                                },
-                                                                                                child: Padding(
-                                                                                                  padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-                                                                                                  child: _buildItemColorRow(itemColor, context, colorItem),
-                                                                                                ),
-                                                                                              );
-                                                                                            },
-                                                                                          ),
-                                                                                        ),
-                                                                                      ),
-                                                                                    );
-                                                                                  },
-                                                                                  fieldViewBuilder: (context, controller, node, onComplete) {
-                                                                                    _autoController ??= controller;
-                                                                                    _autoFocusNode ??= node;
-                                                                                    return Container(
-                                                                                      height: 50,
-                                                                                      decoration: BoxDecoration(
-                                                                                        color: Theme.of(context).cardColor,
-                                                                                        border: Border.all(width: 1, color: Theme.of(context).hintColor.withValues(alpha: .50)),
-                                                                                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                                                                                      ),
-                                                                                      child: TextField(
-                                                                                        controller: controller,
-                                                                                        focusNode: node,
-                                                                                        onEditingComplete: onComplete,
-                                                                                        onTap: () {
-                                                                                          if (controller.text.isEmpty) {
-                                                                                            controller.text = controller.text;
-                                                                                          }
-                                                                                        },
-                                                                                        decoration: InputDecoration(
-                                                                                          hintText: getTranslated('type_color_name', context),
-                                                                                          hintStyle: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
-                                                                                          border: OutlineInputBorder(
-                                                                                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                                                                                            borderSide: BorderSide.none,
-                                                                                          ),
-                                                                                          suffixIcon: Icon(Icons.arrow_drop_down, color: Theme.of(context).hintColor),
-                                                                                        ),
-                                                                                      ),
-                                                                                    );
-                                                                                  },
-                                                                                  displayStringForOption: (value) => colorProvider.colorList![value].name!,
-                                                                                  onSelected: (int value) {
-                                                                                    variationController.addVariant(context, 0, colorProvider.colorList![value].name, widget.product, true);
-                                                                                    variationController.addColorCode(colorProvider.colorList![value].code);
-
-                                                                                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                                                                                      _autoFocusNode?.unfocus();
-                                                                                    });
-                                                                                  },
-                                                                                );
-                                                                              })
-                                                                            : const SizedBox(),
-                                                                        SizedBox(
-                                                                            height: (variationController.attributeList![0].variants.isNotEmpty)
-                                                                                ? Dimensions.paddingSizeSmall
-                                                                                : 0),
-                                                                        if (variationController.attributeList?[0].active ??
-                                                                            false)
-                                                                          _buildVariationControllerPadding(variationController, context),
-                                                                        const SizedBox(
-                                                                            height:
-                                                                                Dimensions.paddingSizeSmall),
-                                                                      ],
-                                                                    );
-                                                                  }),
-                                                                ],
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          const SizedBox(
-                                                              height: Dimensions
-                                                                  .paddingSizeDefault),
-                                                          _buildVariationControllerPadding2(context, variationController),
-                                                          const SizedBox(
-                                                              height: Dimensions
-                                                                  .paddingSizeDefault),
-                                                        ])
-                                                      : const SizedBox(),
-                                                  _buildResProviderSizedBox(resProvider),
-                                                  resProvider.productTypeIndex ==
-                                                              1 &&
-                                                          resProvider
-                                                              .isAttributeActive
-                                                      ? _buildThemeProviderConsumer(themeProvider, digitalVariation)
-                                                      : SizedBox(),
-                                                ],
-                                              );
-                                            }),
-                                            variationController
-                                                    .variantTypeList.isNotEmpty
-                                                ? SizedBox(
-                                                    height: Dimensions
-                                                        .paddingSizeDefault)
-                                                : const SizedBox(),
-                                            variationController
-                                                    .variantTypeList.isNotEmpty
-                                                ? AttributePricingWidget(
-                                                    product: widget.product,
-                                                    colorOn: variationController
-                                                        .attributeList![0]
-                                                        .active)
-                                                : const SizedBox(),
-                                            if (variationController
-                                                    .attributeList![0].active &&
-                                                variationController
-                                                    .attributeList![0]
-                                                    .variants
-                                                    .isNotEmpty)
-                                              SizedBox(
-                                                  height: Dimensions
-                                                      .paddingSizeDefault),
-                                            if (variationController
-                                                    .attributeList![0].active &&
-                                                variationController
-                                                    .attributeList![0]
-                                                    .variants
-                                                    .isNotEmpty)
-                                              ColorVariationImageWidget(
-                                                  product: widget.product),
-                                            if (variationController
-                                                    .attributeList![0].active &&
-                                                variationController
-                                                    .attributeList![0]
-                                                    .variants
-                                                    .isNotEmpty)
-                                              SizedBox(
-                                                  height: Dimensions
-                                                      .paddingSizeDefault),
-                                            resProvider.productTypeIndex == 1 &&
-                                                    resProvider
-                                                        .isAttributeActive
-                                                ? _buildConsumer()
-                                                : const SizedBox(),
-                                            _buildProductConsumer(resProvider),
-                                            if (resProvider.productTypeIndex ==
-                                                    0 &&
-                                                !(Provider.of<SplashController>(
-                                                                context,
-                                                                listen: false)
-                                                            .configModel!
-                                                            .digitalProductSetting ==
-                                                        "1" &&
-                                                    digitalProductController
-                                                        .selectedDigitalVariation
-                                                        .isEmpty))
-                                              SizedBox(
-                                                  height: Dimensions
-                                                      .paddingSizeDefault),
-                                            if (resProvider.productTypeIndex ==
-                                                1)
-                                              UploadPreviewFileWidget(
-                                                  product: widget.product),
-                                          ])
-                                    : const Padding(
-                                        padding: EdgeInsets.only(top: 300.0),
-                                        child: Center(
-                                            child:
-                                                CircularProgressIndicator())),
-                          );
-                        }),
-                      ),
-                      Consumer<AiController>(
-                          builder: (context, aiController, _) {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: Dimensions.paddingSizeDefault),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            boxShadow: [
-                              BoxShadow(
-                                  color: Colors.grey[
-                                      Provider.of<ThemeController>(context)
-                                              .darkTheme
-                                          ? 800
-                                          : 200]!,
-                                  spreadRadius: 0.5,
-                                  blurRadius: 0.3)
-                            ],
-                          ),
-                          height: 80,
-                          child: aiController.addProductNextScreenLoading
-                              ? _buildAiIsGeneratingProductDetailsContainer(context)
-                              : Row(
-                                  children: [
-                                    Expanded(
-                                        child: _buildGoBackInkWell(resProvider, context)),
-                                    const SizedBox(
-                                        width: Dimensions.paddingSizeSmall),
-                                    Expanded(child:
-                                        Consumer<VariationController>(builder:
-                                            (context, variationController, _) {
-                                      return Consumer<AiController>(
-                                          builder: (context, aiController, _) {
-                                        return Consumer<AddProductController>(
-                                            builder: (context, resProvider, _) {
-                                          return resProvider.isLoading
-                                              ? _buildCircularProgressIndicatorCenter()
-                                              : CustomButtonWidget(
-                                                  btnTxt: getTranslated(
-                                                      'next', context),
-                                                  buttonHeight: 55,
-                                                  onTap: () {
-                                                    final digitalProductController =
-                                                        Provider.of<
-                                                                DigitalProductController>(
-                                                            Get.context!,
-                                                            listen: false);
-
-                                                    final variationController =
-                                                        Provider.of<
-                                                                VariationController>(
-                                                            context,
-                                                            listen: false);
-                                                    final taxController = Provider
-                                                        .of<AddProductTaxController>(
-                                                            context,
-                                                            listen: false);
-                                                    final imageController = Provider
-                                                        .of<AddProductImageController>(
-                                                            context,
-                                                            listen: false);
-                                                    final configModel = Provider
-                                                            .of<SplashController>(
-                                                                context,
-                                                                listen: false)
-                                                        .configModel;
-
-                                                    bool isValid = resProvider
-                                                        .validateVariations(
-                                                      context,
-                                                      digitalProductController:
-                                                          digitalProductController,
-                                                      variationController:
-                                                          variationController,
-                                                      taxController:
-                                                          taxController,
-                                                      imageController:
-                                                          imageController,
-                                                      configModel: configModel,
-
-                                                      unitPrice: resProvider
-                                                          .unitPriceController
-                                                          .text
-                                                          .trim(),
-                                                      currentStock:
-                                                          variationController
-                                                              .totalQuantityController
-                                                              .text
-                                                              .trim(),
-                                                      orderQuantity: resProvider
-                                                          .minimumOrderQuantityController
-                                                          .text
-                                                          .trim(),
-                                                      // Do not submit a seller-defined shipping amount with the product.
-                                                      shippingCost: '0',
-                                                      isUpdate:
-                                                          widget.product !=
-                                                              null,
-                                                    );
-
-                                                    // for (int index = 0; index < digitalProductController.selectedDigitalVariation.length; index++) {
-                                                    //   if(digitalProductController.digitalVariationExtantion[index].isEmpty) {
-                                                    //     digitalProductVariationEmpty = true;
-                                                    //     break;
-                                                    //   }
-                                                    // }
-                                                    //
-                                                    // for (int index = 0; index < digitalProductController.selectedDigitalVariation.length; index++) {
-                                                    //   for(int i =0; i< digitalProductController.variationFileList[index].length; i++) {
-                                                    //     if(digitalProductController.variationFileList[index][i].fileName == null) {
-                                                    //       isFileEmpty = true;
-                                                    //       break;
-                                                    //     }
-                                                    //   }
-                                                    // }
-                                                    //
-                                                    // for (int index = 0; index < digitalProductController.selectedDigitalVariation.length; index++) {
-                                                    //   for(int i =0; i< digitalProductController.variationFileList[index].length; i++) {
-                                                    //     if(digitalProductController.variationFileList[index][i].priceController?.text.trim() == ''){
-                                                    //       isPriceEmpty = true;
-                                                    //       break;
-                                                    //     }
-                                                    //   }
-                                                    // }
-                                                    //
-                                                    // for (int index = 0; index < digitalProductController.selectedDigitalVariation.length; index++) {
-                                                    //   for(int i =0; i< digitalProductController.variationFileList[index].length; i++) {
-                                                    //     if(digitalProductController.variationFileList[index][i].skuController?.text.trim() == ''){
-                                                    //       isSKUEmpty = true;
-                                                    //       break;
-                                                    //     }
-                                                    //   }
-                                                    // }
-                                                    //
-                                                    // for (int index = 0; index < digitalProductController.selectedDigitalVariation.length; index++) {
-                                                    //   for(int i =0; i< digitalProductController.variationFileList[index].length; i++) {
-                                                    //     if(digitalProductController.variationFileList[index][i].fileName == null){
-                                                    //       isTitleEmpty = true;
-                                                    //       break;
-                                                    //     }
-                                                    //   }
-                                                    // }
-                                                    //
-                                                    // String unitPrice =resProvider.unitPriceController.text.trim();
-                                                    // String currentStock = Provider.of<VariationController>(context,listen: false).totalQuantityController.text.trim();
-                                                    // String orderQuantity = resProvider.minimumOrderQuantityController.text.trim();
-                                                    // List<int?> taxIds = Provider.of<AddProductTaxController>(Get.context!, listen: false).selectedTaxList.map((tax) => tax.id).toList();
-                                                    // String discount = _discountController.text.trim();
-                                                    // String shipping = resProvider.shippingCostController.text.trim();
-                                                    // bool haveBlankVariant = false;
-                                                    // bool blankVariantPrice = false;
-                                                    // bool blankVariantQuantity = false;
-                                                    // bool isColorImageEmpty = false;
-                                                    // AddProductImageController addProductImageController =  Provider.of<AddProductImageController>(context, listen: false);
-                                                    //
-                                                    //
-                                                    // for (AttributeModel attr in variationController.attributeList!) {
-                                                    //
-                                                    //   if (attr.active && attr.variants.isEmpty) {
-                                                    //     haveBlankVariant = true;
-                                                    //     break;
-                                                    //   }
-                                                    // }
-                                                    //
-                                                    // for (VariantTypeModel variantType in variationController.variantTypeList) {
-                                                    //   if (variantType.controller.text.isEmpty) {
-                                                    //     blankVariantPrice = true;
-                                                    //     break;
-                                                    //   }
-                                                    // }
-                                                    //
-                                                    // for (VariantTypeModel variantType in variationController.variantTypeList) {
-                                                    //   if (variantType.qtyController.text.isEmpty) {
-                                                    //     blankVariantQuantity = true;
-                                                    //     break;
-                                                    //   }
-                                                    // }
-                                                    //
-                                                    // if(addProductImageController.imagesWithColor.isNotEmpty) {
-                                                    //   for (int i=0; i<addProductImageController.imagesWithColor.length; i++) {
-                                                    //     if (!_update && addProductImageController.imagesWithColor[i].image == null && !isColorImageEmpty) {
-                                                    //       isColorImageEmpty = true;
-                                                    //     } else if (_update && addProductImageController.imagesWithColor[i].colorImage?.imageName == null && !isColorImageEmpty){
-                                                    //       isColorImageEmpty = true;
-                                                    //     }
-                                                    //   }
-                                                    // }
-                                                    //
-                                                    //
-                                                    //
-                                                    //
-                                                    // if (unitPrice.isEmpty) {
-                                                    //   showCustomSnackBarWidget(getTranslated('enter_unit_price', context),context,  sanckBarType: SnackBarType.warning);
-                                                    // }
-                                                    // // else if (resProvider.taxTypeIndex == -1) {
-                                                    // //   showCustomSnackBarWidget(getTranslated('select_tax_model', context),context,  sanckBarType: SnackBarType.warning);
-                                                    // // }
-                                                    //
-                                                    // else if (currentStock.isEmpty &&  resProvider.productTypeIndex == 0) {
-                                                    //   showCustomSnackBarWidget(getTranslated('enter_total_quantity', context),context,  sanckBarType: SnackBarType.warning);
-                                                    // }
-                                                    // else if (orderQuantity.isEmpty) {
-                                                    //   showCustomSnackBarWidget(getTranslated('enter_minimum_order_quantity', context),context,  sanckBarType: SnackBarType.warning);
-                                                    // }
-                                                    // else if (haveBlankVariant) {
-                                                    //   showCustomSnackBarWidget(getTranslated('add_at_least_one_variant_for_every_attribute',context),context,  sanckBarType: SnackBarType.warning);
-                                                    // } else if (blankVariantPrice) {
-                                                    //   showCustomSnackBarWidget(getTranslated('enter_price_for_every_variant', context),context,  sanckBarType: SnackBarType.warning);
-                                                    // }else if (blankVariantQuantity) {
-                                                    //   showCustomSnackBarWidget(getTranslated('enter_quantity_for_every_variant', context),context,  sanckBarType: SnackBarType.warning);
-                                                    // } else if (resProvider.productTypeIndex == 0 && resProvider.shippingCostController.text.isEmpty) {
-                                                    //   showCustomSnackBarWidget(getTranslated('enter_shipping_cost', context),context,  sanckBarType: SnackBarType.warning);
-                                                    // } else if(_update && resProvider.productTypeIndex == 1 && digitalProductController.digitalProductTypeIndex == 1 && isFileEmpty) {
-                                                    //   showCustomSnackBarWidget(getTranslated('digital_product_file_empty', context),context,  sanckBarType: SnackBarType.warning);
-                                                    // } else if(!_update && resProvider.productTypeIndex == 1 && digitalProductController.digitalProductTypeIndex == 1 && isFileEmpty) {
-                                                    //   showCustomSnackBarWidget(getTranslated('digital_product_file_empty', context),context,  sanckBarType: SnackBarType.warning);
-                                                    // } else if(resProvider.productTypeIndex == 1 && isPriceEmpty) {
-                                                    //   showCustomSnackBarWidget(getTranslated('digital_product_price_empty', context),context,  sanckBarType: SnackBarType.warning);
-                                                    // } else if(resProvider.productTypeIndex == 1 && isSKUEmpty) {
-                                                    //   showCustomSnackBarWidget(getTranslated('digital_product_sku_empty', context),context,  sanckBarType: SnackBarType.warning);
-                                                    // } else if(resProvider.productTypeIndex == 1 && digitalProductVariationEmpty) {
-                                                    //   showCustomSnackBarWidget(getTranslated('digital_product_variation_empty', context),context,  sanckBarType: SnackBarType.warning);
-                                                    // } else if (!_update && (resProvider.productTypeIndex == 1 && digitalProductController.digitalProductTypeIndex == 1 &&
-                                                    //     digitalProductController.selectedFileForImport == null) && digitalProductController.selectedDigitalVariation.isEmpty) {
-                                                    //   showCustomSnackBarWidget(getTranslated('please_choose_digital_product',context),context,  sanckBarType: SnackBarType.warning);
-                                                    // }  else if(configModel?.systemTaxType == 'product_wise' && configModel?.systemTaxIncludeStatus == 0 && Provider.of<AddProductTaxController>(Get.context!,listen: false).selectedTaxList.isEmpty) {
-                                                    //   showCustomSnackBarWidget(getTranslated('please_add_your_product_tax', context),context,  sanckBarType: SnackBarType.warning);
-                                                    // } else if(!_update && variationController.attributeList![0].active && variationController.attributeList![0].variants.isNotEmpty && isColorImageEmpty) {
-                                                    //   showCustomSnackBarWidget(getTranslated('upload_product_color_image',context),context, sanckBarType: SnackBarType.warning);
-                                                    // }
-
-                                                    if (isValid) {
-                                                      resProvider
-                                                          .setSelectedPageIndex(
-                                                              2,
-                                                              isUpdate: true);
-                                                      widget.onTabChanged(2);
-
-                                                      // Navigator.push(context, MaterialPageRoute(builder: (_) => AddProductSeoScreen(
-                                                      //   unitPrice: unitPrice,
-                                                      //   tax: taxIds,
-                                                      //   unit: widget.unit,
-                                                      //   categoryId: widget.categoryId,
-                                                      //   subCategoryId: widget.subCategoryId,
-                                                      //   subSubCategoryId: widget.subSubCategoryId,
-                                                      //   brandyId: widget.brandId,
-                                                      //   discount: discount,
-                                                      //   currentStock: currentStock,
-                                                      //   minimumOrderQuantity: orderQuantity,
-                                                      //   shippingCost: shipping,
-                                                      //   product: widget.product, addProduct: widget.addProduct,
-                                                      //   title: widget.title,
-                                                      //   description: widget.description,
-                                                      // )));
-                                                    }
-                                                  },
-                                                );
-                                        });
-                                      });
-                                    })),
-                                  ],
-                                ),
-                        );
-                      })
-                    ],
+  Widget _buildScaffold(
+    BuildContext context,
+    ThemeController themeProvider,
+    ConfigModel? configModel,
+    List<String> digitalVariation,
+  ) {
+    return Scaffold(
+      body: Container(
+        decoration:
+            BoxDecoration(color: Theme.of(context).scaffoldBackgroundColor),
+        padding: const EdgeInsets.symmetric(
+            vertical: Dimensions.paddingSizeExtraSmall),
+        child: Consumer<VariationController>(
+            builder: (context, variationController, child) {
+          return Consumer<AddProductController>(
+            builder: (context, resProvider, child) {
+              return GestureDetector(
+                onTap: () => FocusScope.of(context).unfocus(),
+                child: Column(children: [
+                  Expanded(
+                    child: _buildCategoryBody(
+                        context,
+                        variationController,
+                        resProvider,
+                        configModel,
+                        themeProvider,
+                        digitalVariation),
                   ),
-                );
-              },
-            );
-          }),
+                  _buildBottomActionBar(context, resProvider),
+                ]),
+              );
+            },
+          );
+        }),
+      ),
+    );
+  }
+
+  Widget _buildCategoryBody(
+    BuildContext context,
+    VariationController variationController,
+    AddProductController resProvider,
+    ConfigModel? configModel,
+    ThemeController themeProvider,
+    List<String> digitalVariation,
+  ) {
+    return Consumer<CategoryController>(
+        builder: (context, categoryController, child) {
+      return _buildBodyScroll(context, variationController, resProvider,
+          categoryController, configModel, themeProvider, digitalVariation);
+    });
+  }
+
+  Widget _buildBodyScroll(
+    BuildContext context,
+    VariationController variationController,
+    AddProductController resProvider,
+    CategoryController categoryController,
+    ConfigModel? configModel,
+    ThemeController themeProvider,
+    List<String> digitalVariation,
+  ) {
+    if (variationController.attributeList == null ||
+        variationController.attributeList!.isEmpty ||
+        categoryController.categoryList == null) {
+      return _buildLoadingView();
+    }
+    if (Provider.of<SplashController>(context, listen: false).colorList ==
+        null) {
+      return _buildLoadingView();
+    }
+    return SingleChildScrollView(
+      child: _buildLoadedBody(context, variationController, resProvider,
+          configModel, themeProvider, digitalVariation),
+    );
+  }
+
+  Widget _buildLoadingView() {
+    return const Padding(
+      padding: EdgeInsets.only(top: 300.0),
+      child: Center(child: CircularProgressIndicator()),
+    );
+  }
+
+  Column _buildLoadedBody(
+    BuildContext context,
+    VariationController variationController,
+    AddProductController resProvider,
+    ConfigModel? configModel,
+    ThemeController themeProvider,
+    List<String> digitalVariation,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _buildPricingAndOthersConsumer(
+            resProvider, variationController, configModel, themeProvider),
+        SizedBox(height: Dimensions.paddingSizeDefault),
+        _buildVariationsSection(context, resProvider, variationController,
+            themeProvider, digitalVariation),
+        ..._buildVariantPricingWidgets(context, variationController),
+        ..._buildDigitalOrUploadSections(context, resProvider),
+      ],
+    );
+  }
+
+  Consumer<AiController> _buildVariationsSection(
+    BuildContext context,
+    AddProductController resProvider,
+    VariationController variationController,
+    ThemeController themeProvider,
+    List<String> digitalVariation,
+  ) {
+    return Consumer<AiController>(builder: (context, aiController, child) {
+      return AddProductSectionWidget(
+        isAiGenerating: aiController.variationLoading,
+        title: getTranslated('variations', context)!,
+        subTitle:
+            getTranslated('enable_and_manage_different_variations', context)!,
+        aiWidget: _buildProductNameRequiredInkWell(context, aiController),
+        button: _buildFlutterSwitchPadding(resProvider, context),
+        childrens: _buildVariationSectionChildren(context, resProvider,
+            variationController, themeProvider, digitalVariation),
+      );
+    });
+  }
+
+  List<Widget> _buildVariationSectionChildren(
+    BuildContext context,
+    AddProductController resProvider,
+    VariationController variationController,
+    ThemeController themeProvider,
+    List<String> digitalVariation,
+  ) {
+    return [
+      _buildSellerProductVariationHelpPadding(context),
+      if (!resProvider.isAttributeActive)
+        SizedBox(height: Dimensions.paddingSizeSmall),
+      resProvider.productTypeIndex == 0 && resProvider.isAttributeActive
+          ? _buildPhysicalVariationEditor(context, variationController)
+          : const SizedBox(),
+      _buildResProviderSizedBox(resProvider),
+      resProvider.productTypeIndex == 1 && resProvider.isAttributeActive
+          ? _buildThemeProviderConsumer(themeProvider, digitalVariation)
+          : SizedBox(),
+    ];
+  }
+
+  Column _buildPhysicalVariationEditor(
+      BuildContext context, VariationController variationController) {
+    final colors = <int>[];
+    return Column(children: [
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      Padding(
+        padding:
+            const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
+        child: Container(
+          decoration: BoxDecoration(
+              borderRadius:
+                  BorderRadius.circular(Dimensions.radiusDefault),
+              color: Theme.of(context).primaryColor.withValues(alpha: 0.05)),
+          padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
+          child: Column(children: [
+            _buildProductRow2(context, variationController),
+            Consumer<AiController>(
+                builder: (context, aiController, child) =>
+                    _buildColorVariationEditor(
+                        context, variationController, colors)),
+          ]),
+        ),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      _buildVariationControllerPadding2(context, variationController),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+    ]);
+  }
+
+  Column _buildColorVariationEditor(BuildContext context,
+      VariationController variationController, List<int> colors) {
+    return Column(children: [
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      variationController.attributeList![0].active
+          ? _buildColorAutocompleteConsumer(
+              context, variationController, colors)
+          : const SizedBox(),
+      SizedBox(
+          height: (variationController.attributeList![0].variants.isNotEmpty)
+              ? Dimensions.paddingSizeSmall
+              : 0),
+      if (variationController.attributeList?[0].active ?? false)
+        _buildVariationControllerPadding(variationController, context),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+    ]);
+  }
+
+  Consumer<SplashController> _buildColorAutocompleteConsumer(
+      BuildContext context,
+      VariationController variationController,
+      List<int> colors) {
+    return Consumer<SplashController>(builder: (ctx, colorProvider, child) {
+      if (colorProvider.colorList != null) {
+        for (int index = 0; index < colorProvider.colorList!.length; index++) {
+          colors.add(index);
+        }
+      }
+      return _buildColorAutocomplete(
+          ctx, colorProvider, variationController, colors);
+    });
+  }
+
+  Autocomplete<int> _buildColorAutocomplete(
+    BuildContext context,
+    SplashController colorProvider,
+    VariationController variationController,
+    List<int> colors,
+  ) {
+    FocusNode? autoFocusNode;
+    return Autocomplete<int>(
+      optionsBuilder: (TextEditingValue value) => _renderColorsOptionsBuilder(
+          value, colors, colorProvider, variationController),
+      optionsViewBuilder:
+          (context, Function(int) onSelected, Iterable<int> options) {
+        return _buildColorOptionsView(
+            context, colorProvider, onSelected, options);
+      },
+      fieldViewBuilder: (context, controller, node, onComplete) {
+        autoFocusNode ??= node;
+        return _buildColorFieldView(context, controller, node, onComplete);
+      },
+      displayStringForOption: (value) => colorProvider.colorList![value].name!,
+      onSelected: (int value) {
+        variationController.addVariant(
+            context, 0, colorProvider.colorList![value].name, widget.product,
+            true);
+        variationController.addColorCode(colorProvider.colorList![value].code);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          autoFocusNode?.unfocus();
+        });
+      },
+    );
+  }
+
+  Widget _buildColorOptionsView(
+    BuildContext context,
+    SplashController colorProvider,
+    Function(int) onSelected,
+    Iterable<int> options,
+  ) {
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Material(
+        elevation: 4.0,
+        color: Theme.of(context).cardColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+        ),
+        child: SizedBox(
+          width: MediaQuery.of(context).size.width -
+              (Dimensions.paddingSizeDefault * 2),
+          height: 250,
+          child: ListView.builder(
+            padding: EdgeInsets.zero,
+            itemCount: options.length,
+            itemBuilder: (BuildContext context, int index) {
+              return _buildColorOptionRow(context, colorProvider, onSelected,
+                  options.elementAt(index));
+            },
+          ),
         ),
       ),
     );
+  }
+
+  Widget _buildColorOptionRow(BuildContext context,
+      SplashController colorProvider, Function(int) onSelected, int optionIndex) {
+    final colorItem = colorProvider.colorList![optionIndex];
+    final hexString = colorItem.code!.replaceAll('#', '');
+    final itemColor = Color(int.parse("0xFF$hexString"));
+    return InkWell(
+      onTap: () {
+        onSelected(optionIndex);
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+            vertical: Dimensions.paddingSizeSmall,
+            horizontal: Dimensions.paddingSizeDefault),
+        child: _buildItemColorRow(itemColor, context, colorItem),
+      ),
+    );
+  }
+
+  Widget _buildColorFieldView(BuildContext context,
+      TextEditingController controller, FocusNode node, VoidCallback onComplete) {
+    return Container(
+      height: 50,
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        border: Border.all(
+            width: 1,
+            color: Theme.of(context).hintColor.withValues(alpha: .50)),
+        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+      ),
+      child: TextField(
+        controller: controller,
+        focusNode: node,
+        onEditingComplete: onComplete,
+        onTap: () {
+          if (controller.text.isEmpty) {
+            controller.text = controller.text;
+          }
+        },
+        decoration: InputDecoration(
+          hintText: getTranslated('type_color_name', context),
+          hintStyle: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: Theme.of(context).hintColor),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+            borderSide: BorderSide.none,
+          ),
+          suffixIcon: Icon(Icons.arrow_drop_down,
+              color: Theme.of(context).hintColor),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildVariantPricingWidgets(
+      BuildContext context, VariationController variationController) {
+    final hasVariants = variationController.variantTypeList.isNotEmpty;
+    final showColorImages = variationController.attributeList![0].active &&
+        variationController.attributeList![0].variants.isNotEmpty;
+    return [
+      hasVariants
+          ? SizedBox(height: Dimensions.paddingSizeDefault)
+          : const SizedBox(),
+      hasVariants
+          ? AttributePricingWidget(
+              product: widget.product,
+              colorOn: variationController.attributeList![0].active)
+          : const SizedBox(),
+      if (showColorImages)
+        SizedBox(height: Dimensions.paddingSizeDefault),
+      if (showColorImages) ColorVariationImageWidget(product: widget.product),
+      if (showColorImages) SizedBox(height: Dimensions.paddingSizeDefault),
+    ];
+  }
+
+  List<Widget> _buildDigitalOrUploadSections(
+      BuildContext context, AddProductController resProvider) {
+    return [
+      resProvider.productTypeIndex == 1 && resProvider.isAttributeActive
+          ? _buildConsumer()
+          : SizedBox(),
+      _buildProductConsumer(resProvider),
+      if (resProvider.productTypeIndex == 0 &&
+          !(Provider.of<SplashController>(context, listen: false)
+                      .configModel!
+                      .digitalProductSetting ==
+                  "1" &&
+              digitalProductController.selectedDigitalVariation.isEmpty))
+        SizedBox(height: Dimensions.paddingSizeDefault),
+      if (resProvider.productTypeIndex == 1)
+        UploadPreviewFileWidget(product: widget.product),
+    ];
+  }
+
+  Widget _buildBottomActionBar(
+      BuildContext context, AddProductController resProvider) {
+    return Consumer<AiController>(builder: (context, aiController, _) {
+      return Container(
+        padding:
+            const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          boxShadow: [
+            BoxShadow(
+                color: Colors.grey[Provider.of<ThemeController>(context)
+                            .darkTheme
+                        ? 800
+                        : 200]!,
+                spreadRadius: 0.5,
+                blurRadius: 0.3)
+          ],
+        ),
+        height: 80,
+        child: aiController.addProductNextScreenLoading
+            ? _buildAiIsGeneratingProductDetailsContainer(context)
+            : Row(children: [
+                Expanded(child: _buildGoBackInkWell(resProvider, context)),
+                const SizedBox(width: Dimensions.paddingSizeSmall),
+                Expanded(child: _buildNextStepButton(context)),
+              ]),
+      );
+    });
+  }
+
+  Widget _buildNextStepButton(BuildContext context) {
+    return Consumer<VariationController>(
+        builder: (context, variationController, _) {
+      return Consumer<AiController>(builder: (context, aiController, _) {
+        return Consumer<AddProductController>(
+            builder: (context, resProvider, _) {
+          return resProvider.isLoading
+              ? _buildCircularProgressIndicatorCenter()
+              : CustomButtonWidget(
+                  btnTxt: getTranslated('next', context),
+                  buttonHeight: 55,
+                  onTap: () => _handleNextStepPressed(context, resProvider),
+                );
+        });
+      });
+    });
+  }
+
+  void _handleNextStepPressed(
+      BuildContext context, AddProductController resProvider) {
+    final digitalProductController =
+        Provider.of<DigitalProductController>(Get.context!, listen: false);
+    final variationController =
+        Provider.of<VariationController>(context, listen: false);
+    final taxController =
+        Provider.of<AddProductTaxController>(context, listen: false);
+    final imageController =
+        Provider.of<AddProductImageController>(context, listen: false);
+    final configModel =
+        Provider.of<SplashController>(context, listen: false).configModel;
+    final isValid = resProvider.validateVariations(
+      context,
+      digitalProductController: digitalProductController,
+      variationController: variationController,
+      taxController: taxController,
+      imageController: imageController,
+      configModel: configModel,
+      unitPrice: resProvider.unitPriceController.text.trim(),
+      currentStock: variationController.totalQuantityController.text.trim(),
+      orderQuantity:
+          resProvider.minimumOrderQuantityController.text.trim(),
+      // Do not submit a seller-defined shipping amount with the product.
+      shippingCost: '0',
+      isUpdate: widget.product != null,
+    );
+    if (isValid) {
+      resProvider.setSelectedPageIndex(2, isUpdate: true);
+      widget.onTabChanged(2);
+    }
   }
 
   Consumer<AiController> _buildPricingAndOthersConsumer(AddProductController resProvider, VariationController variationController, ConfigModel? configModel, ThemeController themeProvider) {

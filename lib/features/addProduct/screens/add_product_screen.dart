@@ -254,6 +254,7 @@ class AddProductScreenState extends State<AddProductScreen>
 
   @override
   void dispose() {
+    _tabController?.dispose();
     _brandNameController.dispose();
     _publishingFocus.dispose();
     _authorFocus.dispose();
@@ -314,869 +315,539 @@ class AddProductScreenState extends State<AddProductScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-
-    double keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
-
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+    final aiEnabled = Provider.of<SplashController>(context, listen: false)
+            .configModel
+            ?.isAiFeatureActive ==
+        1;
     return Scaffold(
-      floatingActionButton: (Provider.of<SplashController>(context,
-                      listen: false)
-                  .configModel
-                  ?.isAiFeatureActive ==
-              1)
+      floatingActionButton: aiEnabled
           ? Padding(
               padding: const EdgeInsets.only(bottom: 70),
               child: _buildUseAiFloatingActionButton(context),
             )
           : null,
-      body: Consumer<VariationController>(
-          builder: (context, variationController, child) {
-        return Consumer<AddProductController>(
+      body: _buildBody(context, keyboardHeight),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, double keyboardHeight) {
+    return Consumer<VariationController>(
+        builder: (context, variationController, child) {
+      return Consumer<AddProductController>(
           builder: (context, resProvider, child) {
-            return widget.product != null && resProvider.editProduct == null ||
-                    variationController.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : length != null
-                    ? Consumer<SplashController>(
-                        builder: (context, splashController, _) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(
-                                height: Dimensions.paddingSizeExtraSmall),
-                            Expanded(
-                                child: Padding(
-                              padding: EdgeInsets.only(
-                                  bottom:
-                                      MediaQuery.of(context).viewInsets.bottom),
-                              child: SingleChildScrollView(
-                                controller: _scrollController,
-                                child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      Consumer<AiController>(
-                                          builder: (context, aiController, _) {
-                                        return AddProductSectionWidget(
-                                          title: getTranslated(
-                                              'basic_info', context)!,
-                                          subTitle: getTranslated(
-                                              'here_you_can_setup_the_product',
-                                              context)!,
-                                          isAiGenerating:
-                                              (aiController.titleLoading ||
-                                                  aiController.descLoading),
-                                          childrens: [
-                                            Container(
-                                              margin: const EdgeInsets.all(
-                                                  Dimensions.paddingSizeSmall),
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                        Dimensions
-                                                            .radiusDefault),
-                                                color: Theme.of(context)
-                                                    .primaryColor
-                                                    .withValues(alpha: 0.05),
-                                              ),
-                                              child: Column(
-                                                children: [
-                                                  Padding(
-                                                    padding: const EdgeInsets
-                                                        .only(
-                                                        top: Dimensions
-                                                            .paddingSizeSmall),
-                                                    child: Padding(
-                                                      padding: const EdgeInsets
-                                                          .only(
-                                                          top: Dimensions
-                                                              .paddingSizeMedium,
-                                                          left: Dimensions
-                                                              .paddingEye,
-                                                          bottom: Dimensions
-                                                              .paddingEye),
-                                                      child: SizedBox(
-                                                        width: MediaQuery.of(
-                                                                context)
-                                                            .size
-                                                            .width,
-                                                        child: TabBar(
-                                                          indicatorSize:
-                                                              TabBarIndicatorSize
-                                                                  .tab,
-                                                          tabAlignment:
-                                                              TabAlignment
-                                                                  .start,
-                                                          isScrollable: true,
-                                                          dividerColor:
-                                                              Theme.of(context)
-                                                                  .hintColor,
-                                                          controller:
-                                                              _tabController,
-                                                          indicatorColor:
-                                                              Theme.of(context)
-                                                                  .primaryColor,
-                                                          indicatorWeight: 12,
-                                                          labelColor:
-                                                              Theme.of(context)
-                                                                  .primaryColor,
-                                                          indicator:
-                                                              UnderlineTabIndicator(
-                                                            borderSide: BorderSide(
-                                                                width: 2.0,
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .primaryColor),
-                                                            insets: EdgeInsets
-                                                                .zero, // no inset — covers full tab
-                                                          ),
-                                                          indicatorPadding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                                  horizontal:
-                                                                      0),
-                                                          unselectedLabelStyle:
-                                                              robotoRegular
-                                                                  .copyWith(
-                                                            color: Theme.of(
-                                                                    context)
-                                                                .hintColor,
-                                                          ),
-                                                          labelStyle: robotoBold
-                                                              .copyWith(
-                                                            fontSize: Dimensions
-                                                                .fontSizeLarge,
-                                                            color: Theme.of(
-                                                                    context)
-                                                                .disabledColor,
-                                                          ),
-                                                          tabs:
-                                                              _generateTabChildren(),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                      height: 235,
-                                                      child: _buildTabBarViewAnimatedBuilder(resProvider)),
-                                                ],
-                                              ),
-                                            ),
-                                            SizedBox(
-                                                height: Dimensions
-                                                    .paddingSizeLarge),
-                                            _buildPadding(context),
-                                          ],
-                                        );
-                                      }),
-                                      const SizedBox(
-                                          height:
-                                              Dimensions.paddingSizeDefault),
-                                      // Product photos come right after the name and main image.
-                                      _buildAdditionalProductImagesAddProductSectionWidget(context),
-                                      const SizedBox(
-                                          height:
-                                              Dimensions.paddingSizeDefault),
-                                      Consumer<AiController>(builder:
-                                          (context, aiController, child) {
-                                        return AddProductSectionWidget(
-                                          title: getTranslated(
-                                              'general_setup', context)!,
-                                          subTitle: getTranslated(
-                                              'here_you_can_set_up_the_foundational_details',
-                                              context)!,
-                                          isAiGenerating: (aiController
-                                              .generalSetupLoading),
-                                          aiWidget: Consumer<AiController>(
-                                              builder: (context, aiController,
-                                                  child) {
-                                            return Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.end,
-                                              children: [
-                                                InkWell(
-                                                  onTap: () {
-                                                    if (resProvider
-                                                        .titleControllerList[
-                                                            _tabController
-                                                                    ?.index ??
-                                                                0]
-                                                        .text
-                                                        .isEmpty) {
-                                                      showCustomSnackBarWidget(
-                                                          '${getTranslated('product_name_required', context)}',
-                                                          context);
-                                                    } else if (resProvider
-                                                        .descriptionControllerList[
-                                                            _tabController
-                                                                    ?.index ??
-                                                                0]
-                                                        .text
-                                                        .isEmpty) {
-                                                      showCustomSnackBarWidget(
-                                                          '${getTranslated('product_description_required', context)}',
-                                                          context);
-                                                    } else {
-                                                      resProvider
-                                                          .generateAndSetOtherData(
-                                                        title: resProvider
-                                                            .titleControllerList[
-                                                                _tabController
-                                                                        ?.index ??
-                                                                    0]
-                                                            .text
-                                                            .trim(),
-                                                        description: resProvider
-                                                            .descriptionControllerList[
-                                                                _tabController
-                                                                        ?.index ??
-                                                                    0]
-                                                            .text
-                                                            .trim(),
-                                                        langCode: Provider.of<
-                                                                        SplashController>(
-                                                                    context,
-                                                                    listen:
-                                                                        false)
-                                                                .configModel
-                                                                ?.languageList?[
-                                                                    _tabController
-                                                                            ?.index ??
-                                                                        0]
-                                                                .code ??
-                                                            'en',
-                                                      );
-                                                    }
-                                                  },
-                                                  child: !aiController
-                                                          .generalSetupLoading
-                                                      ? Icon(Icons.auto_awesome,
-                                                          color: Colors.blue)
-                                                      : _buildGeneratingShimmer(context),
-                                                ),
-                                              ],
-                                            );
-                                          }),
-                                          childrens: <Widget>[
-                                            const SizedBox(
-                                                height: Dimensions
-                                                    .paddingSizeSmall),
-                                            _buildProductPadding2(),
-                                            Provider.of<SplashController>(
-                                                                context,
-                                                                listen: false)
-                                                            .configModel
-                                                            ?.brandSetting ==
-                                                        "1" &&
-                                                    resProvider
-                                                            .productTypeIndex !=
-                                                        1
-                                                ? _buildBrandIndexPadding()
-                                                : const SizedBox(),
-                                            _buildNoProductionExpiryDatesCheckboxListTile(resProvider, context),
-                                            if (!resProvider
-                                                .noProductionExpiryDates)
-                                              _buildProductionDatePadding(resProvider, context),
-                                            resProvider.productTypeIndex == 0
-                                                ? _buildResProviderPadding(context, resProvider)
-                                                : const SizedBox(),
-                                            const SizedBox(),
-                                            Consumer<DigitalProductController>(
-                                                builder: (context,
-                                                    digitalProductController,
-                                                    child) {
-                                              return Column(
-                                                children: [
-                                                  //Author
-                                                  resProvider.productTypeIndex ==
-                                                          1
-                                                      ? Padding(
-                                                          padding: const EdgeInsets
-                                                              .symmetric(
-                                                              horizontal: Dimensions
-                                                                  .paddingSizeMedium,
-                                                              vertical: Dimensions
-                                                                  .paddingSizeSmall),
-                                                          child: Autocomplete<
-                                                              String>(
-                                                            optionsBuilder:
-                                                                (TextEditingValue
-                                                                    value) => _handleTextAction(value),
-                                                            fieldViewBuilder:
-                                                                (context,
-                                                                    controller,
-                                                                    node,
-                                                                    onComplete) {
-                                                              _authorFocus =
-                                                                  node;
-                                                              if (!node
-                                                                  .hasFocus) {
-                                                                _authorFocus
-                                                                    .unfocus();
-                                                              } else {
-                                                                _authorFocus
-                                                                    .requestFocus();
-                                                              }
-                                                              return TextField(
-                                                                keyboardType:
-                                                                    TextInputType
-                                                                        .text,
-                                                                controller:
-                                                                    controller,
-                                                                focusNode: node,
-                                                                onEditingComplete:
-                                                                    onComplete,
-                                                                onSubmitted:
-                                                                    (value) => _handleTextSubmitted(digitalProductController, value),
-                                                                onChanged: (value) =>
-                                                                    _onChangeOptionHeight(
-                                                                        value,
-                                                                        authors),
-                                                                decoration:
-                                                                    InputDecoration(
-                                                                  contentPadding: const EdgeInsets
-                                                                      .symmetric(
-                                                                      vertical:
-                                                                          Dimensions
-                                                                              .paddingSize,
-                                                                      horizontal:
-                                                                          Dimensions
-                                                                              .paddingSizeMedium),
-                                                                  hintText: getTranslated(
-                                                                      'author_creator_artist',
-                                                                      context),
-                                                                  hintStyle: TextStyle(
-                                                                      color: Theme.of(
-                                                                              context)
-                                                                          .hintColor),
-                                                                  labelText: getTranslated(
-                                                                      'author_creator_artist',
-                                                                      context),
-                                                                  labelStyle: TextStyle(
-                                                                      color: Theme.of(
-                                                                              context)
-                                                                          .textTheme
-                                                                          .bodyLarge
-                                                                          ?.color),
-                                                                  border:
-                                                                      InputBorder
-                                                                          .none,
-                                                                  focusedBorder: OutlineInputBorder(
-                                                                      borderSide: BorderSide(
-                                                                          color: Theme.of(context)
-                                                                              .primaryColor),
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                              8)),
-                                                                  enabledBorder: OutlineInputBorder(
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                              8),
-                                                                      borderSide: BorderSide(
-                                                                          color: Theme.of(context)
-                                                                              .primaryColor
-                                                                              .withValues(alpha: .25),
-                                                                          width: .75)),
-                                                                ),
-                                                              );
-                                                            },
-                                                            displayStringForOption:
-                                                                (value) =>
-                                                                    value,
-                                                            onSelected:
-                                                                (String value) {
-                                                              // resProvider.addAuthor(value);
-                                                            },
-                                                            optionsViewBuilder: (BuildContext
-                                                                    context,
-                                                                AutocompleteOnSelected<
-                                                                        String>
-                                                                    onSelected,
-                                                                Iterable<String>
-                                                                    options) {
-                                                              return Align(
-                                                                alignment:
-                                                                    Alignment
-                                                                        .topLeft,
-                                                                child:
-                                                                    Container(
-                                                                  height: (keyboardHeight ==
-                                                                              0 &&
-                                                                          (_authorFocus
-                                                                              .hasFocus))
-                                                                      ? 155
-                                                                      : 250,
-                                                                  padding:
-                                                                      const EdgeInsets
-                                                                          .only(
-                                                                          right:
-                                                                              8.0), // Add padding to the right
-                                                                  width: MediaQuery.of(
-                                                                              context)
-                                                                          .size
-                                                                          .width *
-                                                                      0.9, // Adjust the width if needed
-                                                                  decoration:
-                                                                      BoxDecoration(
-                                                                    color: Theme.of(
-                                                                            context)
-                                                                        .cardColor,
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            Dimensions.radiusDefault),
-                                                                    boxShadow: [
-                                                                      BoxShadow(
-                                                                          color: Colors.grey[Provider.of<ThemeController>(context).darkTheme
-                                                                              ? 800
-                                                                              : 200]!,
-                                                                          spreadRadius:
-                                                                              0.5,
-                                                                          blurRadius:
-                                                                              0.3)
-                                                                    ],
-                                                                  ),
-                                                                  child: ListView
-                                                                      .builder(
-                                                                    padding:
-                                                                        EdgeInsets
-                                                                            .zero,
-                                                                    itemCount:
-                                                                        options
-                                                                            .length,
-                                                                    itemBuilder:
-                                                                        (BuildContext
-                                                                                context,
-                                                                            int index) {
-                                                                      final String
-                                                                          option =
-                                                                          options
-                                                                              .elementAt(index);
-                                                                      return InkWell(
-                                                                        onTap:
-                                                                            () {
-                                                                          onSelected(
-                                                                              option);
-                                                                        },
-                                                                        child:
-                                                                            _buildOptionBuilder(index, option),
-                                                                      );
-                                                                    },
-                                                                  ),
-                                                                ),
-                                                              );
-                                                            },
-                                                          ),
-                                                        )
-                                                      : const SizedBox(),
+        if (widget.product != null && resProvider.editProduct == null ||
+            variationController.isLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (length == null) return const SizedBox();
+        return Consumer<SplashController>(
+            builder: (context, splashController, _) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              Expanded(
+                  child:
+                      _buildFormScroll(context, resProvider, keyboardHeight)),
+              SizedBox(height: optionHeight),
+              _buildBottomActionBar(context, resProvider, keyboardHeight),
+            ],
+          );
+        });
+      });
+    });
+  }
 
-                                                  if (resProvider
-                                                              .productTypeIndex ==
-                                                          1 &&
-                                                      digitalProductController
-                                                          .selectedAuthors!
-                                                          .isNotEmpty)
-                                                    _buildResProviderPadding2(resProvider, digitalProductController),
+  Widget _buildFormScroll(
+      BuildContext context, AddProductController resProvider,
+      double keyboardHeight) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: SingleChildScrollView(
+        controller: _scrollController,
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              _buildBasicInfoSection(context, resProvider),
+              const SizedBox(height: Dimensions.paddingSizeDefault),
+              // Product photos come right after the name and main image.
+              _buildAdditionalProductImagesAddProductSectionWidget(context),
+              const SizedBox(height: Dimensions.paddingSizeDefault),
+              _buildGeneralSetupSection(context, resProvider, keyboardHeight),
+              const SizedBox(height: Dimensions.paddingSizeDefault),
+              const SizedBox(height: Dimensions.paddingSizeDefault),
+              const SizedBox(height: Dimensions.paddingSizeDefault),
+            ]),
+      ),
+    );
+  }
 
-                                                  const SizedBox(
-                                                      height: Dimensions
-                                                          .paddingSizeSmall),
+  Consumer<AiController> _buildBasicInfoSection(
+      BuildContext context, AddProductController resProvider) {
+    return Consumer<AiController>(builder: (context, aiController, _) {
+      return AddProductSectionWidget(
+        title: getTranslated('basic_info', context)!,
+        subTitle:
+            getTranslated('here_you_can_setup_the_product', context)!,
+        isAiGenerating: (aiController.titleLoading || aiController.descLoading),
+        childrens: [
+          _buildBasicInfoCard(context, resProvider),
+          SizedBox(height: Dimensions.paddingSizeLarge),
+          _buildPadding(context),
+        ],
+      );
+    });
+  }
 
-                                                  ///Publishing
-                                                  resProvider.productTypeIndex ==
-                                                          1
-                                                      ? Padding(
-                                                          padding: const EdgeInsets
-                                                              .symmetric(
-                                                              horizontal: Dimensions
-                                                                  .paddingSizeMedium,
-                                                              vertical: Dimensions
-                                                                  .paddingSizeSmall),
-                                                          child: Autocomplete<
-                                                              String>(
-                                                            optionsBuilder:
-                                                                (TextEditingValue
-                                                                    value) => _handleTextAction2(value),
-                                                            fieldViewBuilder:
-                                                                (context,
-                                                                    controller,
-                                                                    node,
-                                                                    onComplete) {
-                                                              _publishingFocus =
-                                                                  node;
-                                                              if (!node
-                                                                  .hasFocus) {
-                                                                _publishingFocus
-                                                                    .unfocus();
-                                                              } else {
-                                                                _publishingFocus
-                                                                    .requestFocus();
-                                                              }
-                                                              return TextField(
-                                                                keyboardType:
-                                                                    TextInputType
-                                                                        .text,
-                                                                controller:
-                                                                    controller,
-                                                                focusNode: node,
-                                                                onEditingComplete:
-                                                                    onComplete,
-                                                                onSubmitted:
-                                                                    (value) => _handleDigitalProductControllerSubmitted(digitalProductController, value),
-                                                                onChanged: (value) =>
-                                                                    _onChangeOptionHeight(
-                                                                        value,
-                                                                        publishingHouses),
-                                                                decoration:
-                                                                    InputDecoration(
-                                                                  hintText: getTranslated(
-                                                                      'publishing_house',
-                                                                      context),
-                                                                  contentPadding: const EdgeInsets
-                                                                      .symmetric(
-                                                                      vertical:
-                                                                          Dimensions
-                                                                              .paddingSize,
-                                                                      horizontal:
-                                                                          Dimensions
-                                                                              .paddingSizeMedium),
-                                                                  hintStyle: TextStyle(
-                                                                      color: Theme.of(
-                                                                              context)
-                                                                          .hintColor),
-                                                                  labelText: getTranslated(
-                                                                      'publishing_house',
-                                                                      context),
-                                                                  labelStyle: TextStyle(
-                                                                      color: Theme.of(
-                                                                              context)
-                                                                          .textTheme
-                                                                          .bodyLarge
-                                                                          ?.color),
-                                                                  border:
-                                                                      InputBorder
-                                                                          .none,
-                                                                  focusedBorder:
-                                                                      OutlineInputBorder(
-                                                                          borderSide:
-                                                                              BorderSide(color: Theme.of(context).primaryColor)),
-                                                                  enabledBorder: OutlineInputBorder(
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                              8),
-                                                                      borderSide: BorderSide(
-                                                                          color: Theme.of(context)
-                                                                              .primaryColor
-                                                                              .withValues(alpha: .25),
-                                                                          width: .75)),
-                                                                ),
-                                                              );
-                                                            },
-                                                            displayStringForOption:
-                                                                (value) =>
-                                                                    value,
-                                                            onSelected:
-                                                                (String value) {
-                                                              // resProvider.addAuthor(value);
-                                                            },
-                                                            optionsViewBuilder: (BuildContext
-                                                                    context,
-                                                                AutocompleteOnSelected<
-                                                                        String>
-                                                                    onSelected,
-                                                                Iterable<String>
-                                                                    options) {
-                                                              return Align(
-                                                                alignment:
-                                                                    Alignment
-                                                                        .topLeft,
-                                                                child:
-                                                                    Container(
-                                                                  padding:
-                                                                      const EdgeInsets
-                                                                          .only(
-                                                                          right:
-                                                                              8.0), // Add padding to the right
-                                                                  width: MediaQuery.of(
-                                                                              context)
-                                                                          .size
-                                                                          .width *
-                                                                      0.9, //
-                                                                  decoration:
-                                                                      BoxDecoration(
-                                                                    color: Theme.of(
-                                                                            context)
-                                                                        .cardColor,
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            Dimensions.radiusDefault),
-                                                                    boxShadow: [
-                                                                      BoxShadow(
-                                                                          color: Colors.grey[Provider.of<ThemeController>(context).darkTheme
-                                                                              ? 800
-                                                                              : 200]!,
-                                                                          spreadRadius:
-                                                                              0.5,
-                                                                          blurRadius:
-                                                                              0.3)
-                                                                    ],
-                                                                  ),
+  Container _buildBasicInfoCard(
+      BuildContext context, AddProductController resProvider) {
+    return Container(
+      margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+      ),
+      child: Column(children: [
+        _buildTabBarArea(context),
+        SizedBox(
+            height: 235,
+            child: _buildTabBarViewAnimatedBuilder(resProvider)),
+      ]),
+    );
+  }
 
-                                                                  // Adjust the width if needed
-                                                                  child: ListView
-                                                                      .builder(
-                                                                    padding:
-                                                                        EdgeInsets
-                                                                            .zero,
-                                                                    itemCount:
-                                                                        options
-                                                                            .length,
-                                                                    itemBuilder:
-                                                                        (BuildContext
-                                                                                context,
-                                                                            int index) {
-                                                                      final String
-                                                                          option =
-                                                                          options
-                                                                              .elementAt(index);
-                                                                      return InkWell(
-                                                                        onTap:
-                                                                            () {
-                                                                          onSelected(
-                                                                              option);
-                                                                        },
-                                                                        child:
-                                                                            _buildOptionBuilder2(index, option),
-                                                                      );
-                                                                    },
-                                                                  ),
-                                                                ),
-                                                              );
-                                                            },
-                                                          ),
-                                                        )
-                                                      : const SizedBox(),
+  Padding _buildTabBarArea(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
+      child: Padding(
+        padding: const EdgeInsets.only(
+            top: Dimensions.paddingSizeMedium,
+            left: Dimensions.paddingEye,
+            bottom: Dimensions.paddingEye),
+        child: SizedBox(
+          width: MediaQuery.of(context).size.width,
+          child: _buildProductNameTabBar(context),
+        ),
+      ),
+    );
+  }
 
-                                                  if (resProvider
-                                                              .productTypeIndex ==
-                                                          1 &&
-                                                      digitalProductController
-                                                          .selectedPublishingHouse!
-                                                          .isNotEmpty)
-                                                    _buildResProviderPadding3(resProvider, digitalProductController),
-                                                  //End Author Publishing
+  TabBar _buildProductNameTabBar(BuildContext context) {
+    return TabBar(
+      indicatorSize: TabBarIndicatorSize.tab,
+      tabAlignment: TabAlignment.start,
+      isScrollable: true,
+      dividerColor: Theme.of(context).hintColor,
+      controller: _tabController,
+      indicatorColor: Theme.of(context).primaryColor,
+      indicatorWeight: 12,
+      labelColor: Theme.of(context).primaryColor,
+      indicator: UnderlineTabIndicator(
+        borderSide:
+            BorderSide(width: 2.0, color: Theme.of(context).primaryColor),
+        insets: EdgeInsets.zero, // no inset — covers full tab
+      ),
+      indicatorPadding: const EdgeInsets.symmetric(horizontal: 0),
+      unselectedLabelStyle:
+          robotoRegular.copyWith(color: Theme.of(context).hintColor),
+      labelStyle: robotoBold.copyWith(
+          fontSize: Dimensions.fontSizeLarge,
+          color: Theme.of(context).disabledColor),
+      tabs: _generateTabChildren(),
+    );
+  }
 
-                                                  const SizedBox(
-                                                      height: Dimensions
-                                                          .paddingSizeSmall),
+  Consumer<AiController> _buildGeneralSetupSection(BuildContext context,
+      AddProductController resProvider, double keyboardHeight) {
+    return Consumer<AiController>(builder: (context, aiController, child) {
+      return AddProductSectionWidget(
+        title: getTranslated('general_setup', context)!,
+        subTitle: getTranslated(
+            'here_you_can_set_up_the_foundational_details', context)!,
+        isAiGenerating: aiController.generalSetupLoading,
+        aiWidget: _buildGeneralSetupAiWidget(context, resProvider),
+        childrens:
+            _buildGeneralSetupChildren(context, resProvider, keyboardHeight),
+      );
+    });
+  }
 
-                                                  resProvider.productTypeIndex ==
-                                                          1
-                                                      ? _buildDropdownDecoratorWidgetPadding(digitalProductController, context)
-                                                      : const SizedBox(),
-                                                ],
-                                              );
-                                            }),
-                                            const SizedBox(height: 15),
-                                          ],
-                                        );
-                                      }),
-                                      const SizedBox(
-                                          height:
-                                              Dimensions.paddingSizeDefault),
+  Consumer<AiController> _buildGeneralSetupAiWidget(
+      BuildContext context, AddProductController resProvider) {
+    return Consumer<AiController>(
+        builder: (context, aiController, child) => Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                InkWell(
+                  onTap: () => _handleGeneralSetupAiTap(context, resProvider),
+                  child: !aiController.generalSetupLoading
+                      ? const Icon(Icons.auto_awesome, color: Colors.blue)
+                      : _buildGeneratingShimmer(context),
+                ),
+              ],
+            ));
+  }
 
-                                      const SizedBox(
-                                          height:
-                                              Dimensions.paddingSizeDefault),
-                                      const SizedBox(
-                                          height:
-                                              Dimensions.paddingSizeDefault),
-                                    ]),
-                              ),
-                            )),
-                            SizedBox(height: optionHeight),
-                            Container(
-                              padding: const EdgeInsets.all(
-                                  Dimensions.paddingSizeDefault),
-                              decoration: BoxDecoration(
-                                color: (keyboardHeight > 0 &&
-                                        (_publishingFocus.hasFocus ||
-                                            _authorFocus.hasFocus))
-                                    ? Colors.transparent
-                                    : Theme.of(context).cardColor,
-                                boxShadow: (keyboardHeight > 0 &&
-                                        (_publishingFocus.hasFocus ||
-                                            _authorFocus.hasFocus))
-                                    ? null
-                                    : [
-                                        BoxShadow(
-                                            color: Colors.grey[
-                                                Provider.of<ThemeController>(
-                                                            context)
-                                                        .darkTheme
-                                                    ? 800
-                                                    : 200]!,
-                                            spreadRadius: 0.5,
-                                            blurRadius: 0.3)
-                                      ],
-                              ),
-                              child:
-                                  (keyboardHeight > 0 &&
-                                          (_publishingFocus.hasFocus ||
-                                              _authorFocus.hasFocus))
-                                      ? const SizedBox()
-                                      : Consumer<AddProductController>(
-                                          builder: (context, resProvider, _) {
-                                          return !resProvider.isLoading
-                                              ? SizedBox(
-                                                  height: 50,
-                                                  child: Consumer<
-                                                          CategoryController>(
-                                                      builder: (context,
-                                                          categoryController,
-                                                          _) {
-                                                    return Consumer<
-                                                            AiController>(
-                                                        builder: (context,
-                                                            aiController, _) {
-                                                      return InkWell(
-                                                        onTap: categoryController
-                                                                    .categoryList ==
-                                                                null
-                                                            ? null
-                                                            : () {
-                                                                AddProductImageController
-                                                                    addProductImageController =
-                                                                    Provider.of<
-                                                                            AddProductImageController>(
-                                                                        context,
-                                                                        listen:
-                                                                            false);
-                                                                CategoryController
-                                                                    categoryControllerr =
-                                                                    Provider.of<
-                                                                            CategoryController>(
-                                                                        context,
-                                                                        listen:
-                                                                            false);
+  void _handleGeneralSetupAiTap(
+      BuildContext context, AddProductController resProvider) {
+    final index = _tabController?.index ?? 0;
+    if (resProvider.titleControllerList[index].text.isEmpty) {
+      showCustomSnackBarWidget(
+          '${getTranslated('product_name_required', context)}', context);
+      return;
+    }
+    if (resProvider.descriptionControllerList[index].text.isEmpty) {
+      showCustomSnackBarWidget(
+          '${getTranslated('product_description_required', context)}', context);
+      return;
+    }
+    resProvider.generateAndSetOtherData(
+      title: resProvider.titleControllerList[index].text.trim(),
+      description:
+          resProvider.descriptionControllerList[index].text.trim(),
+      langCode: Provider.of<SplashController>(context, listen: false)
+              .configModel
+              ?.languageList?[index]
+              .code ??
+          'en',
+    );
+  }
 
-                                                                // bool isProductImageNull = false;
-                                                                //
-                                                                // final productController = Provider.of<ProductController>(context,listen: false);
-                                                                // final categoryController = Provider.of<CategoryController>(context,listen: false);
-                                                                //
-                                                                // bool haveBlankTitle = false;
-                                                                // bool haveBlankDes = false;
-                                                                // if(resProvider.titleControllerList.isNotEmpty) {
-                                                                //   if( resProvider.titleControllerList[0].text.isEmpty){
-                                                                //     haveBlankTitle = true;
-                                                                //   }
-                                                                // }
-                                                                //
-                                                                // if(resProvider.descriptionControllerList.isNotEmpty) {
-                                                                //   if(resProvider.descriptionControllerList[0].text.isEmpty) {
-                                                                //     haveBlankDes = true;
-                                                                //   }
-                                                                // }
-                                                                //
-                                                                // if(_update && (widget.product!.imagesFullUrl != null && widget.product!.imagesFullUrl!.isNotEmpty)) {
-                                                                //   for(ImageFullUrl image in widget.product!.imagesFullUrl!) {
-                                                                //     if(image.path == null || image.path == '') {
-                                                                //       isProductImageNull = true;
-                                                                //       break;
-                                                                //     }
-                                                                //   }
-                                                                // }
-                                                                //
-                                                                // if(haveBlankTitle){
-                                                                //   showCustomSnackBarWidget(getTranslated('please_input_all_title',context),context, sanckBarType: SnackBarType.warning);
-                                                                // }else if(haveBlankDes){
-                                                                //   showCustomSnackBarWidget(getTranslated('please_input_all_des',context),context,  sanckBarType: SnackBarType.warning);
-                                                                // }
-                                                                // else if (categoryController.categoryIndex == 0 || categoryController.categoryIndex == -1) {
-                                                                //   showCustomSnackBarWidget(getTranslated('select_a_category',context),context,  sanckBarType: SnackBarType.warning);
-                                                                // }
-                                                                // else if ((resProvider.unitValue == 'select_unit' || resProvider.unitValue == null) &&  resProvider.productTypeIndex == 0) {
-                                                                //   showCustomSnackBarWidget(getTranslated('select_a_unit',context),context,  sanckBarType: SnackBarType.warning);
-                                                                // }
-                                                                // else if (resProvider.productCode.text == '' || resProvider.productCode.text.isEmpty) {
-                                                                //   showCustomSnackBarWidget(getTranslated('product_code_is_required',context),context,  sanckBarType: SnackBarType.warning);
-                                                                // }
-                                                                // else if (resProvider.productCode.text.length < 6 || resProvider.productCode.text == '000000') {
-                                                                //   showCustomSnackBarWidget(getTranslated('product_code_minimum_6_digit',context),context,  sanckBarType: SnackBarType.warning);
-                                                                // } else if ((!_update && addProductImageController.selectedLogoFile == null) || (_update && (addProductImageController.selectedLogoFile == null  && (widget.product?.thumbnailFullUrl?.path == null || widget.product?.thumbnailFullUrl?.path == ''))) ) {
-                                                                //   showCustomSnackBarWidget(getTranslated('upload_thumbnail_image',context),context, sanckBarType: SnackBarType.warning);
-                                                                // } else if (!_update && addProductImageController.imagesWithColor.length + addProductImageController.withoutColor.length == 0  || (_update && addProductImageController.imagesWithColor.length + addProductImageController.withoutColor.length == 0 && ((widget.product!.imagesFullUrl != null && widget.product!.imagesFullUrl!.isEmpty) || isProductImageNull))) {
-                                                                //   showCustomSnackBarWidget(getTranslated('upload_product_image',context),context, sanckBarType: SnackBarType.warning);
-                                                                // }
+  List<Widget> _buildGeneralSetupChildren(BuildContext context,
+      AddProductController resProvider, double keyboardHeight) {
+    final brandEnabled = Provider.of<SplashController>(context, listen: false)
+            .configModel
+            ?.brandSetting ==
+        "1";
+    return [
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildProductPadding2(),
+      brandEnabled && resProvider.productTypeIndex != 1
+          ? _buildBrandIndexPadding()
+          : const SizedBox(),
+      _buildNoProductionExpiryDatesCheckboxListTile(resProvider, context),
+      if (!resProvider.noProductionExpiryDates)
+        _buildProductionDatePadding(resProvider, context),
+      resProvider.productTypeIndex == 0
+          ? _buildResProviderPadding(context, resProvider)
+          : const SizedBox(),
+      const SizedBox(),
+      _buildDigitalProductSection(context, resProvider, keyboardHeight),
+      const SizedBox(height: 15),
+    ];
+  }
 
-                                                                bool isValidate = resProvider.validateGeneralInfo(
-                                                                    context,
-                                                                    categoryController:
-                                                                        categoryControllerr,
-                                                                    imageController:
-                                                                        addProductImageController,
-                                                                    existingProduct:
-                                                                        widget
-                                                                            .product,
-                                                                    youtubeLink:
-                                                                        resProvider
-                                                                            .youtubeLinkController
-                                                                            .text);
+  Consumer<DigitalProductController> _buildDigitalProductSection(
+      BuildContext context, AddProductController resProvider,
+      double keyboardHeight) {
+    return Consumer<DigitalProductController>(
+        builder: (context, digitalProductController, child) {
+      return Column(children: [
+        resProvider.productTypeIndex == 1
+            ? _buildAuthorAutocompleteField(
+                context, digitalProductController, keyboardHeight)
+            : const SizedBox(),
+        if (resProvider.productTypeIndex == 1 &&
+            digitalProductController.selectedAuthors!.isNotEmpty)
+          _buildResProviderPadding2(resProvider, digitalProductController),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        resProvider.productTypeIndex == 1
+            ? _buildPublishingHouseAutocompleteField(
+                context, digitalProductController)
+            : const SizedBox(),
+        if (resProvider.productTypeIndex == 1 &&
+            digitalProductController.selectedPublishingHouse!.isNotEmpty)
+          _buildResProviderPadding3(resProvider, digitalProductController),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        resProvider.productTypeIndex == 1
+            ? _buildDropdownDecoratorWidgetPadding(
+                digitalProductController, context)
+            : const SizedBox(),
+      ]);
+    });
+  }
 
-                                                                if (isValidate) {
-                                                                  for (TextEditingController textEditingController
-                                                                      in resProvider
-                                                                          .titleControllerList) {
-                                                                    titleList.add(
-                                                                        textEditingController
-                                                                            .text
-                                                                            .trim());
-                                                                  }
+  Widget _buildAuthorAutocompleteField(
+      BuildContext context,
+      DigitalProductController digitalProductController,
+      double keyboardHeight) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeMedium,
+          vertical: Dimensions.paddingSizeSmall),
+      child: Autocomplete<String>(
+        optionsBuilder: (value) => _handleTextAction(value),
+        fieldViewBuilder: (context, controller, node, onComplete) =>
+            _buildAuthorFieldView(
+                context, controller, node, onComplete, digitalProductController),
+        displayStringForOption: (value) => value,
+        onSelected: (String value) {
+          // resProvider.addAuthor(value);
+        },
+        optionsViewBuilder: (BuildContext context,
+            AutocompleteOnSelected<String> onSelected, Iterable<String> options) {
+          return _buildAuthorOptionsView(
+              context, onSelected, options, keyboardHeight);
+        },
+      ),
+    );
+  }
 
-                                                                  //  print('----UnitValue--->>${resProvider.unitValue}---');
-                                                                  // if(resProvider.productTypeIndex == 1 &&resProvider.digitalProductTypeIndex == 1 &&
-                                                                  //     resProvider.selectedFileForImport != null ) {
-                                                                  //   resProvider.uploadDigitalProduct(Provider.of<AuthController>(context,listen: false).getUserToken());
-                                                                  // }
-                                                                  resProvider.setSelectedPageIndex(
-                                                                      1,
-                                                                      isUpdate:
-                                                                          true);
+  Widget _buildAuthorFieldView(
+      BuildContext context,
+      TextEditingController controller,
+      FocusNode node,
+      VoidCallback onComplete,
+      DigitalProductController digitalProductController) {
+    _authorFocus = node;
+    if (!node.hasFocus) {
+      _authorFocus.unfocus();
+    } else {
+      _authorFocus.requestFocus();
+    }
+    return TextField(
+      keyboardType: TextInputType.text,
+      controller: controller,
+      focusNode: node,
+      onEditingComplete: onComplete,
+      onSubmitted: (value) =>
+          _handleTextSubmitted(digitalProductController, value),
+      onChanged: (value) => _onChangeOptionHeight(value, authors),
+      decoration: InputDecoration(
+        contentPadding: const EdgeInsets.symmetric(
+            vertical: Dimensions.paddingSize,
+            horizontal: Dimensions.paddingSizeMedium),
+        hintText: getTranslated('author_creator_artist', context),
+        hintStyle: TextStyle(color: Theme.of(context).hintColor),
+        labelText: getTranslated('author_creator_artist', context),
+        labelStyle:
+            TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
+        border: InputBorder.none,
+        focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: Theme.of(context).primaryColor),
+            borderRadius: BorderRadius.circular(8)),
+        enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(
+                color: Theme.of(context).primaryColor.withValues(alpha: .25),
+                width: .75)),
+      ),
+    );
+  }
 
-                                                                  widget
-                                                                      .onTabChanged(
-                                                                          1);
-                                                                  // Navigator.push(context, MaterialPageRoute(builder: (_) => AddProductNextScreen(
-                                                                  //   categoryId: categoryController.categoryList![categoryController.categoryIndex!-1].id.toString(),
-                                                                  //   subCategoryId: categoryController.subCategoryIndex != 0? categoryController.subCategoryList![categoryController.subCategoryIndex!-1].id.toString(): "-1",
-                                                                  //   subSubCategoryId:(categoryController.subSubCategoryIndex != 0 && categoryController.subSubCategoryIndex! != -1) ? categoryController.subSubCategoryList![categoryController.subSubCategoryIndex!-1].id.toString():"-1",
-                                                                  //   brandId: Provider.of<SplashController>(Get.context!, listen: false).configModel!.brandSetting == "1" && resProvider.productTypeIndex != 1 ? brandIds[productController.brandIndex!].toString() : null,
-                                                                  //   unit: (resProvider.unitValue != null && resProvider.unitValue!.isNotEmpty) ? resProvider.unitValue :  unitValue,
-                                                                  //   product: widget.product, addProduct: widget.addProduct,
-                                                                  //   title: resProvider.titleControllerList[0].text.trim(),
-                                                                  //   description: resProvider.descriptionControllerList[0].text.trim(),
-                                                                  // )));
-                                                                }
-                                                              },
-                                                        child: aiController
-                                                                .addProductSetupLoading
-                                                            ? _buildContainer2(context)
-                                                            : _buildNextContainer(context, categoryController),
-                                                      );
-                                                    });
-                                                  }),
-                                                )
-                                              : const SizedBox();
-                                        }),
-                            )
-                          ],
-                        );
-                      })
-                    : const SizedBox();
+  Widget _buildAuthorOptionsView(
+      BuildContext context,
+      AutocompleteOnSelected<String> onSelected,
+      Iterable<String> options,
+      double keyboardHeight) {
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Container(
+        height:
+            (keyboardHeight == 0 && _authorFocus.hasFocus) ? 155 : 250,
+        padding: const EdgeInsets.only(right: 8.0),
+        width: MediaQuery.of(context).size.width * 0.9,
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.grey[Provider.of<ThemeController>(context)
+                            .darkTheme
+                        ? 800
+                        : 200]!,
+                spreadRadius: 0.5,
+                blurRadius: 0.3)
+          ],
+        ),
+        child: ListView.builder(
+          padding: EdgeInsets.zero,
+          itemCount: options.length,
+          itemBuilder: (BuildContext context, int index) {
+            final String option = options.elementAt(index);
+            return InkWell(
+                onTap: () => onSelected(option),
+                child: _buildOptionBuilder(index, option));
           },
-        );
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPublishingHouseAutocompleteField(
+      BuildContext context, DigitalProductController digitalProductController) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeMedium,
+          vertical: Dimensions.paddingSizeSmall),
+      child: Autocomplete<String>(
+        optionsBuilder: (value) => _handleTextAction2(value),
+        fieldViewBuilder: (context, controller, node, onComplete) =>
+            _buildPublishingHouseFieldView(context, controller, node, onComplete,
+                digitalProductController),
+        displayStringForOption: (value) => value,
+        onSelected: (String value) {
+          // resProvider.addAuthor(value);
+        },
+        optionsViewBuilder: (BuildContext context,
+            AutocompleteOnSelected<String> onSelected, Iterable<String> options) {
+          return _buildPublishingHouseOptionsView(context, onSelected, options);
+        },
+      ),
+    );
+  }
+
+  Widget _buildPublishingHouseFieldView(
+      BuildContext context,
+      TextEditingController controller,
+      FocusNode node,
+      VoidCallback onComplete,
+      DigitalProductController digitalProductController) {
+    _publishingFocus = node;
+    if (!node.hasFocus) {
+      _publishingFocus.unfocus();
+    } else {
+      _publishingFocus.requestFocus();
+    }
+    return TextField(
+      keyboardType: TextInputType.text,
+      controller: controller,
+      focusNode: node,
+      onEditingComplete: onComplete,
+      onSubmitted: (value) =>
+          _handleDigitalProductControllerSubmitted(digitalProductController, value),
+      onChanged: (value) => _onChangeOptionHeight(value, publishingHouses),
+      decoration: InputDecoration(
+        hintText: getTranslated('publishing_house', context),
+        contentPadding: const EdgeInsets.symmetric(
+            vertical: Dimensions.paddingSize,
+            horizontal: Dimensions.paddingSizeMedium),
+        hintStyle: TextStyle(color: Theme.of(context).hintColor),
+        labelText: getTranslated('publishing_house', context),
+        labelStyle:
+            TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
+        border: InputBorder.none,
+        focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: Theme.of(context).primaryColor)),
+        enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(
+                color: Theme.of(context).primaryColor.withValues(alpha: .25),
+                width: .75)),
+      ),
+    );
+  }
+
+  Widget _buildPublishingHouseOptionsView(
+      BuildContext context,
+      AutocompleteOnSelected<String> onSelected,
+      Iterable<String> options) {
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Container(
+        padding: const EdgeInsets.only(right: 8.0),
+        width: MediaQuery.of(context).size.width * 0.9,
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.grey[Provider.of<ThemeController>(context)
+                            .darkTheme
+                        ? 800
+                        : 200]!,
+                spreadRadius: 0.5,
+                blurRadius: 0.3)
+          ],
+        ),
+        child: ListView.builder(
+          padding: EdgeInsets.zero,
+          itemCount: options.length,
+          itemBuilder: (BuildContext context, int index) {
+            final String option = options.elementAt(index);
+            return InkWell(
+                onTap: () => onSelected(option),
+                child: _buildOptionBuilder2(index, option));
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomActionBar(BuildContext context,
+      AddProductController resProvider, double keyboardHeight) {
+    final hideForKeyboard = keyboardHeight > 0 &&
+        (_publishingFocus.hasFocus || _authorFocus.hasFocus);
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      decoration: BoxDecoration(
+        color: hideForKeyboard ? Colors.transparent : Theme.of(context).cardColor,
+        boxShadow: hideForKeyboard
+            ? null
+            : [
+                BoxShadow(
+                    color: Colors.grey[Provider.of<ThemeController>(context)
+                                .darkTheme
+                            ? 800
+                            : 200]!,
+                    spreadRadius: 0.5,
+                    blurRadius: 0.3)
+              ],
+      ),
+      child: hideForKeyboard
+          ? const SizedBox()
+          : Consumer<AddProductController>(
+              builder: (context, resProvider, _) {
+              return !resProvider.isLoading
+                  ? _buildNextStepButton(context, resProvider)
+                  : const SizedBox();
+            }),
+    );
+  }
+
+  SizedBox _buildNextStepButton(
+      BuildContext context, AddProductController resProvider) {
+    return SizedBox(
+      height: 50,
+      child: Consumer<CategoryController>(
+          builder: (context, categoryController, _) {
+        return Consumer<AiController>(builder: (context, aiController, _) {
+          return InkWell(
+            onTap: categoryController.categoryList == null
+                ? null
+                : () => _handleNextStepTap(context, resProvider),
+            child: aiController.addProductSetupLoading
+                ? _buildContainer2(context)
+                : _buildNextContainer(context, categoryController),
+          );
+        });
       }),
     );
+  }
+
+  void _handleNextStepTap(
+      BuildContext context, AddProductController resProvider) {
+    final addProductImageController =
+        Provider.of<AddProductImageController>(context, listen: false);
+    final categoryControllerr =
+        Provider.of<CategoryController>(context, listen: false);
+    bool isValidate = resProvider.validateGeneralInfo(
+      context,
+      categoryController: categoryControllerr,
+      imageController: addProductImageController,
+      existingProduct: widget.product,
+      youtubeLink: resProvider.youtubeLinkController.text,
+    );
+    if (isValidate) {
+      for (TextEditingController textEditingController
+          in resProvider.titleControllerList) {
+        titleList.add(textEditingController.text.trim());
+      }
+      resProvider.setSelectedPageIndex(1, isUpdate: true);
+      widget.onTabChanged(1);
+    }
   }
 
   Padding _buildPadding(BuildContext context) {
