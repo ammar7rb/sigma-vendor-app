@@ -51,18 +51,8 @@ class InvoiceDialogWidget extends StatelessWidget {
 
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Center(
-                    child: Text(
-                      shopModel?.name ?? '',
-                      style: robotoRegular.copyWith(fontSize: fontSize),
-                    ),
-                  ),
-                  Center(
-                    child: Text(
-                      shopModel?.contact ?? '',
-                      style: robotoRegular.copyWith(fontSize: fontSize),
-                    ),
-                  ),
+                  _buildFontSizeCenter(fontSize),
+                  _buildFontSizeCenter2(fontSize),
                   //Divider(color: Theme.of(context).textTheme.bodyLarge!.color, thickness: 1),
                   const SizedBox(height: 15),
                   _buildInvoiceRow(context, fontSize),
@@ -99,13 +89,7 @@ class InvoiceDialogWidget extends StatelessWidget {
                   // ),
                   const SizedBox(height: 10),
                   Divider(color: Theme.of(context).textTheme.bodyLarge!.color, thickness: 1),
-                  Center(
-                    child: Text(
-                      getTranslated('thank_you', context)!,
-                      style: robotoRegular.copyWith(fontSize: fontSize),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
+                  _buildThankYouCenter(context, fontSize),
 
                   const SizedBox(height: 20),
                 ],
@@ -113,6 +97,34 @@ class InvoiceDialogWidget extends StatelessWidget {
             ),
           )
         ],
+      ),
+    );
+  }
+
+  Center _buildFontSizeCenter(double fontSize) {
+    return Center(
+      child: Text(
+        shopModel?.name ?? '',
+        style: robotoRegular.copyWith(fontSize: fontSize),
+      ),
+    );
+  }
+
+  Center _buildFontSizeCenter2(double fontSize) {
+    return Center(
+      child: Text(
+        shopModel?.contact ?? '',
+        style: robotoRegular.copyWith(fontSize: fontSize),
+      ),
+    );
+  }
+
+  Center _buildThankYouCenter(BuildContext context, double fontSize) {
+    return Center(
+      child: Text(
+        getTranslated('thank_you', context)!,
+        style: robotoRegular.copyWith(fontSize: fontSize),
+        textAlign: TextAlign.center,
       ),
     );
   }

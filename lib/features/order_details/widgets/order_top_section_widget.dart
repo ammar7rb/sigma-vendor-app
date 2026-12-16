@@ -42,40 +42,7 @@ class OrderTopSectionWidget extends StatelessWidget {
                           fontSize: Dimensions.fontSizeLarge,
                           color: Theme.of(context).hintColor,
                         ),
-                        children: [
-                          TextSpan(
-                            text:
-                                ' ${getTranslated('${orderModel?.orderStatus}', context)}',
-                            style: robotoBold.copyWith(
-                              fontSize: Dimensions.fontSizeLarge,
-                              color: orderModel?.orderStatus == 'delivered'
-                                  ? Theme.of(context)
-                                      .colorScheme
-                                      .onTertiaryContainer
-                                  : orderModel?.orderStatus == 'pending'
-                                      ? Theme.of(context).primaryColor
-                                      : orderModel?.orderStatus == 'confirmed'
-                                          ? Theme.of(context)
-                                              .colorScheme
-                                              .onTertiaryContainer
-                                          : orderModel?.orderStatus ==
-                                                  'processing'
-                                              ? Theme.of(context)
-                                                  .colorScheme
-                                                  .outline
-                                              : ((orderModel?.orderStatus ==
-                                                          'canceled' ||
-                                                      orderModel?.orderStatus ==
-                                                          "failed")
-                                                  ? Theme.of(context)
-                                                      .colorScheme
-                                                      .error
-                                                  : Theme.of(context)
-                                                      .colorScheme
-                                                      .secondary),
-                            ),
-                          ),
-                        ],
+                        children: _buildChildren(context),
                       ),
                     ),
                   ],
@@ -86,6 +53,43 @@ class OrderTopSectionWidget extends StatelessWidget {
             _buildOrderDetailsPositioned(),
           ])
         : const SizedBox();
+  }
+
+  List<InlineSpan> _buildChildren(BuildContext context) {
+    return [
+      TextSpan(
+        text:
+            ' ${getTranslated('${orderModel?.orderStatus}', context)}',
+        style: robotoBold.copyWith(
+          fontSize: Dimensions.fontSizeLarge,
+          color: orderModel?.orderStatus == 'delivered'
+              ? Theme.of(context)
+                  .colorScheme
+                  .onTertiaryContainer
+              : orderModel?.orderStatus == 'pending'
+                  ? Theme.of(context).primaryColor
+                  : orderModel?.orderStatus == 'confirmed'
+                      ? Theme.of(context)
+                          .colorScheme
+                          .onTertiaryContainer
+                      : orderModel?.orderStatus ==
+                              'processing'
+                          ? Theme.of(context)
+                              .colorScheme
+                              .outline
+                          : ((orderModel?.orderStatus ==
+                                      'canceled' ||
+                                  orderModel?.orderStatus ==
+                                      "failed")
+                              ? Theme.of(context)
+                                  .colorScheme
+                                  .error
+                              : Theme.of(context)
+                                  .colorScheme
+                                  .secondary),
+        ),
+      ),
+    ];
   }
 
   RichText _buildOrderRichText(BuildContext context) {

@@ -38,22 +38,7 @@ class OrderPaymentInfoWidget extends StatelessWidget {
 
               if (configModel?.orderVerification == 1 &&
                   orderProvider.orderDetails?.first.order?.orderType !=
-                      'POS') ...[
-                Container(
-                  color: Theme.of(context).cardColor,
-                  child: _buildOrderVerificationCodeRow(context, orderProvider),
-                ),
-                if (configModel?.orderVerification == 1 &&
-                    orderProvider.orderDetails?.first.order?.orderType != 'POS')
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                SizedBox(
-                    height: 1,
-                    child: Divider(
-                        thickness: .200,
-                        color: Theme.of(context)
-                            .hintColor
-                            .withValues(alpha: 0.45))),
-              ],
+                      'POS') ..._buildOrderProviderChildren(context, orderProvider, configModel),
 
               if (configModel?.orderVerification == 1 &&
                   orderProvider.orderDetails?.first.order?.orderType != 'POS')
@@ -61,12 +46,7 @@ class OrderPaymentInfoWidget extends StatelessWidget {
 
               _buildOrderDateDetailsRow(context, orderProvider),
               const SizedBox(height: Dimensions.paddingSizeSmall),
-              SizedBox(
-                  height: 1,
-                  child: Divider(
-                      thickness: .200,
-                      color:
-                          Theme.of(context).hintColor.withValues(alpha: 0.45))),
+              _buildSizedBox2(context),
               const SizedBox(height: Dimensions.paddingSizeSmall),
 
               _buildOrderTypeRow(context, orderProvider),
@@ -122,13 +102,7 @@ class OrderPaymentInfoWidget extends StatelessWidget {
                               .toString()) ??
                           0) >
                       0) ...[
-                SizedBox(
-                    height: 1,
-                    child: Divider(
-                        thickness: .200,
-                        color: Theme.of(context)
-                            .hintColor
-                            .withValues(alpha: 0.45))),
+                _buildSizedBox(context),
                 Container(
                     decoration: BoxDecoration(
                       borderRadius:
@@ -147,12 +121,7 @@ class OrderPaymentInfoWidget extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(getTranslated('change_request', context) ?? '',
-                            style: robotoRegular.copyWith(
-                                color: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.color)),
+                        _buildChangeRequestText(context),
                         SizedBox(height: Dimensions.paddingSizeSmall),
                         Container(
                           padding: EdgeInsets.symmetric(
@@ -221,6 +190,53 @@ class OrderPaymentInfoWidget extends StatelessWidget {
         ),
       );
     });
+  }
+
+  List<Widget> _buildOrderProviderChildren(BuildContext context, OrderDetailsController orderProvider, ConfigModel? configModel) {
+    return [
+      Container(
+        color: Theme.of(context).cardColor,
+        child: _buildOrderVerificationCodeRow(context, orderProvider),
+      ),
+      if (configModel?.orderVerification == 1 &&
+          orderProvider.orderDetails?.first.order?.orderType != 'POS')
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      SizedBox(
+          height: 1,
+          child: Divider(
+              thickness: .200,
+              color: Theme.of(context)
+                  .hintColor
+                  .withValues(alpha: 0.45))),
+    ];
+  }
+
+  SizedBox _buildSizedBox2(BuildContext context) {
+    return SizedBox(
+    height: 1,
+    child: Divider(
+        thickness: .200,
+        color:
+            Theme.of(context).hintColor.withValues(alpha: 0.45)));
+  }
+
+  SizedBox _buildSizedBox(BuildContext context) {
+    return SizedBox(
+    height: 1,
+    child: Divider(
+        thickness: .200,
+        color: Theme.of(context)
+            .hintColor
+            .withValues(alpha: 0.45)));
+  }
+
+  Text _buildChangeRequestText(BuildContext context) {
+    return Text(getTranslated('change_request', context) ?? '',
+    style: robotoRegular.copyWith(
+        color: Theme.of(context)
+            .textTheme
+            .titleMedium
+            ?.color));
   }
 
   Row _buildOrderVerificationCodeRow(BuildContext context, OrderDetailsController orderProvider) {

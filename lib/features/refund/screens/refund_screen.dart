@@ -51,16 +51,7 @@ class _RefundScreenState extends State<RefundScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: !widget.fromNotification && Navigator.canPop(context),
-      onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
-        if (widget.fromNotification) {
-          Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                  builder: (BuildContext context) => const DashboardScreen()),
-              (route) => false);
-        }
-        return;
-      },
+      onPopInvokedWithResult: (didPop, _) => _handleFromNotificationPopInvokedWithResult(didPop, context),
       child: Scaffold(
         body: Consumer<RefundController>(builder: (context, refund, child) {
           List<RefundModel>? refundList = [];
@@ -78,92 +69,7 @@ class _RefundScreenState extends State<RefundScreen> {
           }
           return Column(
             children: [
-              CustomAppBarWidget(
-                title: getTranslated('refund', context),
-                isBackButtonExist: widget.isBacButtonExist,
-                onBackPressed: () {
-                  if (widget.fromNotification) {
-                    Navigator.of(context).pushReplacement(MaterialPageRoute(
-                        builder: (BuildContext context) =>
-                            const DashboardScreen()));
-                  } else {
-                    Navigator.of(context).pop();
-                  }
-                },
-                isAction: true,
-                isFilter: true,
-                widget: Consumer<RefundController>(
-                    builder: (context, refundController, _) {
-                  return Stack(
-                    children: [
-                      if (result != 'all_time' &&
-                          (refundController.isFilterActive ?? false))
-                        _buildErrorPositioned(context),
-                      SizedBox(
-                        height: 25,
-                        width: 25,
-                        child: PopupMenuButton<String>(
-                          offset: const Offset(0, 40),
-                          padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  Dimensions.radiusDefault)),
-                          icon: CustomAssetImageWidget(
-                            Images.dropdown,
-                            color: Theme.of(context).colorScheme.primary,
-                            height: Dimensions.paddingSizeExtraLarge,
-                            width: Dimensions.paddingSizeExtraLarge,
-                          ),
-                          onSelected: (String selected) async {
-                            result = selected;
-
-                            if (selected == 'all_time') {
-                              refundController.getRefundList(context,
-                                  type: 'all', isReload: true);
-                            } else if (selected == 'today') {
-                              refundController.setFilterActive(true);
-                              refundController.getRefundList(context,
-                                  type: 'today', isReload: true);
-                            } else if (selected == 'this_week') {
-                              refundController.setFilterActive(true);
-                              refundController.getRefundList(context,
-                                  type: 'this_week', isReload: true);
-                            } else if (selected == 'this_month') {
-                              refundController.setFilterActive(true);
-                              refundController.getRefundList(context,
-                                  type: 'this_month', isReload: true);
-                            } else if (selected == 'custom_date') {
-                              refundController.setFilterActive(true);
-                              showModalBottomSheet(
-                                backgroundColor: Theme.of(context).cardColor,
-                                useSafeArea: true,
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.vertical(
-                                    top: Radius.circular(20),
-                                  ),
-                                ),
-                                isScrollControlled: true,
-                                context: context,
-                                builder: (BuildContext context) {
-                                  return VatFilterBottomSheet(formRefund: true);
-                                },
-                              );
-                            }
-                          },
-                          itemBuilder: (BuildContext context) =>
-                              <PopupMenuEntry<String>>[
-                            _buildAllTimePopupMenuItem(context),
-                            _buildTodayPopupMenuItem(context),
-                            _buildThisWeekPopupMenuItem(context),
-                            _buildThisMonthPopupMenuItem(context),
-                            _buildCustomDatePopupMenuItem(context),
-                          ],
-                        ),
-                      ),
-                    ],
-                  );
-                }),
-              ),
+              _buildRefundCustomAppBarWidget(context),
               refund.pendingList != null
                   ? _buildRefundPadding(context, refund)
                   : const SizedBox(),
@@ -192,6 +98,112 @@ class _RefundScreenState extends State<RefundScreen> {
         }),
       ),
     );
+  }
+
+  Future<void> _handleFromNotificationPopInvokedWithResult(bool didPop, BuildContext context) async {
+    if (didPop) return;
+    if (widget.fromNotification) {
+      Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+              builder: (BuildContext context) => const DashboardScreen()),
+          (route) => false);
+    }
+    return;
+  }
+
+  CustomAppBarWidget _buildRefundCustomAppBarWidget(BuildContext context) {
+    return CustomAppBarWidget(
+      title: getTranslated('refund', context),
+      isBackButtonExist: widget.isBacButtonExist,
+      onBackPressed: () {
+        if (widget.fromNotification) {
+          Navigator.of(context).pushReplacement(MaterialPageRoute(
+              builder: (BuildContext context) =>
+                  const DashboardScreen()));
+        } else {
+          Navigator.of(context).pop();
+        }
+      },
+      isAction: true,
+      isFilter: true,
+      widget: _buildDropdownConsumer(),
+    );
+  }
+
+  Consumer<RefundController> _buildDropdownConsumer() {
+    return Consumer<RefundController>(
+        builder: (context, refundController, _) {
+      return Stack(
+        children: [
+          if (result != 'all_time' &&
+              (refundController.isFilterActive ?? false))
+            _buildErrorPositioned(context),
+          SizedBox(
+            height: 25,
+            width: 25,
+            child: PopupMenuButton<String>(
+              offset: const Offset(0, 40),
+              padding: EdgeInsets.zero,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(
+                      Dimensions.radiusDefault)),
+              icon: CustomAssetImageWidget(
+                Images.dropdown,
+                color: Theme.of(context).colorScheme.primary,
+                height: Dimensions.paddingSizeExtraLarge,
+                width: Dimensions.paddingSizeExtraLarge,
+              ),
+              onSelected: (String selected) => _handleShowModalBottomSheetSelected(selected, refundController, context),
+              itemBuilder: (BuildContext context) =>
+                  <PopupMenuEntry<String>>[
+                _buildAllTimePopupMenuItem(context),
+                _buildTodayPopupMenuItem(context),
+                _buildThisWeekPopupMenuItem(context),
+                _buildThisMonthPopupMenuItem(context),
+                _buildCustomDatePopupMenuItem(context),
+              ],
+            ),
+          ),
+        ],
+      );
+    });
+  }
+
+  Future<void> _handleShowModalBottomSheetSelected(String selected, RefundController refundController, BuildContext context) async {
+    result = selected;
+
+    if (selected == 'all_time') {
+      refundController.getRefundList(context,
+          type: 'all', isReload: true);
+    } else if (selected == 'today') {
+      refundController.setFilterActive(true);
+      refundController.getRefundList(context,
+          type: 'today', isReload: true);
+    } else if (selected == 'this_week') {
+      refundController.setFilterActive(true);
+      refundController.getRefundList(context,
+          type: 'this_week', isReload: true);
+    } else if (selected == 'this_month') {
+      refundController.setFilterActive(true);
+      refundController.getRefundList(context,
+          type: 'this_month', isReload: true);
+    } else if (selected == 'custom_date') {
+      refundController.setFilterActive(true);
+      showModalBottomSheet(
+        backgroundColor: Theme.of(context).cardColor,
+        useSafeArea: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(20),
+          ),
+        ),
+        isScrollControlled: true,
+        context: context,
+        builder: (BuildContext context) {
+          return VatFilterBottomSheet(formRefund: true);
+        },
+      );
+    }
   }
 
   Positioned _buildErrorPositioned(BuildContext context) {

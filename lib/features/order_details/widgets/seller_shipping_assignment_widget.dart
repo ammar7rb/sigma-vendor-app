@@ -98,46 +98,11 @@ class _SellerShippingAssignmentWidgetState
                 const Divider(),
                 Text(tr('seller_journey_accept_terms')),
                 line('seller_journey_response_due', date(response['due_at'])),
-                Wrap(spacing: 8, children: [
-                  OutlinedButton(
-                      onPressed: controller.actionInProgress
-                          ? null
-                          : () => reject(controller),
-                      child: Text(tr('seller_journey_reject'))),
-                ]),
+                _buildActionInProgressWrap(controller),
               ],
               if (completed)
-                Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text(tr('seller_journey_completed'),
-                        style: TextStyle(
-                            color: Colors.green.shade700,
-                            fontWeight: FontWeight.bold))),
-              if (!company && !terminal && !needsResponse && nextStatuses.contains('delivered')) ...[
-                const Divider(),
-                Text(tr('seller_journey_delivery_proof'), key: deliveryProofKey,
-                    style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 8),
-                Text(tr('seller_journey_proof_notice')),
-                const SizedBox(height: 12),
-                TextField(
-                    controller: note,
-                    maxLines: 2,
-                    maxLength: 1000,
-                    enabled: !controller.actionInProgress,
-                    decoration: InputDecoration(
-                        labelText: tr('note'),
-                        border: const OutlineInputBorder())),
-                OutlinedButton.icon(
-                    onPressed: controller.actionInProgress ? null : pick,
-                    icon: const Icon(Icons.attach_file),
-                    label: Text(
-                        proof?.name ?? tr('seller_journey_select_document'))),
-                const SizedBox(height: 8),
-                SizedBox(
-                    width: double.infinity,
-                    child: _buildActionInProgressFilledButton(controller)),
-              ],
+                _buildShade700Padding(),
+              if (!company && !terminal && !needsResponse && nextStatuses.contains('delivered')) ..._buildActionInProgressChildren(context, controller),
               if (company)
                 Padding(
                     padding: const EdgeInsets.only(top: 8),
@@ -199,6 +164,53 @@ class _SellerShippingAssignmentWidgetState
                 ),
               ),
             ])));
+  }
+
+  Wrap _buildActionInProgressWrap(OrderDetailsController controller) {
+    return Wrap(spacing: 8, children: [
+      OutlinedButton(
+          onPressed: controller.actionInProgress
+              ? null
+              : () => reject(controller),
+          child: Text(tr('seller_journey_reject'))),
+    ]);
+  }
+
+  Padding _buildShade700Padding() {
+    return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    child: Text(tr('seller_journey_completed'),
+        style: TextStyle(
+            color: Colors.green.shade700,
+            fontWeight: FontWeight.bold)));
+  }
+
+  List<Widget> _buildActionInProgressChildren(BuildContext context, OrderDetailsController controller) {
+    return [
+      const Divider(),
+      Text(tr('seller_journey_delivery_proof'), key: deliveryProofKey,
+          style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 8),
+      Text(tr('seller_journey_proof_notice')),
+      const SizedBox(height: 12),
+      TextField(
+          controller: note,
+          maxLines: 2,
+          maxLength: 1000,
+          enabled: !controller.actionInProgress,
+          decoration: InputDecoration(
+              labelText: tr('note'),
+              border: const OutlineInputBorder())),
+      OutlinedButton.icon(
+          onPressed: controller.actionInProgress ? null : pick,
+          icon: const Icon(Icons.attach_file),
+          label: Text(
+              proof?.name ?? tr('seller_journey_select_document'))),
+      const SizedBox(height: 8),
+      SizedBox(
+          width: double.infinity,
+          child: _buildActionInProgressFilledButton(controller)),
+    ];
   }
 
   Row _buildTaskAltRow(BuildContext context, bool completed) {

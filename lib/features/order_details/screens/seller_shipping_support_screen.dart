@@ -153,50 +153,54 @@ class _SellerShippingSupportScreenState
                   ? const Center(child: CircularProgressIndicator())
                   : ListView(
                       padding: const EdgeInsets.all(16),
-                      children: [
-                        _buildContainer2(context),
-                        const SizedBox(height: 12),
-                        Text(tr('shipping_support_intro'),
-                            style: const TextStyle(height: 1.6)),
-                        if (_error != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: TextButton.icon(
-                              onPressed: _load,
-                              icon: const Icon(Icons.refresh_rounded),
-                              label: Text(_error!),
-                            ),
-                          ),
-                        if ('${_data?['initial_message'] ?? ''}'.isNotEmpty)
-                          _bubble('${_data!['initial_message']}', true),
-                        for (final message
-                            in _data?['messages'] as List? ?? []) ...[
-                          _bubble('${message['body']}',
-                              message['sender'] == 'requester'),
-                          if ((message['attachments'] as List? ?? [])
-                              .isNotEmpty)
-                            Align(
-                              alignment: message['sender'] == 'requester'
-                                  ? AlignmentDirectional.centerEnd
-                                  : AlignmentDirectional.centerStart,
-                              child: Wrap(children: [
-                                for (final attachment in message['attachments'])
-                                  TextButton.icon(
-                                    onPressed: () =>
-                                        _openAttachment('${attachment['url']}'),
-                                    icon: const Icon(Icons.attach_file_rounded),
-                                    label: Text('${attachment['name']}'),
-                                  ),
-                              ]),
-                            ),
-                        ],
-                      ],
+                      children: _buildRefreshRoundedChildren(context),
                     ),
             ),
             _buildContainer(context),
           ]),
         ),
       );
+
+  List<Widget> _buildRefreshRoundedChildren(BuildContext context) {
+    return [
+      _buildContainer2(context),
+      const SizedBox(height: 12),
+      Text(tr('shipping_support_intro'),
+          style: const TextStyle(height: 1.6)),
+      if (_error != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: TextButton.icon(
+            onPressed: _load,
+            icon: const Icon(Icons.refresh_rounded),
+            label: Text(_error!),
+          ),
+        ),
+      if ('${_data?['initial_message'] ?? ''}'.isNotEmpty)
+        _bubble('${_data!['initial_message']}', true),
+      for (final message
+          in _data?['messages'] as List? ?? []) ...[
+        _bubble('${message['body']}',
+            message['sender'] == 'requester'),
+        if ((message['attachments'] as List? ?? [])
+            .isNotEmpty)
+          Align(
+            alignment: message['sender'] == 'requester'
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
+            child: Wrap(children: [
+              for (final attachment in message['attachments'])
+                TextButton.icon(
+                  onPressed: () =>
+                      _openAttachment('${attachment['url']}'),
+                  icon: const Icon(Icons.attach_file_rounded),
+                  label: Text('${attachment['name']}'),
+                ),
+            ]),
+          ),
+      ],
+    ];
+  }
 
   Container _buildContainer2(BuildContext context) {
     return Container(

@@ -43,12 +43,7 @@ class VendorEligibilityLockCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (title != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text(title!,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w800)),
-                      ),
+                      _buildPadding(),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 10),
@@ -71,21 +66,34 @@ class VendorEligibilityLockCard extends StatelessWidget {
                               child: const Text('اشترك واقبل')),
                       ]),
                     ),
-                    if (subscribed) ...[
-                      const SizedBox(height: 8),
-                      const Text(
-                          'الطلب غير متاح لأن المنتج غير موجود في مساحة إعلانية',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontWeight: FontWeight.w700)),
-                      if (action != null) ...[
-                        const SizedBox(height: 8),
-                        action!,
-                      ],
-                    ],
+                    if (subscribed) ..._buildChildren(),
                   ],
                 )),
           ),
         ));
+  }
+
+  Padding _buildPadding() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(title!,
+          style:
+              const TextStyle(fontWeight: FontWeight.w800)),
+    );
+  }
+
+  List<Widget> _buildChildren() {
+    return [
+      const SizedBox(height: 8),
+      const Text(
+          'الطلب غير متاح لأن المنتج غير موجود في مساحة إعلانية',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontWeight: FontWeight.w700)),
+      if (action != null) ...[
+        const SizedBox(height: 8),
+        action!,
+      ],
+    ];
   }
 
   Column _buildTotalColumn(double total) {

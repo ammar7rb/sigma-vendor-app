@@ -41,14 +41,7 @@ class _PaymentStatusWidgetState extends State<PaymentStatusWidget> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(height: Dimensions.paddingSizeSmall),
-          Padding(
-            padding: EdgeInsetsGeometry.symmetric(
-                horizontal: Dimensions.paddingSizeDefault),
-            child: Text(getTranslated('payment', context)!,
-                style: robotoMedium.copyWith(
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                    fontSize: Dimensions.fontSizeLarge)),
-          ),
+          _buildPaymentPadding(context),
           SizedBox(height: Dimensions.paddingSizeSmall),
 
           Divider(
@@ -114,6 +107,17 @@ class _PaymentStatusWidgetState extends State<PaymentStatusWidget> {
           //     ]),
         ],
       ),
+    );
+  }
+
+  Padding _buildPaymentPadding(BuildContext context) {
+    return Padding(
+      padding: EdgeInsetsGeometry.symmetric(
+          horizontal: Dimensions.paddingSizeDefault),
+      child: Text(getTranslated('payment', context)!,
+          style: robotoMedium.copyWith(
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+              fontSize: Dimensions.fontSizeLarge)),
     );
   }
 

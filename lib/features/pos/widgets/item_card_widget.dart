@@ -39,12 +39,7 @@ class _ItemCartWidgetState extends State<ItemCartWidget> {
       child: Dismissible(
         key: UniqueKey(),
         direction: DismissDirection.endToStart,
-        background: Container(
-          color: Theme.of(context).colorScheme.error,
-          alignment: Alignment.centerRight,
-          padding: const EdgeInsets.only(right: Dimensions.paddingSizeDefault),
-          child: const Icon(Icons.delete, color: Colors.white),
-        ),
+        background: _buildDeleteContainer(context),
         onDismissed: (DismissDirection direction) {
           Provider.of<CartController>(context, listen: false).removeFromCart(widget.index!);
           widget.onChanged();
@@ -95,6 +90,15 @@ class _ItemCartWidgetState extends State<ItemCartWidget> {
           ),
         ),
       ),
+    );
+  }
+
+  Container _buildDeleteContainer(BuildContext context) {
+    return Container(
+      color: Theme.of(context).colorScheme.error,
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.only(right: Dimensions.paddingSizeDefault),
+      child: const Icon(Icons.delete, color: Colors.white),
     );
   }
 

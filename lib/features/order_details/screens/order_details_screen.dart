@@ -97,18 +97,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
   Widget build(BuildContext context) {
     return PopScope(
       canPop: Navigator.canPop(context),
-      onPopInvokedWithResult: (didPop, result) async {
-        Provider.of<OrderDetailsController>(context, listen: false)
-            .emptyOrderDetails();
-        if (widget.fromNotification) {
-          Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                  builder: (BuildContext context) => const DashboardScreen()),
-              (route) => false);
-        } else {
-          return;
-        }
-      },
+      onPopInvokedWithResult: (didPop, result) => _handleFromNotificationPopInvokedWithResult(context),
       child: Scaffold(
         key: _scaffoldKey,
         appBar: _buildOrderAppBar(context),
@@ -235,71 +224,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                       .latestEditHistory!
                                                       .orderDuePaymentMethod !=
                                                   'cash_on_delivery')
-                                            AmountDueCard(
-                                              showButton: true,
-                                              title: getTranslated(
-                                                  'amount_due', context)!,
-                                              price:
-                                                  PriceConverter.convertPrice(
-                                                      context,
-                                                      orderDetailsController
-                                                          .orderDetails![0]
-                                                          .latestEditHistory!
-                                                          .orderDueAmount!),
-                                              description: getTranslated(
-                                                  'after_editing_the_order_amount_has_increased',
-                                                  context)!,
-                                              buttonText: getTranslated(
-                                                  'switch_to_cod', context)!,
-                                              onTap: () {
-                                                showAnimatedDialogWidget(
-                                                    context, Consumer<
-                                                            OrderEditController>(
-                                                        builder: (context,
-                                                            orderEditController,
-                                                            child) {
-                                                  return CustomConfirmationDialogWidget(
-                                                    icon:
-                                                        Images.switchToCodIcon,
-                                                    title: getTranslated(
-                                                            'switch_to_cash_on_delivery',
-                                                            context) ??
-                                                        '',
-                                                    description: getTranslated(
-                                                            'before_switching_this_order_to_cash_on_delivery',
-                                                            context) ??
-                                                        '',
-                                                    highlightTexts: [
-                                                      getTranslated(
-                                                              'cash_on_delivery_cod',
-                                                              context) ??
-                                                          ''
-                                                    ],
-                                                    isLoading:
-                                                        orderEditController
-                                                            .isLoading,
-                                                    onYesPressed: () {
-                                                      orderEditController
-                                                          .switchToCod(
-                                                              orderDetailsController
-                                                                  .orderDetails![
-                                                                      0]
-                                                                  .order!
-                                                                  .id!)
-                                                          .then((response) {
-                                                        if (response.response
-                                                                ?.statusCode ==
-                                                            200) {
-                                                          Navigator.of(
-                                                                  Get.context!)
-                                                              .pop();
-                                                        }
-                                                      });
-                                                    },
-                                                  );
-                                                }));
-                                              },
-                                            ),
+                                            _buildAmountDueAmountDueCard(context, orderDetailsController),
                                           if (orderDetailsController
                                                       .orderDetails![0]
                                                       .order
@@ -607,14 +532,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                                                 0.7))),
                                                                   ]),
 
-                                                            const Padding(
-                                                                padding: EdgeInsets
-                                                                    .symmetric(
-                                                                        vertical:
-                                                                            Dimensions
-                                                                                .paddingSizeSmall),
-                                                                child:
-                                                                    CustomDividerWidget()),
+                                                            _buildCustomDividerWidgetPadding(),
 
                                                             _buildTotalAmountRow(context, totalPrice),
 
@@ -650,13 +568,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                     ? _buildOrderDetailsControllerContainer2(context, orderDetailsController)
                                                     : const SizedBox(),
                                               ]),
-                                          PaymentStatusWidget(
-                                              order: orderController,
-                                              orderModel: orderDetailsController
-                                                  .orderDetails![0].order!,
-                                              orderDetailsModel:
-                                                  orderDetailsController
-                                                      .orderDetails![0]),
+                                          _buildOrderControllerPaymentStatusWidget(orderController, orderDetailsController),
                                           if (orderDetailsController
                                                       .orderDetails![0]
                                                       .orderEditHistory !=
@@ -664,15 +576,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                               orderDetailsController
                                                   .orderDetails![0]
                                                   .orderEditHistory!
-                                                  .isNotEmpty) ...[
-                                            SizedBox(
-                                                height: Dimensions
-                                                    .paddingSizeSmall),
-                                            _buildOrderDetailsControllerContainer4(context, orderDetailsController),
-                                            SizedBox(
-                                                height: Dimensions
-                                                    .paddingSizeSmall),
-                                          ],
+                                                  .isNotEmpty) ..._buildOrderDetailsControllerChildren(context, orderDetailsController),
                                           _buildOrderDetailsControllerChangeAmountWidget(orderDetailsController),
                                           orderDetailsController
                                                       .orderDetails![0]
@@ -708,6 +612,126 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
         bottomNavigationBar: _buildOrderDetailsConsumer(context),
       ),
     );
+  }
+
+  Future<void> _handleFromNotificationPopInvokedWithResult(BuildContext context) async {
+    Provider.of<OrderDetailsController>(context, listen: false)
+        .emptyOrderDetails();
+    if (widget.fromNotification) {
+      Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+              builder: (BuildContext context) => const DashboardScreen()),
+          (route) => false);
+    } else {
+      return;
+    }
+  }
+
+  AmountDueCard _buildAmountDueAmountDueCard(BuildContext context, OrderDetailsController orderDetailsController) {
+    return AmountDueCard(
+      showButton: true,
+      title: getTranslated(
+          'amount_due', context)!,
+      price:
+          PriceConverter.convertPrice(
+              context,
+              orderDetailsController
+                  .orderDetails![0]
+                  .latestEditHistory!
+                  .orderDueAmount!),
+      description: getTranslated(
+          'after_editing_the_order_amount_has_increased',
+          context)!,
+      buttonText: getTranslated(
+          'switch_to_cod', context)!,
+      onTap: () {
+        showAnimatedDialogWidget(
+            context, _buildSwitchToCashOnDeliveryConsumer(orderDetailsController));
+      },
+    );
+  }
+
+  Consumer<OrderEditController> _buildSwitchToCashOnDeliveryConsumer(OrderDetailsController orderDetailsController) {
+    return Consumer<
+                OrderEditController>(
+            builder: (context,
+                orderEditController,
+                child) {
+      return CustomConfirmationDialogWidget(
+        icon:
+            Images.switchToCodIcon,
+        title: getTranslated(
+                'switch_to_cash_on_delivery',
+                context) ??
+            '',
+        description: getTranslated(
+                'before_switching_this_order_to_cash_on_delivery',
+                context) ??
+            '',
+        highlightTexts: [
+          getTranslated(
+                  'cash_on_delivery_cod',
+                  context) ??
+              ''
+        ],
+        isLoading:
+            orderEditController
+                .isLoading,
+        onYesPressed: () => _handleOrderEditControllerYesPressed(orderEditController, orderDetailsController),
+      );
+    });
+  }
+
+  void _handleOrderEditControllerYesPressed(OrderEditController orderEditController, OrderDetailsController orderDetailsController) {
+    orderEditController
+        .switchToCod(
+            orderDetailsController
+                .orderDetails![
+                    0]
+                .order!
+                .id!)
+        .then((response) {
+      if (response.response
+              ?.statusCode ==
+          200) {
+        Navigator.of(
+                Get.context!)
+            .pop();
+      }
+    });
+  }
+
+  Padding _buildCustomDividerWidgetPadding() {
+    return const Padding(
+    padding: EdgeInsets
+        .symmetric(
+            vertical:
+                Dimensions
+                    .paddingSizeSmall),
+    child:
+        CustomDividerWidget());
+  }
+
+  PaymentStatusWidget _buildOrderControllerPaymentStatusWidget(OrderController orderController, OrderDetailsController orderDetailsController) {
+    return PaymentStatusWidget(
+    order: orderController,
+    orderModel: orderDetailsController
+        .orderDetails![0].order!,
+    orderDetailsModel:
+        orderDetailsController
+            .orderDetails![0]);
+  }
+
+  List<Widget> _buildOrderDetailsControllerChildren(BuildContext context, OrderDetailsController orderDetailsController) {
+    return [
+      SizedBox(
+          height: Dimensions
+              .paddingSizeSmall),
+      _buildOrderDetailsControllerContainer4(context, orderDetailsController),
+      SizedBox(
+          height: Dimensions
+              .paddingSizeSmall),
+    ];
   }
 
   AppBar _buildOrderAppBar(BuildContext context) {

@@ -348,13 +348,7 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
                                                                       '0',
                                                                 )));
                                                   },
-                                                  child: SizedBox(
-                                                      width: 10,
-                                                      child: Image.asset(
-                                                        Images.edit,
-                                                        color: Theme.of(context)
-                                                            .primaryColor,
-                                                      )))
+                                                  child: _buildEditSizedBox(context))
                                               : const SizedBox(),
                                         ]),
                                     SizedBox(
@@ -468,13 +462,7 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
                                                                       '0',
                                                                 )));
                                                   },
-                                                  child: SizedBox(
-                                                      width: 10,
-                                                      child: Image.asset(
-                                                        Images.edit,
-                                                        color: Theme.of(context)
-                                                            .primaryColor,
-                                                      )),
+                                                  child: _buildEditSizedBox2(context),
                                                 )
                                               : const SizedBox(),
                                         ],
@@ -490,42 +478,7 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
                                       if (widget.orderModel?.shippingAddressData
                                               ?.id !=
                                           widget.orderModel?.billingAddressData
-                                              ?.id) ...[
-                                        _buildOrderModelRow5(),
-                                        const SizedBox(
-                                            height:
-                                                Dimensions.paddingSizeSmall),
-                                        _buildOrderModelRow2(),
-                                        if (widget
-                                                    .orderModel
-                                                    ?.billingAddressData
-                                                    ?.country !=
-                                                null ||
-                                            widget
-                                                    .orderModel
-                                                    ?.billingAddressData
-                                                    ?.addressType !=
-                                                null)
-                                          const SizedBox(
-                                              height:
-                                                  Dimensions.paddingSizeSmall),
-                                        _buildOrderModelRow6(),
-                                        if (widget
-                                                    .orderModel
-                                                    ?.billingAddressData
-                                                    ?.city !=
-                                                null ||
-                                            widget.orderModel
-                                                    ?.billingAddressData?.zip !=
-                                                null)
-                                          const SizedBox(
-                                              height:
-                                                  Dimensions.paddingSizeSmall),
-                                        _buildLocationOnRow(context),
-                                        const SizedBox(
-                                            height:
-                                                Dimensions.paddingSizeSmall),
-                                      ]
+                                              ?.id) ..._buildOrderModelChildren(context)
                                     ]),
                               )
                             : const SizedBox(),
@@ -534,6 +487,65 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
               ],
             ),
           );
+  }
+
+  SizedBox _buildEditSizedBox(BuildContext context) {
+    return SizedBox(
+    width: 10,
+    child: Image.asset(
+      Images.edit,
+      color: Theme.of(context)
+          .primaryColor,
+    ));
+  }
+
+  SizedBox _buildEditSizedBox2(BuildContext context) {
+    return SizedBox(
+    width: 10,
+    child: Image.asset(
+      Images.edit,
+      color: Theme.of(context)
+          .primaryColor,
+    ));
+  }
+
+  List<Widget> _buildOrderModelChildren(BuildContext context) {
+    return [
+      _buildOrderModelRow5(),
+      const SizedBox(
+          height:
+              Dimensions.paddingSizeSmall),
+      _buildOrderModelRow2(),
+      if (widget
+                  .orderModel
+                  ?.billingAddressData
+                  ?.country !=
+              null ||
+          widget
+                  .orderModel
+                  ?.billingAddressData
+                  ?.addressType !=
+              null)
+        const SizedBox(
+            height:
+                Dimensions.paddingSizeSmall),
+      _buildOrderModelRow6(),
+      if (widget
+                  .orderModel
+                  ?.billingAddressData
+                  ?.city !=
+              null ||
+          widget.orderModel
+                  ?.billingAddressData?.zip !=
+              null)
+        const SizedBox(
+            height:
+                Dimensions.paddingSizeSmall),
+      _buildLocationOnRow(context),
+      const SizedBox(
+          height:
+              Dimensions.paddingSizeSmall),
+    ];
   }
 
   Text _buildShippingAddressText(BuildContext context) {

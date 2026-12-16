@@ -101,41 +101,21 @@ class EditAddressScreenState extends State<EditAddressScreen> {
                           style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeLarge))),
                       const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                      CustomTextFieldWidget(
-                        border: true,
-                        hintText: getTranslated('address_line_02', context),
-                        textInputType: TextInputType.streetAddress,
-                        textInputAction: TextInputAction.next,
-                        focusNode: _addressNode,
-                        nextNode: _cityNode,
-                        controller: locationProvider.locationTextEditingController),
+                      _buildAddressLineCustomTextFieldWidget(context, locationProvider),
                       const SizedBox(height: Dimensions.paddingSizeDefault),
 
                       Text(getTranslated('city', context)!,
                         style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
                       const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                      CustomTextFieldWidget(
-                          border: true,
-                        hintText: getTranslated('city', context),
-                        textInputType: TextInputType.streetAddress,
-                        textInputAction: TextInputAction.next,
-                        focusNode: _cityNode,
-                        nextNode: _zipNode,
-                        controller: _cityController),
+                      _buildCityCustomTextFieldWidget(context),
                       const SizedBox(height: Dimensions.paddingSizeDefault),
 
                       Text(getTranslated('zip', context)!,
                         style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
                       const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                      CustomTextFieldWidget(
-                          border: true,
-                        hintText: getTranslated('zip', context),
-                        textInputAction: TextInputAction.next,
-                        focusNode: _zipNode,
-                        nextNode: _nameNode,
-                        controller: _zipCodeController),
+                      _buildZipCustomTextFieldWidget(context),
                       const SizedBox(height: Dimensions.paddingSizeDefault),
 
                       Text(getTranslated('contact_person_name', context)!,
@@ -172,6 +152,38 @@ class EditAddressScreenState extends State<EditAddressScreen> {
         ),
       ),
     );
+  }
+
+  CustomTextFieldWidget _buildAddressLineCustomTextFieldWidget(BuildContext context, LocationController locationProvider) {
+    return CustomTextFieldWidget(
+    border: true,
+    hintText: getTranslated('address_line_02', context),
+    textInputType: TextInputType.streetAddress,
+    textInputAction: TextInputAction.next,
+    focusNode: _addressNode,
+    nextNode: _cityNode,
+    controller: locationProvider.locationTextEditingController);
+  }
+
+  CustomTextFieldWidget _buildCityCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+    hintText: getTranslated('city', context),
+    textInputType: TextInputType.streetAddress,
+    textInputAction: TextInputAction.next,
+    focusNode: _cityNode,
+    nextNode: _zipNode,
+    controller: _cityController);
+  }
+
+  CustomTextFieldWidget _buildZipCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+    hintText: getTranslated('zip', context),
+    textInputAction: TextInputAction.next,
+    focusNode: _zipNode,
+    nextNode: _nameNode,
+    controller: _zipCodeController);
   }
 
   Stack _buildLocationOnStack(BuildContext context, LocationController locationProvider) {

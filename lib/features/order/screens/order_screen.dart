@@ -50,12 +50,7 @@ class _OrderScreenState extends State<OrderScreen> {
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     return Scaffold(
       backgroundColor: Theme.of(context).canvasColor,
-      appBar: CustomAppBarWidget(
-        title: getTranslated('my_order', context),
-        isBackButtonExist: widget.isBacButtonExist,
-        isAction: false,
-        isFilter: false,
-      ),
+      appBar: _buildMyOrderCustomAppBarWidget(context),
       body: Consumer<OrderController>(
         builder: (context, order, child) {
           List<Order>? orderList = [];
@@ -115,6 +110,15 @@ class _OrderScreenState extends State<OrderScreen> {
           );
         },
       ),
+    );
+  }
+
+  CustomAppBarWidget _buildMyOrderCustomAppBarWidget(BuildContext context) {
+    return CustomAppBarWidget(
+      title: getTranslated('my_order', context),
+      isBackButtonExist: widget.isBacButtonExist,
+      isAction: false,
+      isFilter: false,
     );
   }
 

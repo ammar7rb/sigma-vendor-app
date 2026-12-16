@@ -67,208 +67,12 @@ class _EditProductSearchSuggestionState extends State<EditProductSearchSuggestio
           return SizedBox(height: 56,
             child: Padding(padding: const EdgeInsets.only(bottom: 8.0),
               child: Autocomplete<Product>(
-                fieldViewBuilder: (context, controller, focusNode, onEditingComplete) {
-                  searchController = controller;
-                  searchFocusNode = focusNode;
-                  return Material(child: TextFormField (
-                    controller: searchController,
-                    focusNode: searchFocusNode,
-                    textInputAction: TextInputAction.search,
-                    onChanged: (val) {
-                      if(val.isNotEmpty) {
-                      } else {
-                        clearanceController.emptySearchListAddList();
-                      }
-                    },
-                    onFieldSubmitted: (value) {
-                      if(controller.text.trim().isNotEmpty) {
+                fieldViewBuilder: (context, controller, focusNode, onEditingComplete) => _renderSearchProductsFieldViewBuilder(controller, focusNode, clearanceController, context),
 
-                      }else {
-                        showCustomSnackBarWidget(getTranslated('enter_somethings', context), context);
-                      }
-                    },
-
-                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                        borderSide: BorderSide(color: Colors.grey[300]!)),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                        borderSide: BorderSide(color: Colors.grey[300]!)),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                        borderSide: BorderSide(color: Colors.grey[300]!)),
-                      hintText: getTranslated('search_products', context),
-                      hintStyle: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-                      suffixIcon: SizedBox(width: controller.text.isNotEmpty? 70 : 50,
-                        child: _buildEnterSomethingsRow(controller, focusNode, context),
-                      )
-                    ),
-
-                  ));
-                },
-
-                optionsBuilder: (TextEditingValue textEditingValue) async {
-                  // _debounce.run(() async {
-                  // });
-
-                  await clearanceController.getSearchProductList(
-                    Provider.of<ProfileController>(context, listen: false).userId.toString(), widget.id.toString(),
-                    1,  'en', textEditingValue.text, reload: false
-                  );
-
-                  if (textEditingValue.text.isEmpty || clearanceController.sellerProductModel?.products == null) {
-                    return const Iterable<Product>.empty();
-                  } else {
-                    Iterable<Product> matchingProducts = clearanceController.sellerProductModel!.products!.where(
-                      (product) => (product.name!.toLowerCase().contains(textEditingValue.text.toLowerCase()) &&
-                        (!(clearanceController.cartList.any((item) => item.product!.id! == product.id  && !(product.variation != null && product.variation!.isNotEmpty)))) &&
-                        (product.requestStatus == 1)
-                    ));
-
-                    return matchingProducts;
-                  }
-                },
+                optionsBuilder: (TextEditingValue textEditingValue) => _renderIdOptionsBuilder(clearanceController, context, textEditingValue),
                 optionsViewOpenDirection: OptionsViewOpenDirection.down,
 
-                optionsViewBuilder: (context, Function(Product) onSelected, options) {
-                  return Align(
-                    alignment: Alignment.topLeft,
-                    child: Material(elevation: 0,
-                      child: Container(
-                        width: MediaQuery.of(context).size.width,
-                        constraints: BoxConstraints(
-                          maxHeight: MediaQuery.of(context).size.height *0.7,
-                        ),
-                        child: ListView.separated(
-                          padding: EdgeInsets.zero,
-
-                          itemBuilder: (context, index) {
-                            final product = options.elementAt(index);
-                            return InkWell(
-                              onTap: () async {
-                                searchFocusNode.unfocus();
-                                searchController.clear();
-                                if(product.productType == 'digital') {
-                                  showCustomSnackBarWidget(getTranslated('digital_product_not_allowed', context), context, sanckBarType: SnackBarType.warning);
-                                } else if (product.productType == 'physical' && product.variation != null && product.variation!.isNotEmpty) {
-                                  showModalBottomSheet(context: context, isScrollControlled: true,
-                                    backgroundColor: Theme.of(context).primaryColor.withValues(alpha:0),
-                                    builder: (con) => EditProductCartBottomSheetWidget(
-                                      product: product,
-                                      orderId: widget.id,
-                                    )
-                                  );
-                                } else {
-                                  clearanceController.addToCart(product);
-
-                                  showDialog(context: context, builder: (ctx)  => const CustomLoaderWidget(), barrierDismissible: false);
-                                  await Provider.of<OrderEditController>(context, listen: false).editOrderValidation(widget.id ?? 0);
-                                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                                    Navigator.of(Get.context!).pop();
-                                  });
-                                }
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.only(right: Dimensions.paddingSizeDefault),
-                                child: Opacity(
-                                  opacity: product.productType == 'digital' ? 0.5 : 1.0,
-                                  child: Container(
-                                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                                    decoration: BoxDecoration(
-                                     color: Theme.of(context).canvasColor,
-                                      borderRadius: BorderRadius.only(
-                                        topRight: index == 0 ? const Radius.circular(Dimensions.radiusDefault) : Radius.zero,
-                                        topLeft: index == 0 ? const Radius.circular(Dimensions.radiusDefault) : Radius.zero,
-                                        bottomLeft: options.length -1 == index ? const Radius.circular(Dimensions.radiusDefault) : Radius.zero,
-                                        bottomRight: options.length -1 == index ? const Radius.circular(Dimensions.radiusDefault) : Radius.zero,
-                                      ),
-                                      border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.15), width: .75)
-                                    ),
-
-                                    child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        _buildThumbnailFullUrlContainer(context, product),
-                                        const SizedBox(width: Dimensions.paddingSizeSmall),
-
-
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(product.name ?? '',
-                                                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                                              ),
-                                              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                                              _buildUnitPriceRow(context, product),
-                                              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                                              Wrap(
-                                                children: [
-                                                  Text('${getTranslated('category', context)!} : ',
-                                                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
-                                                  ),
-
-                                                  Text(product.category?.name ?? '',
-                                                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                                                  ),
-
-
-                                                  if(product.productType == 'physical')
-                                                    ...[
-                                                      Text(' | ',
-                                                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
-                                                      ),
-
-                                                      Text('${getTranslated('brand', context)!} : ',
-                                                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
-                                                      ),
-
-                                                      Text(product.brand?.name ?? '',
-                                                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                                                      ),
-
-                                                      Text(' | ',
-                                                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
-                                                      ),
-
-                                                      Text('${getTranslated('stock', context)!} : ',
-                                                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
-                                                      ),
-
-                                                      Text(product.currentStock.toString(),
-                                                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                                                      ),
-                                                    ],
-
-                                                ],
-                                              ),
-                                              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                                            ],
-                                          ),
-                                        ),
-
-                                      ],
-                                    )
-
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-
-                          separatorBuilder: (context, index) => const SizedBox(),
-                          itemCount: options.length
-                        ),
-                      )
-                    ),
-                  );
-                },
+                optionsViewBuilder: (context, Function(Product) onSelected, options) => _handleOptionsAction(context, options, clearanceController),
 
 
                 onSelected: (selectedString) {
@@ -283,6 +87,224 @@ class _EditProductSearchSuggestionState extends State<EditProductSearchSuggestio
         }
       ),
     );
+  }
+
+  Material _renderSearchProductsFieldViewBuilder(TextEditingController controller, FocusNode focusNode, OrderEditController clearanceController, BuildContext context) {
+    searchController = controller;
+    searchFocusNode = focusNode;
+    return Material(child: TextFormField (
+      controller: searchController,
+      focusNode: searchFocusNode,
+      textInputAction: TextInputAction.search,
+      onChanged: (val) {
+        if(val.isNotEmpty) {
+        } else {
+          clearanceController.emptySearchListAddList();
+        }
+      },
+      onFieldSubmitted: (value) => _handleEnterSomethingsFieldSubmitted(controller, context),
+
+      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge),
+      decoration: InputDecoration(
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+          borderSide: BorderSide(color: Colors.grey[300]!)),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+          borderSide: BorderSide(color: Colors.grey[300]!)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+          borderSide: BorderSide(color: Colors.grey[300]!)),
+        hintText: getTranslated('search_products', context),
+        hintStyle: robotoRegular.copyWith(color: Theme.of(context).hintColor),
+        suffixIcon: SizedBox(width: controller.text.isNotEmpty? 70 : 50,
+          child: _buildEnterSomethingsRow(controller, focusNode, context),
+        )
+      ),
+
+    ));
+  }
+
+  void _handleEnterSomethingsFieldSubmitted(TextEditingController controller, BuildContext context) {
+    if(controller.text.trim().isNotEmpty) {
+
+    }else {
+      showCustomSnackBarWidget(getTranslated('enter_somethings', context), context);
+    }
+  }
+
+  Future<Iterable<Product>> _renderIdOptionsBuilder(OrderEditController clearanceController, BuildContext context, TextEditingValue textEditingValue) async {
+    // _debounce.run(() async {
+    // });
+
+    await clearanceController.getSearchProductList(
+      Provider.of<ProfileController>(context, listen: false).userId.toString(), widget.id.toString(),
+      1,  'en', textEditingValue.text, reload: false
+    );
+
+    if (textEditingValue.text.isEmpty || clearanceController.sellerProductModel?.products == null) {
+      return const Iterable<Product>.empty();
+    } else {
+      Iterable<Product> matchingProducts = clearanceController.sellerProductModel!.products!.where(
+        (product) => (product.name!.toLowerCase().contains(textEditingValue.text.toLowerCase()) &&
+          (!(clearanceController.cartList.any((item) => item.product!.id! == product.id  && !(product.variation != null && product.variation!.isNotEmpty)))) &&
+          (product.requestStatus == 1)
+      ));
+
+      return matchingProducts;
+    }
+  }
+
+  Align _handleOptionsAction(BuildContext context, Iterable<Product> options, OrderEditController clearanceController) {
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Material(elevation: 0,
+        child: Container(
+          width: MediaQuery.of(context).size.width,
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height *0.7,
+          ),
+          child: _buildProductTypeListView(options, clearanceController),
+        )
+      ),
+    );
+  }
+
+  ListView _buildProductTypeListView(Iterable<Product> options, OrderEditController clearanceController) {
+    return ListView.separated(
+      padding: EdgeInsets.zero,
+
+      itemBuilder: (context, index) {
+        final product = options.elementAt(index);
+        return InkWell(
+          onTap: () => _handleDigitalProductNotAllowedTap(product, context, clearanceController),
+          child: Padding(
+            padding: const EdgeInsets.only(right: Dimensions.paddingSizeDefault),
+            child: Opacity(
+              opacity: product.productType == 'digital' ? 0.5 : 1.0,
+              child: Container(
+                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                decoration: BoxDecoration(
+                 color: Theme.of(context).canvasColor,
+                  borderRadius: BorderRadius.only(
+                    topRight: index == 0 ? const Radius.circular(Dimensions.radiusDefault) : Radius.zero,
+                    topLeft: index == 0 ? const Radius.circular(Dimensions.radiusDefault) : Radius.zero,
+                    bottomLeft: options.length -1 == index ? const Radius.circular(Dimensions.radiusDefault) : Radius.zero,
+                    bottomRight: options.length -1 == index ? const Radius.circular(Dimensions.radiusDefault) : Radius.zero,
+                  ),
+                  border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.15), width: .75)
+                ),
+
+                child: _buildNameRow(context, product)
+
+              ),
+            ),
+          ),
+        );
+      },
+
+      separatorBuilder: (context, index) => const SizedBox(),
+      itemCount: options.length
+    );
+  }
+
+  Future<void> _handleDigitalProductNotAllowedTap(Product product, BuildContext context, OrderEditController clearanceController) async {
+    searchFocusNode.unfocus();
+    searchController.clear();
+    if(product.productType == 'digital') {
+      showCustomSnackBarWidget(getTranslated('digital_product_not_allowed', context), context, sanckBarType: SnackBarType.warning);
+    } else if (product.productType == 'physical' && product.variation != null && product.variation!.isNotEmpty) {
+      showModalBottomSheet(context: context, isScrollControlled: true,
+        backgroundColor: Theme.of(context).primaryColor.withValues(alpha:0),
+        builder: (con) => EditProductCartBottomSheetWidget(
+          product: product,
+          orderId: widget.id,
+        )
+      );
+    } else {
+      clearanceController.addToCart(product);
+
+      showDialog(context: context, builder: (ctx)  => const CustomLoaderWidget(), barrierDismissible: false);
+      await Provider.of<OrderEditController>(context, listen: false).editOrderValidation(widget.id ?? 0);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.of(Get.context!).pop();
+      });
+    }
+  }
+
+  Row _buildNameRow(BuildContext context, Product product) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildThumbnailFullUrlContainer(context, product),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+
+
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(product.name ?? '',
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+              ),
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+              _buildUnitPriceRow(context, product),
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+              Wrap(
+                children: _buildCategoryChildren(context, product),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+            ],
+          ),
+        ),
+
+      ],
+    );
+  }
+
+  List<Widget> _buildCategoryChildren(BuildContext context, Product product) {
+    return [
+      Text('${getTranslated('category', context)!} : ',
+        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
+      ),
+
+      Text(product.category?.name ?? '',
+        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+      ),
+
+
+      if(product.productType == 'physical')
+        ...[
+          Text(' | ',
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
+          ),
+
+          Text('${getTranslated('brand', context)!} : ',
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
+          ),
+
+          Text(product.brand?.name ?? '',
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+          ),
+
+          Text(' | ',
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
+          ),
+
+          Text('${getTranslated('stock', context)!} : ',
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
+          ),
+
+          Text(product.currentStock.toString(),
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+          ),
+        ],
+
+    ];
   }
 
   Row _buildEnterSomethingsRow(TextEditingController controller, FocusNode focusNode, BuildContext context) {

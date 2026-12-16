@@ -107,12 +107,7 @@ class _NewOrderAlertState extends State<NewOrderAlert> {
                         ),
                       ),
                     ),
-                    IconButton(
-                      tooltip:
-                          MaterialLocalizations.of(context).closeButtonTooltip,
-                      onPressed: _dismiss,
-                      icon: const Icon(Icons.close),
-                    ),
+                    _buildCloseIconButton(context),
                   ]),
                   Wrap(
                     spacing: 8,
@@ -136,6 +131,15 @@ class _NewOrderAlertState extends State<NewOrderAlert> {
           ),
         ),
       ),
+    );
+  }
+
+  IconButton _buildCloseIconButton(BuildContext context) {
+    return IconButton(
+      tooltip:
+          MaterialLocalizations.of(context).closeButtonTooltip,
+      onPressed: _dismiss,
+      icon: const Icon(Icons.close),
     );
   }
 }

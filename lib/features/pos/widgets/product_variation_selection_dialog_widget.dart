@@ -266,12 +266,7 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
 
                     // Quantity
                     Row(children: [
-                      Text(getTranslated('quantity', context)!,
-                          style: robotoBold.copyWith(
-                              color: Theme.of(context)
-                                  .textTheme
-                                  .bodyLarge
-                                  ?.color)),
+                      _buildQuantityText(context),
                       // productProvider.quantity == 1 ? const SizedBox() :
                       QuantityButton(
                           disable: productProvider.quantity == 1,
@@ -348,6 +343,15 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
         }),
       ),
     ]);
+  }
+
+  Text _buildQuantityText(BuildContext context) {
+    return Text(getTranslated('quantity', context)!,
+    style: robotoBold.copyWith(
+        color: Theme.of(context)
+            .textTheme
+            .bodyLarge
+            ?.color));
   }
 
   InkWell _buildClearInkWell(BuildContext context) {

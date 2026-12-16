@@ -1,3 +1,4 @@
+import 'package:sixvalley_vendor_app/features/pos/domain/models/invoice_model.dart' show InvoiceModel;
 import 'package:flutter/foundation.dart';
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_snackbar_widget.dart';
@@ -109,13 +110,7 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
                               });
 
                             },
-                            child: Center(child: Row(
-                              children: [
-                                Icon(Icons.event_note_outlined, color: Theme.of(context).cardColor, size: 15,),
-                                const SizedBox(width: Dimensions.paddingSizeSmall),
-                                Text(getTranslated('print', context)!, style: robotoRegular.copyWith(color: Theme.of(context).cardColor),),
-                              ],
-                            )),
+                            child: Center(child: _buildPrintRow(context)),
                           ),),
                       ),
 
@@ -134,45 +129,20 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
                           CustomDividerWidget(color: Theme.of(context).hintColor),
                           const SizedBox(height: Dimensions.paddingSizeDefault),
 
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                            Text('${getTranslated('invoice', context)!.toUpperCase()} # ${widget.orderId}',
-                                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color )),
-
-                            Text(getTranslated('payment_method', context)!,
-                                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color)),
-                          ],),
+                          _buildInvoiceRow(context),
                           const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                            Text(invoice.createdAt == null ? '' : DateConverter.dateTimeStringToMonthAndTime(invoice.createdAt!),
-                                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-                              Text('${getTranslated('paid_by', context)} ${getTranslated(cartController.invoice!.paymentMethod??'cash', context)}',
-                                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color
-                            )),
-                          ],),
+                          _buildPaidByRow(invoice, context, cartController),
                           const SizedBox(height: Dimensions.paddingSizeDefault),
 
                           CustomDividerWidget(color: Theme.of(context).hintColor),
                           const SizedBox(height: Dimensions.paddingSizeLarge),
 
 
-                          InvoiceElementViewWidget(
-                            serial: getTranslated('sl', context),
-                            title: getTranslated('product_info', context),
-                            quantity: getTranslated('qty', context),
-                            price: getTranslated('price', context), isBold: true
-                          ),
+                          _buildProductInfoInvoiceElementViewWidget(context),
                           const SizedBox(height: Dimensions.paddingSizeDefault),
 
-                          ListView.builder(
-                            itemBuilder: (con, index){
-                              return _buildNoDataFoundSizedBox(index, cartController, context);
-                            },
-                            itemCount: cartController.invoice!.details!.length,
-                            physics: const NeverScrollableScrollPhysics(),
-                            shrinkWrap: true,
-                          ),
+                          _buildCartControllerListView(cartController, context),
 
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
@@ -180,45 +150,7 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
                           ),
 
 
-                          Column(children: [
-
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                              Text(getTranslated('subtotal', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                              Text(PriceConverter.convertPrice(context, subTotal),  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                            ],),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                              Text(getTranslated('product_discount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                              Text('- ${PriceConverter.convertPrice(context, cartController.discountOnProduct)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                            ],),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                              Text(getTranslated('coupon_discount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                              Text('- ${PriceConverter.convertPrice(context, cartController.invoice!.discountAmount)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                            ],),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                              Text(getTranslated('extra_discount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                              Text(' - '
-                                '${PriceConverter.getUnitCurrency(context, extraDiscountAmount)}',
-                                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                              ),
-                            ],),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                              Text(getTranslated('tax', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                              Text(' ${PriceConverter.convertPrice(context, cartController.invoice?.totalTaxAmount)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                            ]),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-                          ],),
+                          _buildSubtotalColumn(context, subTotal, cartController, extraDiscountAmount),
 
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
@@ -240,14 +172,7 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
                           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
                           if(cartController.invoice!.paidAmount != null)
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                            Text(getTranslated('change_amount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-                            Text(
-                              PriceConverter.convertPrice(context, invoice.change),
-                              style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                            ),
-                          ]),
+                          _buildChangeAmountRow(context, invoice),
 
 
                           const SizedBox(height: Dimensions.paddingSizeDefault),
@@ -270,6 +195,114 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
         }
       ),
     );
+  }
+
+  Row _buildPrintRow(BuildContext context) {
+    return Row(
+      children: [
+        Icon(Icons.event_note_outlined, color: Theme.of(context).cardColor, size: 15,),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        Text(getTranslated('print', context)!, style: robotoRegular.copyWith(color: Theme.of(context).cardColor),),
+      ],
+    );
+  }
+
+  Row _buildInvoiceRow(BuildContext context) {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      Text('${getTranslated('invoice', context)!.toUpperCase()} # ${widget.orderId}',
+          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color )),
+
+      Text(getTranslated('payment_method', context)!,
+          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color)),
+    ],);
+  }
+
+  Row _buildPaidByRow(InvoiceModel invoice, BuildContext context, CartController cartController) {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      Text(invoice.createdAt == null ? '' : DateConverter.dateTimeStringToMonthAndTime(invoice.createdAt!),
+          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+
+        Text('${getTranslated('paid_by', context)} ${getTranslated(cartController.invoice!.paymentMethod??'cash', context)}',
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color
+      )),
+    ],);
+  }
+
+  InvoiceElementViewWidget _buildProductInfoInvoiceElementViewWidget(BuildContext context) {
+    return InvoiceElementViewWidget(
+      serial: getTranslated('sl', context),
+      title: getTranslated('product_info', context),
+      quantity: getTranslated('qty', context),
+      price: getTranslated('price', context), isBold: true
+    );
+  }
+
+  ListView _buildCartControllerListView(CartController cartController, BuildContext context) {
+    return ListView.builder(
+      itemBuilder: (con, index){
+        return _buildNoDataFoundSizedBox(index, cartController, context);
+      },
+      itemCount: cartController.invoice!.details!.length,
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+    );
+  }
+
+  Column _buildSubtotalColumn(BuildContext context, double subTotal, CartController cartController, double extraDiscountAmount) {
+    return Column(children: [
+
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
+        Text(getTranslated('subtotal', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+        Text(PriceConverter.convertPrice(context, subTotal),  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+      ],),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
+        Text(getTranslated('product_discount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
+        Text('- ${PriceConverter.convertPrice(context, cartController.discountOnProduct)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+      ],),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
+        Text(getTranslated('coupon_discount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
+        Text('- ${PriceConverter.convertPrice(context, cartController.invoice!.discountAmount)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+      ],),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+
+      _buildExtraDiscountRow(context, extraDiscountAmount),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
+        Text(getTranslated('tax', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
+        Text(' ${PriceConverter.convertPrice(context, cartController.invoice?.totalTaxAmount)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+      ]),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+    ],);
+  }
+
+  Row _buildExtraDiscountRow(BuildContext context, double extraDiscountAmount) {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
+      Text(getTranslated('extra_discount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
+      Text(' - '
+        '${PriceConverter.getUnitCurrency(context, extraDiscountAmount)}',
+        style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
+      ),
+    ],);
+  }
+
+  Row _buildChangeAmountRow(BuildContext context, InvoiceModel invoice) {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
+      Text(getTranslated('change_amount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+
+      Text(
+        PriceConverter.convertPrice(context, invoice.change),
+        style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
+      ),
+    ]);
   }
 
   Column _buildPhoneColumn(ShopController shopController, BuildContext context) {

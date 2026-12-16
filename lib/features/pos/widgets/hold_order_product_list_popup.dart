@@ -76,21 +76,9 @@ class HoldOrderProductListPopup extends StatelessWidget {
                       ),
                       const SizedBox(width: Dimensions.paddingSizeSmall),
 
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                        child: Text( 'x' '${cart![index].quantity}',
-                          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor),
-                          maxLines: 1, overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
+                      _buildPadding(index, context),
 
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                        child: Text(PriceConverter.convertPrice(context, productPrice),
-                          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
-                          maxLines: 1, overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
+                      _buildProductPricePadding(context, productPrice),
 
 
                       ],
@@ -105,6 +93,26 @@ class HoldOrderProductListPopup extends StatelessWidget {
         )
 
         ],
+      ),
+    );
+  }
+
+  Padding _buildPadding(int index, BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
+      child: Text( 'x' '${cart![index].quantity}',
+        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor),
+        maxLines: 1, overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  Padding _buildProductPricePadding(BuildContext context, double productPrice) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
+      child: Text(PriceConverter.convertPrice(context, productPrice),
+        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
+        maxLines: 1, overflow: TextOverflow.ellipsis,
       ),
     );
   }

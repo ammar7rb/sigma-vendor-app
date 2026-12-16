@@ -32,13 +32,7 @@ class TransactionDetailsWidget extends StatelessWidget {
             child: Column(
 
               children: [
-                Text(
-                  getTranslated("withdraw_request", context)??"",
-                  style: robotoBold.copyWith(
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                    fontSize: Dimensions.fontSizeLarge,
-                  ),
-                ),
+                _buildWithdrawRequestText(context),
 
                 const SizedBox(height: Dimensions.paddingSizeExtraLarge,),
                 _buildRequestTimeColumn(context),
@@ -97,6 +91,16 @@ class TransactionDetailsWidget extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Text _buildWithdrawRequestText(BuildContext context) {
+    return Text(
+      getTranslated("withdraw_request", context)??"",
+      style: robotoBold.copyWith(
+        color: Theme.of(context).textTheme.bodyLarge?.color,
+        fontSize: Dimensions.fontSizeLarge,
       ),
     );
   }

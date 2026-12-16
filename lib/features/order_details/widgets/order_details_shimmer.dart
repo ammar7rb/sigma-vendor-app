@@ -37,59 +37,71 @@ class OrderDetailsShimmer extends StatelessWidget {
                   highlightColor:
                       Theme.of(context).hintColor.withValues(alpha: 0.06),
                   enabled: true,
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _buildPadding2(context),
-                        _buildPadding(context),
-                        _buildRow(context),
-                        const SizedBox(height: 50),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Container(
-                              height: 20,
-                              width: MediaQuery.of(context).size.width - 20,
-                              color: Theme.of(context).cardColor),
-                        ),
-                        const SizedBox(height: Dimensions.paddingEye),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Container(
-                              height: 10,
-                              width: MediaQuery.of(context).size.width - 20,
-                              color: Theme.of(context).cardColor),
-                        ),
-                        const SizedBox(height: Dimensions.paddingEye),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Container(
-                              height: 10,
-                              width: MediaQuery.of(context).size.width - 20,
-                              color: Theme.of(context).cardColor),
-                        ),
-                        const SizedBox(height: Dimensions.paddingEye),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Container(
-                              height: 10,
-                              width: MediaQuery.of(context).size.width - 20,
-                              color: Theme.of(context).cardColor),
-                        ),
-                        const SizedBox(height: 30),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Container(
-                              height: 40,
-                              width: MediaQuery.of(context).size.width - 20,
-                              color: Theme.of(context).cardColor),
-                        ),
-                      ]),
+                  child: _buildColumn2(context),
                 ),
               ),
             )
           ],
         ),
       ),
+    );
+  }
+
+  Column _buildColumn2(BuildContext context) {
+    return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _buildPadding2(context),
+      _buildPadding(context),
+      _buildRow(context),
+      const SizedBox(height: 50),
+      _buildPadding5(context),
+      const SizedBox(height: Dimensions.paddingEye),
+      _buildPadding6(context),
+      const SizedBox(height: Dimensions.paddingEye),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Container(
+            height: 10,
+            width: MediaQuery.of(context).size.width - 20,
+            color: Theme.of(context).cardColor),
+      ),
+      const SizedBox(height: Dimensions.paddingEye),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Container(
+            height: 10,
+            width: MediaQuery.of(context).size.width - 20,
+            color: Theme.of(context).cardColor),
+      ),
+      const SizedBox(height: 30),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Container(
+            height: 40,
+            width: MediaQuery.of(context).size.width - 20,
+            color: Theme.of(context).cardColor),
+      ),
+    ]);
+  }
+
+  Padding _buildPadding5(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Container(
+          height: 20,
+          width: MediaQuery.of(context).size.width - 20,
+          color: Theme.of(context).cardColor),
+    );
+  }
+
+  Padding _buildPadding6(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Container(
+          height: 10,
+          width: MediaQuery.of(context).size.width - 20,
+          color: Theme.of(context).cardColor),
     );
   }
 

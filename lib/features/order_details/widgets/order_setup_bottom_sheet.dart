@@ -93,12 +93,7 @@ class _OrderSetupBottomSheetState extends State<OrderSetupBottomSheet> {
       padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         _buildCancelOutlinedInkWell(context),
-        Text(
-          getTranslated('order_setup', context)!,
-          style: robotoBold.copyWith(
-              fontSize: Dimensions.fontSizeLarge,
-              color: Theme.of(context).textTheme.bodyLarge?.color),
-        ),
+        _buildOrderSetupText(context),
         const SizedBox(height: Dimensions.paddingSizeMedium),
         Consumer<OrderDetailsController>(
             builder: (_, orderDetailsController, __) {
@@ -215,6 +210,15 @@ class _OrderSetupBottomSheetState extends State<OrderSetupBottomSheet> {
           );
         }),
       ]),
+    );
+  }
+
+  Text _buildOrderSetupText(BuildContext context) {
+    return Text(
+      getTranslated('order_setup', context)!,
+      style: robotoBold.copyWith(
+          fontSize: Dimensions.fontSizeLarge,
+          color: Theme.of(context).textTheme.bodyLarge?.color),
     );
   }
 

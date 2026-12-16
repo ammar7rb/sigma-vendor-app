@@ -180,12 +180,7 @@ class _OrderedProductListItemWidgetState
                                                 TextDecoration.lineThrough),
                                       )
                                     : const SizedBox(),
-                                SizedBox(
-                                    width: widget.orderDetailsModel!
-                                                .productDetails!.discount! >
-                                            0
-                                        ? Dimensions.paddingSizeDefault
-                                        : 0),
+                                _buildOrderDetailsModelSizedBox(),
                                 _buildOrderDetailsModelText(context),
                               ],
                             ),
@@ -210,12 +205,7 @@ class _OrderedProductListItemWidgetState
                           ]),
                     ),
                   ]),
-                  SizedBox(
-                      height: widget.orderDetailsModel!.productDetails!
-                                  .productType ==
-                              'digital'
-                          ? Dimensions.paddingSizeSmall
-                          : 0),
+                  _buildOrderDetailsModelSizedBox2(),
                   widget.orderDetailsModel!.productDetails!.productType ==
                           'digital'
                       ? Consumer<OrderDetailsController>(
@@ -326,6 +316,24 @@ class _OrderedProductListItemWidgetState
             ),
           )
         : const SizedBox();
+  }
+
+  SizedBox _buildOrderDetailsModelSizedBox() {
+    return SizedBox(
+    width: widget.orderDetailsModel!
+                .productDetails!.discount! >
+            0
+        ? Dimensions.paddingSizeDefault
+        : 0);
+  }
+
+  SizedBox _buildOrderDetailsModelSizedBox2() {
+    return SizedBox(
+    height: widget.orderDetailsModel!.productDetails!
+                .productType ==
+            'digital'
+        ? Dimensions.paddingSizeSmall
+        : 0);
   }
 
   Stack _buildOrderDetailsModelStack(BuildContext context) {

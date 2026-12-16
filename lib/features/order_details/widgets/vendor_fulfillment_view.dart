@@ -181,13 +181,7 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
                           if (action == 'reject')
                             const Text('اكتب سبب رفض الطلب.'),
                           if (action == 'cancel')
-                            const Padding(
-                              padding: EdgeInsets.only(bottom: 8),
-                              child: Text(
-                                'هل أنت متأكد من إلغاء الطلب؟ ولا يمكن التراجع.',
-                                style: TextStyle(fontWeight: FontWeight.w700),
-                              ),
-                            ),
+                            _buildPadding(),
                           if (action == 'cancel')
                             Text(
                               'غرامة الإلغاء: ${money(penalty['assessed_amount'])}${_penaltyBasis(penalty)}.\n'
@@ -234,6 +228,16 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
         );
         await widget.onRefresh();
       });
+
+  Padding _buildPadding() {
+    return const Padding(
+      padding: EdgeInsets.only(bottom: 8),
+      child: Text(
+        'هل أنت متأكد من إلغاء الطلب؟ ولا يمكن التراجع.',
+        style: TextStyle(fontWeight: FontWeight.w700),
+      ),
+    );
+  }
 
   Future<void> proof(Map portion) => run(() async {
         final result = await FilePicker.pickFiles(

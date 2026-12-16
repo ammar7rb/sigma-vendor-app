@@ -205,12 +205,7 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
 
                         widget.product !=null && widget.product!.discount != null &&
                             ((widget.product!.discount! > 0) || (widget.product?.clearanceSale?.discountAmount ?? 0) > 0)  ?
-                        DiscountTagWidget(
-                            productModel: widget.product!,
-                            positionedTop: 0,
-                            topLeftBorderRadius: Dimensions.radiusDefault,
-                            bottomRightBorderRadius: Dimensions.radiusDefault
-                        ) : const SizedBox.shrink(),
+                        _buildProductDiscountTagWidget() : const SizedBox.shrink(),
                       ]),
                       SizedBox(height: Dimensions.paddingSizeSmall),
 
@@ -292,13 +287,7 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
                     const SizedBox(height: Dimensions.paddingSizeSmall),
 
 
-                    Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                      Text(getTranslated('total_price', context)!, style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                      const SizedBox(width: Dimensions.paddingSizeSmall),
-                      Text(PriceConverter.convertPrice(context, priceWithQuantity),
-                        style: titilliumBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge),
-                      ),
-                    ]),
+                    _buildTotalPriceRow(context, priceWithQuantity),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
 
                     Consumer<CartController>(
@@ -366,6 +355,25 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
       ),
     ],
     );
+  }
+
+  DiscountTagWidget _buildProductDiscountTagWidget() {
+    return DiscountTagWidget(
+        productModel: widget.product!,
+        positionedTop: 0,
+        topLeftBorderRadius: Dimensions.radiusDefault,
+        bottomRightBorderRadius: Dimensions.radiusDefault
+    );
+  }
+
+  Row _buildTotalPriceRow(BuildContext context, double priceWithQuantity) {
+    return Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+      Text(getTranslated('total_price', context)!, style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+      const SizedBox(width: Dimensions.paddingSizeSmall),
+      Text(PriceConverter.convertPrice(context, priceWithQuantity),
+        style: titilliumBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge),
+      ),
+    ]);
   }
 
   Column _buildProductColumn2(BuildContext context, String ratting, double? startingPrice, double? endingPrice) {
