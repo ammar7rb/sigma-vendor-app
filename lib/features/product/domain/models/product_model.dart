@@ -360,6 +360,18 @@ class Product {
   }
 
   Product.fromJson(Map<String, dynamic> json, {bool fromGetProducts = false}) {
+    _readIdentity(json);
+    _readImagesAndOptions(json);
+    _readFilesAndPricing(json);
+    _readReviewAndSpecifications(json);
+    _readMetadataAndShipping(json);
+    _readReviewsAndMedia(json, fromGetProducts);
+    _readRelatedProducts(json);
+    _readDownloadsAndSales(json);
+    _readColorImages(json);
+  }
+
+  void _readIdentity(Map<String, dynamic> json) {
     productViewCount = int.tryParse(json['product_view_count']?.toString() ?? '');
     administrativeViewAdditions =
         int.tryParse(json['administrative_view_additions']?.toString() ?? '') ?? 0;
@@ -379,37 +391,41 @@ class Product {
     }
     unit = json['unit'];
     minQty = json['min_qty'];
-    if (json['images'] != null &&
-        json['category_ids'] is! String &&
-        json['images'] is List) {
-      images = json['images'] != null ? json['images'].cast<String>() : [];
+  }
+
+  void _readImagesAndOptions(Map<String, dynamic> json) {
+    if (json['images'] is List) {
+      images = json['images'].cast<String>();
     }
 
     thumbnail = json['thumbnail'];
-    if (json['colors_formatted'] != null && json['category_ids'] is! String) {
+    if (json['colors_formatted'] is List) {
       colors = [];
       json['colors_formatted'].forEach((v) {
         colors!.add(ProductColors.fromJson(v));
       });
     }
-    if (json['attributes'] != null && json['category_ids'] is! String) {
+    if (json['attributes'] is List) {
       attributes = [];
       for (int index = 0; index < json['attributes'].length; index++) {
         attributes!.add(int.parse(json['attributes'][index].toString()));
       }
     }
-    if (json['choice_options'] != null && json['category_ids'] is! String) {
+    if (json['choice_options'] is List) {
       choiceOptions = [];
       json['choice_options'].forEach((v) {
         choiceOptions!.add(ChoiceOptions.fromJson(v));
       });
     }
-    if (json['variation'] != null && json['category_ids'] is! String) {
+    if (json['variation'] is List) {
       variation = [];
       json['variation'].forEach((v) {
         variation!.add(Variation.fromJson(v));
       });
     }
+  }
+
+  void _readFilesAndPricing(Map<String, dynamic> json) {
     // The vendor workspace payload can carry these two JSON columns as encoded
     // text instead of decoded values.
     final fileTypes = _decodedJson(json['digital_product_file_types']);
@@ -441,6 +457,9 @@ class Product {
         requestStatus = int.parse(json['request_status']);
       }
     }
+  }
+
+  void _readReviewAndSpecifications(Map<String, dynamic> json) {
     deniedNote = json['denied_note'];
     sellerReviewStatus = json['vendor_workspace'] != null
         ? null : json['seller_review_status'];
@@ -473,6 +492,9 @@ class Product {
         rating!.add(Rating.fromJson(v));
       });
     }
+  }
+
+  void _readMetadataAndShipping(Map<String, dynamic> json) {
     metaTitle = json['meta_title'];
     metaDescription = json['meta_description'];
     metaImage = json['meta_image'];
@@ -500,7 +522,9 @@ class Product {
     } else {
       reviewsCount = 0;
     }
+  }
 
+  void _readReviewsAndMedia(Map<String, dynamic> json, bool fromGetProducts) {
     averageReview = json['average_review'].toString();
     if (json['reviews'] != null) {
       reviews = <Reviews>[];
@@ -536,7 +560,9 @@ class Product {
         imagesFullUrl!.add(ImageFullUrl.fromJson(v));
       });
     }
+  }
 
+  void _readRelatedProducts(Map<String, dynamic> json) {
     if (json['digital_variation'] != null) {
       digitalVariation = <DigitalVariation>[];
       json['digital_variation'].forEach((v) {
@@ -570,7 +596,9 @@ class Product {
     clearanceSale = json['clearance_sale'] != null
         ? ClearanceSale.fromJson(json['clearance_sale'])
         : null;
+  }
 
+  void _readDownloadsAndSales(Map<String, dynamic> json) {
     digitalFileReadyFullUrl = json['digital_file_ready_full_url'] != null
         ? ImageFullUrl.fromJson(json['digital_file_ready_full_url'])
         : null;
@@ -601,7 +629,9 @@ class Product {
     }
     totalQtySold = num.tryParse('${json['total_qty_sold']}')?.toInt();
     totalSoldAmount = double.tryParse('${json['total_sold_amount']}');
+  }
 
+  void _readColorImages(Map<String, dynamic> json) {
     if (json['color_images_full_url'] != null) {
       colorImagesFullUrl = <ColorImagesFullUrl>[];
       json['color_images_full_url'].forEach((v) {
@@ -614,6 +644,14 @@ class Product {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
+    _writeIdentityAndOptions(data);
+    _writePricingAndReview(data);
+    _writeSpecificationsAndShipping(data);
+    _writeRelatedContent(data);
+    return data;
+  }
+
+  void _writeIdentityAndOptions(Map<String, dynamic> data) {
     data['id'] = id;
     data['added_by'] = addedBy;
     data['user_id'] = userId;
@@ -645,6 +683,9 @@ class Product {
     if (variation != null) {
       data['variation'] = variation!.map((v) => v.toJson()).toList();
     }
+  }
+
+  void _writePricingAndReview(Map<String, dynamic> data) {
     data['unit_price'] = unitPrice;
     data['purchase_price'] = purchasePrice;
     data['tax'] = tax;
@@ -668,6 +709,9 @@ class Product {
       };
     }
     data['seller_review_reason'] = sellerReviewReason;
+  }
+
+  void _writeSpecificationsAndShipping(Map<String, dynamic> data) {
     data['sale_unit_type'] = saleUnitType;
     data['pieces_per_unit'] = piecesPerUnit;
     data['length'] = length;
@@ -689,6 +733,9 @@ class Product {
     data['digital_file_ready'] = digitalFileReady;
     data['reviews_count'] = reviewsCount;
     data['average_review'] = averageReview;
+  }
+
+  void _writeRelatedContent(Map<String, dynamic> data) {
     if (reviews != null) {
       data['reviews'] = reviews!.map((v) => v.toJson()).toList();
     }
@@ -711,8 +758,6 @@ class Product {
     if (translations != null) {
       data['translations'] = translations!.map((v) => v.toJson()).toList();
     }
-
-    return data;
   }
 }
 
