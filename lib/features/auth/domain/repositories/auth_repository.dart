@@ -284,11 +284,8 @@ class AuthRepository implements AuthRepositoryInterface{
 
   @override
   Future<ApiResponse> openActivationTicket(String registrationReference) async {
-    try {
-      return ApiResponse.withSuccess(await dioClient!.post(AppConstants.registrationActivationTicketUri, data: {'registration_reference': registrationReference}));
-    } catch (e) {
-      return ApiResponse.withError(ApiErrorHandler.getMessage(e));
-    }
+    // Laravel retains read-only history. Never submit or read attachments.
+    return ApiResponse.withError('activation_ticket_retired');
   }
 
   @override
@@ -302,11 +299,8 @@ class AuthRepository implements AuthRepositoryInterface{
 
   @override
   Future<ApiResponse> sendActivationTicketMessage(String registrationReference, String body, {int? ticketId, List<XFile> attachments = const []}) async {
-    try {
-      return ApiResponse.withSuccess(await dioClient!.post(AppConstants.registrationActivationTicketMessagesUri, data: FormData.fromMap({'registration_reference': registrationReference, 'body': body, if (ticketId != null) 'ticket_id': ticketId, if (attachments.isNotEmpty) 'attachments[]': await Future.wait(attachments.map((file) async => MultipartFile.fromBytes(await file.readAsBytes(), filename: file.name)))})));
-    } catch (e) {
-      return ApiResponse.withError(ApiErrorHandler.getMessage(e));
-    }
+    // Laravel retains read-only history. Never submit or read attachments.
+    return ApiResponse.withError('activation_ticket_retired');
   }
 
   @override
