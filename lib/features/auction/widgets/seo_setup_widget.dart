@@ -110,54 +110,7 @@ class SeoSetupWidget extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.fontSizeExtraLarge),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    getTranslated('other_seo_setup', context) ?? '',
-                    style: robotoBold.copyWith(
-                      fontSize: Dimensions.fontSizeLarge,
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-
-                if (aiEnabled && onAiTap != null)
-                  Consumer<AuctionAiController>(
-                    builder: (context, aiController, _) {
-                      if (aiController.metaSeoLoading) {
-                        return Shimmer.fromColors(
-                          baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
-                          highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
-                          child: Row(mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.auto_awesome, color: Colors.blue),
-                              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                              Text(
-                                getTranslated('generating', context) ?? 'Generating...',
-                                style: robotoBold.copyWith(color: Colors.blue),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
-                      return InkWell(
-                        onTap: onAiTap,
-                        borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-                        child: Padding(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                          child: const Icon(
-                            Icons.auto_awesome,
-                            size: Dimensions.iconSizeMedium,
-                            color: Colors.blue,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-              ],
-            ),
+            child: _buildOtherSeoSetupRow(context, aiEnabled),
           ),
 
           Padding(
@@ -172,186 +125,273 @@ class SeoSetupWidget extends StatelessWidget {
             ),
           ),
 
-          _ShimmerOverlayWrapper(
-            isActive: isAiGenerating,
-            baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
-            highlightColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
-            child: Column(
+          _buildMaxVideoPreviewShimmerOverlayWrapper(context, safeMetaIndex, safeMetaMaxImagePreviewValue),
+        ],
+      ),
+    );
+  }
+
+  Row _buildOtherSeoSetupRow(BuildContext context, bool aiEnabled) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            getTranslated('other_seo_setup', context) ?? '',
+            style: robotoBold.copyWith(
+              fontSize: Dimensions.fontSizeLarge,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+
+        if (aiEnabled && onAiTap != null)
+          _buildGeneratingConsumer(),
+      ],
+    );
+  }
+
+  Consumer<AuctionAiController> _buildGeneratingConsumer() {
+    return Consumer<AuctionAiController>(
+      builder: (context, aiController, _) {
+        if (aiController.metaSeoLoading) {
+          return Shimmer.fromColors(
+            baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
+            highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
+            child: Row(mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                RadioGroup<String>(
-                  groupValue: safeMetaIndex,
-                  onChanged: (v) => onMetaIndexChanged?.call(v),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Dimensions.paddingSizeSmall,
-                      vertical: Dimensions.paddingSizeExtraSmall,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                      border: Border.all(
-                        color: Theme.of(context).hintColor.withValues(alpha: 0.25),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Radio<String>(
-                                value: 'index',
-                              ),
-                              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                              Flexible(
-                                child: Text(getTranslated('index', context) ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
-                                  style: safeMetaIndex != 'index' ?
-                                  robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context).textTheme.bodyLarge?.color) :
-                                  robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context).primaryColor)
-                                )
-                              ),
-
-                            ],
-                          ),
-                        ),
-
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Radio<String>(
-                                value: 'noindex',
-                              ),
-                              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                              Flexible(
-                                child: Text(getTranslated('no_index', context) ?? '', maxLines: 1,
-                                  style : safeMetaIndex != 'noindex' ?
-                                    robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-                                      color: Theme.of(context).textTheme.bodyLarge?.color) :
-                                    robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault,
-                                      color: Theme.of(context).primaryColor),
-                                overflow: TextOverflow.ellipsis)
-                              ),
-                            ],
-                          ),
-                        ),
-
-                      ],
-                    ),
-                  ),
+                const Icon(Icons.auto_awesome, color: Colors.blue),
+                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                Text(
+                  getTranslated('generating', context) ?? 'Generating...',
+                  style: robotoBold.copyWith(color: Colors.blue),
                 ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                Container(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                    border: Border.all(
-                      color: Theme.of(context).hintColor.withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: MetaSeoItem(
-                              title: getTranslated('no_follow', context) ?? '',
-                              value: metaNoFollow,
-                              callback: onMetaNoFollowChanged,
-                            ),
-                          ),
-                          const SizedBox(width: Dimensions.paddingSizeSmall),
-                          Expanded(
-                            child: MetaSeoItem(
-                              title: getTranslated('no_archive', context) ?? '',
-                              value: metaNoArchive,
-                              callback: onMetaNoArchiveChanged,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: MetaSeoItem(
-                              title: getTranslated('no_image_index', context) ?? '',
-                              value: metaNoImageIndex,
-                              callback: onMetaNoImageIndexChanged,
-                            ),
-                          ),
-                          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                          Expanded(
-                            child: MetaSeoItem(
-                              title: getTranslated('no_snippet', context) ?? '',
-                              value: metaNoSnippet,
-                              callback: onMetaNoSnippetChanged,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                SeoToggleSection(
-                  title: getTranslated('max_snippet', context) ?? '',
-                  subtitle: getTranslated('maximum_characters_for', context) ?? '',
-                  switchValue: metaMaxSnippet,
-                  onSwitchToggle: (val) => onMetaMaxSnippetChanged?.call(val),
-                  child: CustomTextFieldWidget(
-                    textInputType: TextInputType.number,
-                    controller: metaMaxSnippetValueController,
-                    border: true,
-                    hintText: getTranslated('input_snippet_value', context) ?? '',
-                    onChanged: (value) => metaMaxSnippetValueController?.text = value,
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                SeoToggleSection(
-                  title: getTranslated('max_video_preview', context) ?? '',
-                  subtitle: getTranslated('maximum_seconds_for_the_video', context) ?? '',
-                  switchValue: metaMaxVideoPreview,
-                  onSwitchToggle: (val) => onMetaMaxVideoPreviewChanged?.call(val),
-                  child: CustomTextFieldWidget(
-                    textInputType: TextInputType.number,
-                    controller: metaMaxVideoPreviewValueController,
-                    border: true,
-                    hintText: getTranslated('input_max_video_preview_value', context) ?? '',
-                    onChanged: (value) => metaMaxVideoPreviewValueController?.text = value,
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                SeoToggleSection(
-                  title: getTranslated('max_image_preview', context) ?? '',
-                  subtitle: getTranslated('determine_the_maximum_size_or', context) ?? '',
-                  switchValue: metaMaxImagePreview,
-                  onSwitchToggle: (val) => onMetaMaxImagePreviewChanged?.call(val),
-                  child: DropdownDecoratorWidget(
-                    child: DropdownButton<String>(
-                      value: safeMetaMaxImagePreviewValue,
-                      icon: const Icon(Icons.keyboard_arrow_down_outlined),
-                      isExpanded: true,
-                      underline: const SizedBox(),
-                      items: MetaImagePreview.values
-                          .map((e) => DropdownMenuItem(value: e.value,
-                          child: Text(e.label, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)))).toList(),
-                      onChanged: onMetaMaxImagePreviewValueChanged,
-                    ),
-                  ),
-                ),
-
-
               ],
             ),
+          );
+        }
+        return InkWell(
+          onTap: onAiTap,
+          borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+          child: Padding(
+            padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+            child: const Icon(
+              Icons.auto_awesome,
+              size: Dimensions.iconSizeMedium,
+              color: Colors.blue,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  _ShimmerOverlayWrapper _buildMaxVideoPreviewShimmerOverlayWrapper(BuildContext context, String safeMetaIndex, String safeMetaMaxImagePreviewValue) {
+    return _ShimmerOverlayWrapper(
+      isActive: isAiGenerating,
+      baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
+      highlightColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
+      child: Column(
+        children: [
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+
+          _buildSafeMetaIndexRadioGroup(safeMetaIndex, context),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+
+          _buildNoImageIndexContainer(context),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+
+          _buildMaxSnippetSeoToggleSection(context),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+
+          SeoToggleSection(
+            title: getTranslated('max_video_preview', context) ?? '',
+            subtitle: getTranslated('maximum_seconds_for_the_video', context) ?? '',
+            switchValue: metaMaxVideoPreview,
+            onSwitchToggle: (val) => onMetaMaxVideoPreviewChanged?.call(val),
+            child: CustomTextFieldWidget(
+              textInputType: TextInputType.number,
+              controller: metaMaxVideoPreviewValueController,
+              border: true,
+              hintText: getTranslated('input_max_video_preview_value', context) ?? '',
+              onChanged: (value) => metaMaxVideoPreviewValueController?.text = value,
+            ),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+
+          _buildMaxImagePreviewSeoToggleSection(context, safeMetaMaxImagePreviewValue),
+
+
+        ],
+      ),
+    );
+  }
+
+  RadioGroup<String> _buildSafeMetaIndexRadioGroup(String safeMetaIndex, BuildContext context) {
+    return RadioGroup<String>(
+      groupValue: safeMetaIndex,
+      onChanged: (v) => onMetaIndexChanged?.call(v),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeSmall,
+          vertical: Dimensions.paddingSizeExtraSmall,
+        ),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+          border: Border.all(
+            color: Theme.of(context).hintColor.withValues(alpha: 0.25),
+          ),
+        ),
+        child: _buildNoIndexRow(context, safeMetaIndex),
+      ),
+    );
+  }
+
+  Row _buildNoIndexRow(BuildContext context, String safeMetaIndex) {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildIndexRow(context, safeMetaIndex),
+        ),
+
+        Expanded(
+          child: Row(
+            children: [
+              Radio<String>(
+                value: 'noindex',
+              ),
+              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+              Flexible(
+                child: Text(getTranslated('no_index', context) ?? '', maxLines: 1,
+                  style : safeMetaIndex != 'noindex' ?
+                    robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
+                      color: Theme.of(context).textTheme.bodyLarge?.color) :
+                    robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault,
+                      color: Theme.of(context).primaryColor),
+                overflow: TextOverflow.ellipsis)
+              ),
+            ],
+          ),
+        ),
+
+      ],
+    );
+  }
+
+  Row _buildIndexRow(BuildContext context, String safeMetaIndex) {
+    return Row(
+      children: [
+        Radio<String>(
+          value: 'index',
+        ),
+        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+        Flexible(
+          child: Text(getTranslated('index', context) ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: safeMetaIndex != 'index' ?
+            robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
+              color: Theme.of(context).textTheme.bodyLarge?.color) :
+            robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault,
+              color: Theme.of(context).primaryColor)
+          )
+        ),
+
+      ],
+    );
+  }
+
+  Container _buildNoImageIndexContainer(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+        border: Border.all(
+          color: Theme.of(context).hintColor.withValues(alpha: 0.25),
+        ),
+      ),
+      child: Column(
+        children: [
+          _buildNoFollowRow(context),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Row(
+            children: [
+              Expanded(
+                child: MetaSeoItem(
+                  title: getTranslated('no_image_index', context) ?? '',
+                  value: metaNoImageIndex,
+                  callback: onMetaNoImageIndexChanged,
+                ),
+              ),
+              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+              Expanded(
+                child: MetaSeoItem(
+                  title: getTranslated('no_snippet', context) ?? '',
+                  value: metaNoSnippet,
+                  callback: onMetaNoSnippetChanged,
+                ),
+              ),
+            ],
           ),
         ],
+      ),
+    );
+  }
+
+  Row _buildNoFollowRow(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: MetaSeoItem(
+            title: getTranslated('no_follow', context) ?? '',
+            value: metaNoFollow,
+            callback: onMetaNoFollowChanged,
+          ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        Expanded(
+          child: MetaSeoItem(
+            title: getTranslated('no_archive', context) ?? '',
+            value: metaNoArchive,
+            callback: onMetaNoArchiveChanged,
+          ),
+        ),
+      ],
+    );
+  }
+
+  SeoToggleSection _buildMaxSnippetSeoToggleSection(BuildContext context) {
+    return SeoToggleSection(
+      title: getTranslated('max_snippet', context) ?? '',
+      subtitle: getTranslated('maximum_characters_for', context) ?? '',
+      switchValue: metaMaxSnippet,
+      onSwitchToggle: (val) => onMetaMaxSnippetChanged?.call(val),
+      child: CustomTextFieldWidget(
+        textInputType: TextInputType.number,
+        controller: metaMaxSnippetValueController,
+        border: true,
+        hintText: getTranslated('input_snippet_value', context) ?? '',
+        onChanged: (value) => metaMaxSnippetValueController?.text = value,
+      ),
+    );
+  }
+
+  SeoToggleSection _buildMaxImagePreviewSeoToggleSection(BuildContext context, String safeMetaMaxImagePreviewValue) {
+    return SeoToggleSection(
+      title: getTranslated('max_image_preview', context) ?? '',
+      subtitle: getTranslated('determine_the_maximum_size_or', context) ?? '',
+      switchValue: metaMaxImagePreview,
+      onSwitchToggle: (val) => onMetaMaxImagePreviewChanged?.call(val),
+      child: DropdownDecoratorWidget(
+        child: DropdownButton<String>(
+          value: safeMetaMaxImagePreviewValue,
+          icon: const Icon(Icons.keyboard_arrow_down_outlined),
+          isExpanded: true,
+          underline: const SizedBox(),
+          items: MetaImagePreview.values
+              .map((e) => DropdownMenuItem(value: e.value,
+              child: Text(e.label, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)))).toList(),
+          onChanged: onMetaMaxImagePreviewValueChanged,
+        ),
       ),
     );
   }
@@ -382,44 +422,48 @@ class SeoToggleSection extends StatelessWidget {
         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
         border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.15)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                    Text(
-                      subtitle,
-                      style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                        color: Theme.of(context).hintColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
+      child: _buildFlutterSwitchColumn(context),
+    );
+  }
 
-              FlutterSwitch(
-                width: 35,
-                height: 20,
-                toggleSize: 20,
-                value: switchValue,
-                borderRadius: 20,
-                activeColor: Theme.of(context).primaryColor,
-                padding: 1,
-                onToggle: onSwitchToggle,
+  Column _buildFlutterSwitchColumn(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
+                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                  Text(
+                    subtitle,
+                    style: robotoRegular.copyWith(
+                      fontSize: Dimensions.fontSizeSmall,
+                      color: Theme.of(context).hintColor,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-          child,
-        ],
-      ),
+            ),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+
+            FlutterSwitch(
+              width: 35,
+              height: 20,
+              toggleSize: 20,
+              value: switchValue,
+              borderRadius: 20,
+              activeColor: Theme.of(context).primaryColor,
+              padding: 1,
+              onToggle: onSwitchToggle,
+            ),
+          ],
+        ),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+        child,
+      ],
     );
   }
 }

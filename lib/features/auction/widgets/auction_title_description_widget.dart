@@ -41,44 +41,7 @@ class _AuctionTitleDescriptionWidgetState extends State<AuctionTitleDescriptionW
           if (aiEnabled)
             Consumer<AuctionAiController>(
               builder: (context, aiController, child) {
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    InkWell(
-                      onTap: () {
-                        if (widget.titleControllerList[widget.index].text.isEmpty) {
-                          showCustomSnackBarWidget(
-                            getTranslated('product_name_required', context) ?? 'Product name is required',
-                            context,
-                          );
-                        } else {
-                          aiController.generateAuctionTitle(
-                            title: widget.titleControllerList[widget.index].text.trim(),
-                            nameController: widget.titleControllerList[widget.index],
-                            langCode: widget.langCode,
-                          );
-                        }
-                      },
-                      child: !aiController.titleLoading
-                          ? Icon(Icons.auto_awesome, color: Colors.blue)
-                          : Shimmer.fromColors(
-                              baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
-                              highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.auto_awesome, color: Colors.blue),
-                                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                                  Text(
-                                    getTranslated('generating', context) ?? 'Generating...',
-                                    style: robotoBold.copyWith(color: Colors.blue),
-                                  ),
-                                ],
-                              ),
-                            ),
-                    ),
-                  ],
-                );
+                return _buildProductNameRequiredRow(context, aiController);
               },
             ),
           const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -96,44 +59,7 @@ class _AuctionTitleDescriptionWidgetState extends State<AuctionTitleDescriptionW
           if (aiEnabled)
             Consumer<AuctionAiController>(
               builder: (context, aiController, child) {
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    InkWell(
-                      onTap: () {
-                        if (widget.titleControllerList[widget.index].text.isEmpty) {
-                          showCustomSnackBarWidget(
-                            getTranslated('product_name_required', context) ?? 'Product name is required',
-                            context,
-                          );
-                        } else {
-                          aiController.generateAuctionDescription(
-                            title: widget.titleControllerList[widget.index].text.trim(),
-                            descriptionController: widget.descriptionControllerList[widget.index],
-                            langCode: widget.langCode,
-                          );
-                        }
-                      },
-                      child: !aiController.descLoading
-                          ? Icon(Icons.auto_awesome, color: Colors.blue)
-                          : Shimmer.fromColors(
-                              baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
-                              highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.auto_awesome, color: Colors.blue),
-                                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                                  Text(
-                                    getTranslated('generating', context) ?? 'Generating...',
-                                    style: robotoBold.copyWith(color: Colors.blue),
-                                  ),
-                                ],
-                              ),
-                            ),
-                    ),
-                  ],
-                );
+                return _buildProductNameRequiredRow2(context, aiController);
               },
             ),
           const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -149,6 +75,88 @@ class _AuctionTitleDescriptionWidgetState extends State<AuctionTitleDescriptionW
           const SizedBox(height: Dimensions.paddingSizeSmall),
         ],
       ),
+    );
+  }
+
+  Row _buildProductNameRequiredRow(BuildContext context, AuctionAiController aiController) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        InkWell(
+          onTap: () {
+            if (widget.titleControllerList[widget.index].text.isEmpty) {
+              showCustomSnackBarWidget(
+                getTranslated('product_name_required', context) ?? 'Product name is required',
+                context,
+              );
+            } else {
+              aiController.generateAuctionTitle(
+                title: widget.titleControllerList[widget.index].text.trim(),
+                nameController: widget.titleControllerList[widget.index],
+                langCode: widget.langCode,
+              );
+            }
+          },
+          child: !aiController.titleLoading
+              ? Icon(Icons.auto_awesome, color: Colors.blue)
+              : Shimmer.fromColors(
+                  baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
+                  highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.auto_awesome, color: Colors.blue),
+                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                      Text(
+                        getTranslated('generating', context) ?? 'Generating...',
+                        style: robotoBold.copyWith(color: Colors.blue),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Row _buildProductNameRequiredRow2(BuildContext context, AuctionAiController aiController) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        InkWell(
+          onTap: () {
+            if (widget.titleControllerList[widget.index].text.isEmpty) {
+              showCustomSnackBarWidget(
+                getTranslated('product_name_required', context) ?? 'Product name is required',
+                context,
+              );
+            } else {
+              aiController.generateAuctionDescription(
+                title: widget.titleControllerList[widget.index].text.trim(),
+                descriptionController: widget.descriptionControllerList[widget.index],
+                langCode: widget.langCode,
+              );
+            }
+          },
+          child: !aiController.descLoading
+              ? Icon(Icons.auto_awesome, color: Colors.blue)
+              : Shimmer.fromColors(
+                  baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
+                  highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.auto_awesome, color: Colors.blue),
+                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                      Text(
+                        getTranslated('generating', context) ?? 'Generating...',
+                        style: robotoBold.copyWith(color: Colors.blue),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      ],
     );
   }
 }

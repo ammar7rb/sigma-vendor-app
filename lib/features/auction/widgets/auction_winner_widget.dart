@@ -27,40 +27,44 @@ class AuctionWinnerWidget extends StatelessWidget {
         horizontal: Dimensions.paddingSizeDefault,
         vertical: Dimensions.paddingSizeMedium,
       ),
-      child: Row(
-        children: [
-          ClipOval(child: CustomImageWidget(image: avatarUrl ?? "", placeholder: Images.personIcon, height: 50, width: 50)),
-          const SizedBox(width: Dimensions.paddingSizeMedium),
+      child: _buildAdminRow(context),
+    );
+  }
 
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(name,
-                  style: titilliumBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
-                ),
-                SizedBox(height: Dimensions.paddingSizeSmall),
+  Row _buildAdminRow(BuildContext context) {
+    return Row(
+      children: [
+        ClipOval(child: CustomImageWidget(image: avatarUrl ?? "", placeholder: Images.personIcon, height: 50, width: 50)),
+        const SizedBox(width: Dimensions.paddingSizeMedium),
 
-                Text((isAdmin ?? false) ? getTranslated('admin', context) ?? "" : getTranslated('auction_winner', context) ?? "",
-                  style: titilliumRegular.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeDefault,),
-                ),
-              ],
-            ),
-          ),
-
-          GestureDetector(
-            onTap: onMessageTap,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal:  Dimensions.paddingSizeMedium, vertical: Dimensions.paddingSizeSmall),
-              decoration: BoxDecoration(
-                color: Theme.of(context).primaryColor,
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(name,
+                style: titilliumBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
               ),
-              child: Image.asset(Images.chat, height: Dimensions.iconSizeMedium, color: Theme.of(context).cardColor),
-            ),
+              SizedBox(height: Dimensions.paddingSizeSmall),
+
+              Text((isAdmin ?? false) ? getTranslated('admin', context) ?? "" : getTranslated('auction_winner', context) ?? "",
+                style: titilliumRegular.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeDefault,),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+
+        GestureDetector(
+          onTap: onMessageTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal:  Dimensions.paddingSizeMedium, vertical: Dimensions.paddingSizeSmall),
+            decoration: BoxDecoration(
+              color: Theme.of(context).primaryColor,
+              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            ),
+            child: Image.asset(Images.chat, height: Dimensions.iconSizeMedium, color: Theme.of(context).cardColor),
+          ),
+        ),
+      ],
     );
   }
 }

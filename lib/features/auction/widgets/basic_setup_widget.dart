@@ -121,6 +121,10 @@ class _BasicSetupWidgetState extends State<BasicSetupWidget>  with SingleTickerP
     final bool aiEnabled = Provider.of<SplashController>(context, listen: false).configModel?.isAiFeatureActive == 1;
     final bool isMultiLanguage = widget.titleControllerList != null && widget.descriptionControllerList != null;
 
+    return _buildBasicSetupContainer(context, isMultiLanguage, aiEnabled);
+  }
+
+  Container _buildBasicSetupContainer(BuildContext context, bool isMultiLanguage, bool aiEnabled) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
       decoration: BoxDecoration(
@@ -155,228 +159,260 @@ class _BasicSetupWidgetState extends State<BasicSetupWidget>  with SingleTickerP
             ),
           ),
 
-          _ShimmerOverlayWrapper(
-            isActive: widget.isAiGenerating,
-            baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
-            highlightColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
-            child: Padding(
-              padding: EdgeInsets.all(Dimensions.paddingEye),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
+          _buildIsAiGeneratingShimmerOverlayWrapper(context, isMultiLanguage, aiEnabled),
+        ],
+      ),
+    );
+  }
 
-                  // Multi-language TabBar and TabView
-                  if (isMultiLanguage)
-                    Column(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                          ),
-                          child: Column(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(
-                                    top: Dimensions.paddingSizeMedium,
-                                    left: Dimensions.paddingEye,
-                                    bottom: Dimensions.paddingEye,
-                                  ),
-                                  child: SizedBox(
-                                    width: MediaQuery.of(context).size.width,
-                                    child: TabBar(
-                                      indicatorSize: TabBarIndicatorSize.tab,
-                                      tabAlignment: TabAlignment.start,
-                                      isScrollable: true,
-                                      dividerColor: Theme.of(context).hintColor,
-                                      controller: widget.tabController,
-                                      indicatorColor: Theme.of(context).primaryColor,
-                                      indicatorWeight: 12,
-                                      labelColor: Theme.of(context).primaryColor,
-                                      indicator: UnderlineTabIndicator(
-                                        borderSide: BorderSide(width: 2.0, color: Theme.of(context).primaryColor),
-                                        insets: EdgeInsets.zero,
-                                      ),
-                                      indicatorPadding: const EdgeInsets.symmetric(horizontal: 0),
-                                      unselectedLabelStyle: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-                                      labelStyle: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).disabledColor),
-                                      tabs: _generateTabChildren(),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                height: 235,
-                                child: AnimatedBuilder(
-                                  animation: widget.tabController ?? TabController(length: 1, vsync: this),
-                                  builder: (BuildContext context, Widget? child) {
-                                    return TabBarView(
-                                      controller: widget.tabController,
-                                      children: _generateTabPage(widget.tabController),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-                      ],
-                    )
-                  // Single language input (fallback)
-                  else
-                    Container(
-                      padding: EdgeInsets.all(Dimensions.paddingSizeOrder),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                      ),
-                      child: Consumer<AuctionAiController>(
-                        builder: (context, aiController, _) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (aiEnabled)
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: AiIconButton(
-                                    isLoading: aiController.titleLoading,
-                                    onTap: () => _onTitleAiTap(aiController),
-                                  ),
-                                ),
+  _ShimmerOverlayWrapper _buildIsAiGeneratingShimmerOverlayWrapper(BuildContext context, bool isMultiLanguage, bool aiEnabled) {
+    return _ShimmerOverlayWrapper(
+      isActive: widget.isAiGenerating,
+      baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
+      highlightColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
+      child: Padding(
+        padding: EdgeInsets.all(Dimensions.paddingEye),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                              CustomTextFieldWidget(
-                                controller: widget.nameController,
-                                hintText: getTranslated('product_name', context) ?? 'Type Product Name',
-                                border: true,
-                                borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
-                              ),
-                              const SizedBox(height: Dimensions.paddingSize),
-
-                              if (aiEnabled)
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: AiIconButton(
-                                    isLoading: aiController.descLoading,
-                                    onTap: () => _onDescriptionAiTap(aiController),
-                                  ),
-                                ),
-
-                              CustomTextFieldWidget(
-                                controller: widget.descriptionController,
-                                hintText: getTranslated('product_description', context) ?? 'Description',
-                                border: true,
-                                borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
-                                maxLine: 3,
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-                        Row(children: [
-                          Text(getTranslated('upload_thumbnail', context) ?? '',
-                            style: robotoBold.copyWith(
-                              fontSize: Dimensions.fontSizeDefault,
-                              color: Theme.of(context).textTheme.bodyLarge?.color,
-                            ),
-                          ),
-                          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                          Text(
-                            '*',
-                            style: robotoBold.copyWith(
-                              color: Theme.of(context).colorScheme.error,
-                              fontSize: Dimensions.fontSizeDefault,
-                            ),
-                          ),
-                        ]),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        RichText(
-                          text: TextSpan(
-                            style: DefaultTextStyle.of(context).style.copyWith(
-                              color: Theme.of(context).hintColor,
-                              fontSize: Dimensions.fontSizeDefault,
-                            ),
-                            children: [
-                              TextSpan(text: _imageHintText(context)),
-                              TextSpan(
-                                text: getTranslated('ratio_1_1', context) ?? '',
-                                style: TextStyle(color: Theme.of(context).hintColor),
-                              ),
-                            ],
-                          ),
-                          textAlign: TextAlign.justify,
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        widget.thumbnailFile != null
-                            ? ThumbnailPreview(file: widget.thumbnailFile!, onRemove: widget.onThumbnailRemove)
-                            : (widget.existingThumbnailUrl != null && widget.existingThumbnailUrl!.isNotEmpty)
-                                ? Stack(
-                                    children: [
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                        child: Image.network(
-                                          widget.existingThumbnailUrl!,
-                                          width: double.infinity,
-                                          height: 150,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (c, s, e) => ThumbnailPickerZone(onTap: widget.onThumbnailTap),
-                                        ),
-                                      ),
-                                      Positioned(
-                                        top: Dimensions.paddingSizeExtraSmall,
-                                        right: Dimensions.paddingSizeExtraSmall,
-                                        child: Row(children: [
-                                          GestureDetector(
-                                            onTap: widget.onClearExistingThumbnail,
-                                            child: Container(
-                                              padding: const EdgeInsets.all(4),
-                                              decoration: BoxDecoration(
-                                                color: Theme.of(context).colorScheme.error,
-                                                shape: BoxShape.circle,
-                                              ),
-                                              child: Icon(Icons.close, size: 16, color: Theme.of(context).cardColor),
-                                            ),
-                                          ),
-                                          const SizedBox(width: Dimensions.paddingSizeSmall),
-                                          GestureDetector(
-                                            onTap: widget.onThumbnailTap,
-                                            child: Container(
-                                              padding: const EdgeInsets.all(4),
-                                              decoration: BoxDecoration(
-                                                color: Theme.of(context).primaryColor,
-                                                shape: BoxShape.circle,
-                                              ),
-                                              child: Icon(Icons.edit, size: 16, color: Theme.of(context).cardColor),
-                                            ),
-                                          ),
-                                        ]),
-                                      ),
-                                    ],
-                                  )
-                                : ThumbnailPickerZone(onTap: widget.onThumbnailTap),
-
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-                      ],
-                    ),
-                  ),
-                ],
+            // Multi-language TabBar and TabView
+            if (isMultiLanguage)
+              _buildTabControllerColumn(context)
+            // Single language input (fallback)
+            else
+              Container(
+                padding: EdgeInsets.all(Dimensions.paddingSizeOrder),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                ),
+                child: Consumer<AuctionAiController>(
+                  builder: (context, aiController, _) {
+                    return _buildProductNameColumn(aiEnabled, aiController, context);
+                  },
+                ),
               ),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+              child: _buildThumbnailFileColumn(context),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Column _buildTabControllerColumn(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          ),
+          child: Column(
+            children: [
+              _buildTabControllerPadding(context),
+              SizedBox(
+                height: 235,
+                child: AnimatedBuilder(
+                  animation: widget.tabController ?? TabController(length: 1, vsync: this),
+                  builder: (BuildContext context, Widget? child) {
+                    return TabBarView(
+                      controller: widget.tabController,
+                      children: _generateTabPage(widget.tabController),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+      ],
+    );
+  }
+
+  Padding _buildTabControllerPadding(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
+      child: Padding(
+        padding: const EdgeInsets.only(
+          top: Dimensions.paddingSizeMedium,
+          left: Dimensions.paddingEye,
+          bottom: Dimensions.paddingEye,
+        ),
+        child: SizedBox(
+          width: MediaQuery.of(context).size.width,
+          child: TabBar(
+            indicatorSize: TabBarIndicatorSize.tab,
+            tabAlignment: TabAlignment.start,
+            isScrollable: true,
+            dividerColor: Theme.of(context).hintColor,
+            controller: widget.tabController,
+            indicatorColor: Theme.of(context).primaryColor,
+            indicatorWeight: 12,
+            labelColor: Theme.of(context).primaryColor,
+            indicator: UnderlineTabIndicator(
+              borderSide: BorderSide(width: 2.0, color: Theme.of(context).primaryColor),
+              insets: EdgeInsets.zero,
+            ),
+            indicatorPadding: const EdgeInsets.symmetric(horizontal: 0),
+            unselectedLabelStyle: robotoRegular.copyWith(color: Theme.of(context).hintColor),
+            labelStyle: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).disabledColor),
+            tabs: _generateTabChildren(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Column _buildProductNameColumn(bool aiEnabled, AuctionAiController aiController, BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (aiEnabled)
+          Align(
+            alignment: Alignment.centerRight,
+            child: AiIconButton(
+              isLoading: aiController.titleLoading,
+              onTap: () => _onTitleAiTap(aiController),
+            ),
+          ),
+
+        CustomTextFieldWidget(
+          controller: widget.nameController,
+          hintText: getTranslated('product_name', context) ?? 'Type Product Name',
+          border: true,
+          borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
+        ),
+        const SizedBox(height: Dimensions.paddingSize),
+
+        if (aiEnabled)
+          Align(
+            alignment: Alignment.centerRight,
+            child: AiIconButton(
+              isLoading: aiController.descLoading,
+              onTap: () => _onDescriptionAiTap(aiController),
+            ),
+          ),
+
+        CustomTextFieldWidget(
+          controller: widget.descriptionController,
+          hintText: getTranslated('product_description', context) ?? 'Description',
+          border: true,
+          borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
+          maxLine: 3,
+        ),
+      ],
+    );
+  }
+
+  Column _buildThumbnailFileColumn(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+        _buildUploadThumbnailRow(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        _buildRatioRichText(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        widget.thumbnailFile != null
+            ? ThumbnailPreview(file: widget.thumbnailFile!, onRemove: widget.onThumbnailRemove)
+            : (widget.existingThumbnailUrl != null && widget.existingThumbnailUrl!.isNotEmpty)
+                ? Stack(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                        child: Image.network(
+                          widget.existingThumbnailUrl!,
+                          width: double.infinity,
+                          height: 150,
+                          fit: BoxFit.cover,
+                          errorBuilder: (c, s, e) => ThumbnailPickerZone(onTap: widget.onThumbnailTap),
+                        ),
+                      ),
+                      _buildOnClearExistingThumbnailPositioned(context),
+                    ],
+                  )
+                : ThumbnailPickerZone(onTap: widget.onThumbnailTap),
+
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+      ],
+    );
+  }
+
+  Row _buildUploadThumbnailRow(BuildContext context) {
+    return Row(children: [
+      Text(getTranslated('upload_thumbnail', context) ?? '',
+        style: robotoBold.copyWith(
+          fontSize: Dimensions.fontSizeDefault,
+          color: Theme.of(context).textTheme.bodyLarge?.color,
+        ),
+      ),
+      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+      Text(
+        '*',
+        style: robotoBold.copyWith(
+          color: Theme.of(context).colorScheme.error,
+          fontSize: Dimensions.fontSizeDefault,
+        ),
+      ),
+    ]);
+  }
+
+  RichText _buildRatioRichText(BuildContext context) {
+    return RichText(
+      text: TextSpan(
+        style: DefaultTextStyle.of(context).style.copyWith(
+          color: Theme.of(context).hintColor,
+          fontSize: Dimensions.fontSizeDefault,
+        ),
+        children: [
+          TextSpan(text: _imageHintText(context)),
+          TextSpan(
+            text: getTranslated('ratio_1_1', context) ?? '',
+            style: TextStyle(color: Theme.of(context).hintColor),
           ),
         ],
       ),
+      textAlign: TextAlign.justify,
+    );
+  }
+
+  Positioned _buildOnClearExistingThumbnailPositioned(BuildContext context) {
+    return Positioned(
+      top: Dimensions.paddingSizeExtraSmall,
+      right: Dimensions.paddingSizeExtraSmall,
+      child: Row(children: [
+        GestureDetector(
+          onTap: widget.onClearExistingThumbnail,
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.error,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.close, size: 16, color: Theme.of(context).cardColor),
+          ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        GestureDetector(
+          onTap: widget.onThumbnailTap,
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Theme.of(context).primaryColor,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.edit, size: 16, color: Theme.of(context).cardColor),
+          ),
+        ),
+      ]),
     );
   }
 }

@@ -288,16 +288,7 @@ class AddAuctionProductScreenState extends State<AddAuctionProductScreen> with T
           floatingActionButton: aiEnabled
               ? Padding(
             padding: const EdgeInsets.only(bottom: 70),
-            child: FloatingActionButton(
-              backgroundColor: Colors.transparent,
-              shape: const CircleBorder(),
-              onPressed: _openAiBottomSheet,
-              child: CustomAssetImageWidget(
-                Images.useAi,
-                height: 56,
-                width: 56,
-              ),
-            ),
+            child: _buildUseAiFloatingActionButton(),
           ) : null,
 
           body: Column(crossAxisAlignment: CrossAxisAlignment.start,
@@ -305,146 +296,183 @@ class AddAuctionProductScreenState extends State<AddAuctionProductScreen> with T
               const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
               Expanded(
-                child: SingleChildScrollView(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-
-                      BasicSetupWidget(
-                        nameController: titleControllerList.isNotEmpty ? titleControllerList[_tabController?.index ?? 0] : TextEditingController(),
-                        descriptionController: descriptionControllerList.isNotEmpty ? descriptionControllerList[_tabController?.index ?? 0] : TextEditingController(),
-                        langCode: _currentLangCode,
-                        isAiGenerating: aiFlags.basic || aiFlags.desc,
-                        thumbnailFile: imageController.thumbnailFile,
-                        existingThumbnailUrl: imageController.existingThumbnailUrl,
-                        onThumbnailTap: () => imageController.pickThumbnail(),
-                        onThumbnailRemove: () => imageController.removeThumbnail(),
-                        onClearExistingThumbnail: () => imageController.clearExistingThumbnail(),
-                        titleControllerList: titleControllerList,
-                        descriptionControllerList: descriptionControllerList,
-                        tabController: _tabController,
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                      GeneralSetupWidget(
-                        onAiTap: aiEnabled ? _onGeneralSetupAiTap : null,
-                        isAiGenerating: aiFlags.general,
-                        productType: selectedProductType,
-                        productTypeList: productTypeList,
-                        onProductTypeChanged: (val) => setState(() => selectedProductType = val),
-                        category: selectedCategory,
-                        categoryList: categoryNames,
-                        onCategoryChanged: (val) => setState(() => selectedCategory = val),
-                        brand: selectedBrand,
-                        brandList: brandNames,
-                        onBrandChanged: (val) => setState(() => selectedBrand = val),
-                        itemConditionController: itemConditionController,
-                        itemCondition: selectedItemCondition,
-                        itemConditionList: itemConditionMap.keys.toList(),
-                        onItemConditionChanged: (val) => setState(() {
-                          selectedItemCondition = val;
-                        }),
-
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                      AuctionShippingReturnWidget(
-                        shippingFeeController: shippingFeeController,
-                        returnPolicyController: returnPolicyController,
-                        isAiGenerating: aiFlags.shipping,
-                        onAiTap: aiEnabled ? _onShippingAiTap : null,
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                      ProductAdditionalImageWidget(
-                        images: imageController.productImages,
-                        existingImages: imageController.existingImageUrls,
-                        onAddTap: () => imageController.pickProductImage(),
-                        onRemoveTap: (index) => imageController.removeProductImage(index),
-                        onRemoveExistingTap: (index) => imageController.removeExistingImageAt(index),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                      AuctionProductVideoWidget(
-                        videoLinkController: videoLinkController,
-                        initialType: _videoUploadType,
-                        pickedMediaFile: imageController.pickedMediaFile,
-                        isPickingMedia: imageController.isPickingMedia,
-                        onFileTap: () => imageController.pickSingleMedia(),
-                        onFileRemove: () => imageController.removeMediaFile(),
-                        onTypeChanged: (type) => setState(() => _videoUploadType = type),
-                        existingVideoFilename: imageController.existingCustomVideoFilename,
-                        onExistingVideoRemove: () => imageController.clearExistingCustomVideo(),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeDefault),
-                    ],
-                  ),
-                ),
+                child: _buildRemoveProductImageSingleChildScrollView(aiFlags, imageController, aiEnabled, categoryNames, brandNames),
               ),
 
-              Consumer<ThemeController>(
-                builder: (context, themeController, _) {
-                  return Container(
-                    padding:
-                    const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey[
-                          themeController.darkTheme ? 800 : 200]!,
-                          spreadRadius: 0.5,
-                          blurRadius: 0.3,
-                        ),
-                      ],
-                    ),
-                    child: anyAiLoading ? Container(
-                      width: double.infinity,
-                      height: 50,
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).primaryColor.withValues(alpha: 0.30),
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              getTranslated('ai_is_generating_product_details', context) ?? 'AI is generating product details…',
-                              style: robotoMedium.copyWith(
-                                color: Theme.of(context).textTheme.bodyLarge?.color,
-                                fontSize: Dimensions.fontSizeSmall,
-                              ),
-                              maxLines: 2,
-                            ),
-                          ),
-                          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                          ShimmerGeneratingLabel(context: context),
-                        ],
-                      ),
-                    ) : SizedBox(
-                      height: 50,
-                      child: InkWell(
-                        onTap: widget.onNext,
-                        child: Container(
-                          width: double.infinity,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).primaryColor,
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
-                          child: Center(
-                            child: Text(getTranslated('next', context) ?? 'Next',
-                              style: titilliumBold.copyWith(color: Colors.white)),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
+              _buildNextConsumer(anyAiLoading),
             ],
           ),
         );
       },
+    );
+  }
+
+  FloatingActionButton _buildUseAiFloatingActionButton() {
+    return FloatingActionButton(
+      backgroundColor: Colors.transparent,
+      shape: const CircleBorder(),
+      onPressed: _openAiBottomSheet,
+      child: CustomAssetImageWidget(
+        Images.useAi,
+        height: 56,
+        width: 56,
+      ),
+    );
+  }
+
+  SingleChildScrollView _buildRemoveProductImageSingleChildScrollView(({bool basic, bool desc, bool general, bool shipping}) aiFlags, AddAuctionProductMediaController imageController, bool aiEnabled, List<String> categoryNames, List<String> brandNames) {
+    return SingleChildScrollView(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          _buildRemoveThumbnailBasicSetupWidget(aiFlags, imageController),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+
+          _buildAiEnabledGeneralSetupWidget(aiEnabled, aiFlags, categoryNames, brandNames),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+
+          AuctionShippingReturnWidget(
+            shippingFeeController: shippingFeeController,
+            returnPolicyController: returnPolicyController,
+            isAiGenerating: aiFlags.shipping,
+            onAiTap: aiEnabled ? _onShippingAiTap : null,
+          ),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+
+          ProductAdditionalImageWidget(
+            images: imageController.productImages,
+            existingImages: imageController.existingImageUrls,
+            onAddTap: () => imageController.pickProductImage(),
+            onRemoveTap: (index) => imageController.removeProductImage(index),
+            onRemoveExistingTap: (index) => imageController.removeExistingImageAt(index),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+
+          _buildRemoveMediaFileAuctionProductVideoWidget(imageController),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+        ],
+      ),
+    );
+  }
+
+  BasicSetupWidget _buildRemoveThumbnailBasicSetupWidget(({bool basic, bool desc, bool general, bool shipping}) aiFlags, AddAuctionProductMediaController imageController) {
+    return BasicSetupWidget(
+      nameController: titleControllerList.isNotEmpty ? titleControllerList[_tabController?.index ?? 0] : TextEditingController(),
+      descriptionController: descriptionControllerList.isNotEmpty ? descriptionControllerList[_tabController?.index ?? 0] : TextEditingController(),
+      langCode: _currentLangCode,
+      isAiGenerating: aiFlags.basic || aiFlags.desc,
+      thumbnailFile: imageController.thumbnailFile,
+      existingThumbnailUrl: imageController.existingThumbnailUrl,
+      onThumbnailTap: () => imageController.pickThumbnail(),
+      onThumbnailRemove: () => imageController.removeThumbnail(),
+      onClearExistingThumbnail: () => imageController.clearExistingThumbnail(),
+      titleControllerList: titleControllerList,
+      descriptionControllerList: descriptionControllerList,
+      tabController: _tabController,
+    );
+  }
+
+  GeneralSetupWidget _buildAiEnabledGeneralSetupWidget(bool aiEnabled, ({bool basic, bool desc, bool general, bool shipping}) aiFlags, List<String> categoryNames, List<String> brandNames) {
+    return GeneralSetupWidget(
+      onAiTap: aiEnabled ? _onGeneralSetupAiTap : null,
+      isAiGenerating: aiFlags.general,
+      productType: selectedProductType,
+      productTypeList: productTypeList,
+      onProductTypeChanged: (val) => setState(() => selectedProductType = val),
+      category: selectedCategory,
+      categoryList: categoryNames,
+      onCategoryChanged: (val) => setState(() => selectedCategory = val),
+      brand: selectedBrand,
+      brandList: brandNames,
+      onBrandChanged: (val) => setState(() => selectedBrand = val),
+      itemConditionController: itemConditionController,
+      itemCondition: selectedItemCondition,
+      itemConditionList: itemConditionMap.keys.toList(),
+      onItemConditionChanged: (val) => setState(() {
+        selectedItemCondition = val;
+      }),
+
+    );
+  }
+
+  AuctionProductVideoWidget _buildRemoveMediaFileAuctionProductVideoWidget(AddAuctionProductMediaController imageController) {
+    return AuctionProductVideoWidget(
+      videoLinkController: videoLinkController,
+      initialType: _videoUploadType,
+      pickedMediaFile: imageController.pickedMediaFile,
+      isPickingMedia: imageController.isPickingMedia,
+      onFileTap: () => imageController.pickSingleMedia(),
+      onFileRemove: () => imageController.removeMediaFile(),
+      onTypeChanged: (type) => setState(() => _videoUploadType = type),
+      existingVideoFilename: imageController.existingCustomVideoFilename,
+      onExistingVideoRemove: () => imageController.clearExistingCustomVideo(),
+    );
+  }
+
+  Consumer<ThemeController> _buildNextConsumer(bool anyAiLoading) {
+    return Consumer<ThemeController>(
+      builder: (context, themeController, _) {
+        return Container(
+          padding:
+          const EdgeInsets.all(Dimensions.paddingSizeDefault),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey[
+                themeController.darkTheme ? 800 : 200]!,
+                spreadRadius: 0.5,
+                blurRadius: 0.3,
+              ),
+            ],
+          ),
+          child: anyAiLoading ? _buildAiIsGeneratingProductDetailsContainer(context) : SizedBox(
+            height: 50,
+            child: InkWell(
+              onTap: widget.onNext,
+              child: Container(
+                width: double.infinity,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).primaryColor,
+                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
+                child: Center(
+                  child: Text(getTranslated('next', context) ?? 'Next',
+                    style: titilliumBold.copyWith(color: Colors.white)),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Container _buildAiIsGeneratingProductDetailsContainer(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      height: 50,
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+      decoration: BoxDecoration(
+        color: Theme.of(context).primaryColor.withValues(alpha: 0.30),
+        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              getTranslated('ai_is_generating_product_details', context) ?? 'AI is generating product details…',
+              style: robotoMedium.copyWith(
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+                fontSize: Dimensions.fontSizeSmall,
+              ),
+              maxLines: 2,
+            ),
+          ),
+          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+          ShimmerGeneratingLabel(context: context),
+        ],
+      ),
     );
   }
 

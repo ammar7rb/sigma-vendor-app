@@ -243,17 +243,7 @@ class AddAuctionProductSeoScreenState extends State<AddAuctionProductSeoScreen> 
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
 
-                      ProductSeoWidget(
-                        nameController: metaTitleController,
-                        descriptionController: metaDescriptionController,
-                        image: mediaController.metaImageFile,
-                        existingImageUrl: mediaController.existingMetaImageUrl,
-                        onImagePick: mediaController.pickMetaImage,
-                        onImageRemove: mediaController.removeMetaImage,
-                        onRemoveExistingImage: mediaController.clearExistingMetaImage,
-                        isAiGenerating: aiController.metaSeoLoading,
-                        onAiTap: aiEnabled ? _onSeoAiTap : null,
-                      ),
+                      _buildMediaControllerProductSeoWidget(mediaController, aiController, aiEnabled),
                       const SizedBox(height: Dimensions.paddingSizeDefault),
 
                       SeoSetupWidget(
@@ -321,98 +311,124 @@ class AddAuctionProductSeoScreenState extends State<AddAuctionProductSeoScreen> 
 
               Consumer2<ThemeController, AddAuctionProductController>(
                 builder: (context, themeController, auctionController, _) {
-                  return Container(
-                    padding:
-                    const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey[
-                          themeController.darkTheme ? 800 : 200]!,
-                          spreadRadius: 0.5,
-                          blurRadius: 0.3,
-                        ),
-                      ],
-                    ),
-                    child: aiController.addProductMetaScreenLoading
-                        ? Container(
-                      width: double.infinity,
-                      height: 50,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: Dimensions.paddingSizeDefault),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).primaryColor.withValues(alpha: 0.30),
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              getTranslated('ai_is_generating_product_details', context) ?? 'AI is generating product details…',
-                              style: robotoMedium.copyWith(
-                                color: Theme.of(context).textTheme.bodyLarge?.color,
-                                fontSize: Dimensions.fontSizeSmall,
-                              ),
-                              maxLines: 2,
-                            ),
-                          ),
-                          const SizedBox(
-                              width: Dimensions.paddingSizeExtraSmall),
-                          Shimmer.fromColors(
-                            baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
-                            highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor),
-                                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                                Text(
-                                  getTranslated('generating', context) ?? 'Generating…',
-                                  style: robotoBold.copyWith(color: Theme.of(context).primaryColor),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ) : SizedBox(
-                      height: 50,
-                      child: InkWell(
-                        onTap: auctionController.isLoading ? null : widget.onNext,
-                        child: Container(
-                          width: double.infinity,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: auctionController.isLoading
-                                ? Theme.of(context).primaryColor.withValues(alpha: 0.6)
-                                : Theme.of(context).primaryColor,
-                            borderRadius: BorderRadius.circular(
-                                Dimensions.paddingSizeExtraSmall),
-                          ),
-                          child: Center(
-                            child: auctionController.isLoading
-                                ? SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).cardColor),
-                                    ),
-                                  )
-                                : Text(
-                                    widget.isLastTab ? getTranslated('submit', context) ?? 'Submit' : getTranslated('next', context) ?? 'Next',
-                                    style: titilliumBold.copyWith(color: Colors.white)),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
+                  return _buildThemeControllerContainer(context, themeController, aiController, auctionController);
                 },
               ),
             ],
           ),
         );
       },
+    );
+  }
+
+  ProductSeoWidget _buildMediaControllerProductSeoWidget(AddAuctionProductMediaController mediaController, AuctionAiController aiController, bool aiEnabled) {
+    return ProductSeoWidget(
+      nameController: metaTitleController,
+      descriptionController: metaDescriptionController,
+      image: mediaController.metaImageFile,
+      existingImageUrl: mediaController.existingMetaImageUrl,
+      onImagePick: mediaController.pickMetaImage,
+      onImageRemove: mediaController.removeMetaImage,
+      onRemoveExistingImage: mediaController.clearExistingMetaImage,
+      isAiGenerating: aiController.metaSeoLoading,
+      onAiTap: aiEnabled ? _onSeoAiTap : null,
+    );
+  }
+
+  Container _buildThemeControllerContainer(BuildContext context, ThemeController themeController, AuctionAiController aiController, AddAuctionProductController auctionController) {
+    return Container(
+      padding:
+      const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey[
+            themeController.darkTheme ? 800 : 200]!,
+            spreadRadius: 0.5,
+            blurRadius: 0.3,
+          ),
+        ],
+      ),
+      child: aiController.addProductMetaScreenLoading
+          ? Container(
+        width: double.infinity,
+        height: 50,
+        padding: const EdgeInsets.symmetric(
+            horizontal: Dimensions.paddingSizeDefault),
+        decoration: BoxDecoration(
+          color: Theme.of(context).primaryColor.withValues(alpha: 0.30),
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
+        child: _buildAiIsGeneratingProductDetailsRow(context),
+      ) : SizedBox(
+        height: 50,
+        child: _buildSubmitInkWell(auctionController, context),
+      ),
+    );
+  }
+
+  Row _buildAiIsGeneratingProductDetailsRow(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            getTranslated('ai_is_generating_product_details', context) ?? 'AI is generating product details…',
+            style: robotoMedium.copyWith(
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+              fontSize: Dimensions.fontSizeSmall,
+            ),
+            maxLines: 2,
+          ),
+        ),
+        const SizedBox(
+            width: Dimensions.paddingSizeExtraSmall),
+        Shimmer.fromColors(
+          baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
+          highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor),
+              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+              Text(
+                getTranslated('generating', context) ?? 'Generating…',
+                style: robotoBold.copyWith(color: Theme.of(context).primaryColor),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  InkWell _buildSubmitInkWell(AddAuctionProductController auctionController, BuildContext context) {
+    return InkWell(
+      onTap: auctionController.isLoading ? null : widget.onNext,
+      child: Container(
+        width: double.infinity,
+        height: 40,
+        decoration: BoxDecoration(
+          color: auctionController.isLoading
+              ? Theme.of(context).primaryColor.withValues(alpha: 0.6)
+              : Theme.of(context).primaryColor,
+          borderRadius: BorderRadius.circular(
+              Dimensions.paddingSizeExtraSmall),
+        ),
+        child: Center(
+          child: auctionController.isLoading
+              ? SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).cardColor),
+                  ),
+                )
+              : Text(
+                  widget.isLastTab ? getTranslated('submit', context) ?? 'Submit' : getTranslated('next', context) ?? 'Next',
+                  style: titilliumBold.copyWith(color: Colors.white)),
+        ),
+      ),
     );
   }
 

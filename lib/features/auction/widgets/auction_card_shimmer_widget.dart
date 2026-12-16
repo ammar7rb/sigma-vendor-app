@@ -29,31 +29,35 @@ class AuctionCardShimmerWidget extends StatelessWidget {
             ),
           ],
         ),
-        child: Shimmer.fromColors(
-          baseColor: baseColor,
-          highlightColor: hlColor,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSize),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _AuctionCardHeaderShimmer(),
+        child: _buildBaseColorShimmer(baseColor, hlColor, context),
+      ),
+    );
+  }
 
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                    const Divider(height: 1),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
+  Shimmer _buildBaseColorShimmer(Color baseColor, Color hlColor, BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: baseColor,
+      highlightColor: hlColor,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(Dimensions.paddingSize),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _AuctionCardHeaderShimmer(),
 
-                    _AuctionCardBodyShimmer(),
-                  ],
-                ),
-              ),
-              if (fromRequest) _AuctionStatsRowShimmer(context: context),
-            ],
+                const SizedBox(height: Dimensions.paddingSizeSmall),
+                const Divider(height: 1),
+                const SizedBox(height: Dimensions.paddingSizeSmall),
+
+                _AuctionCardBodyShimmer(),
+              ],
+            ),
           ),
-        ),
+          if (fromRequest) _AuctionStatsRowShimmer(context: context),
+        ],
       ),
     );
   }

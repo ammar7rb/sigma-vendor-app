@@ -42,115 +42,131 @@ class _AuctionProductDetailsWidgetState extends State<AuctionProductDetailsWidge
     return Container(
       color: Theme.of(context).cardColor,
       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeMedium),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            getTranslated('details', context) ?? '',
-            style: titilliumBold.copyWith(
-              color: Theme.of(context).textTheme.bodyLarge?.color,
-              fontSize: Dimensions.fontSizeLarge,
-            ),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+      child: _buildDetailsColumn(context, isDark),
+    );
+  }
 
-          Text(
-            widget.title,
-            style: titilliumBold.copyWith(
-              color: Theme.of(context).textTheme.bodyLarge?.color,
-              fontSize: Dimensions.fontSizeLarge,
-            ),
+  Column _buildDetailsColumn(BuildContext context, bool isDark) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          getTranslated('details', context) ?? '',
+          style: titilliumBold.copyWith(
+            color: Theme.of(context).textTheme.bodyLarge?.color,
+            fontSize: Dimensions.fontSizeLarge,
           ),
-          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Stack(
-                children: [
-                  SizedBox(
-                    width: double.infinity,
-                    height: (_isLong && !_isExpanded) ? 150 : null,
-                    child: ClipRect(
-                      child: Html(
-                        data: widget.description,
-                        style: {
-                          'body': Style(
-                            fontSize: FontSize(Dimensions.fontSizeSmall),
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                            margin: Margins.zero,
-                            padding: HtmlPaddings.zero,
-                          ),
-                        },
-                        onAnchorTap: (url, _, __) {
-                          if (url != null) {
-                            launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                          }
-                        },
-                      ),
-                    ),
+        Text(
+          widget.title,
+          style: titilliumBold.copyWith(
+            color: Theme.of(context).textTheme.bodyLarge?.color,
+            fontSize: Dimensions.fontSizeLarge,
+          ),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        _buildIsDarkColumn(context, isDark),
+
+        if (widget.videoProvider == 'youtube_link' && (widget.videoUrl?.isNotEmpty ?? false)) ...[
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+          YoutubeVideoWidget(url: widget.videoUrl),
+        ],
+
+        if (widget.videoProvider == 'custom_video' && (widget.customVideoUrl?.isNotEmpty ?? false)) ...[
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+          AuctionCustomVideoPlayerWidget(url: widget.customVideoUrl!),
+        ],
+
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+      ],
+    );
+  }
+
+  Column _buildIsDarkColumn(BuildContext context, bool isDark) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildIsDarkStack(context, isDark),
+
+        if (_isLong && _isExpanded)
+          Align(
+            alignment: Alignment.centerRight,
+            child: InkWell(
+              onTap: () => setState(() => _isExpanded = false),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Dimensions.paddingSizeSmall,
+                  vertical: Dimensions.paddingSizeExtraSmall,
+                ),
+                child: Text(
+                  getTranslated('see_less...', context) ?? 'See less...',
+                  style: titilliumRegular.copyWith(
+                    fontSize: Dimensions.fontSizeDefault,
+                    color: isDark ? Colors.white : Theme.of(context).primaryColor,
                   ),
-
-                  if (_isLong && !_isExpanded)
-                    Positioned.fill(
-                      child: Align(
-                        alignment: Alignment.bottomRight,
-                        child: InkWell(
-                          onTap: () => setState(() => _isExpanded = true),
-                          child: Container(
-                            padding: const EdgeInsets.only(top: 4, left: 4),
-                            color: Theme.of(context).cardColor,
-                            child: Text(
-                              getTranslated('see_more...', context) ?? 'See more...',
-                              style: titilliumRegular.copyWith(
-                                height: 0.8,
-                                fontSize: Dimensions.fontSizeDefault,
-                                color: isDark ? Colors.white : Theme.of(context).primaryColor,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+                ),
               ),
+            ),
+          ),
+      ],
+    );
+  }
 
-              if (_isLong && _isExpanded)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: InkWell(
-                    onTap: () => setState(() => _isExpanded = false),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Dimensions.paddingSizeSmall,
-                        vertical: Dimensions.paddingSizeExtraSmall,
-                      ),
-                      child: Text(
-                        getTranslated('see_less...', context) ?? 'See less...',
-                        style: titilliumRegular.copyWith(
-                          fontSize: Dimensions.fontSizeDefault,
-                          color: isDark ? Colors.white : Theme.of(context).primaryColor,
-                        ),
-                      ),
+  Stack _buildIsDarkStack(BuildContext context, bool isDark) {
+    return Stack(
+      children: [
+        _buildDescriptionSizedBox(context),
+
+        if (_isLong && !_isExpanded)
+          Positioned.fill(
+            child: Align(
+              alignment: Alignment.bottomRight,
+              child: InkWell(
+                onTap: () => setState(() => _isExpanded = true),
+                child: Container(
+                  padding: const EdgeInsets.only(top: 4, left: 4),
+                  color: Theme.of(context).cardColor,
+                  child: Text(
+                    getTranslated('see_more...', context) ?? 'See more...',
+                    style: titilliumRegular.copyWith(
+                      height: 0.8,
+                      fontSize: Dimensions.fontSizeDefault,
+                      color: isDark ? Colors.white : Theme.of(context).primaryColor,
                     ),
                   ),
                 ),
-            ],
+              ),
+            ),
           ),
+      ],
+    );
+  }
 
-          if (widget.videoProvider == 'youtube_link' && (widget.videoUrl?.isNotEmpty ?? false)) ...[
-            const SizedBox(height: Dimensions.paddingSizeDefault),
-            YoutubeVideoWidget(url: widget.videoUrl),
-          ],
-
-          if (widget.videoProvider == 'custom_video' && (widget.customVideoUrl?.isNotEmpty ?? false)) ...[
-            const SizedBox(height: Dimensions.paddingSizeDefault),
-            AuctionCustomVideoPlayerWidget(url: widget.customVideoUrl!),
-          ],
-
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-        ],
+  SizedBox _buildDescriptionSizedBox(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: (_isLong && !_isExpanded) ? 150 : null,
+      child: ClipRect(
+        child: Html(
+          data: widget.description,
+          style: {
+            'body': Style(
+              fontSize: FontSize(Dimensions.fontSizeSmall),
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+              margin: Margins.zero,
+              padding: HtmlPaddings.zero,
+            ),
+          },
+          onAnchorTap: (url, _, __) {
+            if (url != null) {
+              launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+            }
+          },
+        ),
       ),
     );
   }

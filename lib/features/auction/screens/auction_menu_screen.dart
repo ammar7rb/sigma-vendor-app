@@ -45,79 +45,99 @@ class _AuctionMenuScreenState extends State<AuctionMenuScreen> {
           return SingleChildScrollView(
             child: Padding(
               padding: EdgeInsets.all(Dimensions.paddingSizeDefault),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: Dimensions.paddingSizeDefault),
-                  if (canCreateAuction) ...[
-                    AuctionCard(
-                      title: getTranslated('create_auction', context) ?? '',
-                      image: Images.auctionCreate,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => AddAuctionProductTabView(fromPage: AddAuctionFromPage.auctionRequest),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: Dimensions.paddingSizeMedium),
-                  ],
-                  AuctionCard(
-                    title: getTranslated('all_auctions', context) ?? '',
-                    image: Images.allAuctions,
-                    count: controller.auctionListModel?.totalSize,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const AuctionListScreen(),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: Dimensions.paddingSizeMedium),
-                  AuctionCard(
-                    title: getTranslated('auction_request_list', context) ?? '',
-                    image: Images.pendingForApproval,
-                    count: controller.pendingModel?.totalSize,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const AuctionRequestListScreen(),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: Dimensions.paddingSizeMedium),
-                  AuctionCard(
-                    title: getTranslated('auction_sales_report', context) ?? '',
-                    image: Images.auctionSalesReport,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const AuctionSalesReportScreen(),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: Dimensions.paddingSizeMedium),
-                  AuctionCard(
-                    title: getTranslated('transaction_with_admin', context) ?? '',
-                    image: Images.transactionWithAdmin,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const AuctionTransactionListScreen(),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: Dimensions.paddingSizeMedium),
-                  AuctionCard(
-                    title: getTranslated('auction_tax_report', context) ?? '',
-                    icon: Icons.receipt_long,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const AuctionTaxReportScreen(),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: Dimensions.paddingSizeDefault),
-                ],
-              ),
+              child: _buildAllAuctionsColumn(canCreateAuction, context, controller),
             ),
           );
         },
+      ),
+    );
+  }
+
+  Column _buildAllAuctionsColumn(bool canCreateAuction, BuildContext context, AuctionProductController controller) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: Dimensions.paddingSizeDefault),
+        if (canCreateAuction) ...[
+          _buildCreateAuctionAuctionCard(context),
+          SizedBox(height: Dimensions.paddingSizeMedium),
+        ],
+        AuctionCard(
+          title: getTranslated('all_auctions', context) ?? '',
+          image: Images.allAuctions,
+          count: controller.auctionListModel?.totalSize,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => const AuctionListScreen(),
+            ),
+          ),
+        ),
+        SizedBox(height: Dimensions.paddingSizeMedium),
+        AuctionCard(
+          title: getTranslated('auction_request_list', context) ?? '',
+          image: Images.pendingForApproval,
+          count: controller.pendingModel?.totalSize,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => const AuctionRequestListScreen(),
+            ),
+          ),
+        ),
+        SizedBox(height: Dimensions.paddingSizeMedium),
+        _buildAuctionSalesReportAuctionCard(context),
+        SizedBox(height: Dimensions.paddingSizeMedium),
+        _buildTransactionWithAdminAuctionCard(context),
+        SizedBox(height: Dimensions.paddingSizeMedium),
+        _buildAuctionTaxReportAuctionCard(context),
+        SizedBox(height: Dimensions.paddingSizeDefault),
+      ],
+    );
+  }
+
+  AuctionCard _buildCreateAuctionAuctionCard(BuildContext context) {
+    return AuctionCard(
+      title: getTranslated('create_auction', context) ?? '',
+      image: Images.auctionCreate,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => AddAuctionProductTabView(fromPage: AddAuctionFromPage.auctionRequest),
+        ),
+      ),
+    );
+  }
+
+  AuctionCard _buildAuctionSalesReportAuctionCard(BuildContext context) {
+    return AuctionCard(
+      title: getTranslated('auction_sales_report', context) ?? '',
+      image: Images.auctionSalesReport,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => const AuctionSalesReportScreen(),
+        ),
+      ),
+    );
+  }
+
+  AuctionCard _buildTransactionWithAdminAuctionCard(BuildContext context) {
+    return AuctionCard(
+      title: getTranslated('transaction_with_admin', context) ?? '',
+      image: Images.transactionWithAdmin,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => const AuctionTransactionListScreen(),
+        ),
+      ),
+    );
+  }
+
+  AuctionCard _buildAuctionTaxReportAuctionCard(BuildContext context) {
+    return AuctionCard(
+      title: getTranslated('auction_tax_report', context) ?? '',
+      icon: Icons.receipt_long,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => const AuctionTaxReportScreen(),
+        ),
       ),
     );
   }

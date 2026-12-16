@@ -46,93 +46,105 @@ class AuctionShippingReturnWidget extends StatelessWidget {
         ],
       ),
 
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      child: _buildShippingReturnPolicyDescriptionColumn(context, splashProvider),
+    );
+  }
 
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: Dimensions.paddingSizeSmall,
-              horizontal: Dimensions.paddingSizeDefault,
+  Column _buildShippingReturnPolicyDescriptionColumn(BuildContext context, SplashController splashProvider) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+
+        _buildShippingChargeReturnPolicyPadding(context, splashProvider),
+
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Dimensions.paddingSizeDefault,
+          ),
+          child: Text(
+            getTranslated('shipping_return_policy_description', context) ?? '',
+            style: titilliumRegular.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    getTranslated('shipping_charge_return_policy', context) ?? '',
-                    style: titilliumBold.copyWith(
-                      fontSize: Dimensions.fontSizeLarge,
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+          ),
+        ),
 
-                if (splashProvider.configModel?.isAiFeatureActive == 1 && onAiTap != null)
-                  InkWell(
-                    onTap: onAiTap,
-                    borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-                    child: Padding(
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                      child: Icon(
-                        Icons.auto_awesome,
-                        size: Dimensions.iconSizeMedium,
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-                  ),
-              ],
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        _buildShippingFeeHelperShimmerOverlayWrapper(context),
+      ],
+    );
+  }
+
+  Padding _buildShippingChargeReturnPolicyPadding(BuildContext context, SplashController splashProvider) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: Dimensions.paddingSizeSmall,
+        horizontal: Dimensions.paddingSizeDefault,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              getTranslated('shipping_charge_return_policy', context) ?? '',
+              style: titilliumBold.copyWith(
+                fontSize: Dimensions.fontSizeLarge,
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
 
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Dimensions.paddingSizeDefault,
-            ),
-            child: Text(
-              getTranslated('shipping_return_policy_description', context) ?? '',
-              style: titilliumRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
-                color: Theme.of(context).textTheme.bodyLarge?.color,
+          if (splashProvider.configModel?.isAiFeatureActive == 1 && onAiTap != null)
+            InkWell(
+              onTap: onAiTap,
+              borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+              child: Padding(
+                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+                child: Icon(
+                  Icons.auto_awesome,
+                  size: Dimensions.iconSizeMedium,
+                  color: Theme.of(context).primaryColor,
+                ),
               ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  _ShimmerOverlayWrapper _buildShippingFeeHelperShimmerOverlayWrapper(BuildContext context) {
+    return _ShimmerOverlayWrapper(
+      isActive: isAiGenerating,
+      baseColor: Theme.of(context).primaryColor.withValues(alpha: .7),
+      highlightColor: Theme.of(context).primaryColor.withValues(alpha: .3),
+
+      child: Column(
+        children: [
+
+          SubSectionCard(
+            helperText: getTranslated('shipping_fee_helper', context) ?? '',
+            child: AuctionTextField(
+              controller: shippingFeeController,
+              hintText: getTranslated('shipping_fee', context) ?? '',
+              keyboardType: TextInputType.number,
+              isRequired: false,
             ),
           ),
 
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
-          _ShimmerOverlayWrapper(
-            isActive: isAiGenerating,
-            baseColor: Theme.of(context).primaryColor.withValues(alpha: .7),
-            highlightColor: Theme.of(context).primaryColor.withValues(alpha: .3),
-
-            child: Column(
-              children: [
-
-                SubSectionCard(
-                  helperText: getTranslated('shipping_fee_helper', context) ?? '',
-                  child: AuctionTextField(
-                    controller: shippingFeeController,
-                    hintText: getTranslated('shipping_fee', context) ?? '',
-                    keyboardType: TextInputType.number,
-                    isRequired: false,
-                  ),
-                ),
-
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                SubSectionCard(
-                  helperText: getTranslated('return_policy_helper', context) ?? '',
-                  child: AuctionTextField(
-                    controller: returnPolicyController,
-                    hintText: getTranslated('return_policy', context) ?? '',
-                    isRequired: true,
-                    maxLength: 255,
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-              ],
+          SubSectionCard(
+            helperText: getTranslated('return_policy_helper', context) ?? '',
+            child: AuctionTextField(
+              controller: returnPolicyController,
+              hintText: getTranslated('return_policy', context) ?? '',
+              isRequired: true,
+              maxLength: 255,
             ),
           ),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
         ],
       ),
     );

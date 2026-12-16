@@ -1,3 +1,5 @@
+import 'package:sixvalley_vendor_app/features/addProduct/domain/models/brand_model.dart' show BrandModel;
+import 'package:sixvalley_vendor_app/features/addProduct/domain/models/category_model.dart' show CategoryModel;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -253,340 +255,42 @@ class _AuctionFilterWidgetState extends State<AuctionFilterWidget> {
                     const SizedBox(height: Dimensions.paddingSizeSmall),
 
                     if (_config.showStatus) ...[
-                      _SectionContainer(
-                        title: getTranslated('statuss', context) ?? 'Status',
-                        child: Column(
-                          children: ActiveStatus.values.map((s) {
-                            final sel = _selectedActiveStatuses.contains(s);
-                            return _CheckboxItem(
-                              title: getTranslated(s.translationKey, context) ?? s.translationKey,
-                              checked: sel,
-                              onTap: () => setState(() => sel ? _selectedActiveStatuses.remove(s) : _selectedActiveStatuses.add(s)),
-                            );
-                          }).toList(),
-                        ),
-                      ),
+                      _buildStatussSectionContainer(context),
                       const SizedBox(height: Dimensions.paddingSizeSmall),
                     ],
 
                     if (_config.showAuctionDuration) ...[
-                      _SectionContainer(
-                        title: getTranslated('auction_duration', context) ?? 'Auction Duration',
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            DropdownDecoratorWidget(
-                              title: getTranslated('duration', context) ?? 'Duration',
-                              child: DropdownButtonHideUnderline(
-                                child: DropdownButton<DurationFilter?>(
-                                  value: _durationFilter,
-                                  isExpanded: true,
-                                  hint: Text(
-                                    getTranslated('select_duration', context) ?? 'Select duration',
-                                    style: robotoRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeDefault,
-                                      color: Theme.of(context).hintColor,
-                                    ),
-                                  ),
-                                  icon: const Icon(Icons.keyboard_arrow_down, size: 18),
-                                  style: robotoRegular.copyWith(
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                                  ),
-                                  items: [
-                                    DropdownMenuItem<DurationFilter?>(
-                                      value: null,
-                                      child: Text(getTranslated('none', context) ?? 'None'),
-                                    ),
-                                    ...DurationFilter.values.map((d) => DropdownMenuItem(
-                                      value: d,
-                                      child: Text(getTranslated(d.translationKey, context) ?? d.translationKey),
-                                    )),
-                                  ],
-                                  onChanged: (v) => setState(() {
-                                    _durationFilter = v;
-                                    if (v != DurationFilter.custom) {_from = null; _to = null;}
-                                  }),
-                                ),
-                              ),
-                            ),
-                            if (_durationFilter == DurationFilter.custom) ...[
-                              const SizedBox(height: Dimensions.paddingSizeSmall),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _DatePickerField(
-                                      label: getTranslated('from', context) ?? 'From',
-                                      date: _from,
-                                      formatDate: _formatDate,
-                                      onTap: () => _pickDate(isFrom: true),
-                                      onClear: () => setState(() => _from = null),
-                                    ),
-                                  ),
-                                  const SizedBox(width: Dimensions.paddingSizeSmall),
-                                  Expanded(
-                                    child: _DatePickerField(
-                                      label: getTranslated('to', context) ?? 'To',
-                                      date: _to,
-                                      formatDate: _formatDate,
-                                      onTap: () => _pickDate(isFrom: false),
-                                      onClear: () => setState(() => _to = null),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
+                      _buildAuctionDurationSectionContainer(context),
                       const SizedBox(height: Dimensions.paddingSizeSmall),
                     ],
 
                     if (_config.showAuctionStatus) ...[
-                      _SectionContainer(
-                        title: getTranslated('auction_status', context) ?? 'Auction Status',
-                        child: Column(
-                          children: AuctionStatus.filterValues.map((s) {
-                            final sel = _selectedAuctionStatuses.contains(s);
-                            return _CheckboxItem(
-                              title: getTranslated(s.translationKey, context) ?? s.translationKey,
-                              checked: sel,
-                              onTap: () => setState(() => sel ? _selectedAuctionStatuses.remove(s) : _selectedAuctionStatuses.add(s)),
-                            );
-                          }).toList(),
-                        ),
-                      ),
+                      _buildAuctionStatusSectionContainer(context),
                       const SizedBox(height: Dimensions.paddingSizeSmall),
                     ],
 
                     if (_config.showClaimStatus) ...[
-                      _SectionContainer(
-                        title: getTranslated('claim_duration', context) ?? 'Claim Duration',
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Expanded(
-                                  child: _TimeField(
-                                    label: getTranslated('min', context) ?? 'Min',
-                                    controller: _claimMinController,
-                                    maxValue: _claimDurationUnit.maxRange,
-                                    onChanged: (_) => _syncClaimFromControllers(),
-                                  ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: 12,
-                                    left: Dimensions.paddingSizeSmall,
-                                    right: Dimensions.paddingSizeSmall,
-                                  ),
-                                  child: Text('–', style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                                ),
-                                Expanded(
-                                  child: _TimeField(
-                                    label: getTranslated('max', context) ?? 'Max',
-                                    controller: _claimMaxController,
-                                    maxValue: _claimDurationUnit.maxRange,
-                                    onChanged: (_) => _syncClaimFromControllers(),
-                                  ),
-                                ),
-                                const SizedBox(width: Dimensions.paddingSizeSmall),
-                                _UnitPopupButton(
-                                  selectedUnit: _claimDurationUnit,
-                                  onChanged: _onClaimUnitChanged,
-                                ),
-                              ],
-                            ),
-                            SliderTheme(
-                              data: SliderThemeData(
-                                activeTrackColor: Theme.of(context).primaryColor,
-                                inactiveTrackColor: Theme.of(context).primaryColor.withValues(alpha: 0.2),
-                                thumbColor: Theme.of(context).primaryColor,
-                                overlayColor: Theme.of(context).primaryColor.withValues(alpha: 0.15),
-                                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
-                                trackHeight: 4,
-                              ),
-                              child: RangeSlider(
-                                min: 0,
-                                max: _claimDurationUnit.maxRange.toDouble(),
-                                values: RangeValues(
-                                  _claimDurationMin.toDouble().clamp(0, _claimDurationUnit.maxRange.toDouble()),
-                                  _claimDurationMax.toDouble().clamp(0, _claimDurationUnit.maxRange.toDouble()),
-                                ),
-                                onChanged: (v) => setState(() {
-                                  _claimDurationMin = v.start.round();
-                                  _claimDurationMax = v.end.round();
-                                  _claimMinController.text = '$_claimDurationMin';
-                                  _claimMaxController.text = '$_claimDurationMax';
-                                }),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      _buildClaimDurationSectionContainer(context),
                       const SizedBox(height: Dimensions.paddingSizeSmall),
                     ],
 
                     if (_config.showEndingTime) ...[
-                      _SectionContainer(
-                        title: getTranslated('auction_end_time', context) ?? 'Auction End Time',
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Expanded(
-                                  child: _TimeField(
-                                    label: getTranslated('min', context) ?? 'Min',
-                                    controller: _endMinController,
-                                    maxValue: _endDurationUnit.maxRange,
-                                    onChanged: (_) => _syncEndFromControllers(),
-                                  ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: 12,
-                                    left: Dimensions.paddingSizeSmall,
-                                    right: Dimensions.paddingSizeSmall,
-                                  ),
-                                  child: Text('–', style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                                ),
-                                Expanded(
-                                  child: _TimeField(
-                                    label: getTranslated('max', context) ?? 'Max',
-                                    controller: _endMaxController,
-                                    maxValue: _endDurationUnit.maxRange,
-                                    onChanged: (_) => _syncEndFromControllers(),
-                                  ),
-                                ),
-                                const SizedBox(width: Dimensions.paddingSizeSmall),
-                                _UnitPopupButton(
-                                  selectedUnit: _endDurationUnit,
-                                  onChanged: _onEndUnitChanged,
-                                ),
-                              ],
-                            ),
-                            SliderTheme(
-                              data: SliderThemeData(
-                                activeTrackColor: Theme.of(context).primaryColor,
-                                inactiveTrackColor: Theme.of(context).primaryColor.withValues(alpha: 0.2),
-                                thumbColor: Theme.of(context).primaryColor,
-                                overlayColor: Theme.of(context).primaryColor.withValues(alpha: 0.15),
-                                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
-                                trackHeight: 4,
-                              ),
-                              child: RangeSlider(
-                                min: 0,
-                                max: _endDurationUnit.maxRange.toDouble(),
-                                values: RangeValues(
-                                  _endDurationMin.toDouble().clamp(0, _endDurationUnit.maxRange.toDouble()),
-                                  _endDurationMax.toDouble().clamp(0, _endDurationUnit.maxRange.toDouble()),
-                                ),
-                                onChanged: (v) => setState(() {
-                                  _endDurationMin = v.start.round();
-                                  _endDurationMax = v.end.round();
-                                  _endMinController.text = '$_endDurationMin';
-                                  _endMaxController.text = '$_endDurationMax';
-                                }),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      _buildAuctionEndTimeSectionContainer(context),
                       const SizedBox(height: Dimensions.paddingSizeSmall),
                     ],
 
                     if (_config.showDisbursement) ...[
-                      _SectionContainer(
-                        title: getTranslated('disbursement', context) ?? 'Disbursement',
-                        child: Row(
-                          children: Disbursement.values.map((s) {
-                            final sel = _disbursement.contains(s);
-                            return Expanded(
-                              child: _CheckboxItem(
-                                isStart: true,
-                                title: getTranslated(s.translationKey, context) ?? s.translationKey,
-                                checked: sel,
-                                onTap: () => setState(() => sel ? _disbursement.remove(s) : _disbursement.add(s),
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ),
+                      _buildDisbursementSectionContainer(context),
                       const SizedBox(height: Dimensions.paddingSizeSmall),
                     ],
 
                     if (_config.showSorting) ...[
-                      _SectionContainer(
-                        title: getTranslated('sorting', context) ?? 'Sort By',
-                        child: RadioGroup<SortBy>(
-                          groupValue: _sortBy,
-                          onChanged: (v) => setState(() => _sortBy = v),
-                          child: Column(
-                            children: _sortOptionsForTab(widget.tabIndex).map((option) => RadioListTile<SortBy>(
-                              contentPadding: EdgeInsets.zero,
-                              visualDensity:
-                              const VisualDensity(horizontal: -4, vertical: -4),
-                              activeColor: Theme.of(context).primaryColor,
-                              value: option,
-                              title: Text(getTranslated(option.translationKey, context) ?? option.translationKey,
-                                style: robotoRegular.copyWith(
-                                  fontSize: Dimensions.fontSizeDefault,
-                                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                                ),
-                              ),
-                            )).toList(),
-                          ),
-                        ),
-                      ),
+                      _buildSortingSectionContainer(context),
                       const SizedBox(height: Dimensions.paddingSizeSmall),
                     ],
 
                     if (_config.showBrand)
-                      Consumer<ProductController>(
-                        builder: (context, productController, _) {
-                          final brands = productController.brandList ?? [];
-                          if (brands.isEmpty) return const SizedBox.shrink();
-                          final visible =
-                          _brandSeeMore ? brands : brands.take(4).toList();
-                          return _SectionContainer(
-                            title: getTranslated('brand', context) ?? 'Brand',
-                            child: Column(
-                              children: [
-                                _CheckboxItem(
-                                  title: getTranslated('all', context),
-                                  checked: _selectedBrandIds.isNotEmpty && _selectedBrandIds.length == brands.length,
-                                  onTap: () => setState(() {
-                                    if (_selectedBrandIds.length == brands.length) {
-                                      _selectedBrandIds.clear();
-                                    } else {
-                                      _selectedBrandIds = brands.where((b) => b.id != null).map((b) => b.id!).toSet();
-                                    }
-                                  }),
-                                ),
-                                ...visible.map((brand) {
-                                  if (brand.id == null) return const SizedBox.shrink();
-                                  final sel = _selectedBrandIds.contains(brand.id);
-                                  return _CheckboxItem(
-                                    title: brand.name,
-                                    checked: sel,
-                                    onTap: () => setState(() => sel ? _selectedBrandIds.remove(brand.id) : _selectedBrandIds.add(brand.id!)),
-                                  );
-                                }),
-                                if (brands.length > 4)
-                                  _ViewMoreWidget(
-                                    count: (brands.length - 4).toString(),
-                                    isMore: _brandSeeMore,
-                                    onTap: () => setState(() => _brandSeeMore = !_brandSeeMore),
-                                  ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
+                      _buildBrandListConsumer(),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
 
                     if (_config.showCategory)
@@ -595,39 +299,7 @@ class _AuctionFilterWidgetState extends State<AuctionFilterWidget> {
                           final cats = categoryController.categoryList ?? [];
                           if (cats.isEmpty) return const SizedBox.shrink();
                           final visible = _categorySeeMore ? cats : cats.take(4).toList();
-                          return _SectionContainer(
-                            title: getTranslated('category', context) ?? 'Category',
-                            child: Column(
-                              children: [
-                                _CheckboxItem(
-                                  title: getTranslated('all', context),
-                                  checked: _selectedCategoryIds.isNotEmpty && _selectedCategoryIds.length == cats.length,
-                                  onTap: () => setState(() {
-                                    if (_selectedCategoryIds.length == cats.length) {
-                                      _selectedCategoryIds.clear();
-                                    } else {
-                                      _selectedCategoryIds = cats.where((c) => c.id != null).map((c) => c.id!).toSet();
-                                    }
-                                  }),
-                                ),
-                                ...visible.map((cat) {
-                                  if (cat.id == null) return const SizedBox.shrink();
-                                  final sel = _selectedCategoryIds.contains(cat.id);
-                                  return _CheckboxItem(
-                                    title: cat.name,
-                                    checked: sel,
-                                    onTap: () => setState(() => sel ? _selectedCategoryIds.remove(cat.id) : _selectedCategoryIds.add(cat.id!)),
-                                  );
-                                }),
-                                if (cats.length > 4)
-                                  _ViewMoreWidget(
-                                    count: (cats.length - 4).toString(),
-                                    isMore: _categorySeeMore,
-                                    onTap: () => setState(() => _categorySeeMore = !_categorySeeMore),
-                                  ),
-                              ],
-                            ),
-                          );
+                          return _buildCategorySectionContainer(context, cats, visible);
                         },
                       ),
                     const SizedBox(height: Dimensions.paddingSizeLarge),
@@ -637,31 +309,417 @@ class _AuctionFilterWidgetState extends State<AuctionFilterWidget> {
             ),
           ),
 
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              Dimensions.paddingSizeDefault, 0,
-              Dimensions.paddingSizeDefault,
-              MediaQuery.of(context).padding.bottom + Dimensions.paddingSizeDefault,
-            ),
-            child: Row(
+          _buildResetPadding(context),
+        ],
+      ),
+    );
+  }
+
+  _SectionContainer _buildStatussSectionContainer(BuildContext context) {
+    return _SectionContainer(
+      title: getTranslated('statuss', context) ?? 'Status',
+      child: Column(
+        children: ActiveStatus.values.map((s) {
+          final sel = _selectedActiveStatuses.contains(s);
+          return _CheckboxItem(
+            title: getTranslated(s.translationKey, context) ?? s.translationKey,
+            checked: sel,
+            onTap: () => setState(() => sel ? _selectedActiveStatuses.remove(s) : _selectedActiveStatuses.add(s)),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  _SectionContainer _buildAuctionDurationSectionContainer(BuildContext context) {
+    return _SectionContainer(
+      title: getTranslated('auction_duration', context) ?? 'Auction Duration',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildDurationDropdownDecoratorWidget(context),
+          if (_durationFilter == DurationFilter.custom) ...[
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+            Row(
               children: [
                 Expanded(
-                  child: CustomButtonWidget(
-                    btnTxt: getTranslated('reset', context) ?? 'Reset',
-                    isColor: true,
-                    backgroundColor: Theme.of(context).hintColor.withValues(alpha: 0.15),
-                    fontColor: Theme.of(context).textTheme.bodyLarge?.color,
-                    onTap: _reset,
+                  child: _DatePickerField(
+                    label: getTranslated('from', context) ?? 'From',
+                    date: _from,
+                    formatDate: _formatDate,
+                    onTap: () => _pickDate(isFrom: true),
+                    onClear: () => setState(() => _from = null),
                   ),
                 ),
                 const SizedBox(width: Dimensions.paddingSizeSmall),
                 Expanded(
-                  child: CustomButtonWidget(
-                    btnTxt: getTranslated('apply_filter', context) ?? 'Apply Filter',
-                    onTap: _apply,
+                  child: _DatePickerField(
+                    label: getTranslated('to', context) ?? 'To',
+                    date: _to,
+                    formatDate: _formatDate,
+                    onTap: () => _pickDate(isFrom: false),
+                    onClear: () => setState(() => _to = null),
                   ),
                 ),
               ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  DropdownDecoratorWidget _buildDurationDropdownDecoratorWidget(BuildContext context) {
+    return DropdownDecoratorWidget(
+      title: getTranslated('duration', context) ?? 'Duration',
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<DurationFilter?>(
+          value: _durationFilter,
+          isExpanded: true,
+          hint: Text(
+            getTranslated('select_duration', context) ?? 'Select duration',
+            style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeDefault,
+              color: Theme.of(context).hintColor,
+            ),
+          ),
+          icon: const Icon(Icons.keyboard_arrow_down, size: 18),
+          style: robotoRegular.copyWith(
+            fontSize: Dimensions.fontSizeDefault,
+            color: Theme.of(context).textTheme.bodyLarge?.color,
+          ),
+          items: [
+            DropdownMenuItem<DurationFilter?>(
+              value: null,
+              child: Text(getTranslated('none', context) ?? 'None'),
+            ),
+            ...DurationFilter.values.map((d) => DropdownMenuItem(
+              value: d,
+              child: Text(getTranslated(d.translationKey, context) ?? d.translationKey),
+            )),
+          ],
+          onChanged: (v) => setState(() {
+            _durationFilter = v;
+            if (v != DurationFilter.custom) {_from = null; _to = null;}
+          }),
+        ),
+      ),
+    );
+  }
+
+  _SectionContainer _buildAuctionStatusSectionContainer(BuildContext context) {
+    return _SectionContainer(
+      title: getTranslated('auction_status', context) ?? 'Auction Status',
+      child: Column(
+        children: AuctionStatus.filterValues.map((s) {
+          final sel = _selectedAuctionStatuses.contains(s);
+          return _CheckboxItem(
+            title: getTranslated(s.translationKey, context) ?? s.translationKey,
+            checked: sel,
+            onTap: () => setState(() => sel ? _selectedAuctionStatuses.remove(s) : _selectedAuctionStatuses.add(s)),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  _SectionContainer _buildClaimDurationSectionContainer(BuildContext context) {
+    return _SectionContainer(
+      title: getTranslated('claim_duration', context) ?? 'Claim Duration',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildMinRow(context),
+          SliderTheme(
+            data: SliderThemeData(
+              activeTrackColor: Theme.of(context).primaryColor,
+              inactiveTrackColor: Theme.of(context).primaryColor.withValues(alpha: 0.2),
+              thumbColor: Theme.of(context).primaryColor,
+              overlayColor: Theme.of(context).primaryColor.withValues(alpha: 0.15),
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
+              trackHeight: 4,
+            ),
+            child: RangeSlider(
+              min: 0,
+              max: _claimDurationUnit.maxRange.toDouble(),
+              values: RangeValues(
+                _claimDurationMin.toDouble().clamp(0, _claimDurationUnit.maxRange.toDouble()),
+                _claimDurationMax.toDouble().clamp(0, _claimDurationUnit.maxRange.toDouble()),
+              ),
+              onChanged: (v) => setState(() {
+                _claimDurationMin = v.start.round();
+                _claimDurationMax = v.end.round();
+                _claimMinController.text = '$_claimDurationMin';
+                _claimMaxController.text = '$_claimDurationMax';
+              }),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Row _buildMinRow(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: _TimeField(
+            label: getTranslated('min', context) ?? 'Min',
+            controller: _claimMinController,
+            maxValue: _claimDurationUnit.maxRange,
+            onChanged: (_) => _syncClaimFromControllers(),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(
+            bottom: 12,
+            left: Dimensions.paddingSizeSmall,
+            right: Dimensions.paddingSizeSmall,
+          ),
+          child: Text('–', style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
+        ),
+        Expanded(
+          child: _TimeField(
+            label: getTranslated('max', context) ?? 'Max',
+            controller: _claimMaxController,
+            maxValue: _claimDurationUnit.maxRange,
+            onChanged: (_) => _syncClaimFromControllers(),
+          ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        _UnitPopupButton(
+          selectedUnit: _claimDurationUnit,
+          onChanged: _onClaimUnitChanged,
+        ),
+      ],
+    );
+  }
+
+  _SectionContainer _buildAuctionEndTimeSectionContainer(BuildContext context) {
+    return _SectionContainer(
+      title: getTranslated('auction_end_time', context) ?? 'Auction End Time',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildMinRow2(context),
+          SliderTheme(
+            data: SliderThemeData(
+              activeTrackColor: Theme.of(context).primaryColor,
+              inactiveTrackColor: Theme.of(context).primaryColor.withValues(alpha: 0.2),
+              thumbColor: Theme.of(context).primaryColor,
+              overlayColor: Theme.of(context).primaryColor.withValues(alpha: 0.15),
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
+              trackHeight: 4,
+            ),
+            child: RangeSlider(
+              min: 0,
+              max: _endDurationUnit.maxRange.toDouble(),
+              values: RangeValues(
+                _endDurationMin.toDouble().clamp(0, _endDurationUnit.maxRange.toDouble()),
+                _endDurationMax.toDouble().clamp(0, _endDurationUnit.maxRange.toDouble()),
+              ),
+              onChanged: (v) => setState(() {
+                _endDurationMin = v.start.round();
+                _endDurationMax = v.end.round();
+                _endMinController.text = '$_endDurationMin';
+                _endMaxController.text = '$_endDurationMax';
+              }),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Row _buildMinRow2(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: _TimeField(
+            label: getTranslated('min', context) ?? 'Min',
+            controller: _endMinController,
+            maxValue: _endDurationUnit.maxRange,
+            onChanged: (_) => _syncEndFromControllers(),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(
+            bottom: 12,
+            left: Dimensions.paddingSizeSmall,
+            right: Dimensions.paddingSizeSmall,
+          ),
+          child: Text('–', style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
+        ),
+        Expanded(
+          child: _TimeField(
+            label: getTranslated('max', context) ?? 'Max',
+            controller: _endMaxController,
+            maxValue: _endDurationUnit.maxRange,
+            onChanged: (_) => _syncEndFromControllers(),
+          ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        _UnitPopupButton(
+          selectedUnit: _endDurationUnit,
+          onChanged: _onEndUnitChanged,
+        ),
+      ],
+    );
+  }
+
+  _SectionContainer _buildDisbursementSectionContainer(BuildContext context) {
+    return _SectionContainer(
+      title: getTranslated('disbursement', context) ?? 'Disbursement',
+      child: Row(
+        children: Disbursement.values.map((s) {
+          final sel = _disbursement.contains(s);
+          return Expanded(
+            child: _CheckboxItem(
+              isStart: true,
+              title: getTranslated(s.translationKey, context) ?? s.translationKey,
+              checked: sel,
+              onTap: () => setState(() => sel ? _disbursement.remove(s) : _disbursement.add(s),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  _SectionContainer _buildSortingSectionContainer(BuildContext context) {
+    return _SectionContainer(
+      title: getTranslated('sorting', context) ?? 'Sort By',
+      child: RadioGroup<SortBy>(
+        groupValue: _sortBy,
+        onChanged: (v) => setState(() => _sortBy = v),
+        child: Column(
+          children: _sortOptionsForTab(widget.tabIndex).map((option) => RadioListTile<SortBy>(
+            contentPadding: EdgeInsets.zero,
+            visualDensity:
+            const VisualDensity(horizontal: -4, vertical: -4),
+            activeColor: Theme.of(context).primaryColor,
+            value: option,
+            title: Text(getTranslated(option.translationKey, context) ?? option.translationKey,
+              style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+              ),
+            ),
+          )).toList(),
+        ),
+      ),
+    );
+  }
+
+  Consumer<ProductController> _buildBrandListConsumer() {
+    return Consumer<ProductController>(
+      builder: (context, productController, _) {
+        final brands = productController.brandList ?? [];
+        if (brands.isEmpty) return const SizedBox.shrink();
+        final visible =
+        _brandSeeMore ? brands : brands.take(4).toList();
+        return _buildBrandSectionContainer(context, brands, visible);
+      },
+    );
+  }
+
+  _SectionContainer _buildBrandSectionContainer(BuildContext context, List<BrandModel> brands, List<BrandModel> visible) {
+    return _SectionContainer(
+      title: getTranslated('brand', context) ?? 'Brand',
+      child: Column(
+        children: [
+          _CheckboxItem(
+            title: getTranslated('all', context),
+            checked: _selectedBrandIds.isNotEmpty && _selectedBrandIds.length == brands.length,
+            onTap: () => setState(() {
+              if (_selectedBrandIds.length == brands.length) {
+                _selectedBrandIds.clear();
+              } else {
+                _selectedBrandIds = brands.where((b) => b.id != null).map((b) => b.id!).toSet();
+              }
+            }),
+          ),
+          ...visible.map((brand) {
+            if (brand.id == null) return const SizedBox.shrink();
+            final sel = _selectedBrandIds.contains(brand.id);
+            return _CheckboxItem(
+              title: brand.name,
+              checked: sel,
+              onTap: () => setState(() => sel ? _selectedBrandIds.remove(brand.id) : _selectedBrandIds.add(brand.id!)),
+            );
+          }),
+          if (brands.length > 4)
+            _ViewMoreWidget(
+              count: (brands.length - 4).toString(),
+              isMore: _brandSeeMore,
+              onTap: () => setState(() => _brandSeeMore = !_brandSeeMore),
+            ),
+        ],
+      ),
+    );
+  }
+
+  _SectionContainer _buildCategorySectionContainer(BuildContext context, List<CategoryModel> cats, List<CategoryModel> visible) {
+    return _SectionContainer(
+      title: getTranslated('category', context) ?? 'Category',
+      child: Column(
+        children: [
+          _CheckboxItem(
+            title: getTranslated('all', context),
+            checked: _selectedCategoryIds.isNotEmpty && _selectedCategoryIds.length == cats.length,
+            onTap: () => setState(() {
+              if (_selectedCategoryIds.length == cats.length) {
+                _selectedCategoryIds.clear();
+              } else {
+                _selectedCategoryIds = cats.where((c) => c.id != null).map((c) => c.id!).toSet();
+              }
+            }),
+          ),
+          ...visible.map((cat) {
+            if (cat.id == null) return const SizedBox.shrink();
+            final sel = _selectedCategoryIds.contains(cat.id);
+            return _CheckboxItem(
+              title: cat.name,
+              checked: sel,
+              onTap: () => setState(() => sel ? _selectedCategoryIds.remove(cat.id) : _selectedCategoryIds.add(cat.id!)),
+            );
+          }),
+          if (cats.length > 4)
+            _ViewMoreWidget(
+              count: (cats.length - 4).toString(),
+              isMore: _categorySeeMore,
+              onTap: () => setState(() => _categorySeeMore = !_categorySeeMore),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Padding _buildResetPadding(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        Dimensions.paddingSizeDefault, 0,
+        Dimensions.paddingSizeDefault,
+        MediaQuery.of(context).padding.bottom + Dimensions.paddingSizeDefault,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: CustomButtonWidget(
+              btnTxt: getTranslated('reset', context) ?? 'Reset',
+              isColor: true,
+              backgroundColor: Theme.of(context).hintColor.withValues(alpha: 0.15),
+              fontColor: Theme.of(context).textTheme.bodyLarge?.color,
+              onTap: _reset,
+            ),
+          ),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+          Expanded(
+            child: CustomButtonWidget(
+              btnTxt: getTranslated('apply_filter', context) ?? 'Apply Filter',
+              onTap: _apply,
             ),
           ),
         ],
@@ -736,33 +794,11 @@ class _CheckboxItem extends StatelessWidget {
           isStart! ? MainAxisAlignment.start : MainAxisAlignment.spaceBetween,
           children: [
             if (isStart!) ...[
-              Container(
-                width: 20,
-                height: 20,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(
-                    color: checked ? Theme.of(context).primaryColor : Theme.of(context).hintColor.withValues(alpha: 0.5),
-                    width: 1.5,
-                  ),
-                  color: checked ? Theme.of(context).primaryColor : Colors.transparent,
-                ),
-                child: checked ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
-              ),
+              _buildCheckContainer(context),
               SizedBox(width: Dimensions.paddingSizeSmall),
             ],
             Expanded(
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Text(title ?? '',
-                      style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
+              child: _buildBodyLargeRow(context),
             ),
             if (!isStart!)
               Container(
@@ -781,6 +817,36 @@ class _CheckboxItem extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Container _buildCheckContainer(BuildContext context) {
+    return Container(
+      width: 20,
+      height: 20,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(
+          color: checked ? Theme.of(context).primaryColor : Theme.of(context).hintColor.withValues(alpha: 0.5),
+          width: 1.5,
+        ),
+        color: checked ? Theme.of(context).primaryColor : Colors.transparent,
+      ),
+      child: checked ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
+    );
+  }
+
+  Row _buildBodyLargeRow(BuildContext context) {
+    return Row(
+      children: [
+        Flexible(
+          child: Text(title ?? '',
+            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -836,45 +902,49 @@ class _TimeField extends StatelessWidget {
         const SizedBox(height: 4),
         SizedBox(
           height: 44,
-          child: TextField(
-            controller: controller,
-            keyboardType: TextInputType.number,
-            textAlign: TextAlign.center,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              _MaxValueFormatter(maxValue),
-            ],
-            style: robotoRegular.copyWith(
-              fontSize: Dimensions.fontSizeDefault,
-              color: Theme.of(context).textTheme.bodyLarge?.color,
-            ),
-            decoration: InputDecoration(
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeSmall,
-                vertical: Dimensions.paddingSizeSmall,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                borderSide: BorderSide(
-                  color: Theme.of(context).hintColor.withValues(alpha: 0.35),
-                ),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                borderSide: BorderSide(
-                  color: Theme.of(context).hintColor.withValues(alpha: 0.35),
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                borderSide: BorderSide(color: Theme.of(context).primaryColor),
-              ),
-            ),
-            onChanged: onChanged,
-          ),
+          child: _buildOnChangedTextField(context),
         ),
       ],
+    );
+  }
+
+  TextField _buildOnChangedTextField(BuildContext context) {
+    return TextField(
+      controller: controller,
+      keyboardType: TextInputType.number,
+      textAlign: TextAlign.center,
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        _MaxValueFormatter(maxValue),
+      ],
+      style: robotoRegular.copyWith(
+        fontSize: Dimensions.fontSizeDefault,
+        color: Theme.of(context).textTheme.bodyLarge?.color,
+      ),
+      decoration: InputDecoration(
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeSmall,
+          vertical: Dimensions.paddingSizeSmall,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          borderSide: BorderSide(
+            color: Theme.of(context).hintColor.withValues(alpha: 0.35),
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          borderSide: BorderSide(
+            color: Theme.of(context).hintColor.withValues(alpha: 0.35),
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          borderSide: BorderSide(color: Theme.of(context).primaryColor),
+        ),
+      ),
+      onChanged: onChanged,
     );
   }
 }
@@ -906,43 +976,47 @@ class _DatePickerField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          child: Container(
-            height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-            decoration: BoxDecoration(
-              color: Theme.of(context).highlightColor,
-              border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.35)),
-              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.calendar_month_outlined,
-                  size: Dimensions.iconSizeMedium,
-                  color: Theme.of(context).primaryColor,
-                ),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-                Expanded(
-                  child: Text(date != null ? formatDate(date!) : '–',
-                    style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      color: date != null ? Theme.of(context).textTheme.bodyLarge?.color : Theme.of(context).hintColor,
-                    ),
-                  ),
-                ),
-                if (date != null)
-                  GestureDetector(
-                    onTap: onClear,
-                    child: Icon(Icons.close, size: Dimensions.iconSizeSmall, color: Theme.of(context).hintColor),
-                  ),
-              ],
-            ),
-          ),
-        ),
+        _buildCalendarMonthOutlinedInkWell(context),
       ],
+    );
+  }
+
+  InkWell _buildCalendarMonthOutlinedInkWell(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
+        decoration: BoxDecoration(
+          color: Theme.of(context).highlightColor,
+          border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.35)),
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.calendar_month_outlined,
+              size: Dimensions.iconSizeMedium,
+              color: Theme.of(context).primaryColor,
+            ),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+            Expanded(
+              child: Text(date != null ? formatDate(date!) : '–',
+                style: robotoRegular.copyWith(
+                  fontSize: Dimensions.fontSizeDefault,
+                  color: date != null ? Theme.of(context).textTheme.bodyLarge?.color : Theme.of(context).hintColor,
+                ),
+              ),
+            ),
+            if (date != null)
+              GestureDetector(
+                onTap: onClear,
+                child: Icon(Icons.close, size: Dimensions.iconSizeSmall, color: Theme.of(context).hintColor),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -987,27 +1061,31 @@ class _UnitPopupButton extends StatelessWidget {
           ),
         );
       }).toList(),
-      child: Container(
-        height: 44,
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-        decoration: BoxDecoration(
-          border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.35)),
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              getTranslated(selectedUnit.translationKey, context) ?? selectedUnit.translationKey,
-              style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeDefault,
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-              ),
+      child: _buildKeyboardArrowDownContainer(context),
+    );
+  }
+
+  Container _buildKeyboardArrowDownContainer(BuildContext context) {
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+        border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.35)),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            getTranslated(selectedUnit.translationKey, context) ?? selectedUnit.translationKey,
+            style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeDefault,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
-            const SizedBox(width: 4),
-            const Icon(Icons.keyboard_arrow_down, size: 18),
-          ],
-        ),
+          ),
+          const SizedBox(width: 4),
+          const Icon(Icons.keyboard_arrow_down, size: 18),
+        ],
       ),
     );
   }

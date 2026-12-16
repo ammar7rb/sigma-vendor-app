@@ -94,81 +94,89 @@ class _UploadTrackingUrlWidgetState extends State<UploadTrackingUrlWidget> {
           Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: 0.15)),
           SizedBox(height: Dimensions.paddingSizeSmall),
 
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _controller,
-                  keyboardType: TextInputType.url,
-                  onChanged: (_) {
-                    if (_error != null) setState(() => _error = null);
-                  },
-                  style: titilliumRegular.copyWith(
-                    fontSize: Dimensions.fontSizeDefault,
-                    color: theme.textTheme.bodyLarge!.color,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'https://',
-                    hintStyle: titilliumRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      color: Colors.grey.shade400,
-                    ),
-                    errorText: _error,
-                    errorStyle: titilliumRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall,
-                      color: Colors.red,
-                    ),
-                    errorMaxLines: 2,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: Dimensions.paddingSizeDefault,
-                      vertical: Dimensions.paddingSizeSmall,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                      borderSide: BorderSide(color: _error != null ? Colors.red : theme.dividerColor),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                      borderSide: BorderSide(color: _error != null ? Colors.red : theme.colorScheme.primary, width: 1.5),
-                    ),
-                    filled: true,
-                    fillColor: theme.cardColor,
-                  ),
-                ),
-              ),
-              SizedBox(width: Dimensions.paddingSizeSmall),
-
-              SizedBox(
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: _isSaving ? null : _onSave,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.colorScheme.primary,
-                    foregroundColor: theme.cardColor,
-                    disabledBackgroundColor: theme.colorScheme.primary.withValues(alpha: 0.6),
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraLarge),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
-                  ),
-                  child: _isSaving
-                    ? SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: theme.cardColor),
-                      )
-                    : Text(
-                        widget.initialUrl != null ? getTranslated('update', context) ?? "" : getTranslated('save', context) ?? "",
-                        style: titilliumSemiBold.copyWith(
-                          fontSize: Dimensions.fontSizeDefault,
-                          color: theme.cardColor,
-                        ),
-                      ),
-                ),
-              ),
-            ],
-          ),
+          _buildUpdateRow(theme, context),
         ],
+      ),
+    );
+  }
+
+  Row _buildUpdateRow(ThemeData theme, BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: _buildThemeTextField(theme),
+        ),
+        SizedBox(width: Dimensions.paddingSizeSmall),
+
+        SizedBox(
+          height: 48,
+          child: ElevatedButton(
+            onPressed: _isSaving ? null : _onSave,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.cardColor,
+              disabledBackgroundColor: theme.colorScheme.primary.withValues(alpha: 0.6),
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraLarge),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
+            ),
+            child: _isSaving
+              ? SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: theme.cardColor),
+                )
+              : Text(
+                  widget.initialUrl != null ? getTranslated('update', context) ?? "" : getTranslated('save', context) ?? "",
+                  style: titilliumSemiBold.copyWith(
+                    fontSize: Dimensions.fontSizeDefault,
+                    color: theme.cardColor,
+                  ),
+                ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  TextField _buildThemeTextField(ThemeData theme) {
+    return TextField(
+      controller: _controller,
+      keyboardType: TextInputType.url,
+      onChanged: (_) {
+        if (_error != null) setState(() => _error = null);
+      },
+      style: titilliumRegular.copyWith(
+        fontSize: Dimensions.fontSizeDefault,
+        color: theme.textTheme.bodyLarge!.color,
+      ),
+      decoration: InputDecoration(
+        hintText: 'https://',
+        hintStyle: titilliumRegular.copyWith(
+          fontSize: Dimensions.fontSizeDefault,
+          color: Colors.grey.shade400,
+        ),
+        errorText: _error,
+        errorStyle: titilliumRegular.copyWith(
+          fontSize: Dimensions.fontSizeExtraSmall,
+          color: Colors.red,
+        ),
+        errorMaxLines: 2,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeDefault,
+          vertical: Dimensions.paddingSizeSmall,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+          borderSide: BorderSide(color: _error != null ? Colors.red : theme.dividerColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+          borderSide: BorderSide(color: _error != null ? Colors.red : theme.colorScheme.primary, width: 1.5),
+        ),
+        filled: true,
+        fillColor: theme.cardColor,
       ),
     );
   }

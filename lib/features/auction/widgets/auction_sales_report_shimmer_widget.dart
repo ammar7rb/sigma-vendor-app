@@ -10,40 +10,44 @@ class AuctionSalesReportShimmer extends StatelessWidget {
     return Shimmer.fromColors(
       baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
       highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
-      child: SingleChildScrollView(
-        physics: const NeverScrollableScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: Dimensions.paddingSizeLarge),
+      child: _buildSingleChildScrollView(),
+    );
+  }
 
-            SizedBox(
-              height: 150,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeSmall),
-                itemCount: 6,
-                separatorBuilder: (_, __) =>
-                    const SizedBox(width: Dimensions.paddingEye),
-                itemBuilder: (_, __) => const _StatCardShimmer(),
-              ),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeLarge),
+  SingleChildScrollView _buildSingleChildScrollView() {
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: Dimensions.paddingSizeLarge),
 
-            ...List.generate(
-              4,
-              (_) => const Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: Dimensions.paddingSizeSmall,
-                  vertical: Dimensions.paddingSizeExtraSmall,
-                ),
-                child: _DetailCardShimmer(),
-              ),
+          SizedBox(
+            height: 150,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: Dimensions.paddingSizeSmall),
+              itemCount: 6,
+              separatorBuilder: (_, __) =>
+                  const SizedBox(width: Dimensions.paddingEye),
+              itemBuilder: (_, __) => const _StatCardShimmer(),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeLarge),
+
+          ...List.generate(
+            4,
+            (_) => const Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: Dimensions.paddingSizeSmall,
+                vertical: Dimensions.paddingSizeExtraSmall,
+              ),
+              child: _DetailCardShimmer(),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -89,74 +93,82 @@ class _DetailCardShimmer extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
       ),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _Block(
-                  width: Dimensions.imageSize,
-                  height: Dimensions.imageSize,
-                  radius: Dimensions.radiusSmall,
-                ),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-                Expanded(
-                  child: Column(
+      child: _buildColumn(),
+    );
+  }
+
+  Column _buildColumn() {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          child: _buildRow(),
+        ),
+
+        const Divider(height: 1),
+
+        Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          child: Column(
+            children: [
+              ...List.generate(6, (_) => const _PriceRowShimmer()),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              const Divider(height: 1),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              Row(
+                children: [
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          const Expanded(
-                              child: _Block(widthFactor: 0.55, height: 11)),
-                          const SizedBox(
-                              width: Dimensions.paddingSizeExtraSmall),
-                          _Block(width: 60, height: 18, radius: 20),
-                        ],
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                      const _Block(widthFactor: 0.85, height: 13),
+                      _Block(width: 90, height: 13),
                       const SizedBox(height: 4),
-                      const _Block(widthFactor: 0.6, height: 13),
-                      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                      const _Block(widthFactor: 0.7, height: 10),
+                      _Block(width: 110, height: 10),
                     ],
                   ),
-                ),
-              ],
-            ),
+                  const Spacer(),
+                  _Block(width: 70, height: 14),
+                ],
+              ),
+            ],
           ),
+        ),
+      ],
+    );
+  }
 
-          const Divider(height: 1),
-
-          Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-            child: Column(
-              children: [
-                ...List.generate(6, (_) => const _PriceRowShimmer()),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                const Divider(height: 1),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                Row(
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _Block(width: 90, height: 13),
-                        const SizedBox(height: 4),
-                        _Block(width: 110, height: 10),
-                      ],
-                    ),
-                    const Spacer(),
-                    _Block(width: 70, height: 14),
-                  ],
-                ),
-              ],
-            ),
+  Row _buildRow() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Block(
+          width: Dimensions.imageSize,
+          height: Dimensions.imageSize,
+          radius: Dimensions.radiusSmall,
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                      child: _Block(widthFactor: 0.55, height: 11)),
+                  const SizedBox(
+                      width: Dimensions.paddingSizeExtraSmall),
+                  _Block(width: 60, height: 18, radius: 20),
+                ],
+              ),
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              const _Block(widthFactor: 0.85, height: 13),
+              const SizedBox(height: 4),
+              const _Block(widthFactor: 0.6, height: 13),
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              const _Block(widthFactor: 0.7, height: 10),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

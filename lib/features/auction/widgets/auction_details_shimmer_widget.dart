@@ -12,104 +12,120 @@ class AuctionDetailsProductShimmer extends StatelessWidget {
       highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
       child: SingleChildScrollView(
         physics: const NeverScrollableScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Status row
-            _ShimmerCard(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _Block(width: 140, height: 14),
-                  _Block(width: 100, height: 28, radius: 14),
-                ],
-              ),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
+        child: _buildColumn2(),
+      ),
+    );
+  }
 
-            // Product card
-            _ShimmerCard(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _Block(width: 90, height: 90, radius: Dimensions.radiusDefault),
-                  const SizedBox(width: Dimensions.paddingSizeSmall),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _Block(height: 14, radius: 4),
-                        const SizedBox(height: 8),
-                        _Block(width: 120, height: 14, radius: 4),
-                        const SizedBox(height: 10),
-                        _Block(height: 10, radius: 4),
-                        const SizedBox(height: 6),
-                        _Block(width: 140, height: 10, radius: 4),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-            // Product details card (title + description lines + video placeholder)
-            _ShimmerCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _Block(width: 160, height: 14, radius: 4),
-                  const SizedBox(height: 12),
-                  _Block(height: 10, radius: 4),
-                  const SizedBox(height: 6),
-                  _Block(height: 10, radius: 4),
-                  const SizedBox(height: 6),
-                  _Block(width: double.infinity, height: 10, radius: 4),
-                  const SizedBox(height: 6),
-                  _Block(width: 200, height: 10, radius: 4),
-                  const SizedBox(height: 16),
-                  _Block(height: 180, radius: Dimensions.radiusDefault),
-                ],
-              ),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-            // Info section — Product Info (5 rows)
-            _InfoSectionShimmer(rowCount: 5),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-            // Info section — Shipping & Return (2 rows)
-            _InfoSectionShimmer(rowCount: 2),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-            // Timeline card (3 entries)
-            _ShimmerCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _Block(width: 120, height: 14, radius: 4),
-                  const SizedBox(height: 10),
-                  const Divider(height: 1),
-                  const SizedBox(height: 10),
-                  ...List.generate(3, (i) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _Block(width: 160, height: 10, radius: 4),
-                      const SizedBox(height: 6),
-                      _Block(width: 100, height: 10, radius: 4),
-                      if (i < 2) ...[
-                        const SizedBox(height: 10),
-                        const Divider(height: 1),
-                        const SizedBox(height: 10),
-                      ],
-                    ],
-                  )),
-                ],
-              ),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-          ],
+  Column _buildColumn2() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Status row
+        _ShimmerCard(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _Block(width: 140, height: 14),
+              _Block(width: 100, height: 28, radius: 14),
+            ],
+          ),
         ),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        // Product card
+        _buildShimmerCard2(),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        // Product details card (title + description lines + video placeholder)
+        _buildShimmerCard3(),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        // Info section — Product Info (5 rows)
+        _InfoSectionShimmer(rowCount: 5),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        // Info section — Shipping & Return (2 rows)
+        _InfoSectionShimmer(rowCount: 2),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        // Timeline card (3 entries)
+        _buildShimmerCard(),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+    );
+  }
+
+  _ShimmerCard _buildShimmerCard2() {
+    return _ShimmerCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Block(width: 90, height: 90, radius: Dimensions.radiusDefault),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Block(height: 14, radius: 4),
+                const SizedBox(height: 8),
+                _Block(width: 120, height: 14, radius: 4),
+                const SizedBox(height: 10),
+                _Block(height: 10, radius: 4),
+                const SizedBox(height: 6),
+                _Block(width: 140, height: 10, radius: 4),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  _ShimmerCard _buildShimmerCard3() {
+    return _ShimmerCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Block(width: 160, height: 14, radius: 4),
+          const SizedBox(height: 12),
+          _Block(height: 10, radius: 4),
+          const SizedBox(height: 6),
+          _Block(height: 10, radius: 4),
+          const SizedBox(height: 6),
+          _Block(width: double.infinity, height: 10, radius: 4),
+          const SizedBox(height: 6),
+          _Block(width: 200, height: 10, radius: 4),
+          const SizedBox(height: 16),
+          _Block(height: 180, radius: Dimensions.radiusDefault),
+        ],
+      ),
+    );
+  }
+
+  _ShimmerCard _buildShimmerCard() {
+    return _ShimmerCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Block(width: 120, height: 14, radius: 4),
+          const SizedBox(height: 10),
+          const Divider(height: 1),
+          const SizedBox(height: 10),
+          ...List.generate(3, (i) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _Block(width: 160, height: 10, radius: 4),
+              const SizedBox(height: 6),
+              _Block(width: 100, height: 10, radius: 4),
+              if (i < 2) ...[
+                const SizedBox(height: 10),
+                const Divider(height: 1),
+                const SizedBox(height: 10),
+              ],
+            ],
+          )),
+        ],
       ),
     );
   }
@@ -124,44 +140,48 @@ class AuctionDetailsBiddingShimmer extends StatelessWidget {
       baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
       highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
       child: _ShimmerCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _Block(width: 100, height: 14, radius: 4),
-            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-            const Divider(height: 1),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            ...List.generate(5, (i) => Column(
-              children: [
-                Row(
-                  children: [
-                    _Block(width: 20, height: 10, radius: 4),
-                    const SizedBox(width: Dimensions.paddingEye),
-                    _Block(width: 30, height: 30, radius: 15),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _Block(width: 120, height: 10, radius: 4),
-                          const SizedBox(height: 4),
-                          _Block(width: 80, height: 10, radius: 4),
-                        ],
-                      ),
-                    ),
-                    _Block(width: 60, height: 14, radius: 4),
-                  ],
-                ),
-                if (i < 4) ...[
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  const Divider(height: 1),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                ],
-              ],
-            )),
-          ],
-        ),
+        child: _buildColumn(),
       ),
+    );
+  }
+
+  Column _buildColumn() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Block(width: 100, height: 14, radius: 4),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        const Divider(height: 1),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        ...List.generate(5, (i) => Column(
+          children: [
+            Row(
+              children: [
+                _Block(width: 20, height: 10, radius: 4),
+                const SizedBox(width: Dimensions.paddingEye),
+                _Block(width: 30, height: 30, radius: 15),
+                const SizedBox(width: Dimensions.paddingSizeSmall),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _Block(width: 120, height: 10, radius: 4),
+                      const SizedBox(height: 4),
+                      _Block(width: 80, height: 10, radius: 4),
+                    ],
+                  ),
+                ),
+                _Block(width: 60, height: 14, radius: 4),
+              ],
+            ),
+            if (i < 4) ...[
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              const Divider(height: 1),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+            ],
+          ],
+        )),
+      ],
     );
   }
 }

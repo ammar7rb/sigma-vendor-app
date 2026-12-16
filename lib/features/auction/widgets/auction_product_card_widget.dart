@@ -64,44 +64,48 @@ class AuctionProductCardWidget extends StatelessWidget {
           ),
           const SizedBox(width: Dimensions.paddingSize),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                  style: titilliumRegular.copyWith(
-                    fontSize: Dimensions.fontSizeDefault,
-                    fontWeight: FontWeight.w700,
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                PriceRow(
-                  label: getTranslated('starting_price', context) ?? "",
-                  amount: startingPrice,
-                  amountColor: Theme.of(context).primaryColor,
-                ),
-                const SizedBox(height: Dimensions.paddingSizeVeryTiny),
-
-                PriceRow(
-                  label: getTranslated('entry_fee', context) ?? "",
-                  amount: entryFee,
-                  amountColor: Theme.of(context).textTheme.bodyLarge!.color!,
-                ),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                if(imageUrls.length > 1)
-                  ThumbnailRow(
-                    imageUrls: imageUrls.sublist(1),
-                    onTap: (i) => _showImagePreview(context, imageUrls, i + 1),
-                  ),
-              ],
-            ),
+            child: _buildStartingPriceColumn(context),
           ),
         ],
       ),
+    );
+  }
+
+  Column _buildStartingPriceColumn(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title,
+          style: titilliumRegular.copyWith(
+            fontSize: Dimensions.fontSizeDefault,
+            fontWeight: FontWeight.w700,
+            color: Theme.of(context).textTheme.bodyLarge?.color,
+          ),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        PriceRow(
+          label: getTranslated('starting_price', context) ?? "",
+          amount: startingPrice,
+          amountColor: Theme.of(context).primaryColor,
+        ),
+        const SizedBox(height: Dimensions.paddingSizeVeryTiny),
+
+        PriceRow(
+          label: getTranslated('entry_fee', context) ?? "",
+          amount: entryFee,
+          amountColor: Theme.of(context).textTheme.bodyLarge!.color!,
+        ),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        if(imageUrls.length > 1)
+          ThumbnailRow(
+            imageUrls: imageUrls.sublist(1),
+            onTap: (i) => _showImagePreview(context, imageUrls, i + 1),
+          ),
+      ],
     );
   }
 }
@@ -127,35 +131,39 @@ class ThumbnailRow extends StatelessWidget {
           padding: const EdgeInsets.only(right: Dimensions.paddingSeven),
           child: GestureDetector(
             onTap: onTap != null ? () => onTap!(index) : null,
-            child: Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(Dimensions.paddingSeven),
-                  child: CustomImageWidget(image: url, width: 40, height: 40, fit: BoxFit.cover),
-                ),
-                if (isLastSlotWithExtra)
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha:0.6),
-                      borderRadius: BorderRadius.circular(Dimensions.paddingSeven),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      '+${totalImages - maxVisible + 1}',
-                      style: titilliumRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                        fontWeight: FontWeight.w700,
-                        color: Theme.of(context).cardColor,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            child: _buildCustomImageWidgetStack(url, isLastSlotWithExtra, totalImages, maxVisible, context),
           ),
         );
       }),
+    );
+  }
+
+  Stack _buildCustomImageWidgetStack(String url, bool isLastSlotWithExtra, int totalImages, int maxVisible, BuildContext context) {
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Dimensions.paddingSeven),
+          child: CustomImageWidget(image: url, width: 40, height: 40, fit: BoxFit.cover),
+        ),
+        if (isLastSlotWithExtra)
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha:0.6),
+              borderRadius: BorderRadius.circular(Dimensions.paddingSeven),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              '+${totalImages - maxVisible + 1}',
+              style: titilliumRegular.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                fontWeight: FontWeight.w700,
+                color: Theme.of(context).cardColor,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

@@ -100,54 +100,13 @@ class AuctionAiGeneratorBottomSheet extends StatelessWidget {
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-              child: CustomButtonWidget(
-                btnTxt: getTranslated('upload_image', context) ?? '',
-                borderColor: Colors.blue,
-                textSize: Dimensions.fontSizeDefault,
-                backgroundColor: Colors.transparent,
-                textStyle: robotoBold.copyWith(
-                  fontSize: Dimensions.fontSizeDefault,
-                  color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white,
-                  fontWeight: FontWeight.w400,
-                ),
-                onTap: () {
-                  _showSheet(
-                    context,
-                    AuctionImageAnalyzeBottomSheet(
-                      languageList: languageList,
-                      tabController: tabController,
-                      nameControllerList: nameControllerList,
-                      descriptionControllerList: descriptionControllerList,
-                      onImageAutoFillApply: onImageAutoFillApply,
-                    ),
-                  );
-                },
-              ),
+              child: _buildUploadImageCustomButtonWidget(context),
             ),
             const SizedBox(height: 20),
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-              child: CustomButtonWidget(
-                borderColor: Colors.blue,
-                btnTxt: getTranslated('generate_product_name', context) ?? '',
-                textStyle: robotoBold.copyWith(
-                  fontSize: Dimensions.fontSizeDefault,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w400,
-                ),
-                onTap: () {
-                  _showSheet(
-                    context,
-                    AuctionGenerateTitleBottomSheet(
-                      languageList: languageList,
-                      tabController: tabController,
-                      nameControllerList: nameControllerList,
-                      descriptionControllerList: descriptionControllerList,
-                    ),
-                  );
-                },
-              ),
+              child: _buildGenerateProductNameCustomButtonWidget(context),
             ),
 
             const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -162,6 +121,55 @@ class AuctionAiGeneratorBottomSheet extends StatelessWidget {
           ]);
         },
       ),
+    );
+  }
+
+  CustomButtonWidget _buildUploadImageCustomButtonWidget(BuildContext context) {
+    return CustomButtonWidget(
+      btnTxt: getTranslated('upload_image', context) ?? '',
+      borderColor: Colors.blue,
+      textSize: Dimensions.fontSizeDefault,
+      backgroundColor: Colors.transparent,
+      textStyle: robotoBold.copyWith(
+        fontSize: Dimensions.fontSizeDefault,
+        color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white,
+        fontWeight: FontWeight.w400,
+      ),
+      onTap: () {
+        _showSheet(
+          context,
+          AuctionImageAnalyzeBottomSheet(
+            languageList: languageList,
+            tabController: tabController,
+            nameControllerList: nameControllerList,
+            descriptionControllerList: descriptionControllerList,
+            onImageAutoFillApply: onImageAutoFillApply,
+          ),
+        );
+      },
+    );
+  }
+
+  CustomButtonWidget _buildGenerateProductNameCustomButtonWidget(BuildContext context) {
+    return CustomButtonWidget(
+      borderColor: Colors.blue,
+      btnTxt: getTranslated('generate_product_name', context) ?? '',
+      textStyle: robotoBold.copyWith(
+        fontSize: Dimensions.fontSizeDefault,
+        color: Colors.white,
+        fontWeight: FontWeight.w400,
+      ),
+      onTap: () {
+        _showSheet(
+          context,
+          AuctionGenerateTitleBottomSheet(
+            languageList: languageList,
+            tabController: tabController,
+            nameControllerList: nameControllerList,
+            descriptionControllerList: descriptionControllerList,
+          ),
+        );
+      },
     );
   }
 }

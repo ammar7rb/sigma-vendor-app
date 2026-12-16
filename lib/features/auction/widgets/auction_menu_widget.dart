@@ -39,39 +39,43 @@ class AuctionCard extends StatelessWidget {
             ),
           ],
         ),
-        child: Row(
-          children: [
-            icon != null
-              ? Icon(icon, size: Dimensions.iconSizeLarge, color: Theme.of(context).hintColor.withValues(alpha: 0.70))
-              : CustomAssetImageWidget(image!, width: Dimensions.iconSizeLarge, height: Dimensions.iconSizeLarge),
-            SizedBox(width: Dimensions.paddingSizeDefault),
-            Expanded(
-              child: Text(
-                title,
-                style: robotoMedium.copyWith(
-                  fontSize: Dimensions.fontSizeLarge,
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                ),
+        child: _buildCustomAssetImageWidgetRow(context),
+      ),
+    );
+  }
+
+  Row _buildCustomAssetImageWidgetRow(BuildContext context) {
+    return Row(
+      children: [
+        icon != null
+          ? Icon(icon, size: Dimensions.iconSizeLarge, color: Theme.of(context).hintColor.withValues(alpha: 0.70))
+          : CustomAssetImageWidget(image!, width: Dimensions.iconSizeLarge, height: Dimensions.iconSizeLarge),
+        SizedBox(width: Dimensions.paddingSizeDefault),
+        Expanded(
+          child: Text(
+            title,
+            style: robotoMedium.copyWith(
+              fontSize: Dimensions.fontSizeLarge,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+            ),
+          ),
+        ),
+        if (count != null)
+          Container(
+            padding: EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary,
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              count.toString(),
+              style: robotoMedium.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                color: Colors.white,
               ),
             ),
-            if (count != null)
-              Container(
-                padding: EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  count.toString(),
-                  style: robotoMedium.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
+          ),
+      ],
     );
   }
 }

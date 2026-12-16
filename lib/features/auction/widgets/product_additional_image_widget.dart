@@ -51,57 +51,65 @@ class ProductAdditionalImageWidget extends StatelessWidget {
           BoxShadow(color: Color(0x0D1B7FED), offset: Offset(0, -6), blurRadius: 12, spreadRadius: -3),
         ],
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.fontSizeExtraLarge),
-            child: Text(
-              getTranslated('product_additional_image', context) ?? '',
-              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
+      child: _buildProductAdditionalImageColumn(context),
+    );
+  }
 
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.fontSizeExtraLarge),
-            child: RichText(
-              text: TextSpan(
-                style: DefaultTextStyle.of(context).style.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeDefault),
-                children: [
-                  TextSpan(text: _imageHintText(context)),
-                  TextSpan(text: getTranslated('ratio_1_1', context) ?? '', style: TextStyle(color: Theme.of(context).hintColor)),
-                ],
+  Column _buildProductAdditionalImageColumn(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.fontSizeExtraLarge),
+          child: Text(
+            getTranslated('product_additional_image', context) ?? '',
+            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.fontSizeExtraLarge),
+          child: RichText(
+            text: TextSpan(
+              style: DefaultTextStyle.of(context).style.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeDefault),
+              children: [
+                TextSpan(text: _imageHintText(context)),
+                TextSpan(text: getTranslated('ratio_1_1', context) ?? '', style: TextStyle(color: Theme.of(context).hintColor)),
+              ],
+            ),
+            textAlign: TextAlign.justify,
+          ),
+        ),
+
+        _buildOnAddTapShimmerOverlayWrapper(context),
+      ],
+    );
+  }
+
+  _ShimmerOverlayWrapper _buildOnAddTapShimmerOverlayWrapper(BuildContext context) {
+    return _ShimmerOverlayWrapper(
+      isActive: isAiGenerating,
+      baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
+      highlightColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+
+            // If no existing and no new images -> show add zone
+            (existingImages == null || existingImages!.isEmpty) && images.isEmpty
+              ? AddImageZone(onTap: onAddTap)
+              : ImageGrid(
+                images: images,
+                existingImages: existingImages ?? [],
+                onAddTap: onAddTap,
+                onRemoveTap: onRemoveTap,
+                onRemoveExistingTap: onRemoveExistingTap,
               ),
-              textAlign: TextAlign.justify,
-            ),
-          ),
-
-          _ShimmerOverlayWrapper(
-            isActive: isAiGenerating,
-            baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
-            highlightColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                  // If no existing and no new images -> show add zone
-                  (existingImages == null || existingImages!.isEmpty) && images.isEmpty
-                    ? AddImageZone(onTap: onAddTap)
-                    : ImageGrid(
-                      images: images,
-                      existingImages: existingImages ?? [],
-                      onAddTap: onAddTap,
-                      onRemoveTap: onRemoveTap,
-                      onRemoveExistingTap: onRemoveExistingTap,
-                    ),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
-                ],
-              ),
-            ),
-          ),
-        ],
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+          ],
+        ),
       ),
     );
   }
@@ -154,6 +162,10 @@ class ImageGrid extends StatelessWidget {
     final totalExisting = existingImages.length;
     final totalLocal = images.length;
 
+    return _buildAddWrap(totalExisting, totalLocal, context);
+  }
+
+  Wrap _buildAddWrap(int totalExisting, int totalLocal, BuildContext context) {
     return Wrap(
       spacing: Dimensions.paddingSizeSmall,
       runSpacing: Dimensions.paddingSizeSmall,

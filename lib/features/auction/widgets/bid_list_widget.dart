@@ -122,6 +122,10 @@ class BidRow extends StatelessWidget {
     bool isWinner = item.isLeading && !item.isClaimExpired && (isReadyToClaim == true || isPurchaseComplete == true || isOnTheWay == true || isReadyToDelivery == true);
 
 
+    return _buildPersonIconContainer(isWinner, context);
+  }
+
+  Container _buildPersonIconContainer(bool isWinner, BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
         vertical: Dimensions.paddingSizeSmall,
@@ -149,108 +153,120 @@ class BidRow extends StatelessWidget {
           const SizedBox(width: Dimensions.paddingSizeSmall),
 
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        item.name, overflow: TextOverflow.ellipsis,
-                        style: titilliumSemiBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeSmall),
-                      ),
-                    ),
-                    const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                    if(item.isWithdrawBid)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall, vertical: Dimensions.paddingSizeVeryTiny),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).hintColor.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                      ),
-                      child: Text(getTranslated('withdrawn', context) ?? "",
-                        style: titilliumSemiBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeExtraSmall),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Dimensions.paddingSizeVeryTiny),
-
-                Text(item.timeAgo,
-                  style: titilliumRegular.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeDefault),
-                )
-
-              ],
-            ),
+            child: _buildWithdrawnColumn(context),
           ),
 
-          Column(crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Row(
-                children: [
-                  Text(item.bidAmount,
-                    style: titilliumSemiBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeDefault),
-                  ),
-                  const SizedBox(width: Dimensions.paddingSizeVeryTiny),
-                  Icon(item.isBidUp ? Icons.arrow_upward : Icons.arrow_downward,
-                    color: item.isBidUp ? Colors.green : Colors.red,
-                    size: Dimensions.iconSizeSmall,
-                  ),
-
-                  SizedBox(width: Dimensions.paddingSizeExtraSmall)
-                ],
-              ),
-              if (item.isLeading || item.isWinner || item.isClaimExpired) ...[
-                const SizedBox(height: Dimensions.paddingSizeVeryTiny),
-                Container(
-                  margin: EdgeInsets.only(right: Dimensions.paddingSizeExtraSmall),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeExtraSmall,
-                    vertical: Dimensions.paddingSizeVeryTiny,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                  ),
-                  child: Row(mainAxisSize: MainAxisSize.min,
-                    children: [
-
-                      isWinner
-                          ? CustomAssetImageWidget(Images.winner, height: Dimensions.iconSizeExtraSmall)
-                          : item.isClaimExpired
-                              ? Icon(Icons.timer_outlined, size: Dimensions.iconSizeExtraSmall, color: Theme.of(context).colorScheme.error)
-                              : CustomAssetImageWidget(Images.leadingBidIcon, height: Dimensions.iconSizeExtraSmall),
-                      const SizedBox(width: Dimensions.paddingSizeVeryTiny),
-
-                      Text(
-                        isWinner
-                            ? getTranslated('winner', context) ?? ""
-                            : item.isClaimExpired
-                                ? getTranslated('claim_expired', context) ?? ""
-                                : getTranslated('leading_bid', context) ?? "",
-                        style: titilliumSemiBold.copyWith(
-                          color: isWinner
-                              ? Theme.of(context).colorScheme.onSecondary
-                              : item.isClaimExpired
-                                  ? Theme.of(context).colorScheme.error
-                                  : Theme.of(context).colorScheme.onTertiaryContainer,
-                          fontSize: Dimensions.fontSizeSmall,
-                        ),
-                      )
-
-                    ],
-                  ),
-                ),
-
-
-              ],
-
-            ],
-          ),
+          _buildArrowUpwardColumn(context, isWinner),
         ],
       ),
+    );
+  }
+
+  Column _buildWithdrawnColumn(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                item.name, overflow: TextOverflow.ellipsis,
+                style: titilliumSemiBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeSmall),
+              ),
+            ),
+            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+            if(item.isWithdrawBid)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall, vertical: Dimensions.paddingSizeVeryTiny),
+              decoration: BoxDecoration(
+                color: Theme.of(context).hintColor.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+              ),
+              child: Text(getTranslated('withdrawn', context) ?? "",
+                style: titilliumSemiBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeExtraSmall),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Dimensions.paddingSizeVeryTiny),
+
+        Text(item.timeAgo,
+          style: titilliumRegular.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeDefault),
+        )
+
+      ],
+    );
+  }
+
+  Column _buildArrowUpwardColumn(BuildContext context, bool isWinner) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Row(
+          children: [
+            Text(item.bidAmount,
+              style: titilliumSemiBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeDefault),
+            ),
+            const SizedBox(width: Dimensions.paddingSizeVeryTiny),
+            Icon(item.isBidUp ? Icons.arrow_upward : Icons.arrow_downward,
+              color: item.isBidUp ? Colors.green : Colors.red,
+              size: Dimensions.iconSizeSmall,
+            ),
+
+            SizedBox(width: Dimensions.paddingSizeExtraSmall)
+          ],
+        ),
+        if (item.isLeading || item.isWinner || item.isClaimExpired) ...[
+          const SizedBox(height: Dimensions.paddingSizeVeryTiny),
+          Container(
+            margin: EdgeInsets.only(right: Dimensions.paddingSizeExtraSmall),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Dimensions.paddingSizeExtraSmall,
+              vertical: Dimensions.paddingSizeVeryTiny,
+            ),
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            ),
+            child: _buildWinnerRow(isWinner, context),
+          ),
+
+
+        ],
+
+      ],
+    );
+  }
+
+  Row _buildWinnerRow(bool isWinner, BuildContext context) {
+    return Row(mainAxisSize: MainAxisSize.min,
+      children: [
+
+        isWinner
+            ? CustomAssetImageWidget(Images.winner, height: Dimensions.iconSizeExtraSmall)
+            : item.isClaimExpired
+                ? Icon(Icons.timer_outlined, size: Dimensions.iconSizeExtraSmall, color: Theme.of(context).colorScheme.error)
+                : CustomAssetImageWidget(Images.leadingBidIcon, height: Dimensions.iconSizeExtraSmall),
+        const SizedBox(width: Dimensions.paddingSizeVeryTiny),
+
+        Text(
+          isWinner
+              ? getTranslated('winner', context) ?? ""
+              : item.isClaimExpired
+                  ? getTranslated('claim_expired', context) ?? ""
+                  : getTranslated('leading_bid', context) ?? "",
+          style: titilliumSemiBold.copyWith(
+            color: isWinner
+                ? Theme.of(context).colorScheme.onSecondary
+                : item.isClaimExpired
+                    ? Theme.of(context).colorScheme.error
+                    : Theme.of(context).colorScheme.onTertiaryContainer,
+            fontSize: Dimensions.fontSizeSmall,
+          ),
+        )
+
+      ],
     );
   }
 }

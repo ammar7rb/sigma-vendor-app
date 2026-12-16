@@ -101,70 +101,82 @@ class _AuctionSalesCustomDateSheetState
         bottom:
             MediaQuery.of(context).viewInsets.bottom + Dimensions.paddingSizeDefault,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Spacer(),
-              Text(
-                getTranslated('custom_date', context) ?? 'Custom Date',
-                style: robotoBold.copyWith(
-                  fontSize: Dimensions.fontSizeLarge,
-                  color: theme.textTheme.bodyLarge?.color,
-                ),
-              ),
-              const Spacer(),
-              GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Icon(Icons.close, size: Dimensions.iconSizeDefault, color: isDark ? Colors.white : Colors.black54),
-              ),
-            ],
-          ),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
+      child: _buildCustomDateColumn(context, theme, isDark),
+    );
+  }
 
-          Row(
-            children: [
-              Expanded(
-                child: _DateField(
-                  label: getTranslated('from', context) ?? 'From',
-                  value: _from != null ? _fmt.format(_from!) : null,
-                  onTap: () => _pick(isFrom: true),
-                ),
-              ),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-              Expanded(
-                child: _DateField(
-                  label: getTranslated('to', context) ?? 'To',
-                  value: _to != null ? _fmt.format(_to!) : null,
-                  onTap: () => _pick(isFrom: false),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: (_from != null && _to != null) ? _apply : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: theme.primaryColor,
-                shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(Dimensions.radiusDefault),
-                ),
-                padding: const EdgeInsets.symmetric(
-                    vertical: Dimensions.paddingSizeMedium),
-              ),
-              child: Text(
-                getTranslated('apply', context) ?? 'Apply',
-                style: robotoMedium.copyWith(color: Colors.white),
+  Column _buildCustomDateColumn(BuildContext context, ThemeData theme, bool isDark) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Spacer(),
+            Text(
+              getTranslated('custom_date', context) ?? 'Custom Date',
+              style: robotoBold.copyWith(
+                fontSize: Dimensions.fontSizeLarge,
+                color: theme.textTheme.bodyLarge?.color,
               ),
             ),
+            const Spacer(),
+            GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Icon(Icons.close, size: Dimensions.iconSizeDefault, color: isDark ? Colors.white : Colors.black54),
+            ),
+          ],
+        ),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+
+        _buildFromRow(context),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+
+        SizedBox(
+          width: double.infinity,
+          child: _buildApplyElevatedButton(theme, context),
+        ),
+      ],
+    );
+  }
+
+  Row _buildFromRow(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _DateField(
+            label: getTranslated('from', context) ?? 'From',
+            value: _from != null ? _fmt.format(_from!) : null,
+            onTap: () => _pick(isFrom: true),
           ),
-        ],
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        Expanded(
+          child: _DateField(
+            label: getTranslated('to', context) ?? 'To',
+            value: _to != null ? _fmt.format(_to!) : null,
+            onTap: () => _pick(isFrom: false),
+          ),
+        ),
+      ],
+    );
+  }
+
+  ElevatedButton _buildApplyElevatedButton(ThemeData theme, BuildContext context) {
+    return ElevatedButton(
+      onPressed: (_from != null && _to != null) ? _apply : null,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: theme.primaryColor,
+        shape: RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.circular(Dimensions.radiusDefault),
+        ),
+        padding: const EdgeInsets.symmetric(
+            vertical: Dimensions.paddingSizeMedium),
+      ),
+      child: Text(
+        getTranslated('apply', context) ?? 'Apply',
+        style: robotoMedium.copyWith(color: Colors.white),
       ),
     );
   }
@@ -186,42 +198,46 @@ class _DateField extends StatelessWidget {
     final isDark = Provider.of<ThemeController>(context, listen: false).darkTheme;
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeSmall,
-          vertical: Dimensions.paddingSizeExtraSmall,
-        ),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-          border: Border.all(color: isDark ? Colors.white24 : Colors.grey.shade300),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label,
-                style: robotoRegularForAddProductHeading.copyWith(
-                    fontSize: Dimensions.fontSizeExtraSmall,
-                    color: isDark ? Colors.white70 : const Color(0xFF9D9D9D))),
-            const SizedBox(height: 2),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    value ?? getTranslated('select_date', context) ?? 'Select Date',
-                    style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
-                      color: isDark ? Colors.white : (value != null ? Colors.black87 : Colors.grey),
-                    ),
+      child: _buildSelectDateContainer(context, isDark),
+    );
+  }
+
+  Container _buildSelectDateContainer(BuildContext context, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimensions.paddingSizeSmall,
+        vertical: Dimensions.paddingSizeExtraSmall,
+      ),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+        border: Border.all(color: isDark ? Colors.white24 : Colors.grey.shade300),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label,
+              style: robotoRegularForAddProductHeading.copyWith(
+                  fontSize: Dimensions.fontSizeExtraSmall,
+                  color: isDark ? Colors.white70 : const Color(0xFF9D9D9D))),
+          const SizedBox(height: 2),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  value ?? getTranslated('select_date', context) ?? 'Select Date',
+                  style: robotoRegular.copyWith(
+                    fontSize: Dimensions.fontSizeSmall,
+                    color: isDark ? Colors.white : (value != null ? Colors.black87 : Colors.grey),
                   ),
                 ),
-                Icon(Icons.calendar_today_rounded,
-                    size: Dimensions.iconSizeSmall,
-                    color: isDark ? Colors.white70 : Colors.grey.shade500),
-              ],
-            ),
-          ],
-        ),
+              ),
+              Icon(Icons.calendar_today_rounded,
+                  size: Dimensions.iconSizeSmall,
+                  color: isDark ? Colors.white70 : Colors.grey.shade500),
+            ],
+          ),
+        ],
       ),
     );
   }

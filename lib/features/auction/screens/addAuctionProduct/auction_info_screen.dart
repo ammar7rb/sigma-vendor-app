@@ -213,94 +213,106 @@ class AuctionInfoScreenState extends State<AuctionInfoScreen> with TickerProvide
         children: [
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
           Expanded(
-            child: SingleChildScrollView(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AddAuctionInfoWidget(
-                    startPriceController: startPriceController,
-                    minimumIncrementController: minimumIncrementController,
-                    maximumDecrementController: maximumDecrementController,
-                    startTime: selectedStartTime,
-                    endTime: selectedEndTime,
-                    tagsController: auctionTagsController,
-                    initialTags: widget.auctionProduct?.auctionTags ?? const [],
-                    isAiGenerating: aiController.auctionInfoLoading,
-                    onAiTap: aiEnabled ? _onAuctionInfoAiTap : null,
-                    onVatTaxChanged: (List<TaxVatModel> values) {
-                      setState(() => selectedVatTaxes = values);
-                    },
-                    onStartTimeChanged: (value) {
-                      setState(() => selectedStartTime = value);
-                    },
-                    onEndTimeChanged: (value) {
-                      setState(() => selectedEndTime = value);
-                    },
-                  ),
-                ],
-              ),
-            ),
+            child: _buildAuctionProductSingleChildScrollView(aiController, aiEnabled),
           ),
 
-          Container(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              boxShadow: [BoxShadow(color: Colors.grey[200]!, spreadRadius: 0.5, blurRadius: 0.3)],
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 50,
-                    child: InkWell(
-                      onTap: widget.onBack,
-                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                      child: Container(
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).hintColor.withValues(alpha: 0.30),
-                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                        ),
-                        child: Center(
-                          child: Text(getTranslated('go_back', context) ?? "",
-                            style: titilliumBold.copyWith(color: Theme.of(context).colorScheme.onSurface),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                Expanded(
-                  child: SizedBox(
-                    height: 50,
-                    child: InkWell(
-                      onTap: widget.onNext,
-                      child: Container(
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).primaryColor,
-                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                        ),
-                        child: Center(
-                          child: Text(getTranslated('next', context) ?? "",
-                            style: titilliumBold.copyWith(color: Colors.white),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-
-
-              ],
-            ),
-          ),
+          _buildNextContainer(context),
         ],
       ),
     );
       },
+    );
+  }
+
+  SingleChildScrollView _buildAuctionProductSingleChildScrollView(AuctionAiController aiController, bool aiEnabled) {
+    return SingleChildScrollView(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AddAuctionInfoWidget(
+            startPriceController: startPriceController,
+            minimumIncrementController: minimumIncrementController,
+            maximumDecrementController: maximumDecrementController,
+            startTime: selectedStartTime,
+            endTime: selectedEndTime,
+            tagsController: auctionTagsController,
+            initialTags: widget.auctionProduct?.auctionTags ?? const [],
+            isAiGenerating: aiController.auctionInfoLoading,
+            onAiTap: aiEnabled ? _onAuctionInfoAiTap : null,
+            onVatTaxChanged: (List<TaxVatModel> values) {
+              setState(() => selectedVatTaxes = values);
+            },
+            onStartTimeChanged: (value) {
+              setState(() => selectedStartTime = value);
+            },
+            onEndTimeChanged: (value) {
+              setState(() => selectedEndTime = value);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Container _buildNextContainer(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        boxShadow: [BoxShadow(color: Colors.grey[200]!, spreadRadius: 0.5, blurRadius: 0.3)],
+      ),
+      child: Row(
+        children: [
+          _buildGoBackExpanded(context),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+
+          Expanded(
+            child: SizedBox(
+              height: 50,
+              child: InkWell(
+                onTap: widget.onNext,
+                child: Container(
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).primaryColor,
+                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+                  ),
+                  child: Center(
+                    child: Text(getTranslated('next', context) ?? "",
+                      style: titilliumBold.copyWith(color: Colors.white),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+
+        ],
+      ),
+    );
+  }
+
+  Expanded _buildGoBackExpanded(BuildContext context) {
+    return Expanded(
+      child: SizedBox(
+        height: 50,
+        child: InkWell(
+          onTap: widget.onBack,
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+          child: Container(
+            height: 40,
+            decoration: BoxDecoration(
+              color: Theme.of(context).hintColor.withValues(alpha: 0.30),
+              borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+            ),
+            child: Center(
+              child: Text(getTranslated('go_back', context) ?? "",
+                style: titilliumBold.copyWith(color: Theme.of(context).colorScheme.onSurface),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

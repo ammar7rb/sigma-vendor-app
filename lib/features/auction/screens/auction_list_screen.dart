@@ -180,16 +180,7 @@ class _AuctionListScreenState extends State<AuctionListScreen> {
         }
       },
       child: Scaffold(
-        appBar: CustomAppBarWidget(
-          title: getTranslated('auction_list', context) ?? 'Auction List',
-          onBackPressed: () {
-            if (widget.fromNotification) {
-              Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const DashboardScreen()), (route) => false);
-            } else {
-              Navigator.of(context).pop();
-            }
-          },
-        ),
+        appBar: _buildAuctionListCustomAppBarWidget(context),
         floatingActionButton: canCreateAuction? FloatingActionButton(
             shape: const CircleBorder(),
             backgroundColor: Theme.of(context).cardColor,
@@ -203,78 +194,11 @@ class _AuctionListScreenState extends State<AuctionListScreen> {
 
             Align(
               alignment: Alignment.centerLeft,
-              child: Consumer<AuctionProductController>(
-                builder: (context, controller, _) {
-                  final counts = controller.auctionCounts;
-                  return AuctionTabBarWidget(
-                    selectedIndex: _selectedTab,
-                    tabs: List.generate(_auctionStatusKeys.length, _getTabLabel),
-                    counts: counts == null
-                        ? null
-                        : [
-                      counts.total,
-                      counts.upcoming,
-                      counts.live,
-                      counts.readyToClaim,
-                      counts.purchaseComplete,
-                      counts.readyToDelivery,
-                      counts.onTheWay,
-                      counts.delivered,
-                      counts.unsold,
-                      counts.canceled,
-                    ],
-                    onTabChanged: (index) {
-                      setState(() {
-                        _selectedTab = index;
-                        if (_isSearchActive) {
-                          _isSearchActive = false;
-                          _searchController.clear();
-                        }
-                      });
-                      _loadData(isReload: true);
-                    },
-                  );
-                },
-              ),
+              child: _buildAuctionCountsConsumer(),
             ),
             const SizedBox(height: Dimensions.paddingSize),
 
-            SizedBox(
-              height: 60,
-              child: Container(
-                color: Theme.of(context).cardColor,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeMedium,
-                    vertical: Dimensions.paddingSizeExtraSmall,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: CustomSearchFieldWidget(
-                          controller: _searchController,
-                          hint: getTranslated('search_by_product_name', context) ?? '',
-                          prefix: Images.iconsSearch,
-                          showCloseIcon: _isSearchActive,
-                          iconPressed: () => _isSearchActive ? _clearSearch() : _triggerSearch(),
-                          onSubmit: (text) => _triggerSearch(),
-                        ),
-                      ),
-                      const SizedBox(width: Dimensions.paddingSize),
-
-                      Consumer<AuctionProductController>(
-                        builder: (context, controller, _) {
-                          return FilterIconWidget(
-                            filterCount: controller.activeFilterCountForTab(_filterTabIndex),
-                            onTap: _openFilterSheet,
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            _buildSearchByProductNameSizedBox(context),
 
             Expanded(
               child: Consumer<AuctionProductController>(
@@ -293,24 +217,7 @@ class _AuctionListScreenState extends State<AuctionListScreen> {
 
                   if (products.isEmpty) {
                     return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.gavel_outlined,
-                            size: 64,
-                            color: Theme.of(context).hintColor.withValues(alpha: 0.4),
-                          ),
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-                          Text(
-                            getTranslated('no_auction_product_found', context) ?? 'No auction products found',
-                            style: titilliumRegular.copyWith(
-                              color: Theme.of(context).hintColor,
-                              fontSize: Dimensions.fontSizeLarge,
-                            ),
-                          ),
-                        ],
-                      ),
+                      child: _buildNoAuctionProductFoundColumn(context),
                     );
                   }
 
@@ -419,6 +326,115 @@ class _AuctionListScreenState extends State<AuctionListScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  CustomAppBarWidget _buildAuctionListCustomAppBarWidget(BuildContext context) {
+    return CustomAppBarWidget(
+      title: getTranslated('auction_list', context) ?? 'Auction List',
+      onBackPressed: () {
+        if (widget.fromNotification) {
+          Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const DashboardScreen()), (route) => false);
+        } else {
+          Navigator.of(context).pop();
+        }
+      },
+    );
+  }
+
+  Consumer<AuctionProductController> _buildAuctionCountsConsumer() {
+    return Consumer<AuctionProductController>(
+      builder: (context, controller, _) {
+        final counts = controller.auctionCounts;
+        return AuctionTabBarWidget(
+          selectedIndex: _selectedTab,
+          tabs: List.generate(_auctionStatusKeys.length, _getTabLabel),
+          counts: counts == null
+              ? null
+              : [
+            counts.total,
+            counts.upcoming,
+            counts.live,
+            counts.readyToClaim,
+            counts.purchaseComplete,
+            counts.readyToDelivery,
+            counts.onTheWay,
+            counts.delivered,
+            counts.unsold,
+            counts.canceled,
+          ],
+          onTabChanged: (index) {
+            setState(() {
+              _selectedTab = index;
+              if (_isSearchActive) {
+                _isSearchActive = false;
+                _searchController.clear();
+              }
+            });
+            _loadData(isReload: true);
+          },
+        );
+      },
+    );
+  }
+
+  SizedBox _buildSearchByProductNameSizedBox(BuildContext context) {
+    return SizedBox(
+      height: 60,
+      child: Container(
+        color: Theme.of(context).cardColor,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Dimensions.paddingSizeMedium,
+            vertical: Dimensions.paddingSizeExtraSmall,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: CustomSearchFieldWidget(
+                  controller: _searchController,
+                  hint: getTranslated('search_by_product_name', context) ?? '',
+                  prefix: Images.iconsSearch,
+                  showCloseIcon: _isSearchActive,
+                  iconPressed: () => _isSearchActive ? _clearSearch() : _triggerSearch(),
+                  onSubmit: (text) => _triggerSearch(),
+                ),
+              ),
+              const SizedBox(width: Dimensions.paddingSize),
+
+              Consumer<AuctionProductController>(
+                builder: (context, controller, _) {
+                  return FilterIconWidget(
+                    filterCount: controller.activeFilterCountForTab(_filterTabIndex),
+                    onTap: _openFilterSheet,
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Column _buildNoAuctionProductFoundColumn(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(
+          Icons.gavel_outlined,
+          size: 64,
+          color: Theme.of(context).hintColor.withValues(alpha: 0.4),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+        Text(
+          getTranslated('no_auction_product_found', context) ?? 'No auction products found',
+          style: titilliumRegular.copyWith(
+            color: Theme.of(context).hintColor,
+            fontSize: Dimensions.fontSizeLarge,
+          ),
+        ),
+      ],
     );
   }
 }

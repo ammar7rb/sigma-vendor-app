@@ -91,31 +91,7 @@ class _AuctionTransactionListScreenState extends State<AuctionTransactionListScr
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBarWidget(
-        title: getTranslated('auction_transactions', context) ?? 'Auction Transactions',
-        isAction: true,
-        isFilter: true,
-        widget: Consumer<AuctionTransactionController>(
-          builder: (context, controller, _) {
-            return InkWell(
-              onTap: () => _openFilterSheet(context),
-              child: Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: Theme.of(context).colorScheme.onTertiaryContainer),
-                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                ),
-                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                child: CustomAssetImageWidget(
-                  Images.dropdown,
-                  color: Theme.of(context).colorScheme.onTertiaryContainer,
-                  height: Dimensions.paddingSizeDefault,
-                  width: Dimensions.paddingSizeDefault,
-                ),
-              ),
-            );
-          },
-        ),
-      ),
+      appBar: _buildAuctionTransactionsCustomAppBarWidget(context),
       body: Column(
         children: [
           const SizedBox(height: Dimensions.paddingSizeDefault),
@@ -138,128 +114,172 @@ class _AuctionTransactionListScreenState extends State<AuctionTransactionListScr
           ),
 
           // Active filter summary chips
-          Consumer<AuctionTransactionController>(
-            builder: (context, controller, _) {
-              final chips = <Widget>[];
-
-              if (controller.selectedTransactionTypes.isNotEmpty) {
-                for (final t in controller.selectedTransactionTypes) {
-                  chips.add(_ActiveFilterChip(
-                    label: getTranslated(t, context) ?? t,
-                    onRemove: () {
-                      controller.toggleTransactionType(t);
-                      _fetchWithCurrentFilters(isRefresh: true);
-                    },
-                  ));
-                }
-              }
-
-              if (controller.filterDurationType != 'all') {
-                final durationLabel = _durationLabel(context, controller.filterDurationType);
-                chips.add(_ActiveFilterChip(
-                  label: durationLabel,
-                  onRemove: () {
-                    controller.setFilterDurationType('all');
-                    _fetchWithCurrentFilters(isRefresh: true);
-                  },
-                ));
-              }
-
-              if (chips.isEmpty) return const SizedBox.shrink();
-
-              return Padding(
-                padding: const EdgeInsets.only(
-                  left: Dimensions.paddingSizeDefault,
-                  right: Dimensions.paddingSizeDefault,
-                  top: Dimensions.paddingSizeSmall,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(children: chips),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        controller.resetFilters();
-                        _searchAuctionId = null;
-                        _searchController.clear();
-                        controller.getAuctionTransactionList(context, isRefresh: true);
-                      },
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        getTranslated('clear_all', context) ?? 'Clear All',
-                        style: robotoRegular.copyWith(
-                          color: Theme.of(context).colorScheme.error,
-                          fontSize: Dimensions.fontSizeSmall,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
+          _buildSelectedTransactionTypesConsumer(),
 
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
           Expanded(
-            child: Consumer<AuctionTransactionController>(
-              builder: (context, controller, _) {
-                if (controller.isLoading && controller.transactions.isEmpty) {
-                  return const AuctionTransactionShimmerWidget();
-                }
+            child: _buildNoTransactionFoundConsumer(),
+          ),
+        ],
+      ),
+    );
+  }
 
-                if (controller.transactions.isEmpty) {
-                  return Center(
-                    child: Text(
-                      getTranslated('no_transaction_found', context) ?? 'No transactions found',
-                      style: TextStyle(color: Theme.of(context).hintColor),
-                    ),
-                  );
-                }
+  CustomAppBarWidget _buildAuctionTransactionsCustomAppBarWidget(BuildContext context) {
+    return CustomAppBarWidget(
+      title: getTranslated('auction_transactions', context) ?? 'Auction Transactions',
+      isAction: true,
+      isFilter: true,
+      widget: Consumer<AuctionTransactionController>(
+        builder: (context, controller, _) {
+          return InkWell(
+            onTap: () => _openFilterSheet(context),
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: Theme.of(context).colorScheme.onTertiaryContainer),
+                borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+              ),
+              padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+              child: CustomAssetImageWidget(
+                Images.dropdown,
+                color: Theme.of(context).colorScheme.onTertiaryContainer,
+                height: Dimensions.paddingSizeDefault,
+                width: Dimensions.paddingSizeDefault,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 
-                return RefreshIndicator(
-                  onRefresh: () => _fetchWithCurrentFilters(isRefresh: true),
-                  child: SingleChildScrollView(
-                    controller: _scrollController,
-                    child: PaginatedListViewWidget(
-                      scrollController: _scrollController,
-                      totalSize: controller.totalSize,
-                      offset: controller.offset,
-                      onPaginate: (offset) => _fetchWithCurrentFilters(offset: offset ?? 1),
-                      itemView: ListView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        padding: const EdgeInsets.only(
-                          top: Dimensions.paddingSizeExtraSmall,
-                          bottom: Dimensions.paddingSizeDefault,
-                        ),
-                        itemCount: controller.transactions.length,
-                        itemBuilder: (context, index) {
-                          final t = controller.transactions[index];
-                          return AuctionTransactionTileWidget(
-                            amount: t.amount ?? 0.0,
-                            auctionNumber: '${t.auctionProductId ?? ''}',
-                            dateTime: DateTime.tryParse(t.date ?? '')?.toLocal() ?? DateTime.now(),
-                            type: t.type == 'credit' ? TransactionType.credit : TransactionType.debit,
-                            transactionType: t.transactionType,
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                );
+  Consumer<AuctionTransactionController> _buildSelectedTransactionTypesConsumer() {
+    return Consumer<AuctionTransactionController>(
+      builder: (context, controller, _) {
+        final chips = <Widget>[];
+
+        if (controller.selectedTransactionTypes.isNotEmpty) {
+          for (final t in controller.selectedTransactionTypes) {
+            chips.add(_ActiveFilterChip(
+              label: getTranslated(t, context) ?? t,
+              onRemove: () {
+                controller.toggleTransactionType(t);
+                _fetchWithCurrentFilters(isRefresh: true);
               },
+            ));
+          }
+        }
+
+        if (controller.filterDurationType != 'all') {
+          final durationLabel = _durationLabel(context, controller.filterDurationType);
+          chips.add(_ActiveFilterChip(
+            label: durationLabel,
+            onRemove: () {
+              controller.setFilterDurationType('all');
+              _fetchWithCurrentFilters(isRefresh: true);
+            },
+          ));
+        }
+
+        if (chips.isEmpty) return const SizedBox.shrink();
+
+        return _buildClearAllPadding(chips, controller, context);
+      },
+    );
+  }
+
+  Padding _buildClearAllPadding(List<Widget> chips, AuctionTransactionController controller, BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(
+        left: Dimensions.paddingSizeDefault,
+        right: Dimensions.paddingSizeDefault,
+        top: Dimensions.paddingSizeSmall,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: chips),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              controller.resetFilters();
+              _searchAuctionId = null;
+              _searchController.clear();
+              controller.getAuctionTransactionList(context, isRefresh: true);
+            },
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              getTranslated('clear_all', context) ?? 'Clear All',
+              style: robotoRegular.copyWith(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: Dimensions.fontSizeSmall,
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Consumer<AuctionTransactionController> _buildNoTransactionFoundConsumer() {
+    return Consumer<AuctionTransactionController>(
+      builder: (context, controller, _) {
+        if (controller.isLoading && controller.transactions.isEmpty) {
+          return const AuctionTransactionShimmerWidget();
+        }
+
+        if (controller.transactions.isEmpty) {
+          return Center(
+            child: Text(
+              getTranslated('no_transaction_found', context) ?? 'No transactions found',
+              style: TextStyle(color: Theme.of(context).hintColor),
+            ),
+          );
+        }
+
+        return _buildTotalSizeRefreshIndicator(controller);
+      },
+    );
+  }
+
+  RefreshIndicator _buildTotalSizeRefreshIndicator(AuctionTransactionController controller) {
+    return RefreshIndicator(
+      onRefresh: () => _fetchWithCurrentFilters(isRefresh: true),
+      child: SingleChildScrollView(
+        controller: _scrollController,
+        child: PaginatedListViewWidget(
+          scrollController: _scrollController,
+          totalSize: controller.totalSize,
+          offset: controller.offset,
+          onPaginate: (offset) => _fetchWithCurrentFilters(offset: offset ?? 1),
+          itemView: ListView.builder(
+            physics: const NeverScrollableScrollPhysics(),
+            shrinkWrap: true,
+            padding: const EdgeInsets.only(
+              top: Dimensions.paddingSizeExtraSmall,
+              bottom: Dimensions.paddingSizeDefault,
+            ),
+            itemCount: controller.transactions.length,
+            itemBuilder: (context, index) {
+              final t = controller.transactions[index];
+              return AuctionTransactionTileWidget(
+                amount: t.amount ?? 0.0,
+                auctionNumber: '${t.auctionProductId ?? ''}',
+                dateTime: DateTime.tryParse(t.date ?? '')?.toLocal() ?? DateTime.now(),
+                type: t.type == 'credit' ? TransactionType.credit : TransactionType.debit,
+                transactionType: t.transactionType,
+              );
+            },
+          ),
+        ),
       ),
     );
   }

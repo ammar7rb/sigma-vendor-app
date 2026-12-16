@@ -98,15 +98,7 @@ class _AuctionSalesReportScreenState extends State<AuctionSalesReportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBarWidget(
-        title: getTranslated('auction_sales_report', context) ?? '',
-        isAction: true,
-        isFilter: true,
-        widget: _FilterPopupMenu(
-          selectedFilter: _selectedFilter,
-          onSelected: _onFilterSelected,
-        ),
-      ),
+      appBar: _buildAuctionSalesReportCustomAppBarWidget(context),
       body: Consumer<AuctionProductController>(
         builder: (context, controller, _) {
           final report = controller.salesReportModel;
@@ -188,20 +180,36 @@ class _AuctionSalesReportScreenState extends State<AuctionSalesReportScreen> {
                       ),
                     )
                   else
-                    PaginatedListViewWidget(
-                      scrollController: _scrollController,
-                      onPaginate: (offset) => _loadData(offset: offset ?? 1),
-                      totalSize: report?.totalSize,
-                      offset: report?.offset,
-                      itemView: Column(
-                        children: auctions.map((a) => AuctionDetailCard(auction: AuctionDetailModel.fromSale(a))).toList(),
-                      ),
-                    ),
+                    _buildLoadDataPaginatedListViewWidget(report, auctions),
                 ],
               ),
             ),
           );
         },
+      ),
+    );
+  }
+
+  CustomAppBarWidget _buildAuctionSalesReportCustomAppBarWidget(BuildContext context) {
+    return CustomAppBarWidget(
+      title: getTranslated('auction_sales_report', context) ?? '',
+      isAction: true,
+      isFilter: true,
+      widget: _FilterPopupMenu(
+        selectedFilter: _selectedFilter,
+        onSelected: _onFilterSelected,
+      ),
+    );
+  }
+
+  PaginatedListViewWidget _buildLoadDataPaginatedListViewWidget(AuctionSalesReportModel? report, List<AuctionSaleModel> auctions) {
+    return PaginatedListViewWidget(
+      scrollController: _scrollController,
+      onPaginate: (offset) => _loadData(offset: offset ?? 1),
+      totalSize: report?.totalSize,
+      offset: report?.offset,
+      itemView: Column(
+        children: auctions.map((a) => AuctionDetailCard(auction: AuctionDetailModel.fromSale(a))).toList(),
       ),
     );
   }
@@ -337,41 +345,45 @@ class _AuctionStatCardState extends State<AuctionStatCard> {
           ),
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  widget.label != null ? getTranslated(widget.label!, context) ?? '' : '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: titilliumRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: theme.textTheme.bodySmall!.color,
-                  ),
-                ),
-              ),
-              if (widget.tooltipKey != null) ...[
-                const SizedBox(width: Dimensions.paddingSizeVeryTiny),
-                JustTheTooltip(
-                  controller: _tooltipController,
-                  backgroundColor: Colors.black,
-                  content: Padding(
-                    padding: const EdgeInsets.all(Dimensions.paddingEye),
-                    child: Text(
-                      getTranslated(widget.tooltipKey!, context) ?? '',
-                      style: titilliumRegular.copyWith(color: Colors.white),
-                    ),
-                  ),
-                  child: GestureDetector(
-                    onTap: () => _tooltipController.showTooltip(),
-                    child: Icon(Icons.info_outline, size: 14, color: theme.textTheme.bodySmall!.color),
-                  ),
-                ),
-              ],
-            ],
-          ),
+          _buildLabelRow(context, theme),
         ],
       ),
+    );
+  }
+
+  Row _buildLabelRow(BuildContext context, ThemeData theme) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            widget.label != null ? getTranslated(widget.label!, context) ?? '' : '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: titilliumRegular.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: theme.textTheme.bodySmall!.color,
+            ),
+          ),
+        ),
+        if (widget.tooltipKey != null) ...[
+          const SizedBox(width: Dimensions.paddingSizeVeryTiny),
+          JustTheTooltip(
+            controller: _tooltipController,
+            backgroundColor: Colors.black,
+            content: Padding(
+              padding: const EdgeInsets.all(Dimensions.paddingEye),
+              child: Text(
+                getTranslated(widget.tooltipKey!, context) ?? '',
+                style: titilliumRegular.copyWith(color: Colors.white),
+              ),
+            ),
+            child: GestureDetector(
+              onTap: () => _tooltipController.showTooltip(),
+              child: Icon(Icons.info_outline, size: 14, color: theme.textTheme.bodySmall!.color),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -622,47 +634,51 @@ class _ProductHeader extends StatelessWidget {
           ),
           const SizedBox(width: Dimensions.paddingSizeSmall),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${getTranslated('auction_number', context) ?? ''} #${auction.auctionNumber}',
-                        style: titilliumRegular.copyWith(
-                          fontSize: Dimensions.fontSizeSmall,
-                          color: theme.textTheme.bodySmall!.color,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                    _StatusBadge(status: auction.status),
-                  ],
-                ),
-                const SizedBox(height: Dimensions.paddingSizeVeryTiny),
-                Text(
-                  auction.productName,
-                  style: titilliumSemiBold.copyWith(
-                    fontSize: Dimensions.fontSizeDefault,
-                    color: theme.textTheme.bodyLarge!.color,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: Dimensions.paddingSizeVeryTiny),
-                Text(
-                  '${getTranslated('completion_date', context) ?? ''} : ${auction.completionDate}',
-                  style: titilliumRegular.copyWith(
-                    fontSize: Dimensions.fontSizeExtraSmall,
-                    color: theme.textTheme.bodySmall!.color,
-                  ),
-                ),
-              ],
-            ),
+            child: _buildAuctionNumberColumn(context, theme),
           ),
         ],
       ),
+    );
+  }
+
+  Column _buildAuctionNumberColumn(BuildContext context, ThemeData theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${getTranslated('auction_number', context) ?? ''} #${auction.auctionNumber}',
+                style: titilliumRegular.copyWith(
+                  fontSize: Dimensions.fontSizeSmall,
+                  color: theme.textTheme.bodySmall!.color,
+                ),
+              ),
+            ),
+            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+            _StatusBadge(status: auction.status),
+          ],
+        ),
+        const SizedBox(height: Dimensions.paddingSizeVeryTiny),
+        Text(
+          auction.productName,
+          style: titilliumSemiBold.copyWith(
+            fontSize: Dimensions.fontSizeDefault,
+            color: theme.textTheme.bodyLarge!.color,
+          ),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: Dimensions.paddingSizeVeryTiny),
+        Text(
+          '${getTranslated('completion_date', context) ?? ''} : ${auction.completionDate}',
+          style: titilliumRegular.copyWith(
+            fontSize: Dimensions.fontSizeExtraSmall,
+            color: theme.textTheme.bodySmall!.color,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -716,31 +732,7 @@ class PriceRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Expanded(
-            flex: 3,
-            child: isTotal
-              ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    getTranslated('gross_sales', context) ?? 'Gross Sales',
-                    style: titilliumSemiBold.copyWith(
-                      color: primary,
-                      fontSize: Dimensions.fontSizeDefault,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    getTranslated('after_commission', context) ?? '(After Commission)',
-                    style: titilliumRegular.copyWith(
-                      color: Theme.of(context).hintColor,
-                      fontSize: Dimensions.fontSizeSmall,
-                    ),
-                  ),
-                ],
-              ) : Text(label, style: titilliumRegular.copyWith(color: Theme.of(context).hintColor)
-            ),
-          ),
+          _buildGrossSalesExpanded(context, primary),
           Text(':', style: titilliumRegular.copyWith(color: Theme.of(context).hintColor)),
           Expanded(
             flex: 4,
@@ -753,6 +745,34 @@ class PriceRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Expanded _buildGrossSalesExpanded(BuildContext context, Color primary) {
+    return Expanded(
+      flex: 3,
+      child: isTotal
+        ? Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              getTranslated('gross_sales', context) ?? 'Gross Sales',
+              style: titilliumSemiBold.copyWith(
+                color: primary,
+                fontSize: Dimensions.fontSizeDefault,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              getTranslated('after_commission', context) ?? '(After Commission)',
+              style: titilliumRegular.copyWith(
+                color: Theme.of(context).hintColor,
+                fontSize: Dimensions.fontSizeSmall,
+              ),
+            ),
+          ],
+        ) : Text(label, style: titilliumRegular.copyWith(color: Theme.of(context).hintColor)
       ),
     );
   }

@@ -306,62 +306,70 @@ class _AddAuctionProductTabViewState extends State<AddAuctionProductTabView>
             ),
           ),
 
-          Flexible(
-            child: TabBarView(
-              controller: _tabController,
-              physics: const NeverScrollableScrollPhysics(),
-              children: [
-                AddAuctionProductScreen(
-                  key: _generalInfoKey,
-                  onNext: _onGeneralInfoNext,
-                  auctionProduct: widget.auctionProduct,
-                ),
-
-                AuctionInfoScreen(
-                  key: _auctionInfoKey,
-                  onBack: () => _tabController.animateTo(0),
-                  onNext: _onAuctionInfoNext,
-                  auctionProduct: widget.auctionProduct,
-                  isRelaunch: widget.isRelaunch,
-                  getProductTitle: () => _generalInfoKey.currentState?.titleControllerList[0].text ?? '',
-                  getProductDescription: () => _generalInfoKey.currentState?.descriptionControllerList[0].text ?? '',
-
-                ),
-
-                AddAuctionProductSeoScreen(
-                  key: _seoKey,
-                  isLastTab: true,
-
-                  getProductTitle: () => _generalInfoKey.currentState?.titleControllerList[0].text ?? '',
-                  getProductDescription: () => _generalInfoKey.currentState?.descriptionControllerList[0].text ?? '',
-
-                  initialMetaTitle: widget.auctionProduct?.seoInfo?.title ??  '',
-                  initialMetaDescription: widget.auctionProduct?.seoInfo?.description ?? '',
-
-                  initialMetaIndex: widget.auctionProduct?.seoInfo?.index,
-                  initialMetaNoFollow: widget.auctionProduct?.seoInfo?.noFollow,
-                  initialMetaNoImageIndex: widget.auctionProduct?.seoInfo?.noImageIndex,
-                  initialMetaNoArchive: widget.auctionProduct?.seoInfo?.noArchive,
-                  initialMetaNoSnippet: widget.auctionProduct?.seoInfo?.noSnippet,
-                  initialMetaMaxSnippet: widget.auctionProduct?.seoInfo?.maxSnippet,
-                  initialMetaMaxSnippetValue: widget.auctionProduct?.seoInfo?.maxSnippetValue,
-                  initialMetaMaxVideoPreview: widget.auctionProduct?.seoInfo?.maxVideoPreview,
-                  initialMetaMaxVideoPreviewValue: widget.auctionProduct?.seoInfo?.maxVideoPreviewValue,
-                  initialMetaMaxImagePreview: widget.auctionProduct?.seoInfo?.maxImagePreview,
-                  initialMetaMaxImagePreviewValue: widget.auctionProduct?.seoInfo?.maxImagePreviewValue,
-                  initialMetaImage: (widget.auctionProduct?.seoInfo?.imageFullUrl?.path ?? '').isNotEmpty
-                      ? widget.auctionProduct!.seoInfo!.imageFullUrl!.path
-                      : widget.auctionProduct?.metaImageFullUrl?.path,
-                   onNext: _onSubmit,
-                ),
-
-
-
-              ],
-            ),
-          ),
+          _buildAuctionProductFlexible(),
         ],
       ),
+    );
+  }
+
+  Flexible _buildAuctionProductFlexible() {
+    return Flexible(
+      child: TabBarView(
+        controller: _tabController,
+        physics: const NeverScrollableScrollPhysics(),
+        children: [
+          AddAuctionProductScreen(
+            key: _generalInfoKey,
+            onNext: _onGeneralInfoNext,
+            auctionProduct: widget.auctionProduct,
+          ),
+
+          AuctionInfoScreen(
+            key: _auctionInfoKey,
+            onBack: () => _tabController.animateTo(0),
+            onNext: _onAuctionInfoNext,
+            auctionProduct: widget.auctionProduct,
+            isRelaunch: widget.isRelaunch,
+            getProductTitle: () => _generalInfoKey.currentState?.titleControllerList[0].text ?? '',
+            getProductDescription: () => _generalInfoKey.currentState?.descriptionControllerList[0].text ?? '',
+
+          ),
+
+          _buildAuctionProductAddAuctionProductSeoScreen(),
+
+
+
+        ],
+      ),
+    );
+  }
+
+  AddAuctionProductSeoScreen _buildAuctionProductAddAuctionProductSeoScreen() {
+    return AddAuctionProductSeoScreen(
+      key: _seoKey,
+      isLastTab: true,
+
+      getProductTitle: () => _generalInfoKey.currentState?.titleControllerList[0].text ?? '',
+      getProductDescription: () => _generalInfoKey.currentState?.descriptionControllerList[0].text ?? '',
+
+      initialMetaTitle: widget.auctionProduct?.seoInfo?.title ??  '',
+      initialMetaDescription: widget.auctionProduct?.seoInfo?.description ?? '',
+
+      initialMetaIndex: widget.auctionProduct?.seoInfo?.index,
+      initialMetaNoFollow: widget.auctionProduct?.seoInfo?.noFollow,
+      initialMetaNoImageIndex: widget.auctionProduct?.seoInfo?.noImageIndex,
+      initialMetaNoArchive: widget.auctionProduct?.seoInfo?.noArchive,
+      initialMetaNoSnippet: widget.auctionProduct?.seoInfo?.noSnippet,
+      initialMetaMaxSnippet: widget.auctionProduct?.seoInfo?.maxSnippet,
+      initialMetaMaxSnippetValue: widget.auctionProduct?.seoInfo?.maxSnippetValue,
+      initialMetaMaxVideoPreview: widget.auctionProduct?.seoInfo?.maxVideoPreview,
+      initialMetaMaxVideoPreviewValue: widget.auctionProduct?.seoInfo?.maxVideoPreviewValue,
+      initialMetaMaxImagePreview: widget.auctionProduct?.seoInfo?.maxImagePreview,
+      initialMetaMaxImagePreviewValue: widget.auctionProduct?.seoInfo?.maxImagePreviewValue,
+      initialMetaImage: (widget.auctionProduct?.seoInfo?.imageFullUrl?.path ?? '').isNotEmpty
+          ? widget.auctionProduct!.seoInfo!.imageFullUrl!.path
+          : widget.auctionProduct?.metaImageFullUrl?.path,
+       onNext: _onSubmit,
     );
   }
 }

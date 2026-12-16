@@ -38,35 +38,7 @@ class AddressWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-          Container(
-            color: theme.cardColor,
-            padding: const EdgeInsets.symmetric(
-              horizontal: Dimensions.paddingSizeDefault,
-              vertical: Dimensions.paddingSizeExtraSmall,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  getTranslated('address', context) ?? '',
-                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: theme.textTheme.bodyLarge?.color),
-                ),
-                GestureDetector(
-                  onTap: onShowOnMap,
-                  child: Row(
-                    children: [
-                      Text(
-                        getTranslated('show_on_map', context) ?? '',
-                        style: robotoRegular.copyWith(color: theme.colorScheme.primary, fontSize: Dimensions.fontSizeSmall),
-                      ),
-                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                      Icon(Icons.location_on, color: theme.colorScheme.primary, size: Dimensions.iconSizeDefault),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _buildAddressContainer(theme, context),
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
           Divider(thickness: 0.2, height: 1, color: theme.hintColor.withValues(alpha: 0.65)),
@@ -79,55 +51,95 @@ class AddressWidget extends StatelessWidget {
               right: Dimensions.paddingSizeDefault,
               bottom: Dimensions.paddingSizeDefault,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: _buildBillingAddressColumn(context, theme),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Container _buildAddressContainer(ThemeData theme, BuildContext context) {
+    return Container(
+      color: theme.cardColor,
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimensions.paddingSizeDefault,
+        vertical: Dimensions.paddingSizeExtraSmall,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            getTranslated('address', context) ?? '',
+            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: theme.textTheme.bodyLarge?.color),
+          ),
+          GestureDetector(
+            onTap: onShowOnMap,
+            child: Row(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      getTranslated('shipping_address', context) ?? '',
-                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: theme.textTheme.bodyLarge?.color),
-                    ),
-                    if (onEditShipping != null)
-                      InkWell(
-                        onTap: onEditShipping,
-                        child: SizedBox(width: 20, child: Icon(Icons.edit, size: 18, color: theme.colorScheme.primary)),
-                      ),
-                  ],
+                Text(
+                  getTranslated('show_on_map', context) ?? '',
+                  style: robotoRegular.copyWith(color: theme.colorScheme.primary, fontSize: Dimensions.fontSizeSmall),
                 ),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                if (shippingAddress != null)
-                  _AddressDetails(address: shippingAddress!),
-
-                Divider(thickness: 0.25, color: theme.colorScheme.primary.withValues(alpha: 0.5)),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      getTranslated('billing_address', context) ?? '',
-                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: theme.textTheme.bodyLarge?.color),
-                    ),
-                    if (!_isSameAddress && onEditBilling != null)
-                      InkWell(
-                        onTap: onEditBilling,
-                        child: SizedBox(width: 20, child: Icon(Icons.edit, size: 18, color: theme.colorScheme.primary)),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                if (_isSameAddress)
-                  const _SameAddressTag()
-                else
-                  _AddressDetails(address: billingAddress!),
+                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                Icon(Icons.location_on, color: theme.colorScheme.primary, size: Dimensions.iconSizeDefault),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Column _buildBillingAddressColumn(BuildContext context, ThemeData theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildShippingAddressRow(context, theme),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        if (shippingAddress != null)
+          _AddressDetails(address: shippingAddress!),
+
+        Divider(thickness: 0.25, color: theme.colorScheme.primary.withValues(alpha: 0.5)),
+
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              getTranslated('billing_address', context) ?? '',
+              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: theme.textTheme.bodyLarge?.color),
+            ),
+            if (!_isSameAddress && onEditBilling != null)
+              InkWell(
+                onTap: onEditBilling,
+                child: SizedBox(width: 20, child: Icon(Icons.edit, size: 18, color: theme.colorScheme.primary)),
+              ),
+          ],
+        ),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        if (_isSameAddress)
+          const _SameAddressTag()
+        else
+          _AddressDetails(address: billingAddress!),
+      ],
+    );
+  }
+
+  Row _buildShippingAddressRow(BuildContext context, ThemeData theme) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          getTranslated('shipping_address', context) ?? '',
+          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: theme.textTheme.bodyLarge?.color),
+        ),
+        if (onEditShipping != null)
+          InkWell(
+            onTap: onEditShipping,
+            child: SizedBox(width: 20, child: Icon(Icons.edit, size: 18, color: theme.colorScheme.primary)),
+          ),
+      ],
     );
   }
 }
@@ -165,25 +177,29 @@ class _AddressDetails extends StatelessWidget {
         ]),
         const SizedBox(height: Dimensions.paddingSizeSmall),
 
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.location_on, color: theme.hintColor.withValues(alpha: 0.5), size: 25),
-            const SizedBox(width: Dimensions.paddingSizeSmall),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 1),
-                child: Text(
-                  address.address ?? '',
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: theme.textTheme.bodyLarge?.color),
-                ),
-              ),
-            ),
-          ],
-        ),
+        _buildLocationOnRow(theme),
         const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+    );
+  }
+
+  Row _buildLocationOnRow(ThemeData theme) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.location_on, color: theme.hintColor.withValues(alpha: 0.5), size: 25),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: Text(
+              address.address ?? '',
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: theme.textTheme.bodyLarge?.color),
+            ),
+          ),
+        ),
       ],
     );
   }

@@ -111,58 +111,25 @@ class _EditAuctionAddressScreenState extends State<EditAuctionAddressScreen> {
 
                   Text(getTranslated('contact_person_name', context)!, style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
                   const SizedBox(height: Dimensions.paddingSizeSmall),
-                  CustomTextFieldWidget(
-                    border: true,
-                    hintText: getTranslated('enter_contact_person_name', context),
-                    textInputType: TextInputType.name,
-                    controller: _nameController,
-                    focusNode: _nameFocus,
-                    nextNode: _phoneFocus,
-                    textInputAction: TextInputAction.next,
-                    capitalization: TextCapitalization.words,
-                  ),
+                  _buildEnterContactPersonNameCustomTextFieldWidget(context),
                   const SizedBox(height: Dimensions.paddingSizeDefault),
 
                   Text(getTranslated('contact_person_number', context)!,
                       style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
                   const SizedBox(height: Dimensions.paddingSizeSmall),
-                  CustomTextFieldWidget(
-                    border: true,
-                    hintText: getTranslated('enter_contact_person_number', context),
-                    textInputType: TextInputType.phone,
-                    controller: _phoneController,
-                    focusNode: _phoneFocus,
-                    nextNode: _emailFocus,
-                    textInputAction: TextInputAction.next,
-                  ),
+                  _buildEnterContactPersonNumberCustomTextFieldWidget(context),
                   const SizedBox(height: Dimensions.paddingSizeDefault),
 
                   Text(getTranslated('email', context) ?? 'Email',
                       style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
                   const SizedBox(height: Dimensions.paddingSizeSmall),
-                  CustomTextFieldWidget(
-                    border: true,
-                    hintText: getTranslated('email', context),
-                    textInputType: TextInputType.emailAddress,
-                    controller: _emailController,
-                    focusNode: _emailFocus,
-                    nextNode: _cityFocus,
-                    textInputAction: TextInputAction.next,
-                  ),
+                  _buildEmailCustomTextFieldWidget(context),
                   const SizedBox(height: Dimensions.paddingSizeDefault),
 
                   Text(getTranslated('city', context)!,
                       style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
                   const SizedBox(height: Dimensions.paddingSizeSmall),
-                  CustomTextFieldWidget(
-                    border: true,
-                    hintText: getTranslated('city', context),
-                    textInputType: TextInputType.streetAddress,
-                    controller: _cityController,
-                    focusNode: _cityFocus,
-                    nextNode: _zipFocus,
-                    textInputAction: TextInputAction.next,
-                  ),
+                  _buildCityCustomTextFieldWidget(context),
                   const SizedBox(height: Dimensions.paddingSizeDefault),
 
                   Text(getTranslated('zip', context)!,
@@ -181,16 +148,7 @@ class _EditAuctionAddressScreenState extends State<EditAuctionAddressScreen> {
                   Text(getTranslated('country', context) ?? 'Country',
                       style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
                   const SizedBox(height: Dimensions.paddingSizeSmall),
-                  CustomTextFieldWidget(
-                    border: true,
-                    hintText: getTranslated('country', context),
-                    textInputType: TextInputType.name,
-                    controller: _countryController,
-                    focusNode: _countryFocus,
-                    nextNode: _addressFocus,
-                    textInputAction: TextInputAction.next,
-                    capitalization: TextCapitalization.words,
-                  ),
+                  _buildCountryCustomTextFieldWidget(context),
                   const SizedBox(height: Dimensions.paddingSizeDefault),
 
                   Text(getTranslated('delivery_address', context) ?? 'Address',
@@ -209,25 +167,91 @@ class _EditAuctionAddressScreenState extends State<EditAuctionAddressScreen> {
             ),
           ),
 
-          Consumer<AuctionProductController>(
-            builder: (context, controller, _) {
-              return Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                child: SizedBox(
-                  height: 50,
-                  width: double.infinity,
-                  child: controller.isAddressUpdating
-                      ? const Center(child: CircularProgressIndicator())
-                      : CustomButtonWidget(
-                          btnTxt: getTranslated('update_address', context),
-                          onTap: _onUpdate,
-                        ),
-                ),
-              );
-            },
-          ),
+          _buildUpdateAddressConsumer(),
         ],
       ),
+    );
+  }
+
+  CustomTextFieldWidget _buildEnterContactPersonNameCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('enter_contact_person_name', context),
+      textInputType: TextInputType.name,
+      controller: _nameController,
+      focusNode: _nameFocus,
+      nextNode: _phoneFocus,
+      textInputAction: TextInputAction.next,
+      capitalization: TextCapitalization.words,
+    );
+  }
+
+  CustomTextFieldWidget _buildEnterContactPersonNumberCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('enter_contact_person_number', context),
+      textInputType: TextInputType.phone,
+      controller: _phoneController,
+      focusNode: _phoneFocus,
+      nextNode: _emailFocus,
+      textInputAction: TextInputAction.next,
+    );
+  }
+
+  CustomTextFieldWidget _buildEmailCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('email', context),
+      textInputType: TextInputType.emailAddress,
+      controller: _emailController,
+      focusNode: _emailFocus,
+      nextNode: _cityFocus,
+      textInputAction: TextInputAction.next,
+    );
+  }
+
+  CustomTextFieldWidget _buildCityCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('city', context),
+      textInputType: TextInputType.streetAddress,
+      controller: _cityController,
+      focusNode: _cityFocus,
+      nextNode: _zipFocus,
+      textInputAction: TextInputAction.next,
+    );
+  }
+
+  CustomTextFieldWidget _buildCountryCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('country', context),
+      textInputType: TextInputType.name,
+      controller: _countryController,
+      focusNode: _countryFocus,
+      nextNode: _addressFocus,
+      textInputAction: TextInputAction.next,
+      capitalization: TextCapitalization.words,
+    );
+  }
+
+  Consumer<AuctionProductController> _buildUpdateAddressConsumer() {
+    return Consumer<AuctionProductController>(
+      builder: (context, controller, _) {
+        return Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+          child: SizedBox(
+            height: 50,
+            width: double.infinity,
+            child: controller.isAddressUpdating
+                ? const Center(child: CircularProgressIndicator())
+                : CustomButtonWidget(
+                    btnTxt: getTranslated('update_address', context),
+                    onTap: _onUpdate,
+                  ),
+          ),
+        );
+      },
     );
   }
 }

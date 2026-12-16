@@ -71,28 +71,7 @@ class _AuctionProductVideoWidgetState extends State<AuctionProductVideoWidget> {
                 style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
             const SizedBox(height: Dimensions.paddingSizeMedium),
 
-            RadioGroup<VideoUploadType>(
-              groupValue: _selectedType,
-              onChanged: _onTypeChanged,
-              child: Row(children: [
-                Expanded(
-                  child: VideoTypeRadio(
-                    label: getTranslated('upload_video_link', context) ?? "",
-                    value: VideoUploadType.link,
-                    onChanged: _onTypeChanged,
-                  ),
-                ),
-                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                Expanded(
-                  child: VideoTypeRadio(
-                    label: getTranslated('upload_video_file', context) ?? "",
-                    value: VideoUploadType.file,
-                    onChanged: _onTypeChanged,
-                  ),
-                ),
-              ]),
-            ),
+            _buildUploadVideoLinkRadioGroup(context),
             const SizedBox(height: Dimensions.paddingSizeMedium),
 
             AnimatedSwitcher(
@@ -104,6 +83,31 @@ class _AuctionProductVideoWidgetState extends State<AuctionProductVideoWidget> {
           ],
         ),
       ),
+    );
+  }
+
+  RadioGroup<VideoUploadType> _buildUploadVideoLinkRadioGroup(BuildContext context) {
+    return RadioGroup<VideoUploadType>(
+      groupValue: _selectedType,
+      onChanged: _onTypeChanged,
+      child: Row(children: [
+        Expanded(
+          child: VideoTypeRadio(
+            label: getTranslated('upload_video_link', context) ?? "",
+            value: VideoUploadType.link,
+            onChanged: _onTypeChanged,
+          ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+        Expanded(
+          child: VideoTypeRadio(
+            label: getTranslated('upload_video_file', context) ?? "",
+            value: VideoUploadType.file,
+            onChanged: _onTypeChanged,
+          ),
+        ),
+      ]),
     );
   }
 
@@ -289,24 +293,7 @@ class VideoFilePreview extends StatelessWidget {
         ),
 
         if (mediaFile.isVideo == true)
-          Positioned(
-            bottom: Dimensions.paddingSizeExtraSmall,
-            left: Dimensions.paddingSizeExtraSmall,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: Colors.black54,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Row(mainAxisSize: MainAxisSize.min,
-                children: [
-                   Icon(Icons.videocam, size: 12, color: Theme.of(context).cardColor),
-                  const SizedBox(width: 3),
-                  Text(getTranslated('product_video', context) ?? 'Video', style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).cardColor)),
-                ],
-              ),
-            ),
-          ),
+          _buildProductVideoPositioned(context),
 
         Positioned(
           top: Dimensions.paddingSizeExtraSmall,
@@ -321,6 +308,27 @@ class VideoFilePreview extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Positioned _buildProductVideoPositioned(BuildContext context) {
+    return Positioned(
+      bottom: Dimensions.paddingSizeExtraSmall,
+      left: Dimensions.paddingSizeExtraSmall,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: Colors.black54,
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min,
+          children: [
+             Icon(Icons.videocam, size: 12, color: Theme.of(context).cardColor),
+            const SizedBox(width: 3),
+            Text(getTranslated('product_video', context) ?? 'Video', style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).cardColor)),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -341,38 +349,7 @@ class ExistingVideoFileChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: 160,
-            height: 130,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-              color: Theme.of(context).hintColor.withValues(alpha: .07),
-              border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: .25)),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.video_file_rounded, size: 40, color: Theme.of(context).hintColor.withValues(alpha: .5)),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                  child: Text(
-                    filename,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: titilliumRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall,
-                      color: Theme.of(context).hintColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        _buildVideoFileRoundedGestureDetector(context),
         Positioned(
           top: Dimensions.paddingSizeExtraSmall,
           right: Dimensions.paddingSizeExtraSmall,
@@ -386,6 +363,41 @@ class ExistingVideoFileChip extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  GestureDetector _buildVideoFileRoundedGestureDetector(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 160,
+        height: 130,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          color: Theme.of(context).hintColor.withValues(alpha: .07),
+          border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: .25)),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.video_file_rounded, size: 40, color: Theme.of(context).hintColor.withValues(alpha: .5)),
+            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+              child: Text(
+                filename,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: titilliumRegular.copyWith(
+                  fontSize: Dimensions.fontSizeExtraSmall,
+                  color: Theme.of(context).hintColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

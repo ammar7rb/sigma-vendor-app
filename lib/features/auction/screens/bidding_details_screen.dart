@@ -160,76 +160,7 @@ class _BiddingDetailsScreenState extends State<BiddingDetailsScreen> {
           }
         },
         child: Scaffold(
-          bottomNavigationBar: isUnsold ? SafeArea(
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeDefault,
-                vertical: Dimensions.paddingSizeSmall,
-              ),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                boxShadow: [
-                  BoxShadow(
-                    color: Theme.of(context).shadowColor.withValues(alpha: 0.08),
-                    blurRadius: 10,
-                    offset: const Offset(0, -2),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _isDeleting ? null : _showDeleteConfirmation,
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: Theme.of(context).colorScheme.error),
-                        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        ),
-                      ),
-                      child: _isDeleting
-                          ? SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Theme.of(context).colorScheme.error,
-                              ),
-                            )
-                          : Text(
-                              getTranslated('delete', context) ?? 'Delete',
-                              style: titilliumSemiBold.copyWith(
-                                color: Theme.of(context).colorScheme.error,
-                                fontSize: Dimensions.fontSizeDefault,
-                              ),
-                            ),
-                    ),
-                  ),
-                  const SizedBox(width: Dimensions.paddingSizeSmall),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: _isDeleting ? null : _navigateToReCreate,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.primary,
-                        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        ),
-                      ),
-                      child: Text(
-                        getTranslated('re_create', context) ?? 'Re-create',
-                        style: titilliumSemiBold.copyWith(
-                          color: Colors.white,
-                          fontSize: Dimensions.fontSizeDefault,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ) : null,
+          bottomNavigationBar: isUnsold ? _buildSafeArea(context) : null,
           body: SingleChildScrollView(
             child: Column(
               children: [
@@ -365,38 +296,7 @@ class _BiddingDetailsScreenState extends State<BiddingDetailsScreen> {
 
                 if (isReadyToDelivery || isPurchaseComplete || isDelivered || isOnTheWay) const SizedBox(height: Dimensions.paddingSizeSmall),
                 if (isReadyToDelivery && _detailsProduct?.id != null || isPurchaseComplete || isOnTheWay || isDelivered)
-                  Consumer<AuctionProductController>(
-                    builder: (context, controller, _) {
-                      final deliveryStatus = AuctionDeliveryStatus.fromLabel(_detailsProduct?.deliveryStatus ?? '');
-                      final isPaid = controller.auctionProductDetailsModel?.auctionPayment?.paymentStatus == 'paid';
-                      final paymentTxn = _detailsProduct?.transactions?.cast<AuctionTransaction?>()
-                          .firstWhere((t) => t?.type == 'auction_payment', orElse: () => null);
-                      final isPaymentEditable = paymentTxn?.paymentMethod == 'cash_on_delivery';
-                      return OrderStatusWidget(
-                        selectedDeliveryStatus: deliveryStatus,
-                        isPaid: isPaid,
-                        isPaymentEditable: isPaymentEditable,
-                        isPaymentStatusUpdating: controller.isPaymentStatusUpdating,
-                        isDeliveryStatusUpdating: controller.isDeliveryStatusUpdating,
-                        onPaymentStatusChanged: (paid) async {
-                          final success = await controller.updatePaymentStatus(
-                            _detailsProduct!.id!,
-                            paymentStatus: paid ? 'paid' : 'unpaid',
-                          );
-                          if (success) _refreshProductDetails();
-                        },
-                        onDeliveryStatusChanged: (status) async {
-                          if (status == null) return;
-                          final success = await controller.updateDeliveryStatus(
-                            _detailsProduct!.id!,
-                            deliveryStatus: status.label,
-                          );
-                          if (success) _refreshProductDetails();
-                        },
-                      );
-
-                    },
-                  ),
+                  _buildAuctionProductDetailsModelConsumer(),
 
 
                 if ((isReadyToDelivery || isOnTheWay || isDelivered) && _detailsProduct != null) const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -405,101 +305,18 @@ class _BiddingDetailsScreenState extends State<BiddingDetailsScreen> {
 
 
                 if (isLive || isReadyToClaim || isReadyToDelivery || isUnsold || isPurchaseComplete || isOnTheWay) const SizedBox(height: Dimensions.paddingSizeSmall),
-                if (isLive || isReadyToClaim || isReadyToDelivery || isUnsold || isPurchaseComplete || isOnTheWay) InfoSectionWidget(
-                  title: getTranslated('bidding_info', context) ?? "",
-                  items: [
-                    {
-                      "label": getTranslated('highest_bid', context) ?? "",
-                      "value": PriceConverter.convertPrice(
-                          context, _detailsProduct?.highestBidAmount),
-                    },
-                    {
-                      "label": getTranslated('total_bid', context) ?? "",
-                      "value": _detailsProduct?.totalBids?.toString() ?? "0",
-                    },
-                    {
-                      "label": getTranslated('total_view', context) ?? "",
-                      "value": _detailsProduct?.totalViews?.toString() ?? "0",
-                    },
-                    {
-                      "label": getTranslated('total_participate', context) ?? "",
-                      "value": _detailsProduct?.totalParticipants?.toString() ?? "0",
-                    },
-                  ],
-                ),
+                if (isLive || isReadyToClaim || isReadyToDelivery || isUnsold || isPurchaseComplete || isOnTheWay) _buildBiddingInfoInfoSectionWidget(context),
 
 
 
                 if (isLive || isReadyToClaim || isReadyToDelivery || isUnsold || isPurchaseComplete || isOnTheWay || isDelivered) const SizedBox(height: Dimensions.paddingSizeSmall),
-                if (isLive || isReadyToClaim || isReadyToDelivery || isUnsold ||isPurchaseComplete || isOnTheWay || isDelivered) InfoSectionWidget(
-                  title: getTranslated('auction_insights', context) ?? "",
-                  items: [
-                    {
-                      "label": getTranslated('avg_bid_increase', context) ?? "",
-                      "value": _detailsProduct?.auctionInsights?.avgBidIncrease?.toString() ?? "0",
-                    },
-                    {
-                      "label": getTranslated('highest_jump', context) ?? "",
-                      "value": _detailsProduct?.auctionInsights?.highestJump?.toString() ?? "0",
-                    },
-                  ],
-                ),
+                if (isLive || isReadyToClaim || isReadyToDelivery || isUnsold ||isPurchaseComplete || isOnTheWay || isDelivered) _buildAuctionInsightsInfoSectionWidget(context),
 
 
-                Builder(builder: (context) {
-                  final paymentTxn = _detailsProduct?.transactions
-                      ?.cast<AuctionTransaction?>().firstWhere((t) => t?.type == 'auction_payment', orElse: () => null);
-                  if (paymentTxn == null) return const SizedBox.shrink();
-                  return Column(
-                    children: [
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                      InfoSectionWidget(
-                        title: getTranslated('payment_info', context) ?? "",
-                        statusBadge: paymentTxn.paymentStatus,
-                        items: [
-                          {
-                            "label": getTranslated('payment_method', context) ?? "",
-                            "value": paymentTxn.paymentMethod.toPaymentMethodLabel(context),
-                          },
-                          {
-                            "label": getTranslated('paid_amount', context) ?? "",
-                            "value": PriceConverter.convertPrice(context, paymentTxn.amount),
-                          },
-                        ],
-                      ),
-                    ],
-                  );
-                }),
+                _buildPaymentInfoBuilder(),
 
                 if (isReadyToDelivery || isOnTheWay || isDelivered) const SizedBox(height: Dimensions.paddingSizeSmall),
-                if (isReadyToDelivery || isOnTheWay || isDelivered) AddressWidget(
-                  shippingAddress: _detailsProduct?.shippingAddressInfo,
-                  billingAddress: _detailsProduct?.billingAddressInfo,
-                  onShowOnMap: () {},
-                  isSameBilling: _detailsProduct?.billingSameAsShipping,
-                  onEditShipping: _detailsProduct?.id != null ? () {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) =>
-                      EditAuctionAddressScreen(
-                        auctionProductId: _detailsProduct!.id!,
-                        addressType: 'shipping',
-                        currentAddress: _detailsProduct?.shippingAddressInfo,
-                      ),
-                    )).then((result) {
-                      if (result == true) _refreshProductDetails();
-                    });
-                  } : null,
-                  onEditBilling: _detailsProduct?.id != null && _detailsProduct?.billingAddressInfo != null ? () {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) =>
-                      EditAuctionAddressScreen(
-                        auctionProductId: _detailsProduct!.id!,
-                        addressType: 'billing',
-                        currentAddress: _detailsProduct?.billingAddressInfo,
-                      ),
-                    )).then((result) {
-                      if (result == true) _refreshProductDetails();
-                    });
-                  } : null,
-                ),
+                if (isReadyToDelivery || isOnTheWay || isDelivered) _buildRefreshProductDetailsAddressWidget(context),
 
                 if (isReadyToDelivery || isOnTheWay || isDelivered) const SizedBox(height: Dimensions.paddingSizeSmall),
                 if (isReadyToDelivery || isOnTheWay || isDelivered) UploadTrackingUrlWidget(
@@ -512,51 +329,274 @@ class _BiddingDetailsScreenState extends State<BiddingDetailsScreen> {
                 ),
 
                 if (isLive || isReadyToClaim || isReadyToDelivery || isPurchaseComplete ) const SizedBox(height: Dimensions.paddingSizeSmall),
-                if (_detailsProduct?.winner != null) AuctionWinnerWidget(
-                  name: '${_detailsProduct?.winner?.fName ?? ''} ${_detailsProduct?.winner?.lName ?? ''}'.trim(),
-                  avatarUrl: _detailsProduct?.winner?.imageFullUrl?.path ?? '',
-                  onMessageTap: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) {
-                      return ChatScreen(
-                        userId: _detailsProduct?.winner?.id ?? 0,
-                        name: '${_detailsProduct?.winner?.fName ?? ''} ${_detailsProduct?.winner?.lName ?? ''}'.trim(),
-                        chat: Chat(
-                          userId: _detailsProduct?.winner?.id ?? 0,
-                          customer: _detailsProduct?.winner != null ? Customer(id: _detailsProduct!.winner!.id, fName: _detailsProduct!.winner!.fName, lName: _detailsProduct!.winner!.lName, imageFullUrl: _detailsProduct?.winner?.imageFullUrl) : null,
-                        ),
-                      );
-                    }));
-                  },
-                ),
+                if (_detailsProduct?.winner != null) _buildAuctionWinnerWidget(context),
                 if (isReadyToClaim || isReadyToDelivery || isPurchaseComplete) const SizedBox(height: Dimensions.paddingSizeSmall),
 
                 if (isLive || isReadyToClaim || isReadyToDelivery || isUnsold || isPurchaseComplete || isOnTheWay)
-                  Consumer<AuctionProductController>(
-                    builder: (context, controller, _) {
-                      if (controller.isBidListLoading) {
-                        return const AuctionDetailsBiddingShimmer();
-                      }
-                      final bids = _buildBidItems(context, controller.bidListModel?.bids ?? []);
-                      return bids.isNotEmpty ?  BidListWidget(
-                        bids: bids,
-                        totalSize: controller.bidListModel?.totalSize,
-                        offset: controller.bidListModel?.offset,
-                        onPaginate: (offset) {
-                          final productId = _detailsProduct?.id;
-                          if (productId != null && offset != null) {
-                            controller.getBidList(productId, offset);
-                          }
-                        },
-                        auctionStatus: _detailsProduct?.deliveryStatus != null
-                          ? AuctionStatus.fromLabel(_detailsProduct?.deliveryStatus ?? '')
-                          : AuctionStatus.fromLabel(_detailsProduct?.auctionStatus ?? ''),
-                      ) : SizedBox();
-                    },
-                  ),
+                  _buildIsBidListLoadingConsumer(),
               ],
             ),
           ),
         ));
+  }
+
+  SafeArea _buildSafeArea(BuildContext context) {
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeDefault,
+          vertical: Dimensions.paddingSizeSmall,
+        ),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          boxShadow: [
+            BoxShadow(
+              color: Theme.of(context).shadowColor.withValues(alpha: 0.08),
+              blurRadius: 10,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: _buildReCreateRow(context),
+      ),
+    );
+  }
+
+  Row _buildReCreateRow(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildDeleteOutlinedButton(context),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        Expanded(
+          child: ElevatedButton(
+            onPressed: _isDeleting ? null : _navigateToReCreate,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+              ),
+            ),
+            child: Text(
+              getTranslated('re_create', context) ?? 'Re-create',
+              style: titilliumSemiBold.copyWith(
+                color: Colors.white,
+                fontSize: Dimensions.fontSizeDefault,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  OutlinedButton _buildDeleteOutlinedButton(BuildContext context) {
+    return OutlinedButton(
+      onPressed: _isDeleting ? null : _showDeleteConfirmation,
+      style: OutlinedButton.styleFrom(
+        side: BorderSide(color: Theme.of(context).colorScheme.error),
+        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        ),
+      ),
+      child: _isDeleting
+          ? SizedBox(
+              height: 18,
+              width: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Theme.of(context).colorScheme.error,
+              ),
+            )
+          : Text(
+              getTranslated('delete', context) ?? 'Delete',
+              style: titilliumSemiBold.copyWith(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: Dimensions.fontSizeDefault,
+              ),
+            ),
+    );
+  }
+
+  Consumer<AuctionProductController> _buildAuctionProductDetailsModelConsumer() {
+    return Consumer<AuctionProductController>(
+      builder: (context, controller, _) {
+        final deliveryStatus = AuctionDeliveryStatus.fromLabel(_detailsProduct?.deliveryStatus ?? '');
+        final isPaid = controller.auctionProductDetailsModel?.auctionPayment?.paymentStatus == 'paid';
+        final paymentTxn = _detailsProduct?.transactions?.cast<AuctionTransaction?>()
+            .firstWhere((t) => t?.type == 'auction_payment', orElse: () => null);
+        final isPaymentEditable = paymentTxn?.paymentMethod == 'cash_on_delivery';
+        return OrderStatusWidget(
+          selectedDeliveryStatus: deliveryStatus,
+          isPaid: isPaid,
+          isPaymentEditable: isPaymentEditable,
+          isPaymentStatusUpdating: controller.isPaymentStatusUpdating,
+          isDeliveryStatusUpdating: controller.isDeliveryStatusUpdating,
+          onPaymentStatusChanged: (paid) async {
+            final success = await controller.updatePaymentStatus(
+              _detailsProduct!.id!,
+              paymentStatus: paid ? 'paid' : 'unpaid',
+            );
+            if (success) _refreshProductDetails();
+          },
+          onDeliveryStatusChanged: (status) async {
+            if (status == null) return;
+            final success = await controller.updateDeliveryStatus(
+              _detailsProduct!.id!,
+              deliveryStatus: status.label,
+            );
+            if (success) _refreshProductDetails();
+          },
+        );
+
+      },
+    );
+  }
+
+  InfoSectionWidget _buildBiddingInfoInfoSectionWidget(BuildContext context) {
+    return InfoSectionWidget(
+      title: getTranslated('bidding_info', context) ?? "",
+      items: [
+        {
+          "label": getTranslated('highest_bid', context) ?? "",
+          "value": PriceConverter.convertPrice(
+              context, _detailsProduct?.highestBidAmount),
+        },
+        {
+          "label": getTranslated('total_bid', context) ?? "",
+          "value": _detailsProduct?.totalBids?.toString() ?? "0",
+        },
+        {
+          "label": getTranslated('total_view', context) ?? "",
+          "value": _detailsProduct?.totalViews?.toString() ?? "0",
+        },
+        {
+          "label": getTranslated('total_participate', context) ?? "",
+          "value": _detailsProduct?.totalParticipants?.toString() ?? "0",
+        },
+      ],
+    );
+  }
+
+  InfoSectionWidget _buildAuctionInsightsInfoSectionWidget(BuildContext context) {
+    return InfoSectionWidget(
+      title: getTranslated('auction_insights', context) ?? "",
+      items: [
+        {
+          "label": getTranslated('avg_bid_increase', context) ?? "",
+          "value": _detailsProduct?.auctionInsights?.avgBidIncrease?.toString() ?? "0",
+        },
+        {
+          "label": getTranslated('highest_jump', context) ?? "",
+          "value": _detailsProduct?.auctionInsights?.highestJump?.toString() ?? "0",
+        },
+      ],
+    );
+  }
+
+  Builder _buildPaymentInfoBuilder() {
+    return Builder(builder: (context) {
+      final paymentTxn = _detailsProduct?.transactions
+          ?.cast<AuctionTransaction?>().firstWhere((t) => t?.type == 'auction_payment', orElse: () => null);
+      if (paymentTxn == null) return const SizedBox.shrink();
+      return Column(
+        children: [
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          InfoSectionWidget(
+            title: getTranslated('payment_info', context) ?? "",
+            statusBadge: paymentTxn.paymentStatus,
+            items: [
+              {
+                "label": getTranslated('payment_method', context) ?? "",
+                "value": paymentTxn.paymentMethod.toPaymentMethodLabel(context),
+              },
+              {
+                "label": getTranslated('paid_amount', context) ?? "",
+                "value": PriceConverter.convertPrice(context, paymentTxn.amount),
+              },
+            ],
+          ),
+        ],
+      );
+    });
+  }
+
+  AddressWidget _buildRefreshProductDetailsAddressWidget(BuildContext context) {
+    return AddressWidget(
+      shippingAddress: _detailsProduct?.shippingAddressInfo,
+      billingAddress: _detailsProduct?.billingAddressInfo,
+      onShowOnMap: () {},
+      isSameBilling: _detailsProduct?.billingSameAsShipping,
+      onEditShipping: _detailsProduct?.id != null ? () {
+        Navigator.push(context, MaterialPageRoute(builder: (_) =>
+          EditAuctionAddressScreen(
+            auctionProductId: _detailsProduct!.id!,
+            addressType: 'shipping',
+            currentAddress: _detailsProduct?.shippingAddressInfo,
+          ),
+        )).then((result) {
+          if (result == true) _refreshProductDetails();
+        });
+      } : null,
+      onEditBilling: _detailsProduct?.id != null && _detailsProduct?.billingAddressInfo != null ? () {
+        Navigator.push(context, MaterialPageRoute(builder: (_) =>
+          EditAuctionAddressScreen(
+            auctionProductId: _detailsProduct!.id!,
+            addressType: 'billing',
+            currentAddress: _detailsProduct?.billingAddressInfo,
+          ),
+        )).then((result) {
+          if (result == true) _refreshProductDetails();
+        });
+      } : null,
+    );
+  }
+
+  AuctionWinnerWidget _buildAuctionWinnerWidget(BuildContext context) {
+    return AuctionWinnerWidget(
+      name: '${_detailsProduct?.winner?.fName ?? ''} ${_detailsProduct?.winner?.lName ?? ''}'.trim(),
+      avatarUrl: _detailsProduct?.winner?.imageFullUrl?.path ?? '',
+      onMessageTap: () {
+        Navigator.push(context, MaterialPageRoute(builder: (_) {
+          return ChatScreen(
+            userId: _detailsProduct?.winner?.id ?? 0,
+            name: '${_detailsProduct?.winner?.fName ?? ''} ${_detailsProduct?.winner?.lName ?? ''}'.trim(),
+            chat: Chat(
+              userId: _detailsProduct?.winner?.id ?? 0,
+              customer: _detailsProduct?.winner != null ? Customer(id: _detailsProduct!.winner!.id, fName: _detailsProduct!.winner!.fName, lName: _detailsProduct!.winner!.lName, imageFullUrl: _detailsProduct?.winner?.imageFullUrl) : null,
+            ),
+          );
+        }));
+      },
+    );
+  }
+
+  Consumer<AuctionProductController> _buildIsBidListLoadingConsumer() {
+    return Consumer<AuctionProductController>(
+      builder: (context, controller, _) {
+        if (controller.isBidListLoading) {
+          return const AuctionDetailsBiddingShimmer();
+        }
+        final bids = _buildBidItems(context, controller.bidListModel?.bids ?? []);
+        return bids.isNotEmpty ?  BidListWidget(
+          bids: bids,
+          totalSize: controller.bidListModel?.totalSize,
+          offset: controller.bidListModel?.offset,
+          onPaginate: (offset) {
+            final productId = _detailsProduct?.id;
+            if (productId != null && offset != null) {
+              controller.getBidList(productId, offset);
+            }
+          },
+          auctionStatus: _detailsProduct?.deliveryStatus != null
+            ? AuctionStatus.fromLabel(_detailsProduct?.deliveryStatus ?? '')
+            : AuctionStatus.fromLabel(_detailsProduct?.auctionStatus ?? ''),
+        ) : SizedBox();
+      },
+    );
   }
 
   List<BidListItem> _buildBidItems(

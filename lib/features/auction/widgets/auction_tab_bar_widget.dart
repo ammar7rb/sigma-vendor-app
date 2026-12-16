@@ -90,40 +90,44 @@ class _AuctionTabBarWidgetState extends State<AuctionTabBarWidget> {
           final bool isSelected = index == widget.selectedIndex;
           final int? count = (widget.counts != null && index < widget.counts!.length) ? widget.counts![index] : null;
 
-          return GestureDetector(
-            key: _keys[index],
-            onTap: () => widget.onTabChanged(index),
-            child: Container(
-              margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSize, vertical: Dimensions.paddingSizeSmall),
-              decoration: BoxDecoration(
-                color: isSelected ? Theme.of(context).primaryColor : Theme.of(context).hintColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-              ),
-              child: Row(mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(widget.tabs[index],
-                    style: titilliumRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      fontWeight: FontWeight.w500,
-                      color: isSelected ? Colors.white : Theme.of(context).hintColor,
-                    ),
-                  ),
-                  if (count != null) ...[
-                    const SizedBox(width: 4),
-                    Text('($count)',
-                      style: titilliumRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                        fontWeight: FontWeight.w600,
-                        color: isSelected ? Colors.white : Theme.of(context).hintColor,
-                      ),
-                    ),
-                  ],
-                ],
+          return _buildOnTabChangedGestureDetector(index, isSelected, context, count);
+        }),
+      ),
+    );
+  }
+
+  GestureDetector _buildOnTabChangedGestureDetector(int index, bool isSelected, BuildContext context, int? count) {
+    return GestureDetector(
+      key: _keys[index],
+      onTap: () => widget.onTabChanged(index),
+      child: Container(
+        margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSize, vertical: Dimensions.paddingSizeSmall),
+        decoration: BoxDecoration(
+          color: isSelected ? Theme.of(context).primaryColor : Theme.of(context).hintColor.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(widget.tabs[index],
+              style: titilliumRegular.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                fontWeight: FontWeight.w500,
+                color: isSelected ? Colors.white : Theme.of(context).hintColor,
               ),
             ),
-          );
-        }),
+            if (count != null) ...[
+              const SizedBox(width: 4),
+              Text('($count)',
+                style: titilliumRegular.copyWith(
+                  fontSize: Dimensions.fontSizeSmall,
+                  fontWeight: FontWeight.w600,
+                  color: isSelected ? Colors.white : Theme.of(context).hintColor,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

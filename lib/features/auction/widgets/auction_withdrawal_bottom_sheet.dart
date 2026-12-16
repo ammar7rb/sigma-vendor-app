@@ -80,17 +80,7 @@ class _AuctionWithdrawalBottomSheetState extends State<AuctionWithdrawalBottomSh
                 for (var values in groupItems) {
                   if ((values == 'my_methods' && wallet.myMethodsIds.isNotEmpty) || values == 'other') {
                     dropdownItems.add(
-                      DropdownMenuItem<MethodModel>(
-                        enabled: false,
-                        value: MethodModel(id: values == 'my_methods' ? -1 : -2, inputName: values),
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 8.0),
-                          child: Text(
-                            getTranslated(values, context) ?? '',
-                            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
-                          ),
-                        ),
-                      ),
+                      _buildValuesDropdownMenuItem(values, context),
                     );
                   }
 
@@ -137,81 +127,14 @@ class _AuctionWithdrawalBottomSheetState extends State<AuctionWithdrawalBottomSh
                     ),
                     const SizedBox(height: Dimensions.paddingSizeLarge),
 
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        border: Border.all(width: .5, color: Theme.of(context).hintColor.withValues(alpha: .7)),
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                      ),
-                      child: DropdownButton<MethodModel>(
-                        hint: Text(getTranslated('select_withdraw_method', context) ?? ''),
-                        value: dropdownItems.any((item) => item.value == wallet.methodSelected) ? wallet.methodSelected : null,
-                        items: dropdownItems,
-                        onChanged: (MethodModel? value) {
-                          wallet.setMethodTypeIndex(value);
-                        },
-                        isExpanded: true,
-                        underline: const SizedBox(),
-                      ),
-                    ),
+                    _buildSelectWithdrawMethodContainer(context, dropdownItems, wallet),
                     const SizedBox(height: Dimensions.paddingSizeDefault),
 
                     if (wallet.methodSelected?.type == 'my_methods' && wallet.methodSelected?.methodInfo != null)
-                      Container(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).hintColor.withValues(alpha: 0.07),
-                          borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusDefault)),
-                        ),
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                const CustomAssetImageWidget(Images.bankInfoIcon, width: 15, height: 15),
-                                const SizedBox(width: Dimensions.paddingSizeSmall),
-                                Text(wallet.methodSelected?.inputName ?? '', style: robotoBold),
-                              ],
-                            ),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-                            Table(
-                              columnWidths: const {0: FixedColumnWidth(100)},
-                              children: [
-                                for (var entry in wallet.methodSelected!.methodInfo!.entries)
-                                  TableRow(children: [
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 2),
-                                      child: Text(_formatField(entry.key), style: robotoMedium.copyWith(color: Theme.of(context).hintColor)),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 2),
-                                      child: Text(': ${entry.value}', style: robotoMedium),
-                                    ),
-                                  ]),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+                      _buildBankInfoIconContainer(context, wallet),
 
                     if (wallet.methodSelected?.type == 'other' && wallet.methodSelected?.methodFields != null)
-                      ListView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        itemCount: wallet.methodSelected?.methodFields?.length ?? 0,
-                        itemBuilder: (context, index) {
-                          final field = wallet.methodSelected!.methodFields![index];
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                            child: CustomTextFieldWidget(
-                              textInputType: (field.inputType == 'number' || field.inputType == 'phone') ? TextInputType.number : TextInputType.text,
-                              border: true,
-                              controller: wallet.inputFieldControllerList[index],
-                              hintText: field.placeholder,
-                            ),
-                          );
-                        },
-                      ),
+                      _buildWalletListView(wallet),
                     
                     const SizedBox(height: Dimensions.paddingSizeDefault),
                     CustomTextFieldWidget(
@@ -222,29 +145,7 @@ class _AuctionWithdrawalBottomSheetState extends State<AuctionWithdrawalBottomSh
                     ),
                     const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
-                    Consumer<AuctionProductController>(
-                      builder: (context, auction, _) {
-                        return !auction.isWithdrawRequestLoading
-                            ? InkWell(
-                                onTap: () => _submitRequest(context, wallet, auction),
-                                child: Container(
-                                  width: double.infinity,
-                                  height: 45,
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context).primaryColor,
-                                    borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      getTranslated('withdraw', context) ?? '',
-                                      style: robotoBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeLarge),
-                                    ),
-                                  ),
-                                ),
-                              )
-                            : const Center(child: CircularProgressIndicator());
-                      },
-                    ),
+                    _buildWithdrawConsumer(wallet),
                   ],
                 );
               },
@@ -252,6 +153,125 @@ class _AuctionWithdrawalBottomSheetState extends State<AuctionWithdrawalBottomSh
           ),
         ),
       ),
+    );
+  }
+
+  DropdownMenuItem<MethodModel> _buildValuesDropdownMenuItem(String values, BuildContext context) {
+    return DropdownMenuItem<MethodModel>(
+      enabled: false,
+      value: MethodModel(id: values == 'my_methods' ? -1 : -2, inputName: values),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8.0),
+        child: Text(
+          getTranslated(values, context) ?? '',
+          style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+        ),
+      ),
+    );
+  }
+
+  Container _buildSelectWithdrawMethodContainer(BuildContext context, List<DropdownMenuItem<MethodModel>> dropdownItems, WalletController wallet) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        border: Border.all(width: .5, color: Theme.of(context).hintColor.withValues(alpha: .7)),
+        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+      ),
+      child: DropdownButton<MethodModel>(
+        hint: Text(getTranslated('select_withdraw_method', context) ?? ''),
+        value: dropdownItems.any((item) => item.value == wallet.methodSelected) ? wallet.methodSelected : null,
+        items: dropdownItems,
+        onChanged: (MethodModel? value) {
+          wallet.setMethodTypeIndex(value);
+        },
+        isExpanded: true,
+        underline: const SizedBox(),
+      ),
+    );
+  }
+
+  Container _buildBankInfoIconContainer(BuildContext context, WalletController wallet) {
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      decoration: BoxDecoration(
+        color: Theme.of(context).hintColor.withValues(alpha: 0.07),
+        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusDefault)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const CustomAssetImageWidget(Images.bankInfoIcon, width: 15, height: 15),
+              const SizedBox(width: Dimensions.paddingSizeSmall),
+              Text(wallet.methodSelected?.inputName ?? '', style: robotoBold),
+            ],
+          ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Table(
+            columnWidths: const {0: FixedColumnWidth(100)},
+            children: [
+              for (var entry in wallet.methodSelected!.methodInfo!.entries)
+                TableRow(children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Text(_formatField(entry.key), style: robotoMedium.copyWith(color: Theme.of(context).hintColor)),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Text(': ${entry.value}', style: robotoMedium),
+                  ),
+                ]),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  ListView _buildWalletListView(WalletController wallet) {
+    return ListView.builder(
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      itemCount: wallet.methodSelected?.methodFields?.length ?? 0,
+      itemBuilder: (context, index) {
+        final field = wallet.methodSelected!.methodFields![index];
+        return Padding(
+          padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+          child: CustomTextFieldWidget(
+            textInputType: (field.inputType == 'number' || field.inputType == 'phone') ? TextInputType.number : TextInputType.text,
+            border: true,
+            controller: wallet.inputFieldControllerList[index],
+            hintText: field.placeholder,
+          ),
+        );
+      },
+    );
+  }
+
+  Consumer<AuctionProductController> _buildWithdrawConsumer(WalletController wallet) {
+    return Consumer<AuctionProductController>(
+      builder: (context, auction, _) {
+        return !auction.isWithdrawRequestLoading
+            ? InkWell(
+                onTap: () => _submitRequest(context, wallet, auction),
+                child: Container(
+                  width: double.infinity,
+                  height: 45,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).primaryColor,
+                    borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                  ),
+                  child: Center(
+                    child: Text(
+                      getTranslated('withdraw', context) ?? '',
+                      style: robotoBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeLarge),
+                    ),
+                  ),
+                ),
+              )
+            : const Center(child: CircularProgressIndicator());
+      },
     );
   }
 

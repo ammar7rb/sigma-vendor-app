@@ -67,115 +67,131 @@ class ProductSeoWidget extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.fontSizeExtraLarge),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(getTranslated('product_seo', context) ?? '',
-                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+      child: _buildProductSeoDescriptionColumn(context),
+    );
+  }
 
-                if (Provider.of<SplashController>(context, listen: false).configModel?.isAiFeatureActive == 1 && onAiTap != null)
-                  InkWell(
-                    onTap: onAiTap,
-                    borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-                    child: Padding(
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                      child: Icon(
-                        Icons.auto_awesome,
-                        size: Dimensions.iconSizeMedium,
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-                  ),
-              ],
+  Column _buildProductSeoDescriptionColumn(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.fontSizeExtraLarge),
+          child: _buildProductSeoRow(context),
+        ),
+
+        Padding(padding: const EdgeInsets.symmetric(vertical: 0, horizontal: Dimensions.fontSizeExtraLarge),
+          child: Text(getTranslated('product_seo_description', context) ?? '',
+            style: titilliumRegular.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: Theme.of(context).textTheme.headlineLarge?.color,
             ),
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
           ),
+        ),
 
-          Padding(padding: const EdgeInsets.symmetric(vertical: 0, horizontal: Dimensions.fontSizeExtraLarge),
-            child: Text(getTranslated('product_seo_description', context) ?? '',
-              style: titilliumRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
-                color: Theme.of(context).textTheme.headlineLarge?.color,
-              ),
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
-            ),
+        _buildMetaTitleShimmerOverlayWrapper(context),
+      ],
+    );
+  }
+
+  Row _buildProductSeoRow(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(getTranslated('product_seo', context) ?? '',
+            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
+            overflow: TextOverflow.ellipsis,
           ),
+        ),
 
-          _ShimmerOverlayWrapper(
-            isActive: isAiGenerating,
-            baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
-            highlightColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
+        if (Provider.of<SplashController>(context, listen: false).configModel?.isAiFeatureActive == 1 && onAiTap != null)
+          InkWell(
+            onTap: onAiTap,
+            borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
             child: Padding(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  CustomTextFieldWidget(
-                    controller: nameController,
-                    hintText: getTranslated('meta_title', context) ?? "",
-                    border: true,
-                    borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  CustomTextFieldWidget(
-                      controller: descriptionController,
-                      hintText: getTranslated('description', context) ?? "",
-                      border: true,
-                      borderColor: Theme.of(context).primaryColor.withValues(alpha: .25)
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(getTranslated('meta_image', context) ?? "",
-                            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        RichText(
-                          text: TextSpan(
-                            style: DefaultTextStyle.of(context).style.copyWith(
-                              color: Theme.of(context).hintColor,
-                              fontSize: Dimensions.fontSizeDefault,
-                            ),
-                            children: <InlineSpan>[
-                              TextSpan(text: _imageHintText(context)),
-                              TextSpan(
-                                text: getTranslated('ratio_1_1', context) ?? '',
-                                style: TextStyle(color: Theme.of(context).hintColor),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        // Show local selected file if present
-                        if (image != null)
-                          ImagePreview(file: image!, onRemove: onImageRemove)
-                        else if ((existingImageUrl ?? '').isNotEmpty)
-                          // Show existing remote image when no local file selected
-                          RemoteImagePreview(url: existingImageUrl!, onRemoveExisting: onRemoveExistingImage, onReplace: onImagePick)
-                        else
-                          AddImageZone(onTap: onImagePick),
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-                      ],
-                    ),
-                  ),
-                ],
+              padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+              child: Icon(
+                Icons.auto_awesome,
+                size: Dimensions.iconSizeMedium,
+                color: Theme.of(context).primaryColor,
               ),
             ),
           ),
-        ],
+      ],
+    );
+  }
+
+  _ShimmerOverlayWrapper _buildMetaTitleShimmerOverlayWrapper(BuildContext context) {
+    return _ShimmerOverlayWrapper(
+      isActive: isAiGenerating,
+      baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
+      highlightColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
+      child: Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            CustomTextFieldWidget(
+              controller: nameController,
+              hintText: getTranslated('meta_title', context) ?? "",
+              border: true,
+              borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
+            ),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            CustomTextFieldWidget(
+                controller: descriptionController,
+                hintText: getTranslated('description', context) ?? "",
+                border: true,
+                borderColor: Theme.of(context).primaryColor.withValues(alpha: .25)
+            ),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+              child: _buildMetaImageColumn(context),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+
+  Column _buildMetaImageColumn(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(getTranslated('meta_image', context) ?? "",
+            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        RichText(
+          text: TextSpan(
+            style: DefaultTextStyle.of(context).style.copyWith(
+              color: Theme.of(context).hintColor,
+              fontSize: Dimensions.fontSizeDefault,
+            ),
+            children: <InlineSpan>[
+              TextSpan(text: _imageHintText(context)),
+              TextSpan(
+                text: getTranslated('ratio_1_1', context) ?? '',
+                style: TextStyle(color: Theme.of(context).hintColor),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        // Show local selected file if present
+        if (image != null)
+          ImagePreview(file: image!, onRemove: onImageRemove)
+        else if ((existingImageUrl ?? '').isNotEmpty)
+          // Show existing remote image when no local file selected
+          RemoteImagePreview(url: existingImageUrl!, onRemoveExisting: onRemoveExistingImage, onReplace: onImagePick)
+        else
+          AddImageZone(onTap: onImagePick),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+      ],
     );
   }
 }
@@ -295,33 +311,37 @@ class RemoteImagePreview extends StatelessWidget {
             ),
           ),
         ),
-        Positioned(
-          top: 8,
-          right: 8,
-          child: Row(
-            children: [
-              if (onReplace != null)
-                GestureDetector(
-                  onTap: onReplace,
-                  child: Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(color: Theme.of(context).primaryColor, shape: BoxShape.circle),
-                    child: Icon(Icons.edit, size: 16, color: Theme.of(context).cardColor),
-                  ),
-                ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: onRemoveExisting,
-                child: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(color: Theme.of(context).colorScheme.error, shape: BoxShape.circle),
-                  child: Icon(Icons.delete, size: 16, color: Theme.of(context).cardColor),
-                ),
-              ),
-            ],
-          ),
-        ),
+        _buildEditPositioned(context),
       ],
+    );
+  }
+
+  Positioned _buildEditPositioned(BuildContext context) {
+    return Positioned(
+      top: 8,
+      right: 8,
+      child: Row(
+        children: [
+          if (onReplace != null)
+            GestureDetector(
+              onTap: onReplace,
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(color: Theme.of(context).primaryColor, shape: BoxShape.circle),
+                child: Icon(Icons.edit, size: 16, color: Theme.of(context).cardColor),
+              ),
+            ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: onRemoveExisting,
+            child: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(color: Theme.of(context).colorScheme.error, shape: BoxShape.circle),
+              child: Icon(Icons.delete, size: 16, color: Theme.of(context).cardColor),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

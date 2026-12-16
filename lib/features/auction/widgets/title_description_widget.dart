@@ -50,50 +50,58 @@ class _TitleDescriptionWidgetState extends State<TitleDescriptionWidget> {
 
             if (widget.imageUrl != null) ...[
               const SizedBox(height: Dimensions.paddingSizeDefault),
-              Stack(
-                alignment: Alignment.bottomCenter,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                    child: AnimatedSize(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeInOut,
-                      child: SizedBox(
-                        height: _isExpanded ? 220 : 120,
-                        width: double.infinity,
-                        child: CustomImageWidget(image: widget.imageUrl!),
-                      ),
-                    ),
-                  ),
-
-                  if (!_isExpanded)
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Colors.black.withValues(alpha: .35),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-
-                  Positioned(
-                    bottom: Dimensions.paddingSizeSmall,
-                    child: GestureDetector(
-                      onTap: () => setState(() => _isExpanded = !_isExpanded),
-                      child: SeeMoreButton(label: _isExpanded ? getTranslated('see_less', context) ?? "" : getTranslated('see_more', context) ?? "")
-                    ),
-                  ),
-                ],
-              ),
+              _buildSeeLessStack(context),
             ],
           ]
+      ),
+    );
+  }
+
+  Stack _buildSeeLessStack(BuildContext context) {
+    return Stack(
+      alignment: Alignment.bottomCenter,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          child: AnimatedSize(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+            child: SizedBox(
+              height: _isExpanded ? 220 : 120,
+              width: double.infinity,
+              child: CustomImageWidget(image: widget.imageUrl!),
+            ),
+          ),
+        ),
+
+        if (!_isExpanded)
+          _buildPositioned(),
+
+        Positioned(
+          bottom: Dimensions.paddingSizeSmall,
+          child: GestureDetector(
+            onTap: () => setState(() => _isExpanded = !_isExpanded),
+            child: SeeMoreButton(label: _isExpanded ? getTranslated('see_less', context) ?? "" : getTranslated('see_more', context) ?? "")
+          ),
+        ),
+      ],
+    );
+  }
+
+  Positioned _buildPositioned() {
+    return Positioned.fill(
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.transparent,
+              Colors.black.withValues(alpha: .35),
+            ],
+          ),
+        ),
       ),
     );
   }

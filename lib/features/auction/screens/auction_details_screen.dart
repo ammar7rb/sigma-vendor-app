@@ -110,96 +110,112 @@ class _AuctionDetailsScreenState extends State<AuctionDetailsScreen> {
             && (AuctionStatus.fromString(detailsProduct?.approvalStatus ?? '') == AuctionStatus.pending
                || AuctionStatus.fromString(detailsProduct?.approvalStatus ?? '') == AuctionStatus.rejected
                || AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '').isCanceled)
-          ? Container(
-            color: Theme.of(context).cardColor,
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSize),
-            height: 65,
-            child: AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.unsold
-              ? ActionButtonWidget(
-                  isDeleting: auctionController.isDeleting,
-                  onDelete: detailsProduct == null ? null : () => _showDeleteConfirmationDialog(detailsProduct.id!),
-                  onRelaunch: detailsProduct == null ? null : () => _navigateToRelaunch(detailsProduct),
-                )
-              : AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '').isCanceled
-                ? ActionButtonWidget(
-                    isDeleting: auctionController.isDeleting,
-                    onDelete: detailsProduct == null ? null : () => _showDeleteConfirmationDialog(detailsProduct.id!),
-                    onEdit: detailsProduct == null ? null : () => _navigateToEdit(detailsProduct),
-                    editLabel: getTranslated('edit', context),
-                  )
-                : ActionButtonWidget(
-                    isDeleting: auctionController.isDeleting,
-                    showDelete: AuctionStatus.fromString(detailsProduct?.approvalStatus ?? '') != AuctionStatus.pending,
-                    onDelete: detailsProduct == null ? null : () => _showDeleteConfirmationDialog(detailsProduct.id!),
-                    onEdit: detailsProduct == null ? null : () => _navigateToEdit(detailsProduct),
-                    editLabel: AuctionStatus.fromString(detailsProduct?.approvalStatus ?? '') == AuctionStatus.pending
-                        ? getTranslated('edit', context)
-                        : null,
-                  ),
-          ) : const SizedBox(),
+          ? _buildEditContainer(context, detailsProduct, auctionController) : const SizedBox(),
 
 
-        body: RefreshIndicator(
-          onRefresh: () async {
-            final controller = Provider.of<AuctionProductController>(context, listen: false);
-            await controller.getAuctionProductDetails(
-              widget.auctionId,
-              reload: true, auctionStatus: widget.auctionProduct?.auctionStatus ?? '',
-            );
-            if (selectedTab == 1) {
-              final productId = controller.auctionProductDetailsModel?.product?.id;
-              if (productId != null) {
-                controller.getBidList(productId, 1);
-              }
-            }
-          },
-          child: Column(
-            children: [
-              if(AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.live
-              || AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.complete
-              || AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.readyToClaim
-              || AuctionStatus.fromString(detailsProduct?.deliveryStatus ?? '') == AuctionStatus.readyToDelivery
-              || AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.purchaseComplete
-              || AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.unsold
-              || AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.delivered
-              || AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.onTheWay
-              )...[
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: AuctionTabBarWidget(
-                    selectedIndex: selectedTab,
-                    tabs: [
-                      getTranslated('product_details', context) ?? "",
-                      getTranslated('bidding_details', context) ?? "",
-                    ],
-                    onTabChanged: (index) {
-                      setState(() {
-                        selectedTab = index;
-                      });
-                    },
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-              ],
-
-              Expanded(
-                child: selectedTab == 0
-                  ? (auctionController.isDetailsLoading
-                    ? const AuctionDetailsProductShimmer()
-                    : ProductDetailsTab(detailsProduct: detailsProduct))
-                    : BiddingDetailsScreen(
-                        fromNotification: widget.fromNotification,
-                        detailsProduct: detailsProduct,
-                        auctionProduct: widget.auctionProduct,
-                      ),
-
-              ),
-            ],
-          ),
-        ),
+        body: _buildGetAuctionProductDetailsRefreshIndicator(context, detailsProduct, auctionController),
 
       )
+    );
+  }
+
+  Container _buildEditContainer(BuildContext context, AuctionDetailsProduct? detailsProduct, AuctionProductController auctionController) {
+    return Container(
+      color: Theme.of(context).cardColor,
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSize),
+      height: 65,
+      child: AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.unsold
+        ? ActionButtonWidget(
+            isDeleting: auctionController.isDeleting,
+            onDelete: detailsProduct == null ? null : () => _showDeleteConfirmationDialog(detailsProduct.id!),
+            onRelaunch: detailsProduct == null ? null : () => _navigateToRelaunch(detailsProduct),
+          )
+        : AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '').isCanceled
+          ? ActionButtonWidget(
+              isDeleting: auctionController.isDeleting,
+              onDelete: detailsProduct == null ? null : () => _showDeleteConfirmationDialog(detailsProduct.id!),
+              onEdit: detailsProduct == null ? null : () => _navigateToEdit(detailsProduct),
+              editLabel: getTranslated('edit', context),
+            )
+          : ActionButtonWidget(
+              isDeleting: auctionController.isDeleting,
+              showDelete: AuctionStatus.fromString(detailsProduct?.approvalStatus ?? '') != AuctionStatus.pending,
+              onDelete: detailsProduct == null ? null : () => _showDeleteConfirmationDialog(detailsProduct.id!),
+              onEdit: detailsProduct == null ? null : () => _navigateToEdit(detailsProduct),
+              editLabel: AuctionStatus.fromString(detailsProduct?.approvalStatus ?? '') == AuctionStatus.pending
+                  ? getTranslated('edit', context)
+                  : null,
+            ),
+    );
+  }
+
+  RefreshIndicator _buildGetAuctionProductDetailsRefreshIndicator(BuildContext context, AuctionDetailsProduct? detailsProduct, AuctionProductController auctionController) {
+    return RefreshIndicator(
+      onRefresh: () async {
+        final controller = Provider.of<AuctionProductController>(context, listen: false);
+        await controller.getAuctionProductDetails(
+          widget.auctionId,
+          reload: true, auctionStatus: widget.auctionProduct?.auctionStatus ?? '',
+        );
+        if (selectedTab == 1) {
+          final productId = controller.auctionProductDetailsModel?.product?.id;
+          if (productId != null) {
+            controller.getBidList(productId, 1);
+          }
+        }
+      },
+      child: _buildFromNotificationColumn(detailsProduct, context, auctionController),
+    );
+  }
+
+  Column _buildFromNotificationColumn(AuctionDetailsProduct? detailsProduct, BuildContext context, AuctionProductController auctionController) {
+    return Column(
+      children: [
+        if(AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.live
+        || AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.complete
+        || AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.readyToClaim
+        || AuctionStatus.fromString(detailsProduct?.deliveryStatus ?? '') == AuctionStatus.readyToDelivery
+        || AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.purchaseComplete
+        || AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.unsold
+        || AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.delivered
+        || AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.onTheWay
+        )...[
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _buildProductDetailsAuctionTabBarWidget(context),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+        ],
+
+        Expanded(
+          child: selectedTab == 0
+            ? (auctionController.isDetailsLoading
+              ? const AuctionDetailsProductShimmer()
+              : ProductDetailsTab(detailsProduct: detailsProduct))
+              : BiddingDetailsScreen(
+                  fromNotification: widget.fromNotification,
+                  detailsProduct: detailsProduct,
+                  auctionProduct: widget.auctionProduct,
+                ),
+
+        ),
+      ],
+    );
+  }
+
+  AuctionTabBarWidget _buildProductDetailsAuctionTabBarWidget(BuildContext context) {
+    return AuctionTabBarWidget(
+      selectedIndex: selectedTab,
+      tabs: [
+        getTranslated('product_details', context) ?? "",
+        getTranslated('bidding_details', context) ?? "",
+      ],
+      onTabChanged: (index) {
+        setState(() {
+          selectedTab = index;
+        });
+      },
     );
   }
 
@@ -413,55 +429,10 @@ class ProductDetailsTab extends StatelessWidget {
           ),
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
-          InfoSectionWidget(
-            title: getTranslated('product_info', context) ?? "",
-            items: [
-              {
-                "label": getTranslated('brand', context) ?? "",
-                "value": detailsProduct?.brand?.name ?? "Francisco",
-              },
-              {
-                "label": getTranslated('category', context) ?? "",
-                "value": detailsProduct?.category?.name ?? "Women's Fashion",
-              },
-
-              if(detailsProduct?.itemCondition != null && detailsProduct!.itemCondition!.isNotEmpty)
-              {
-                "label": getTranslated('item_condition', context) ?? "",
-                "value": _getLocalizedItemCondition(context, detailsProduct?.itemCondition),
-              },
-              {
-                "label": getTranslated('starting_price', context) ?? "",
-                "value": _money(detailsProduct?.startingPrice, "\$22.00"),
-              },
-              {
-                "label": getTranslated('minimum_increment', context) ?? "",
-                "value": _money(detailsProduct?.minimumIncrementAmount, "\$5.00"),
-              },
-              {
-                "label": getTranslated('maximum_decrement', context) ?? "",
-                "value": _money(detailsProduct?.maximumDecrementAmount, "\$10.00"),
-              },
-            ],
-            listValueItems: taxList.isNotEmpty
-              ? [(label: getTranslated('tax', context) ?? '', values: taxList)]
-              : const [],
-          ),
+          _buildProductInfoInfoSectionWidget(context, taxList),
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
-          InfoSectionWidget(
-            title: getTranslated('shipping_charge_return_policy', context) ?? "",
-            items: [
-              {
-                "label": getTranslated('shipping_charge', context) ?? "",
-                "value": _money(detailsProduct?.shippingFee, "Francisco"),
-              },
-              {
-                "label": getTranslated('return_policy', context) ?? "",
-                "value": detailsProduct?.returnPolicy ?? "Return accepted for 7 Days",
-              },
-            ],
-          ),
+          _buildShippingChargeReturnPolicyInfoSectionWidget(context),
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
           if((detailsProduct?.metaImageFullUrl?.path != null && detailsProduct!.metaImageFullUrl!.path!.isNotEmpty))...[
@@ -482,34 +453,91 @@ class ProductDetailsTab extends StatelessWidget {
             const SizedBox(height: Dimensions.paddingSizeSmall),
           ],
 
-          AuctionTimelineWidget(
-            entries: [
-              if(detailsProduct?.createdAt != null)
-              AuctionTimelineEntry(
-                label: 'auction_created_at',
-                dateTime: DateConverter.formatDateWithCommaAnd24Hour(_safeDate(detailsProduct?.createdAt, DateTime.now())),
-              ),
-
-              if(detailsProduct?.approvedAt != null)
-              AuctionTimelineEntry(
-                label: 'auction_approved_at',
-                dateTime: DateConverter.formatDateWithCommaAnd24Hour(_safeDate(detailsProduct?.approvedAt, DateTime.now())),
-              ),
-
-              if(detailsProduct?.auctionDetails != null && detailsProduct?.updatedAt != null)
-                AuctionTimelineEntry(
-                  label: 'auction_modified_at',
-                  dateTime: DateConverter.formatDateWithCommaAnd24Hour(_safeDate(detailsProduct?.updatedAt, DateTime.now())),
-                ),
-
-
-            ],
-          ),
+          _buildAuctionTimelineWidget(),
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
 
         ],
       ),
+    );
+  }
+
+  InfoSectionWidget _buildProductInfoInfoSectionWidget(BuildContext context, List<String> taxList) {
+    return InfoSectionWidget(
+      title: getTranslated('product_info', context) ?? "",
+      items: [
+        {
+          "label": getTranslated('brand', context) ?? "",
+          "value": detailsProduct?.brand?.name ?? "Francisco",
+        },
+        {
+          "label": getTranslated('category', context) ?? "",
+          "value": detailsProduct?.category?.name ?? "Women's Fashion",
+        },
+
+        if(detailsProduct?.itemCondition != null && detailsProduct!.itemCondition!.isNotEmpty)
+        {
+          "label": getTranslated('item_condition', context) ?? "",
+          "value": _getLocalizedItemCondition(context, detailsProduct?.itemCondition),
+        },
+        {
+          "label": getTranslated('starting_price', context) ?? "",
+          "value": _money(detailsProduct?.startingPrice, "\$22.00"),
+        },
+        {
+          "label": getTranslated('minimum_increment', context) ?? "",
+          "value": _money(detailsProduct?.minimumIncrementAmount, "\$5.00"),
+        },
+        {
+          "label": getTranslated('maximum_decrement', context) ?? "",
+          "value": _money(detailsProduct?.maximumDecrementAmount, "\$10.00"),
+        },
+      ],
+      listValueItems: taxList.isNotEmpty
+        ? [(label: getTranslated('tax', context) ?? '', values: taxList)]
+        : const [],
+    );
+  }
+
+  InfoSectionWidget _buildShippingChargeReturnPolicyInfoSectionWidget(BuildContext context) {
+    return InfoSectionWidget(
+      title: getTranslated('shipping_charge_return_policy', context) ?? "",
+      items: [
+        {
+          "label": getTranslated('shipping_charge', context) ?? "",
+          "value": _money(detailsProduct?.shippingFee, "Francisco"),
+        },
+        {
+          "label": getTranslated('return_policy', context) ?? "",
+          "value": detailsProduct?.returnPolicy ?? "Return accepted for 7 Days",
+        },
+      ],
+    );
+  }
+
+  AuctionTimelineWidget _buildAuctionTimelineWidget() {
+    return AuctionTimelineWidget(
+      entries: [
+        if(detailsProduct?.createdAt != null)
+        AuctionTimelineEntry(
+          label: 'auction_created_at',
+          dateTime: DateConverter.formatDateWithCommaAnd24Hour(_safeDate(detailsProduct?.createdAt, DateTime.now())),
+        ),
+
+        if(detailsProduct?.approvedAt != null)
+        AuctionTimelineEntry(
+          label: 'auction_approved_at',
+          dateTime: DateConverter.formatDateWithCommaAnd24Hour(_safeDate(detailsProduct?.approvedAt, DateTime.now())),
+        ),
+
+        if(detailsProduct?.auctionDetails != null && detailsProduct?.updatedAt != null)
+          AuctionTimelineEntry(
+            label: 'auction_modified_at',
+            dateTime: DateConverter.formatDateWithCommaAnd24Hour(_safeDate(detailsProduct?.updatedAt, DateTime.now())),
+          ),
+
+
+      ],
     );
   }
 }

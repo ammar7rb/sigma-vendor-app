@@ -70,60 +70,7 @@ class _GeneralSetupWidgetState extends State<GeneralSetupWidget> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: Dimensions.paddingSizeSmall,
-              horizontal: Dimensions.fontSizeExtraLarge,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(getTranslated('general_setup', context) ?? '',
-                    style: robotoBold.copyWith(
-                      fontSize: Dimensions.fontSizeLarge,
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-
-                if (aiEnabled && widget.onAiTap != null)
-                  Consumer<AuctionAiController>(
-                    builder: (context, aiController, _) {
-                      if (aiController.generalSetupLoading) {
-                        return Shimmer.fromColors(
-                          baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
-                          highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.auto_awesome, color: Colors.blue),
-                              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                              Text(
-                                getTranslated('generating', context) ?? 'Generating...',
-                                style: robotoBold.copyWith(color: Colors.blue),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
-                      return InkWell(
-                        onTap: widget.onAiTap,
-                        borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-                        child: Padding(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                          child: const Icon(
-                            Icons.auto_awesome,
-                            size: Dimensions.iconSizeMedium,
-                            color: Colors.blue,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-              ],
-            ),
-          ),
+          _buildGeneralSetupPadding(context, aiEnabled),
 
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 0, horizontal: Dimensions.fontSizeExtraLarge),
@@ -137,45 +84,110 @@ class _GeneralSetupWidgetState extends State<GeneralSetupWidget> {
             ),
           ),
 
-          _ShimmerOverlayWrapper(
-            isActive: widget.isAiGenerating,
-            baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
-            highlightColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
+          _buildCategoryShimmerOverlayWrapper(context),
+        ],
+      ),
+    );
+  }
 
-                  AuctionDropdownField(
-                    hintText: getTranslated('category', context) ?? '',
-                    value: widget.category,
-                    items: widget.categoryList,
-                    onChanged: widget.onCategoryChanged,
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  AuctionDropdownField(
-                    hintText: getTranslated('brand', context) ?? '',
-                    value: widget.brand,
-                    items: widget.brandList,
-                    onChanged: widget.onBrandChanged,
-                    isRequired: false,
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  AuctionDropdownField(
-                    hintText: getTranslated('item_condition', context) ?? '',
-                    value: widget.itemCondition,
-                    items: widget.itemConditionList,
-                    onChanged: widget.onItemConditionChanged,
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
-                ],
+  Padding _buildGeneralSetupPadding(BuildContext context, bool aiEnabled) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: Dimensions.paddingSizeSmall,
+        horizontal: Dimensions.fontSizeExtraLarge,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(getTranslated('general_setup', context) ?? '',
+              style: robotoBold.copyWith(
+                fontSize: Dimensions.fontSizeLarge,
+                color: Theme.of(context).textTheme.bodyLarge?.color,
               ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
+
+          if (aiEnabled && widget.onAiTap != null)
+            _buildGeneratingConsumer(),
         ],
+      ),
+    );
+  }
+
+  Consumer<AuctionAiController> _buildGeneratingConsumer() {
+    return Consumer<AuctionAiController>(
+      builder: (context, aiController, _) {
+        if (aiController.generalSetupLoading) {
+          return Shimmer.fromColors(
+            baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
+            highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.auto_awesome, color: Colors.blue),
+                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                Text(
+                  getTranslated('generating', context) ?? 'Generating...',
+                  style: robotoBold.copyWith(color: Colors.blue),
+                ),
+              ],
+            ),
+          );
+        }
+        return InkWell(
+          onTap: widget.onAiTap,
+          borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+          child: Padding(
+            padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+            child: const Icon(
+              Icons.auto_awesome,
+              size: Dimensions.iconSizeMedium,
+              color: Colors.blue,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  _ShimmerOverlayWrapper _buildCategoryShimmerOverlayWrapper(BuildContext context) {
+    return _ShimmerOverlayWrapper(
+      isActive: widget.isAiGenerating,
+      baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
+      highlightColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            AuctionDropdownField(
+              hintText: getTranslated('category', context) ?? '',
+              value: widget.category,
+              items: widget.categoryList,
+              onChanged: widget.onCategoryChanged,
+            ),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            AuctionDropdownField(
+              hintText: getTranslated('brand', context) ?? '',
+              value: widget.brand,
+              items: widget.brandList,
+              onChanged: widget.onBrandChanged,
+              isRequired: false,
+            ),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            AuctionDropdownField(
+              hintText: getTranslated('item_condition', context) ?? '',
+              value: widget.itemCondition,
+              items: widget.itemConditionList,
+              onChanged: widget.onItemConditionChanged,
+            ),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+          ],
+        ),
       ),
     );
   }

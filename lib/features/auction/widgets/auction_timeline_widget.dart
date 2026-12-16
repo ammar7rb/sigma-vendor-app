@@ -31,43 +31,47 @@ class AuctionTimelineWidget extends StatelessWidget {
         color: Theme.of(context).cardColor,
       ),
       padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(getTranslated('auction_timeline', context) ?? "",
-              style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color)
-          ),
-          const SizedBox(height: Dimensions.paddingSizeMedium),
+      child: _buildAuctionTimelineColumn(context, isDark),
+    );
+  }
 
-          Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: 0.30)),
-          const SizedBox(height: Dimensions.paddingSizeMedium),
+  Column _buildAuctionTimelineColumn(BuildContext context, bool isDark) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(getTranslated('auction_timeline', context) ?? "",
+            style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color)
+        ),
+        const SizedBox(height: Dimensions.paddingSizeMedium),
 
-          ...entries.asMap().entries.map((map) {
-            final index = map.key;
-            final entry = map.value;
-            return Column(crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: Dimensions.paddingSize),
-                Text(getTranslated(entry.label, context) ?? ""  ,
-                    style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault, fontWeight: FontWeight.w400, color: isDark ? Colors.white : Theme.of(context).textTheme.headlineLarge?.color)
+        Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: 0.30)),
+        const SizedBox(height: Dimensions.paddingSizeMedium),
+
+        ...entries.asMap().entries.map((map) {
+          final index = map.key;
+          final entry = map.value;
+          return Column(crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: Dimensions.paddingSize),
+              Text(getTranslated(entry.label, context) ?? ""  ,
+                  style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault, fontWeight: FontWeight.w400, color: isDark ? Colors.white : Theme.of(context).textTheme.headlineLarge?.color)
+              ),
+              const SizedBox(height: Dimensions.paddingSizeOrder),
+
+              Text(entry.dateTime,
+                style: titilliumRegular.copyWith(
+                  fontSize: Dimensions.fontSizeDefault,
+                  fontWeight: FontWeight.w500,
+                  color: Theme.of(context).textTheme.bodyLarge?.color,
                 ),
-                const SizedBox(height: Dimensions.paddingSizeOrder),
+              ),
+              const SizedBox(height: Dimensions.paddingSize),
 
-                Text(entry.dateTime,
-                  style: titilliumRegular.copyWith(
-                    fontSize: Dimensions.fontSizeDefault,
-                    fontWeight: FontWeight.w500,
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSize),
-
-                if (index < entries.length - 1)
-                Divider(color: Theme.of(context).cardColor, thickness: 1, height: 1),
-              ],
-            );
-          }),
-        ],
-      ),
+              if (index < entries.length - 1)
+              Divider(color: Theme.of(context).cardColor, thickness: 1, height: 1),
+            ],
+          );
+        }),
+      ],
     );
   }
 }

@@ -115,41 +115,7 @@ class _AddAuctionInfoWidgetState extends State<AddAuctionInfoWidget> {
         children: [
 
           Padding(padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.fontSizeExtraLarge),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(getTranslated('auction_info', context) ?? '',
-                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-
-                if (Provider.of<SplashController>(context, listen: false).configModel?.isAiFeatureActive == 1 && widget.onAiTap != null)
-                  widget.isAiGenerating
-                      ? Shimmer.fromColors(
-                          baseColor: Theme.of(context).primaryColor,
-                          highlightColor: Colors.grey[100]!,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.auto_awesome, color: Colors.blue),
-                              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                              Text(
-                                getTranslated('generating', context) ?? 'Generating...',
-                                style: robotoBold.copyWith(color: Colors.blue),
-                              ),
-                            ],
-                          ),
-                        )
-                      : InkWell(
-                          onTap: widget.onAiTap,
-                          borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-                          child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                            child: Icon(Icons.auto_awesome, size: Dimensions.iconSizeMedium, color: Theme.of(context).primaryColor),
-                          ),
-                        ),
-              ],
-            ),
+            child: _buildAuctionInfoRow(context),
           ),
 
           Padding(padding: const EdgeInsets.symmetric(vertical: 0, horizontal: Dimensions.fontSizeExtraLarge),
@@ -190,140 +156,202 @@ class _AddAuctionInfoWidgetState extends State<AddAuctionInfoWidget> {
 
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                  child: Consumer<AddProductTaxController>(
-                    builder: (context, addProductTaxController, child) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          DropdownDecoratorWidget(
-                            isRequired: true,
-                            child: DropdownButton<TaxVatModel>(
-                              icon: const Icon(Icons.keyboard_arrow_down_outlined),
-                              borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
-                              hint: Text(getTranslated('select_tax_rate', context) ?? '',
-                                  style: titilliumRegular.copyWith(color: Theme.of(context).hintColor)),
-                              items: addProductTaxController.taxVatList.map((TaxVatModel? value) {
-                                bool isSelected = addProductTaxController.isSelected(value!);
-                                return DropdownMenuItem<TaxVatModel>(
-                                  enabled: !isSelected,
-                                  value: value,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text('${value.name} ${value.id != 0 ? '(${value.taxRate}%)' : ''}'),
-                                      if (isSelected)
-                                        Icon(Icons.check, color: Theme.of(context).primaryColor, size: 18),
-                                    ],
-                                  ),
-                                );
-                              }).toList(),
-                              onChanged: (TaxVatModel? value) {
-                                if (value == null) return;
-                                if (value.id == 0) {
-                                  for (TaxVatModel taxVatModel in addProductTaxController.taxVatList) {
-                                    if (taxVatModel.id != 0 && !addProductTaxController.isSelected(taxVatModel)) {
-                                      addProductTaxController.addToSelectedTaxList(taxVatModel);
-                                    }
-                                  }
-                                  widget.onVatTaxChanged(addProductTaxController.selectedTaxList);
-                                  return;
-                                } else {
-                                  addProductTaxController.addToSelectedTaxList(value);
-                                }
-                                widget.onVatTaxChanged(addProductTaxController.selectedTaxList);
-                              },
-                              isExpanded: true,
-                              underline: const SizedBox(),
-                            ),
-                          ),
-
-                          !addProductTaxController.selectedTaxList.isNotEmpty ?
-                          const SizedBox(height: Dimensions.paddingSizeSmall) : const SizedBox.shrink(),
-
-                          addProductTaxController.selectedTaxList.isNotEmpty ?
-                          SizedBox(
-                            height: addProductTaxController.selectedTaxList.isNotEmpty ? 40 : 0,
-                            child: ListView.builder(
-                              itemCount: addProductTaxController.selectedTaxList.length,
-                              scrollDirection: Axis.horizontal,
-                              itemBuilder: (context, index) {
-                                return Padding(
-                                  padding: const EdgeInsets.all(Dimensions.paddingSizeVeryTiny),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeMedium),
-                                    margin: const EdgeInsets.only(right: Dimensions.paddingSizeExtraSmall),
-                                    decoration: BoxDecoration(color: Theme.of(context).primaryColor.withValues(alpha:.20),
-                                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
-                                    ),
-                                    child: Row(children: [
-                                      Consumer<SplashController>(builder: (ctx, colorP,child){
-                                        return Text(
-                                          '${addProductTaxController.selectedTaxList[index].name} (${addProductTaxController.selectedTaxList[index].taxRate}%)',
-                                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-                                        );
-                                      }),
-                                      const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                                      InkWell(
-                                        splashColor: Colors.transparent,
-                                        onTap: (){
-                                          addProductTaxController.removeToSelectedTaxList (addProductTaxController.selectedTaxList[index], index);
-                                          widget.onVatTaxChanged(addProductTaxController.selectedTaxList);
-                                        },
-                                        child: Icon(Icons.close, size: 15, color: Theme.of(context).textTheme.bodyLarge?.color),
-                                      ),
-                                    ]),
-                                  ),
-                                );
-                              },
-                            ),
-                          ) : const SizedBox(),
-
-                          addProductTaxController.selectedTaxList.isNotEmpty ? const SizedBox(height: Dimensions.paddingSizeSmall) : const SizedBox(),
-                        ],
-                      );
-                    }
-                  ),
+                  child: _buildDropdownDecoratorWidgetConsumer(),
                 ),
 
-                Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                  child: AuctionDateTimeField(
-                    hintText: getTranslated('start_time', context) ?? "",
-                    value: DateConverter.formatAuctionDateTime(widget.startTime),
-                    onTap: () => _pickDateTime(
-                      initial: widget.startTime,
-                      onPicked: widget.onStartTimeChanged,
-                    ),
-                  ),
-                ),
+                _buildStartTimePadding(context),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
 
                 Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                  child: AuctionDateTimeField(
-                    hintText: getTranslated('end_time', context) ?? "",
-                    value: DateConverter.formatAuctionDateTime(widget.endTime),
-                    onTap: () => _pickDateTime(
-                      initial: widget.endTime,
-                      onPicked: widget.onEndTimeChanged,
-                      firstDateTime: widget.startTime,
-                    ),
-                  ),
+                  child: _buildEndTimeAuctionDateTimeField(context),
                 ),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AuctionTagWidget(
-                        controller: widget.tagsController,
-                        initialTags: widget.initialTags,
-                      ),
-                    ],
-                  ),
-                ),
+                _buildTagsControllerPadding(),
                 const SizedBox(height: Dimensions.paddingSizeDefault),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Row _buildAuctionInfoRow(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(getTranslated('auction_info', context) ?? '',
+            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+
+        if (Provider.of<SplashController>(context, listen: false).configModel?.isAiFeatureActive == 1 && widget.onAiTap != null)
+          widget.isAiGenerating
+              ? Shimmer.fromColors(
+                  baseColor: Theme.of(context).primaryColor,
+                  highlightColor: Colors.grey[100]!,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.auto_awesome, color: Colors.blue),
+                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                      Text(
+                        getTranslated('generating', context) ?? 'Generating...',
+                        style: robotoBold.copyWith(color: Colors.blue),
+                      ),
+                    ],
+                  ),
+                )
+              : InkWell(
+                  onTap: widget.onAiTap,
+                  borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+                  child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+                    child: Icon(Icons.auto_awesome, size: Dimensions.iconSizeMedium, color: Theme.of(context).primaryColor),
+                  ),
+                ),
+      ],
+    );
+  }
+
+  Consumer<AddProductTaxController> _buildDropdownDecoratorWidgetConsumer() {
+    return Consumer<AddProductTaxController>(
+      builder: (context, addProductTaxController, child) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DropdownDecoratorWidget(
+              isRequired: true,
+              child: _buildSelectTaxRateDropdownButton(context, addProductTaxController),
+            ),
+
+            !addProductTaxController.selectedTaxList.isNotEmpty ?
+            const SizedBox(height: Dimensions.paddingSizeSmall) : const SizedBox.shrink(),
+
+            addProductTaxController.selectedTaxList.isNotEmpty ?
+            SizedBox(
+              height: addProductTaxController.selectedTaxList.isNotEmpty ? 40 : 0,
+              child: _buildOnVatTaxChangedListView(addProductTaxController),
+            ) : const SizedBox(),
+
+            addProductTaxController.selectedTaxList.isNotEmpty ? const SizedBox(height: Dimensions.paddingSizeSmall) : const SizedBox(),
+          ],
+        );
+      }
+    );
+  }
+
+  DropdownButton<TaxVatModel> _buildSelectTaxRateDropdownButton(BuildContext context, AddProductTaxController addProductTaxController) {
+    return DropdownButton<TaxVatModel>(
+      icon: const Icon(Icons.keyboard_arrow_down_outlined),
+      borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
+      hint: Text(getTranslated('select_tax_rate', context) ?? '',
+          style: titilliumRegular.copyWith(color: Theme.of(context).hintColor)),
+      items: addProductTaxController.taxVatList.map((TaxVatModel? value) {
+        bool isSelected = addProductTaxController.isSelected(value!);
+        return DropdownMenuItem<TaxVatModel>(
+          enabled: !isSelected,
+          value: value,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('${value.name} ${value.id != 0 ? '(${value.taxRate}%)' : ''}'),
+              if (isSelected)
+                Icon(Icons.check, color: Theme.of(context).primaryColor, size: 18),
+            ],
+          ),
+        );
+      }).toList(),
+      onChanged: (TaxVatModel? value) {
+        if (value == null) return;
+        if (value.id == 0) {
+          for (TaxVatModel taxVatModel in addProductTaxController.taxVatList) {
+            if (taxVatModel.id != 0 && !addProductTaxController.isSelected(taxVatModel)) {
+              addProductTaxController.addToSelectedTaxList(taxVatModel);
+            }
+          }
+          widget.onVatTaxChanged(addProductTaxController.selectedTaxList);
+          return;
+        } else {
+          addProductTaxController.addToSelectedTaxList(value);
+        }
+        widget.onVatTaxChanged(addProductTaxController.selectedTaxList);
+      },
+      isExpanded: true,
+      underline: const SizedBox(),
+    );
+  }
+
+  ListView _buildOnVatTaxChangedListView(AddProductTaxController addProductTaxController) {
+    return ListView.builder(
+      itemCount: addProductTaxController.selectedTaxList.length,
+      scrollDirection: Axis.horizontal,
+      itemBuilder: (context, index) {
+        return Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeVeryTiny),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeMedium),
+            margin: const EdgeInsets.only(right: Dimensions.paddingSizeExtraSmall),
+            decoration: BoxDecoration(color: Theme.of(context).primaryColor.withValues(alpha:.20),
+              borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
+            ),
+            child: Row(children: [
+              Consumer<SplashController>(builder: (ctx, colorP,child){
+                return Text(
+                  '${addProductTaxController.selectedTaxList[index].name} (${addProductTaxController.selectedTaxList[index].taxRate}%)',
+                  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
+                );
+              }),
+              const SizedBox(width: Dimensions.paddingSizeSmall),
+
+              InkWell(
+                splashColor: Colors.transparent,
+                onTap: (){
+                  addProductTaxController.removeToSelectedTaxList (addProductTaxController.selectedTaxList[index], index);
+                  widget.onVatTaxChanged(addProductTaxController.selectedTaxList);
+                },
+                child: Icon(Icons.close, size: 15, color: Theme.of(context).textTheme.bodyLarge?.color),
+              ),
+            ]),
+          ),
+        );
+      },
+    );
+  }
+
+  Padding _buildStartTimePadding(BuildContext context) {
+    return Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
+      child: AuctionDateTimeField(
+        hintText: getTranslated('start_time', context) ?? "",
+        value: DateConverter.formatAuctionDateTime(widget.startTime),
+        onTap: () => _pickDateTime(
+          initial: widget.startTime,
+          onPicked: widget.onStartTimeChanged,
+        ),
+      ),
+    );
+  }
+
+  AuctionDateTimeField _buildEndTimeAuctionDateTimeField(BuildContext context) {
+    return AuctionDateTimeField(
+      hintText: getTranslated('end_time', context) ?? "",
+      value: DateConverter.formatAuctionDateTime(widget.endTime),
+      onTap: () => _pickDateTime(
+        initial: widget.endTime,
+        onPicked: widget.onEndTimeChanged,
+        firstDateTime: widget.startTime,
+      ),
+    );
+  }
+
+  Padding _buildTagsControllerPadding() {
+    return Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AuctionTagWidget(
+            controller: widget.tagsController,
+            initialTags: widget.initialTags,
           ),
         ],
       ),

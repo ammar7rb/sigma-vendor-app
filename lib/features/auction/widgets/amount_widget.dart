@@ -34,32 +34,7 @@ class AmountWidget extends StatelessWidget {
           const SizedBox(width: Dimensions.paddingSize),
 
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(amount.toStringAsFixed(2),
-                  style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeMaxLarge, fontWeight: FontWeight.bold, color: Theme.of(context).primaryColor)),
-                const SizedBox(height: Dimensions.paddingSizeOrder),
-
-                Row(
-                  children: [
-                    Text(label,
-                      style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).hintColor)
-                    ),
-                    const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                    JustTheTooltip(
-                      content: Padding(
-                        padding: EdgeInsets.all(Dimensions.paddingEye),
-                        child: Text( getTranslated("amount_payable_tooltip", context) ?? "",
-                          style: titilliumRegular.copyWith(color: Theme.of(context).cardColor),
-                        ),
-                      ),
-                      child: Icon(Icons.info_outline, size: 16, color: Theme.of(context).hintColor),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            child: _buildAmountPayableTooltipColumn(context),
           ),
 
           ElevatedButton(
@@ -75,6 +50,35 @@ class AmountWidget extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Column _buildAmountPayableTooltipColumn(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(amount.toStringAsFixed(2),
+          style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeMaxLarge, fontWeight: FontWeight.bold, color: Theme.of(context).primaryColor)),
+        const SizedBox(height: Dimensions.paddingSizeOrder),
+
+        Row(
+          children: [
+            Text(label,
+              style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).hintColor)
+            ),
+            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+            JustTheTooltip(
+              content: Padding(
+                padding: EdgeInsets.all(Dimensions.paddingEye),
+                child: Text( getTranslated("amount_payable_tooltip", context) ?? "",
+                  style: titilliumRegular.copyWith(color: Theme.of(context).cardColor),
+                ),
+              ),
+              child: Icon(Icons.info_outline, size: 16, color: Theme.of(context).hintColor),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

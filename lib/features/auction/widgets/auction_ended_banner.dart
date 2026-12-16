@@ -13,6 +13,10 @@ class AuctionEndedBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    return _buildAuctionEndedItemNotSoldContainer(theme, context);
+  }
+
+  Container _buildAuctionEndedItemNotSoldContainer(ThemeData theme, BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: Dimensions.paddingSizeExtraLarge,

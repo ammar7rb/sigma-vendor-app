@@ -26,41 +26,45 @@ class AuctionTaxInfoCard extends StatelessWidget {
 
           SizedBox(
             height: 35,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: taxGroup.data?.length ?? 0,
-              padding: EdgeInsets.zero,
-              physics: const NeverScrollableScrollPhysics(),
-              shrinkWrap: true,
-              separatorBuilder: (_, __) => SizedBox(width: Dimensions.paddingSizeSmall),
-              itemBuilder: (context, i) {
-                final item = taxGroup.data![i];
-                return Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeSmall,
-                    vertical: Dimensions.paddingEye,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                  ),
-                  child: Row(children: [
-                    Text('${item.name} (${item.taxRate}%)', style: robotoMedium.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall,
-                      color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.8),
-                    )),
-                    SizedBox(width: Dimensions.paddingSizeButton),
-                    Text(PriceConverter.convertPrice(context, item.totalAmount), style: robotoBold.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall,
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    )),
-                  ]),
-                );
-              },
-            ),
+            child: _buildDataListView(),
           ),
         ],
       ),
+    );
+  }
+
+  ListView _buildDataListView() {
+    return ListView.separated(
+      scrollDirection: Axis.horizontal,
+      itemCount: taxGroup.data?.length ?? 0,
+      padding: EdgeInsets.zero,
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      separatorBuilder: (_, __) => SizedBox(width: Dimensions.paddingSizeSmall),
+      itemBuilder: (context, i) {
+        final item = taxGroup.data![i];
+        return Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: Dimensions.paddingSizeSmall,
+            vertical: Dimensions.paddingEye,
+          ),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+          ),
+          child: Row(children: [
+            Text('${item.name} (${item.taxRate}%)', style: robotoMedium.copyWith(
+              fontSize: Dimensions.fontSizeExtraSmall,
+              color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.8),
+            )),
+            SizedBox(width: Dimensions.paddingSizeButton),
+            Text(PriceConverter.convertPrice(context, item.totalAmount), style: robotoBold.copyWith(
+              fontSize: Dimensions.fontSizeExtraSmall,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+            )),
+          ]),
+        );
+      },
     );
   }
 }

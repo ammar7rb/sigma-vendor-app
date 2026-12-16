@@ -187,6 +187,10 @@ class WithdrawInfoCard extends StatelessWidget {
       }
     });
 
+    return _buildOnEditPressedContainer(context, methodName, rows);
+  }
+
+  Container _buildOnEditPressedContainer(BuildContext context, String methodName, List<Widget> rows) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(

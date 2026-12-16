@@ -100,92 +100,13 @@ class AuctionCardWidget extends StatelessWidget {
               motion: const DrawerMotion(),
               extentRatio: 0.22,
               children: [
-                CustomSlidableAction(
-                  onPressed: (_) {},
-                  backgroundColor:
-                  Theme.of(context).primaryColor.withValues(alpha: 0.10),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (showDelete) ...[
-                        ActionButton(
-                          icon: Icons.delete_outline_rounded,
-                          color: Theme.of(context).colorScheme.error,
-                          onTap: () {
-                            Slidable.of(context)?.close();
-                            onMenuSelected?.call(AuctionMenuAction.delete);
-                          },
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        Container(width: 36, height: 1, color: Theme.of(context).cardColor),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                      ],
-
-                      ActionButton(
-                        icon: Icons.edit_outlined,
-                        color: Theme.of(context).primaryColor,
-                        onTap: () {
-                          Slidable.of(context)?.close();
-                          onMenuSelected?.call(AuctionMenuAction.edit);
-                        },
-                      ),
-
-                    ],
-                  ),
-                ),
+                _buildDeleteOutlineRoundedCustomSlidableAction(context),
               ],
             ) : null,
 
             child: Stack(
               children: [
-                Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(Dimensions.paddingSize),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AuctionCardHeader(
-                            imageUrl: imageUrl,
-                            title: title,
-                            auctionId: auctionId,
-                            timeLabel: timeLabel,
-                            onMenuSelected: onMenuSelected,
-                            startDate: startDate,
-                            endDate: endDate,
-                            showAuctionStatus: showAuctionStatus,
-                            claimRemainingDuration: claimRemainingDuration,
-                          ),
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-                          Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: 0.15)),
-
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-                          AuctionCardBody(
-                            status: status,
-                            duration: duration,
-                            reason: reason,
-                            startingPrice: startingPrice,
-                            minIncrement: minIncrement,
-                            maxDecrement: maxDecrement,
-                            highestBid: highestBid,
-                            claimedByName: claimedByName,
-                            claimedByAvatarUrl: claimedByAvatarUrl,
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    AuctionStatsRow(
-                      status: status,
-                      views: views,
-                      bidCount: bidCount,
-                      totalParticipate: totalParticipate,
-                    )
-
-
-
-                  ],
-                ),
+                _buildColumn2(context),
 
                 Positioned.directional(
                   textDirection: Directionality.of(context),
@@ -201,204 +122,36 @@ class AuctionCardWidget extends StatelessWidget {
                     itemBuilder: (context) => [
 
                       if(formAuctionList && status.isEditableStatus)
-                      PopupMenuItem(
-                        value: AuctionMenuAction.toggleStatus,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              isActive ? (getTranslated('active', context) ?? 'active')
-                                : (getTranslated('inactive', context) ?? 'In Active'),
-                              style: robotoRegular.copyWith(
-                                fontSize: Dimensions.fontSizeDefault,
-                                color: Theme.of(context).textTheme.bodyLarge?.color,
-                              ),
-                            ),
-                            const SizedBox(width: 25),
+                      _buildActivePopupMenuItem(context),
 
-                            FlutterSwitch(width: 40.0, height: 20.0, toggleSize: 18.0,
-                              value: isActive,
-                              borderRadius: 20.0,
-                              activeColor: Theme.of(context).primaryColor,
-                              padding: 1.0,
-                              onToggle:(bool isActive) {
-                                Navigator.pop(context);
-                                onMenuSelected?.call(AuctionMenuAction.toggleStatus);
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      PopupMenuItem(
-                        value: AuctionMenuAction.view,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(getTranslated('view', context)!,
-                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                            ),
-                            const SizedBox(width: 50),
-
-                            Icon(Icons.remove_red_eye, color: Theme.of(context).primaryColor),
-                          ],
-                        ),
-                      ),
+                      _buildViewPopupMenuItem(context),
 
                       if (status.isLive && showCancel)
-                        PopupMenuItem(
-                          value: AuctionMenuAction.cancel,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                getTranslated('cancel_auction', context) ?? 'Cancel Auction',
-                                style: robotoRegular.copyWith(
-                                  fontSize: Dimensions.fontSizeDefault,
-                                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                                ),
-                              ),
-                              const SizedBox(width: 50),
-                              Icon(Icons.cancel_outlined, color: Theme.of(context).colorScheme.error),
-                            ],
-                          ),
-                        ),
+                        _buildCancelAuctionPopupMenuItem(context),
 
                       if (status.isUnsold) ...[
-                        PopupMenuItem(
-                          value: AuctionMenuAction.recreate,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                getTranslated('re_create', context) ?? 'Recreate',
-                                style: robotoRegular.copyWith(
-                                  fontSize: Dimensions.fontSizeDefault,
-                                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                                ),
-                              ),
-                              const SizedBox(width: 50),
-                              Icon(Icons.refresh, color: Theme.of(context).primaryColor),
-                            ],
-                          ),
-                        ),
+                        _buildReCreatePopupMenuItem(context),
                         if (showDelete)
-                          PopupMenuItem(
-                            value: AuctionMenuAction.delete,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  getTranslated('delete', context)!,
-                                  style: robotoRegular.copyWith(
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                                  ),
-                                ),
-                                const SizedBox(width: 50),
-                                CustomAssetImageWidget(Images.delete, color: Theme.of(context).colorScheme.error),
-                              ],
-                            ),
-                          ),
+                          _buildDeletePopupMenuItem(context),
                       ],
 
                       if (status.isRejected) ...[
-                        PopupMenuItem(
-                          value: AuctionMenuAction.recreate,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                getTranslated('re_create', context) ?? 'Recreate',
-                                style: robotoRegular.copyWith(
-                                  fontSize: Dimensions.fontSizeDefault,
-                                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                                ),
-                              ),
-                              const SizedBox(width: 50),
-                              Icon(Icons.refresh, color: Theme.of(context).primaryColor),
-                            ],
-                          ),
-                        ),
+                        _buildReCreatePopupMenuItem2(context),
                         if (showDelete)
-                          PopupMenuItem(
-                            value: AuctionMenuAction.delete,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  getTranslated('delete', context)!,
-                                  style: robotoRegular.copyWith(
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                                  ),
-                                ),
-                                const SizedBox(width: 50),
-                                CustomAssetImageWidget(Images.delete, color: Theme.of(context).colorScheme.error),
-                              ],
-                            ),
-                          ),
+                          _buildDeletePopupMenuItem2(context),
                       ],
 
                       if (status.isCanceled) ...[
-                        PopupMenuItem(
-                          value: AuctionMenuAction.edit,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(getTranslated('edit', context) ?? 'Edit',
-                                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
-                              ),
-                              const SizedBox(width: 50),
-                              Icon(Icons.edit, color: Theme.of(context).primaryColor),
-                            ],
-                          ),
-                        ),
+                        _buildEditPopupMenuItem(context),
                         if (showDelete)
-                          PopupMenuItem(
-                            value: AuctionMenuAction.delete,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(getTranslated('delete', context)!,
-                                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
-                                ),
-                                const SizedBox(width: 50),
-                                CustomAssetImageWidget(Images.delete, color: Theme.of(context).colorScheme.error),
-                              ],
-                            ),
-                          ),
+                          _buildDeletePopupMenuItem3(context),
                       ],
 
                       if (status.isEditableStatus) ...[
-                        PopupMenuItem(
-                          value: AuctionMenuAction.edit,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(getTranslated('edit', context) ?? 'Edit',
-                                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                              ),
-                              const SizedBox(width: 50),
-                              Icon(Icons.edit, color: Theme.of(context).primaryColor),
-                            ],
-                          ),
-                        ),
+                        _buildEditPopupMenuItem2(context),
 
                         if (showDelete)
-                          PopupMenuItem(
-                            value: AuctionMenuAction.delete,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(getTranslated('delete', context)!,
-                                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                                ),
-                                const SizedBox(width: 50),
-                                CustomAssetImageWidget(Images.delete, color: Theme.of(context).colorScheme.error),
-                              ],
-                            ),
-                          ),
+                          _buildDeletePopupMenuItem4(context),
                       ],
 
                     ],
@@ -410,6 +163,309 @@ class AuctionCardWidget extends StatelessWidget {
 
           ),
         ),
+      ),
+    );
+  }
+
+  CustomSlidableAction _buildDeleteOutlineRoundedCustomSlidableAction(BuildContext context) {
+    return CustomSlidableAction(
+      onPressed: (_) {},
+      backgroundColor:
+      Theme.of(context).primaryColor.withValues(alpha: 0.10),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (showDelete) ...[
+            ActionButton(
+              icon: Icons.delete_outline_rounded,
+              color: Theme.of(context).colorScheme.error,
+              onTap: () {
+                Slidable.of(context)?.close();
+                onMenuSelected?.call(AuctionMenuAction.delete);
+              },
+            ),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+            Container(width: 36, height: 1, color: Theme.of(context).cardColor),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+          ],
+
+          ActionButton(
+            icon: Icons.edit_outlined,
+            color: Theme.of(context).primaryColor,
+            onTap: () {
+              Slidable.of(context)?.close();
+              onMenuSelected?.call(AuctionMenuAction.edit);
+            },
+          ),
+
+        ],
+      ),
+    );
+  }
+
+  Column _buildColumn2(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(Dimensions.paddingSize),
+          child: _buildColumn(context),
+        ),
+
+        AuctionStatsRow(
+          status: status,
+          views: views,
+          bidCount: bidCount,
+          totalParticipate: totalParticipate,
+        )
+
+
+
+      ],
+    );
+  }
+
+  Column _buildColumn(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AuctionCardHeader(
+          imageUrl: imageUrl,
+          title: title,
+          auctionId: auctionId,
+          timeLabel: timeLabel,
+          onMenuSelected: onMenuSelected,
+          startDate: startDate,
+          endDate: endDate,
+          showAuctionStatus: showAuctionStatus,
+          claimRemainingDuration: claimRemainingDuration,
+        ),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: 0.15)),
+
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        AuctionCardBody(
+          status: status,
+          duration: duration,
+          reason: reason,
+          startingPrice: startingPrice,
+          minIncrement: minIncrement,
+          maxDecrement: maxDecrement,
+          highestBid: highestBid,
+          claimedByName: claimedByName,
+          claimedByAvatarUrl: claimedByAvatarUrl,
+        ),
+      ],
+    );
+  }
+
+  PopupMenuItem<AuctionMenuAction> _buildActivePopupMenuItem(BuildContext context) {
+    return PopupMenuItem(
+      value: AuctionMenuAction.toggleStatus,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            isActive ? (getTranslated('active', context) ?? 'active')
+              : (getTranslated('inactive', context) ?? 'In Active'),
+            style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeDefault,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+            ),
+          ),
+          const SizedBox(width: 25),
+
+          FlutterSwitch(width: 40.0, height: 20.0, toggleSize: 18.0,
+            value: isActive,
+            borderRadius: 20.0,
+            activeColor: Theme.of(context).primaryColor,
+            padding: 1.0,
+            onToggle:(bool isActive) {
+              Navigator.pop(context);
+              onMenuSelected?.call(AuctionMenuAction.toggleStatus);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<AuctionMenuAction> _buildViewPopupMenuItem(BuildContext context) {
+    return PopupMenuItem(
+      value: AuctionMenuAction.view,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(getTranslated('view', context)!,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+          ),
+          const SizedBox(width: 50),
+
+          Icon(Icons.remove_red_eye, color: Theme.of(context).primaryColor),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<AuctionMenuAction> _buildCancelAuctionPopupMenuItem(BuildContext context) {
+    return PopupMenuItem(
+      value: AuctionMenuAction.cancel,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            getTranslated('cancel_auction', context) ?? 'Cancel Auction',
+            style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeDefault,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+            ),
+          ),
+          const SizedBox(width: 50),
+          Icon(Icons.cancel_outlined, color: Theme.of(context).colorScheme.error),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<AuctionMenuAction> _buildReCreatePopupMenuItem(BuildContext context) {
+    return PopupMenuItem(
+      value: AuctionMenuAction.recreate,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            getTranslated('re_create', context) ?? 'Recreate',
+            style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeDefault,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+            ),
+          ),
+          const SizedBox(width: 50),
+          Icon(Icons.refresh, color: Theme.of(context).primaryColor),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<AuctionMenuAction> _buildDeletePopupMenuItem(BuildContext context) {
+    return PopupMenuItem(
+      value: AuctionMenuAction.delete,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            getTranslated('delete', context)!,
+            style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeDefault,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+            ),
+          ),
+          const SizedBox(width: 50),
+          CustomAssetImageWidget(Images.delete, color: Theme.of(context).colorScheme.error),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<AuctionMenuAction> _buildReCreatePopupMenuItem2(BuildContext context) {
+    return PopupMenuItem(
+      value: AuctionMenuAction.recreate,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            getTranslated('re_create', context) ?? 'Recreate',
+            style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeDefault,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+            ),
+          ),
+          const SizedBox(width: 50),
+          Icon(Icons.refresh, color: Theme.of(context).primaryColor),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<AuctionMenuAction> _buildDeletePopupMenuItem2(BuildContext context) {
+    return PopupMenuItem(
+      value: AuctionMenuAction.delete,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            getTranslated('delete', context)!,
+            style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeDefault,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+            ),
+          ),
+          const SizedBox(width: 50),
+          CustomAssetImageWidget(Images.delete, color: Theme.of(context).colorScheme.error),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<AuctionMenuAction> _buildEditPopupMenuItem(BuildContext context) {
+    return PopupMenuItem(
+      value: AuctionMenuAction.edit,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(getTranslated('edit', context) ?? 'Edit',
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
+          ),
+          const SizedBox(width: 50),
+          Icon(Icons.edit, color: Theme.of(context).primaryColor),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<AuctionMenuAction> _buildDeletePopupMenuItem3(BuildContext context) {
+    return PopupMenuItem(
+      value: AuctionMenuAction.delete,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(getTranslated('delete', context)!,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
+          ),
+          const SizedBox(width: 50),
+          CustomAssetImageWidget(Images.delete, color: Theme.of(context).colorScheme.error),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<AuctionMenuAction> _buildEditPopupMenuItem2(BuildContext context) {
+    return PopupMenuItem(
+      value: AuctionMenuAction.edit,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(getTranslated('edit', context) ?? 'Edit',
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+          ),
+          const SizedBox(width: 50),
+          Icon(Icons.edit, color: Theme.of(context).primaryColor),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<AuctionMenuAction> _buildDeletePopupMenuItem4(BuildContext context) {
+    return PopupMenuItem(
+      value: AuctionMenuAction.delete,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(getTranslated('delete', context)!,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+          ),
+          const SizedBox(width: 50),
+          CustomAssetImageWidget(Images.delete, color: Theme.of(context).colorScheme.error),
+        ],
       ),
     );
   }
@@ -482,43 +538,7 @@ class AuctionCardHeader extends StatelessWidget {
                   fontSize: Dimensions.fontSizeDefault, color: isDark ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color, fontWeight: FontWeight.w600)),
               const SizedBox(height: Dimensions.paddingSizeOrder),
 
-              Row(
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '${getTranslated('auction_id', context)}',
-                        style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: isDark ? Colors.white : Theme.of(context).textTheme.headlineLarge?.color),
-                      ),
-
-                      Text(
-                        ' #$auctionId',
-                        style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color),
-                      ),
-                    ],
-                  ),
-
-                  if (_timePrefix(context) != null && (showAuctionStatus == AuctionStatus.live || showAuctionStatus == AuctionStatus.upcoming)) ...[
-                    const SizedBox(width: Dimensions.paddingSizeOrder),
-                    const Text('·'),
-
-                    const SizedBox(width: Dimensions.paddingSizeOrder),
-                    Text('${_timePrefix(context)} ${getRemainingDuration(_time())}', style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor))
-                  ],
-
-                  if (showAuctionStatus == AuctionStatus.readyToClaim && claimRemainingDuration != null &&
-                      claimRemainingDuration!.isNotEmpty) ...[
-                    const SizedBox(width: Dimensions.paddingSizeOrder),
-                    const Text('·'),
-                    const SizedBox(width: Dimensions.paddingSizeOrder),
-                    Text(
-                      '${getTranslated('claim_remaining', context) ?? 'Claim remaining'} $claimRemainingDuration',
-                      style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
-                    ),
-                  ],
-                ],
-              ),
+              _buildAuctionIdRow(context, isDark),
               const SizedBox(height: Dimensions.paddingSizeOrder),
 
               if (showAuctionStatus != null)
@@ -526,6 +546,46 @@ class AuctionCardHeader extends StatelessWidget {
             ],
           ),
         ),
+      ],
+    );
+  }
+
+  Row _buildAuctionIdRow(BuildContext context, bool isDark) {
+    return Row(
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${getTranslated('auction_id', context)}',
+              style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: isDark ? Colors.white : Theme.of(context).textTheme.headlineLarge?.color),
+            ),
+
+            Text(
+              ' #$auctionId',
+              style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color),
+            ),
+          ],
+        ),
+
+        if (_timePrefix(context) != null && (showAuctionStatus == AuctionStatus.live || showAuctionStatus == AuctionStatus.upcoming)) ...[
+          const SizedBox(width: Dimensions.paddingSizeOrder),
+          const Text('·'),
+
+          const SizedBox(width: Dimensions.paddingSizeOrder),
+          Text('${_timePrefix(context)} ${getRemainingDuration(_time())}', style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor))
+        ],
+
+        if (showAuctionStatus == AuctionStatus.readyToClaim && claimRemainingDuration != null &&
+            claimRemainingDuration!.isNotEmpty) ...[
+          const SizedBox(width: Dimensions.paddingSizeOrder),
+          const Text('·'),
+          const SizedBox(width: Dimensions.paddingSizeOrder),
+          Text(
+            '${getTranslated('claim_remaining', context) ?? 'Claim remaining'} $claimRemainingDuration',
+            style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+          ),
+        ],
       ],
     );
   }
@@ -722,37 +782,41 @@ class ScheduledAuctionBody extends StatelessWidget {
 
       const SizedBox(height: Dimensions.paddingEye),
       if (reason != null && reason!.isNotEmpty)
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).hintColor.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-          ),
-          padding: const EdgeInsets.all(Dimensions.paddingEye),
-          child: RichText(
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            text: TextSpan(
-              style: TextStyle(fontSize: 13, color: isDark ? Colors.white : Colors.black),
-              children: [
-                TextSpan(
-                  text: getTranslated('reason:', context) ?? "",
-                  style: titilliumRegular.copyWith(
-                    fontSize: Dimensions.fontSizeDefault,
-                    fontWeight: FontWeight.w600,
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                  ),
-                ),
-                TextSpan(text: reason,
-                  style: titilliumRegular.copyWith(
-                    fontSize: Dimensions.fontSizeDefault,
-                    color: Theme.of(context).hintColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        _buildIsDarkContainer(context, isDark),
     ]);
+  }
+
+  Container _buildIsDarkContainer(BuildContext context, bool isDark) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).hintColor.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+      ),
+      padding: const EdgeInsets.all(Dimensions.paddingEye),
+      child: RichText(
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        text: TextSpan(
+          style: TextStyle(fontSize: 13, color: isDark ? Colors.white : Colors.black),
+          children: [
+            TextSpan(
+              text: getTranslated('reason:', context) ?? "",
+              style: titilliumRegular.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+              ),
+            ),
+            TextSpan(text: reason,
+              style: titilliumRegular.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                color: Theme.of(context).hintColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

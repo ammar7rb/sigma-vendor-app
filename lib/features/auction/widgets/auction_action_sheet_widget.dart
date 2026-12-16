@@ -28,62 +28,70 @@ class AuctionConfirmDialog extends StatelessWidget {
       backgroundColor: Theme.of(context).cardColor,
       child: Padding(
         padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        child: Column(mainAxisSize: MainAxisSize.min,
-          children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: GestureDetector(
-                onTap: () => Navigator.of(context).pop(false),
-                child: Container(
-                  width: 25,
-                  height: 25,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Theme.of(context).hintColor.withValues(alpha: 0.1),
-                  ),
-                  child: Icon(Icons.close, size: 16, color: Theme.of(context).hintColor),
-                ),
-              ),
-            ),
-            const SizedBox(height: Dimensions.paddingEye),
-
-            DialogIcon(config: config),
-            const SizedBox(height: Dimensions.paddingSizeLarge),
-
-            Text(config.title,
-              style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeLarge, fontWeight: FontWeight.bold, color: Theme.of(context).textTheme.bodyLarge?.color),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-            Text(config.subtitle,
-              style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault, fontWeight: FontWeight.w400, color: Theme.of(context).hintColor),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-            Row(
-              children: [
-                Expanded(
-                  child: CustomButton(
-                    label: config.cancelLabel,
-                    onPressed: () => Navigator.of(context).pop(false),
-                    isPrimary: false,
-                  )
-                ),
-                const SizedBox(width: Dimensions.paddingSize),
-
-                Expanded(
-                  child: CustomButton(
-                    label: config.confirmLabel,
-                    onPressed: () => Navigator.of(context).pop(true),
-                    isPrimary: true,
-                  )
-                ),
-              ],
-            ),
-          ],
-        ),
+        child: _buildCloseColumn(context, config),
       ),
+    );
+  }
+
+  Column _buildCloseColumn(BuildContext context, DialogConfig config) {
+    return Column(mainAxisSize: MainAxisSize.min,
+      children: [
+        Align(
+          alignment: Alignment.topRight,
+          child: GestureDetector(
+            onTap: () => Navigator.of(context).pop(false),
+            child: Container(
+              width: 25,
+              height: 25,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Theme.of(context).hintColor.withValues(alpha: 0.1),
+              ),
+              child: Icon(Icons.close, size: 16, color: Theme.of(context).hintColor),
+            ),
+          ),
+        ),
+        const SizedBox(height: Dimensions.paddingEye),
+
+        DialogIcon(config: config),
+        const SizedBox(height: Dimensions.paddingSizeLarge),
+
+        Text(config.title,
+          style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeLarge, fontWeight: FontWeight.bold, color: Theme.of(context).textTheme.bodyLarge?.color),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        Text(config.subtitle,
+          style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault, fontWeight: FontWeight.w400, color: Theme.of(context).hintColor),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+        _buildCustomButtonRow(config, context),
+      ],
+    );
+  }
+
+  Row _buildCustomButtonRow(DialogConfig config, BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: CustomButton(
+            label: config.cancelLabel,
+            onPressed: () => Navigator.of(context).pop(false),
+            isPrimary: false,
+          )
+        ),
+        const SizedBox(width: Dimensions.paddingSize),
+
+        Expanded(
+          child: CustomButton(
+            label: config.confirmLabel,
+            onPressed: () => Navigator.of(context).pop(true),
+            isPrimary: true,
+          )
+        ),
+      ],
     );
   }
 

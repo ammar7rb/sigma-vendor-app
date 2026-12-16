@@ -25,35 +25,7 @@ class AuctionTaxOrderListCardWidget extends StatelessWidget {
 
         Padding(
           padding: const EdgeInsets.all(Dimensions.fontSizeSmall),
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text.rich(TextSpan(children: [
-                TextSpan(text: '${getTranslated('auction_id', context)} # ', style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall,
-                  color: Theme.of(context).hintColor,
-                )),
-                TextSpan(text: orderModel?.orderId.toString(), style: robotoBold.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall,
-                  color: Theme.of(context).hintColor,
-                )),
-              ])),
-              SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              Text(PriceConverter.convertPrice(context, orderModel?.orderAmount), style: robotoMedium.copyWith(
-                fontSize: Dimensions.fontSizeLarge,
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-              )),
-            ]),
-
-            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              _StatusBadge(status: status),
-              SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              Text(
-                DateConverter.formatDate(DateTime.tryParse(orderModel?.createdAt ?? '') ?? DateTime.now()),
-                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
-              ),
-            ]),
-          ]),
+          child: _buildAuctionIdRow(context, status),
         ),
 
         Container(
@@ -65,46 +37,82 @@ class AuctionTaxOrderListCardWidget extends StatelessWidget {
               bottomRight: Radius.circular(Dimensions.paddingSizeSmall),
             ),
           ),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-            Expanded(
-              child: Text(
-                '${getTranslated('vat_all_capital', context)} : ${PriceConverter.convertPrice(context, orderModel?.tax)}',
-                style: robotoMedium.copyWith(
-                  fontSize: Dimensions.fontSizeLarge,
-                  color: Theme.of(context).primaryColor,
-                ),
-              ),
-            ),
-            SizedBox(width: Dimensions.paddingSizeSmall),
-
-            InkWell(
-              splashColor: Colors.transparent,
-              onTap: () {
-                showModalBottomSheet(
-                  backgroundColor: Theme.of(context).cardColor,
-                  useSafeArea: true,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                  ),
-                  isScrollControlled: true,
-                  context: context,
-                  builder: (_) => AuctionTaxDetailBottomSheetWidget(orderModel: orderModel),
-                );
-              },
-              child: Container(
-                padding: EdgeInsets.all(Dimensions.paddingEye),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10)],
-                ),
-                child: Icon(Icons.arrow_forward, color: Theme.of(context).primaryColor, size: Dimensions.paddingSizeDefault),
-              ),
-            ),
-          ]),
+          child: _buildVatAllCapitalRow(context),
         ),
       ]),
     );
+  }
+
+  Row _buildAuctionIdRow(BuildContext context, String status) {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: [
+
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text.rich(TextSpan(children: [
+          TextSpan(text: '${getTranslated('auction_id', context)} # ', style: robotoRegular.copyWith(
+            fontSize: Dimensions.fontSizeExtraSmall,
+            color: Theme.of(context).hintColor,
+          )),
+          TextSpan(text: orderModel?.orderId.toString(), style: robotoBold.copyWith(
+            fontSize: Dimensions.fontSizeExtraSmall,
+            color: Theme.of(context).hintColor,
+          )),
+        ])),
+        SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        Text(PriceConverter.convertPrice(context, orderModel?.orderAmount), style: robotoMedium.copyWith(
+          fontSize: Dimensions.fontSizeLarge,
+          color: Theme.of(context).textTheme.bodyLarge?.color,
+        )),
+      ]),
+
+      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        _StatusBadge(status: status),
+        SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        Text(
+          DateConverter.formatDate(DateTime.tryParse(orderModel?.createdAt ?? '') ?? DateTime.now()),
+          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+        ),
+      ]),
+    ]);
+  }
+
+  Row _buildVatAllCapitalRow(BuildContext context) {
+    return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+      Expanded(
+        child: Text(
+          '${getTranslated('vat_all_capital', context)} : ${PriceConverter.convertPrice(context, orderModel?.tax)}',
+          style: robotoMedium.copyWith(
+            fontSize: Dimensions.fontSizeLarge,
+            color: Theme.of(context).primaryColor,
+          ),
+        ),
+      ),
+      SizedBox(width: Dimensions.paddingSizeSmall),
+
+      InkWell(
+        splashColor: Colors.transparent,
+        onTap: () {
+          showModalBottomSheet(
+            backgroundColor: Theme.of(context).cardColor,
+            useSafeArea: true,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            isScrollControlled: true,
+            context: context,
+            builder: (_) => AuctionTaxDetailBottomSheetWidget(orderModel: orderModel),
+          );
+        },
+        child: Container(
+          padding: EdgeInsets.all(Dimensions.paddingEye),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10)],
+          ),
+          child: Icon(Icons.arrow_forward, color: Theme.of(context).primaryColor, size: Dimensions.paddingSizeDefault),
+        ),
+      ),
+    ]);
   }
 }
 

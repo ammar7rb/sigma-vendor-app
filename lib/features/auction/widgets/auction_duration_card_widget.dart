@@ -34,42 +34,46 @@ class AuctionDurationCardWidget extends StatelessWidget {
         vertical: Dimensions.paddingSizeDefault,
         horizontal: Dimensions.paddingSizeExtraLarge,
       ),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          vertical: Dimensions.paddingSizeSmall,
-          horizontal: Dimensions.paddingSizeSmall,
-        ),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-          color: Theme.of(context).hintColor.withValues(alpha: 0.09),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              getTranslated('auction_duration', context) ?? "",
-              style: titilliumRegular.copyWith(
-                fontSize: Dimensions.fontSizeDefault,
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-              ),
+      child: _buildAuctionDurationContainer(context, days, hours, mins, isDark),
+    );
+  }
+
+  Container _buildAuctionDurationContainer(BuildContext context, int days, int hours, int mins, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        vertical: Dimensions.paddingSizeSmall,
+        horizontal: Dimensions.paddingSizeSmall,
+      ),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+        color: Theme.of(context).hintColor.withValues(alpha: 0.09),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            getTranslated('auction_duration', context) ?? "",
+            style: titilliumRegular.copyWith(
+              fontSize: Dimensions.fontSizeDefault,
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
-            const SizedBox(height: Dimensions.paddingSizeMedium),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeMedium),
 
-            DurationRow(days: days, hours: hours, mins: mins),
+          DurationRow(days: days, hours: hours, mins: mins),
 
-            const SizedBox(height: Dimensions.paddingSizeMedium),
+          const SizedBox(height: Dimensions.paddingSizeMedium),
 
-            Text(
-              '${DateConverter.formatDateWithComma(startDate)} - ${DateConverter.formatDateWithComma(endDate)}',
-              textAlign: TextAlign.center,
-              style: titilliumRegular.copyWith(
-                color: isDark ? Colors.white : Theme.of(context).textTheme.headlineLarge?.color,
-                fontSize: Dimensions.fontSizeSmall,
-              ),
+          Text(
+            '${DateConverter.formatDateWithComma(startDate)} - ${DateConverter.formatDateWithComma(endDate)}',
+            textAlign: TextAlign.center,
+            style: titilliumRegular.copyWith(
+              color: isDark ? Colors.white : Theme.of(context).textTheme.headlineLarge?.color,
+              fontSize: Dimensions.fontSizeSmall,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

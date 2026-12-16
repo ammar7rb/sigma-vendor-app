@@ -41,39 +41,43 @@ class _TransactionTileShimmer extends StatelessWidget {
         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
         boxShadow: ThemeShadow.getShadow(context),
       ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 25,
-                height: 25,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
+      child: _buildColumn(),
+    );
+  }
+
+  Column _buildColumn() {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 25,
+              height: 25,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
               ),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
+            ),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
 
-              _Block(width: 90, height: Dimensions.fontSizeExtraLargeTwenty),
+            _Block(width: 90, height: Dimensions.fontSizeExtraLargeTwenty),
 
-              const Spacer(),
+            const Spacer(),
 
-              _Block(width: 100, height: Dimensions.fontSizeSmall),
-            ],
-          ),
+            _Block(width: 100, height: Dimensions.fontSizeSmall),
+          ],
+        ),
 
-          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-          Row(
-            children: [
-              _Block(width: 130, height: Dimensions.fontSizeSmall),
-              const Spacer(),
-              _Block(width: 40, height: Dimensions.fontSizeSmall),
-            ],
-          ),
-        ],
-      ),
+        Row(
+          children: [
+            _Block(width: 130, height: Dimensions.fontSizeSmall),
+            const Spacer(),
+            _Block(width: 40, height: Dimensions.fontSizeSmall),
+          ],
+        ),
+      ],
     );
   }
 }
