@@ -70,90 +70,100 @@ class _AuctionWithdrawalBottomSheetState extends State<AuctionWithdrawalBottomSh
             color: Provider.of<ThemeController>(context).darkTheme ? Theme.of(context).cardColor : Theme.of(context).highlightColor,
             borderRadius: const BorderRadius.only(topLeft: Radius.circular(25), topRight: Radius.circular(25)),
           ),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-            child: Consumer<WalletController>(
-              builder: (context, wallet, _) {
-                List<DropdownMenuItem<MethodModel>> dropdownItems = [];
-
-                for (var values in groupItems) {
-                  if ((values == 'my_methods' && wallet.myMethodsIds.isNotEmpty) || values == 'other') {
-                    dropdownItems.add(
-                      _buildValuesDropdownMenuItem(values, context),
-                    );
-                  }
-
-                  if (values == 'my_methods') {
-                    dropdownItems.addAll(wallet.myMethodsIds.map((item) {
-                      return DropdownMenuItem<MethodModel>(
-                        value: item,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 16.0),
-                          child: Text(item?.inputName ?? ''),
-                        ),
-                      );
-                    }));
-                  }
-
-                  if (values == 'other') {
-                    dropdownItems.addAll(wallet.methodsIds.map((item) {
-                      return DropdownMenuItem<MethodModel>(
-                        value: item,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 16.0),
-                          child: Text(item?.inputName ?? ''),
-                        ),
-                      );
-                    }));
-                  }
-                }
-
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const BottomSheetTopBarWidget(),
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-                    
-                    Text(
-                      getTranslated('withdraw_request', context) ?? '',
-                      style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                    
-                    Text(
-                      '${getTranslated('amount', context)}: ${PriceConverter.convertPrice(context, widget.amount)}',
-                      style: robotoMedium.copyWith(color: Theme.of(context).primaryColor),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeLarge),
-
-                    _buildSelectWithdrawMethodContainer(context, dropdownItems, wallet),
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                    if (wallet.methodSelected?.type == 'my_methods' && wallet.methodSelected?.methodInfo != null)
-                      _buildBankInfoIconContainer(context, wallet),
-
-                    if (wallet.methodSelected?.type == 'other' && wallet.methodSelected?.methodFields != null)
-                      _buildWalletListView(wallet),
-                    
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-                    CustomTextFieldWidget(
-                      controller: _noteController,
-                      border: true,
-                      hintText: getTranslated('transaction_note', context),
-                      maxLine: 3,
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-                    _buildWithdrawConsumer(wallet),
-                  ],
-                );
-              },
-            ),
-          ),
+          child: _buildDropdownMenuItemContainer(),
         ),
       ),
     );
+  }
+
+  Container _buildDropdownMenuItemContainer() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      child: Consumer<WalletController>(
+        builder: (context, wallet, _) {
+          List<DropdownMenuItem<MethodModel>> dropdownItems = [];
+
+          for (var values in groupItems) {
+            if ((values == 'my_methods' && wallet.myMethodsIds.isNotEmpty) || values == 'other') {
+              dropdownItems.add(
+                _buildValuesDropdownMenuItem(values, context),
+              );
+            }
+
+            if (values == 'my_methods') {
+              dropdownItems.addAll(wallet.myMethodsIds.map((item) => _handleDropdownMenuItemMap(item)));
+            }
+
+            if (values == 'other') {
+              dropdownItems.addAll(wallet.methodsIds.map((item) {
+                return DropdownMenuItem<MethodModel>(
+                  value: item,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 16.0),
+                    child: Text(item?.inputName ?? ''),
+                  ),
+                );
+              }));
+            }
+          }
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: _buildWithdrawRequestChildren(context, dropdownItems, wallet),
+          );
+        },
+      ),
+    );
+  }
+
+  DropdownMenuItem<MethodModel> _handleDropdownMenuItemMap(MethodModel? item) {
+    return DropdownMenuItem<MethodModel>(
+      value: item,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 16.0),
+        child: Text(item?.inputName ?? ''),
+      ),
+    );
+  }
+
+  List<Widget> _buildWithdrawRequestChildren(BuildContext context, List<DropdownMenuItem<MethodModel>> dropdownItems, WalletController wallet) {
+    return [
+      const BottomSheetTopBarWidget(),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      Text(
+        getTranslated('withdraw_request', context) ?? '',
+        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      Text(
+        '${getTranslated('amount', context)}: ${PriceConverter.convertPrice(context, widget.amount)}',
+        style: robotoMedium.copyWith(color: Theme.of(context).primaryColor),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeLarge),
+
+      _buildSelectWithdrawMethodContainer(context, dropdownItems, wallet),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      if (wallet.methodSelected?.type == 'my_methods' && wallet.methodSelected?.methodInfo != null)
+        _buildBankInfoIconContainer(context, wallet),
+
+      if (wallet.methodSelected?.type == 'other' && wallet.methodSelected?.methodFields != null)
+        _buildWalletListView(wallet),
+
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      CustomTextFieldWidget(
+        controller: _noteController,
+        border: true,
+        hintText: getTranslated('transaction_note', context),
+        maxLine: 3,
+      ),
+      const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+
+      _buildWithdrawConsumer(wallet),
+    ];
   }
 
   DropdownMenuItem<MethodModel> _buildValuesDropdownMenuItem(String values, BuildContext context) {

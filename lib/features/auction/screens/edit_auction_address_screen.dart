@@ -135,14 +135,7 @@ class _EditAuctionAddressScreenState extends State<EditAuctionAddressScreen> {
                   Text(getTranslated('zip', context)!,
                       style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
                   const SizedBox(height: Dimensions.paddingSizeSmall),
-                  CustomTextFieldWidget(
-                    border: true,
-                    hintText: getTranslated('zip', context),
-                    controller: _zipController,
-                    focusNode: _zipFocus,
-                    nextNode: _countryFocus,
-                    textInputAction: TextInputAction.next,
-                  ),
+                  _buildZipCustomTextFieldWidget(context),
                   const SizedBox(height: Dimensions.paddingSizeDefault),
 
                   Text(getTranslated('country', context) ?? 'Country',
@@ -154,14 +147,7 @@ class _EditAuctionAddressScreenState extends State<EditAuctionAddressScreen> {
                   Text(getTranslated('delivery_address', context) ?? 'Address',
                       style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
                   const SizedBox(height: Dimensions.paddingSizeSmall),
-                  CustomTextFieldWidget(
-                    border: true,
-                    hintText: getTranslated('address_line_02', context),
-                    textInputType: TextInputType.streetAddress,
-                    controller: _addressController,
-                    focusNode: _addressFocus,
-                    textInputAction: TextInputAction.done,
-                  ),
+                  _buildAddressLineCustomTextFieldWidget(context),
                 ],
               ),
             ),
@@ -170,6 +156,28 @@ class _EditAuctionAddressScreenState extends State<EditAuctionAddressScreen> {
           _buildUpdateAddressConsumer(),
         ],
       ),
+    );
+  }
+
+  CustomTextFieldWidget _buildZipCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('zip', context),
+      controller: _zipController,
+      focusNode: _zipFocus,
+      nextNode: _countryFocus,
+      textInputAction: TextInputAction.next,
+    );
+  }
+
+  CustomTextFieldWidget _buildAddressLineCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('address_line_02', context),
+      textInputType: TextInputType.streetAddress,
+      controller: _addressController,
+      focusNode: _addressFocus,
+      textInputAction: TextInputAction.done,
     );
   }
 

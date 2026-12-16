@@ -189,144 +189,156 @@ class _AuctionListScreenState extends State<AuctionListScreen> {
             },
             child: Image.asset(Images.addIcon, width: Dimensions.iconSizeExtraLarge)) : null,
         body: Column(
-          children: [
-            const SizedBox(height: Dimensions.paddingSize),
-
-            Align(
-              alignment: Alignment.centerLeft,
-              child: _buildAuctionCountsConsumer(),
-            ),
-            const SizedBox(height: Dimensions.paddingSize),
-
-            _buildSearchByProductNameSizedBox(context),
-
-            Expanded(
-              child: Consumer<AuctionProductController>(
-                builder: (context, controller, _) {
-                  if (controller.isAuctionListLoading ||
-                      controller.auctionListModel == null) {
-                    return ListView.builder(
-                      itemCount: 10,
-                      padding: EdgeInsets.zero,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (_, __) => const AuctionCardShimmerWidget(fromRequest: false),
-                    );
-                  }
-
-                  final List<AuctionProduct> products = controller.auctionListModel?.products ?? [];
-
-                  if (products.isEmpty) {
-                    return Center(
-                      child: _buildNoAuctionProductFoundColumn(context),
-                    );
-                  }
-
-                  return RefreshIndicator(
-                    onRefresh: () async => _loadData(isReload: true),
-                    child: SingleChildScrollView(
-                      child: PaginatedListViewWidget(
-                        scrollController: _scrollController,
-                        totalSize: controller.auctionListModel?.totalSize,
-                        offset: controller.auctionListModel?.offset,
-                        onPaginate: (offset) async {
-                          await controller.getAuctionList(
-                            tabIndex: _selectedTab,
-                            auctionStatus: _auctionStatusKeys[_selectedTab],
-                            search: _searchController.text.trim(),
-                            offset: offset ?? 1,
-                          );
-                        },
-                        itemView: ListView.builder(
-                          controller: _scrollController,
-                          itemCount: products.length,
-                          padding: EdgeInsets.zero,
-                          physics: const NeverScrollableScrollPhysics(),
-                          shrinkWrap: true,
-                          itemBuilder: (context, index) {
-                            final product = products[index];
-                            final auctionStatus = AuctionStatus.fromString(product.auctionStatus ?? '');
-                            final participantCount = product.participantsCount ?? product.totalParticipants ?? 0;
-                            final showDelete = auctionStatus.isLive ? participantCount == 0 : true;
-                            final showCancel = auctionStatus.isLive && participantCount == 0;
-                            return AuctionCardWidget(
-                              auctionProduct: product,
-                              showDelete: showDelete,
-                              showCancel: showCancel,
-                              imageUrl: product.thumbnailFullUrl?.path ?? '',
-                              title: product.name ?? '',
-                              auctionId: '${product.id ?? ''}',
-                              duration: DateConverter.utcStringToAuctionDuration(product.startTime, product.endTime),
-                              startDate: product.startTime,
-                              endDate: product.endTime,
-                              status: AuctionStatus.fromString(product.auctionStatus ?? ''),
-                              showAuctionStatus: (product.isRelaunched == true &&
-                                      AuctionStatus.fromString(product.auctionStatus ?? '').isUnsold)
-                                  ? AuctionStatus.recreated
-                                  : product.auctionDetails?.auctionEnum,
-                              isActive: product.status == '1',
-                              startingPrice: product.startingPrice ?? 0,
-                              minIncrement: product.minimumIncrementAmount,
-                              maxDecrement: product.maximumDecrementAmount,
-                              highestBid: product.highestBidAmount ?? product.currentHighestBidAmount,
-                              views: product.totalViews,
-                              bidCount: product.bidsCount ?? product.totalBids,
-                              totalParticipate: product.participantsCount ?? product.totalParticipants,
-                              claimedByName: '${product.winner?.fName ?? ''} ${product.winner?.lName ?? ''}'.trim(),
-                              claimedByAvatarUrl: product.winner?.imageFullUrl?.path,
-                              reason: product.rejectedNote,
-                              claimRemainingDuration: product.claimRemainingDuration,
-                              formAuctionList: true,
-                              onMenuSelected: (action) async {
-                                if (action == AuctionMenuAction.toggleStatus) {
-                                  final isActive = product.status == '1';
-                                  final confirmed = await showAuctionDialog(context, isActive ? AuctionDialogType.turnOff : AuctionDialogType.turnOn);
-                                  if (confirmed != true) return;
-                                  final ok = await Provider.of<AuctionProductController>(context, listen: false).toggleAuctionStatus(product.id!);
-                                  if (ok) _loadData(isReload: true);
-                                } else if (action == AuctionMenuAction.delete) {
-                                  _showDeleteConfirmationDialog(context, product.id ?? 0);
-                                } else if (action == AuctionMenuAction.cancel) {
-                                  _showCancelConfirmationDialog(product.id ?? 0);
-                                } else if (action == AuctionMenuAction.edit) {
-                                  Navigator.of(context).push(MaterialPageRoute(
-                                    builder: (_) => AddAuctionProductTabView(
-                                      fromPage: AddAuctionFromPage.auctionList,
-                                      auctionProduct: product,
-                                    ),
-                                  ));
-                                } else if (action == AuctionMenuAction.view) {
-                                  Navigator.of(context).push(MaterialPageRoute(
-                                    builder: (_) => AuctionDetailsScreen(
-                                      fromNotification: false,
-                                      auctionId: product.id ?? 0,
-                                      auctionProduct: product,
-                                    ),
-                                  )).then((deleted) {
-                                    if (deleted == true) _loadData(isReload: true);
-                                  });
-                                } else if (action == AuctionMenuAction.recreate) {
-                                  Navigator.of(context).push(MaterialPageRoute(
-                                    builder: (_) => AddAuctionProductTabView(
-                                      fromPage: AddAuctionFromPage.biddingDetails,
-                                      isRelaunch: true,
-                                      auctionProduct: product,
-                                    ),
-                                  ));
-                                }
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
+          children: _buildIsAuctionListLoadingChildren(context),
         ),
       ),
     );
+  }
+
+  List<Widget> _buildIsAuctionListLoadingChildren(BuildContext context) {
+    return [
+      const SizedBox(height: Dimensions.paddingSize),
+
+      Align(
+        alignment: Alignment.centerLeft,
+        child: _buildAuctionCountsConsumer(),
+      ),
+      const SizedBox(height: Dimensions.paddingSize),
+
+      _buildSearchByProductNameSizedBox(context),
+
+      Expanded(
+        child: Consumer<AuctionProductController>(
+          builder: (context, controller, _) {
+            if (controller.isAuctionListLoading ||
+                controller.auctionListModel == null) {
+              return ListView.builder(
+                itemCount: 10,
+                padding: EdgeInsets.zero,
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (_, __) => const AuctionCardShimmerWidget(fromRequest: false),
+              );
+            }
+
+            final List<AuctionProduct> products = controller.auctionListModel?.products ?? [];
+
+            if (products.isEmpty) {
+              return Center(
+                child: _buildNoAuctionProductFoundColumn(context),
+              );
+            }
+
+            return _buildAuctionListModelRefreshIndicator(controller, products);
+          },
+        ),
+      ),
+    ];
+  }
+
+  RefreshIndicator _buildAuctionListModelRefreshIndicator(AuctionProductController controller, List<AuctionProduct> products) {
+    return RefreshIndicator(
+      onRefresh: () async => _loadData(isReload: true),
+      child: SingleChildScrollView(
+        child: PaginatedListViewWidget(
+          scrollController: _scrollController,
+          totalSize: controller.auctionListModel?.totalSize,
+          offset: controller.auctionListModel?.offset,
+          onPaginate: (offset) async {
+            await controller.getAuctionList(
+              tabIndex: _selectedTab,
+              auctionStatus: _auctionStatusKeys[_selectedTab],
+              search: _searchController.text.trim(),
+              offset: offset ?? 1,
+            );
+          },
+          itemView: ListView.builder(
+            controller: _scrollController,
+            itemCount: products.length,
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            shrinkWrap: true,
+            itemBuilder: (context, index) => _renderAuctionStatusItemBuilder(products, index, context),
+          ),
+        ),
+      ),
+    );
+  }
+
+  AuctionCardWidget _renderAuctionStatusItemBuilder(List<AuctionProduct> products, int index, BuildContext context) {
+    final product = products[index];
+    final auctionStatus = AuctionStatus.fromString(product.auctionStatus ?? '');
+    final participantCount = product.participantsCount ?? product.totalParticipants ?? 0;
+    final showDelete = auctionStatus.isLive ? participantCount == 0 : true;
+    final showCancel = auctionStatus.isLive && participantCount == 0;
+    return AuctionCardWidget(
+      auctionProduct: product,
+      showDelete: showDelete,
+      showCancel: showCancel,
+      imageUrl: product.thumbnailFullUrl?.path ?? '',
+      title: product.name ?? '',
+      auctionId: '${product.id ?? ''}',
+      duration: DateConverter.utcStringToAuctionDuration(product.startTime, product.endTime),
+      startDate: product.startTime,
+      endDate: product.endTime,
+      status: AuctionStatus.fromString(product.auctionStatus ?? ''),
+      showAuctionStatus: (product.isRelaunched == true &&
+              AuctionStatus.fromString(product.auctionStatus ?? '').isUnsold)
+          ? AuctionStatus.recreated
+          : product.auctionDetails?.auctionEnum,
+      isActive: product.status == '1',
+      startingPrice: product.startingPrice ?? 0,
+      minIncrement: product.minimumIncrementAmount,
+      maxDecrement: product.maximumDecrementAmount,
+      highestBid: product.highestBidAmount ?? product.currentHighestBidAmount,
+      views: product.totalViews,
+      bidCount: product.bidsCount ?? product.totalBids,
+      totalParticipate: product.participantsCount ?? product.totalParticipants,
+      claimedByName: '${product.winner?.fName ?? ''} ${product.winner?.lName ?? ''}'.trim(),
+      claimedByAvatarUrl: product.winner?.imageFullUrl?.path,
+      reason: product.rejectedNote,
+      claimRemainingDuration: product.claimRemainingDuration,
+      formAuctionList: true,
+      onMenuSelected: (action) => _handleStatusMenuSelected(action, product, context),
+    );
+  }
+
+  Future<void> _handleStatusMenuSelected(AuctionMenuAction action, AuctionProduct product, BuildContext context) async {
+    if (action == AuctionMenuAction.toggleStatus) {
+      final isActive = product.status == '1';
+      final confirmed = await showAuctionDialog(context, isActive ? AuctionDialogType.turnOff : AuctionDialogType.turnOn);
+      if (confirmed != true) return;
+      final ok = await Provider.of<AuctionProductController>(context, listen: false).toggleAuctionStatus(product.id!);
+      if (ok) _loadData(isReload: true);
+    } else if (action == AuctionMenuAction.delete) {
+      _showDeleteConfirmationDialog(context, product.id ?? 0);
+    } else if (action == AuctionMenuAction.cancel) {
+      _showCancelConfirmationDialog(product.id ?? 0);
+    } else if (action == AuctionMenuAction.edit) {
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => AddAuctionProductTabView(
+          fromPage: AddAuctionFromPage.auctionList,
+          auctionProduct: product,
+        ),
+      ));
+    } else if (action == AuctionMenuAction.view) {
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => AuctionDetailsScreen(
+          fromNotification: false,
+          auctionId: product.id ?? 0,
+          auctionProduct: product,
+        ),
+      )).then((deleted) {
+        if (deleted == true) _loadData(isReload: true);
+      });
+    } else if (action == AuctionMenuAction.recreate) {
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => AddAuctionProductTabView(
+          fromPage: AddAuctionFromPage.biddingDetails,
+          isRelaunch: true,
+          auctionProduct: product,
+        ),
+      ));
+    }
   }
 
   CustomAppBarWidget _buildAuctionListCustomAppBarWidget(BuildContext context) {

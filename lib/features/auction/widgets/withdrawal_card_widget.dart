@@ -66,53 +66,61 @@ class WithdrawalCardWidget extends StatelessWidget {
           if (_showNote) NoteBanner(state: state, note: adminNote),
           Padding(
             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-            child: Column(
-              children: [
-                Text(_title(context),
-                  textAlign: TextAlign.center,
-                  style: titilliumSemiBold.copyWith(
-                    fontSize: Dimensions.fontSizeLarge,
-                    color: _titleColor(context),
-                  ),
-                ),
-                SizedBox(height: Dimensions.paddingSizeSmall),
-                Text(
-                  PriceConverter.convertPrice(context, amount),
-                  style: titilliumBold.copyWith(
-                    fontSize: Dimensions.fontSizeWithdrawableAmount,
-                    color: Theme.of(context).textTheme.bodyLarge!.color,
-                  ),
-                ),
-                SizedBox(height: Dimensions.paddingSizeSmall),
-                Text(_subtitle(context),
-                  textAlign: TextAlign.center,
-                  style: titilliumRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: Theme.of(context).textTheme.bodySmall!.color,
-                    height: 1.5,
-                  ),
-                ),
-                if (_showInfoCard && withdrawInfo != null) ...[
-                  SizedBox(height: Dimensions.paddingSizeExtraLarge),
-                  WithdrawInfoCard(
-                    info: withdrawInfo!,
-                    showEditButton: state != WithdrawState.approved,
-                    onEditPressed: onEditPressed,
-                  ),
-                ],
-                if (_showButton) ...[
-                  SizedBox(height: Dimensions.paddingSizeExtraLarge),
-                  if (_isCOD)
-                    WithdrawButton(onPressed: onPayNowPressed, text: getTranslated('pay_now', context) ?? "Pay now")
-                  else
-                    WithdrawButton(onPressed: onWithdrawPressed),
-                ],
-              ],
-            ),
+            child: _buildPayNowColumn(context),
           ),
         ],
       ),
     );
+  }
+
+  Column _buildPayNowColumn(BuildContext context) {
+    return Column(
+      children: [
+        Text(_title(context),
+          textAlign: TextAlign.center,
+          style: titilliumSemiBold.copyWith(
+            fontSize: Dimensions.fontSizeLarge,
+            color: _titleColor(context),
+          ),
+        ),
+        SizedBox(height: Dimensions.paddingSizeSmall),
+        Text(
+          PriceConverter.convertPrice(context, amount),
+          style: titilliumBold.copyWith(
+            fontSize: Dimensions.fontSizeWithdrawableAmount,
+            color: Theme.of(context).textTheme.bodyLarge!.color,
+          ),
+        ),
+        SizedBox(height: Dimensions.paddingSizeSmall),
+        Text(_subtitle(context),
+          textAlign: TextAlign.center,
+          style: titilliumRegular.copyWith(
+            fontSize: Dimensions.fontSizeSmall,
+            color: Theme.of(context).textTheme.bodySmall!.color,
+            height: 1.5,
+          ),
+        ),
+        if (_showInfoCard && withdrawInfo != null) ..._buildWithdrawInfoCardChildren(),
+        if (_showButton) ...[
+          SizedBox(height: Dimensions.paddingSizeExtraLarge),
+          if (_isCOD)
+            WithdrawButton(onPressed: onPayNowPressed, text: getTranslated('pay_now', context) ?? "Pay now")
+          else
+            WithdrawButton(onPressed: onWithdrawPressed),
+        ],
+      ],
+    );
+  }
+
+  List<Widget> _buildWithdrawInfoCardChildren() {
+    return [
+      SizedBox(height: Dimensions.paddingSizeExtraLarge),
+      WithdrawInfoCard(
+        info: withdrawInfo!,
+        showEditButton: state != WithdrawState.approved,
+        onEditPressed: onEditPressed,
+      ),
+    ];
   }
 }
 

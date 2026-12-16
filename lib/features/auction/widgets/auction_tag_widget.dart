@@ -67,12 +67,7 @@ class _AuctionTagWidgetState extends State<AuctionTagWidget> {
       initialTags: widget.initialTags.isNotEmpty ? widget.initialTags : const [],
       textSeparators: widget.textSeparators,
       letterCase: LetterCase.normal,
-      validator: (String? tag) {
-        if (tag != null && (_controller.getTags?.contains(tag) ?? false)) {
-          return getTranslated('you_already_entered_that', context) ?? 'You already entered that';
-        }
-        return null;
-      },
+      validator: (String? tag) => _handleYouAlreadyEnteredThatValidator(tag, context),
       inputfieldBuilder: (context, tec, fn, error, onChanged, onSubmitted) {
         return (context, sc, tags, onTagDelete) {
           _notifyIfChanged(tags);
@@ -139,5 +134,12 @@ class _AuctionTagWidgetState extends State<AuctionTagWidget> {
         };
       },
     );
+  }
+
+  String? _handleYouAlreadyEnteredThatValidator(String? tag, BuildContext context) {
+    if (tag != null && (_controller.getTags?.contains(tag) ?? false)) {
+      return getTranslated('you_already_entered_that', context) ?? 'You already entered that';
+    }
+    return null;
   }
 }

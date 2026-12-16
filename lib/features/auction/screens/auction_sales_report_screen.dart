@@ -100,93 +100,107 @@ class _AuctionSalesReportScreenState extends State<AuctionSalesReportScreen> {
     return Scaffold(
       appBar: _buildAuctionSalesReportCustomAppBarWidget(context),
       body: Consumer<AuctionProductController>(
-        builder: (context, controller, _) {
-          final report = controller.salesReportModel;
-          final loading = controller.isSalesReportLoading;
-
-          if (loading && report == null) {
-            return const AuctionSalesReportShimmer();
-          }
-
-          final auctions = report?.auctions ?? [];
-
-          return RefreshIndicator(
-            onRefresh: () async => _loadData(reload: true),
-            child: SingleChildScrollView(
-              controller: _scrollController,
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: Column(
-                children: [
-                  const SizedBox(height: Dimensions.paddingSizeLarge),
-                  SizedBox(
-                    height: 125,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      children: [
-                        AuctionStatCard(
-                          imagePath: Images.gavelIcon,
-                          count: '${report?.totalAuctionsCreated ?? 0}',
-                          label: 'auctions_created',
-                        ),
-                        const SizedBox(width: Dimensions.paddingEye),
-                        AuctionStatCard(
-                          imagePath: Images.packageIcon,
-                          count: '${report?.totalAuctionsSold ?? 0}',
-                          label: 'total_sold',
-                          color: Theme.of(context).colorScheme.onTertiaryContainer.withValues(alpha: 0.8),
-                        ),
-                        const SizedBox(width: Dimensions.paddingEye),
-                        AuctionStatCard(
-                          imagePath: Images.package01Icon,
-                          isAmount: true,
-                          amount: report?.totalProductSalesValue ?? 0,
-                          label: 'total_sales_value',
-                          color: Theme.of(context).colorScheme.onTertiaryContainer,
-                        ),
-                        const SizedBox(width: Dimensions.paddingEye),
-                        AuctionStatCard(
-                          imagePath: Images.vatIcon,
-                          isAmount: true,
-                          amount: report?.totalVatTax ?? 0,
-                          label: 'vat_tax_collected',
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                        const SizedBox(width: Dimensions.paddingEye),
-                        AuctionStatCard(
-                          imagePath: Images.shippingDeliveredIcon,
-                          isAmount: true,
-                          amount: report?.totalShippingFee ?? 0,
-                          label: 'shipping_fee_collected',
-                          color: Theme.of(context).colorScheme.tertiary,
-                        ),
-                        const SizedBox(width: Dimensions.paddingEye),
-                        AuctionStatCard(
-                          imagePath: Images.coinIcon,
-                          isAmount: true,
-                          amount: report?.grossSalesAmount ?? 0,
-                          label: 'total_gross_amount',
-                          tooltipKey: 'total_gross_amount_tooltip',
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeLarge),
-                  if (auctions.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraLarge),
-                      child: NoDataScreen(
-                        title: getTranslated('no_auction_found', context) ?? '',
-                      ),
-                    )
-                  else
-                    _buildLoadDataPaginatedListViewWidget(report, auctions),
-                ],
-              ),
-            ),
-          );
-        },
+        builder: (context, controller, _) => _renderNoAuctionFoundBuilder(controller, context),
       ),
+    );
+  }
+
+  Widget _renderNoAuctionFoundBuilder(AuctionProductController controller, BuildContext context) {
+    final report = controller.salesReportModel;
+    final loading = controller.isSalesReportLoading;
+
+    if (loading && report == null) {
+      return const AuctionSalesReportShimmer();
+    }
+
+    final auctions = report?.auctions ?? [];
+
+    return RefreshIndicator(
+      onRefresh: () async => _loadData(reload: true),
+      child: SingleChildScrollView(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Column(
+          children: [
+            const SizedBox(height: Dimensions.paddingSizeLarge),
+            SizedBox(
+              height: 125,
+              child: _buildGavelIconListView(report, context),
+            ),
+            const SizedBox(height: Dimensions.paddingSizeLarge),
+            if (auctions.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraLarge),
+                child: NoDataScreen(
+                  title: getTranslated('no_auction_found', context) ?? '',
+                ),
+              )
+            else
+              _buildLoadDataPaginatedListViewWidget(report, auctions),
+          ],
+        ),
+      ),
+    );
+  }
+
+  ListView _buildGavelIconListView(AuctionSalesReportModel? report, BuildContext context) {
+    return ListView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      children: [
+        AuctionStatCard(
+          imagePath: Images.gavelIcon,
+          count: '${report?.totalAuctionsCreated ?? 0}',
+          label: 'auctions_created',
+        ),
+        const SizedBox(width: Dimensions.paddingEye),
+        AuctionStatCard(
+          imagePath: Images.packageIcon,
+          count: '${report?.totalAuctionsSold ?? 0}',
+          label: 'total_sold',
+          color: Theme.of(context).colorScheme.onTertiaryContainer.withValues(alpha: 0.8),
+        ),
+        const SizedBox(width: Dimensions.paddingEye),
+        _buildPackage01IconAuctionStatCard(report, context),
+        const SizedBox(width: Dimensions.paddingEye),
+        AuctionStatCard(
+          imagePath: Images.vatIcon,
+          isAmount: true,
+          amount: report?.totalVatTax ?? 0,
+          label: 'vat_tax_collected',
+          color: Theme.of(context).colorScheme.error,
+        ),
+        const SizedBox(width: Dimensions.paddingEye),
+        AuctionStatCard(
+          imagePath: Images.shippingDeliveredIcon,
+          isAmount: true,
+          amount: report?.totalShippingFee ?? 0,
+          label: 'shipping_fee_collected',
+          color: Theme.of(context).colorScheme.tertiary,
+        ),
+        const SizedBox(width: Dimensions.paddingEye),
+        _buildCoinIconAuctionStatCard(report),
+      ],
+    );
+  }
+
+  AuctionStatCard _buildPackage01IconAuctionStatCard(AuctionSalesReportModel? report, BuildContext context) {
+    return AuctionStatCard(
+      imagePath: Images.package01Icon,
+      isAmount: true,
+      amount: report?.totalProductSalesValue ?? 0,
+      label: 'total_sales_value',
+      color: Theme.of(context).colorScheme.onTertiaryContainer,
+    );
+  }
+
+  AuctionStatCard _buildCoinIconAuctionStatCard(AuctionSalesReportModel? report) {
+    return AuctionStatCard(
+      imagePath: Images.coinIcon,
+      isAmount: true,
+      amount: report?.grossSalesAmount ?? 0,
+      label: 'total_gross_amount',
+      tooltipKey: 'total_gross_amount_tooltip',
     );
   }
 
@@ -563,49 +577,53 @@ class AuctionDetailCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
               child: Column(
-                children: [
-                  PriceRow(
-                    label: getTranslated('starting_price', context) ?? '',
-                    value: auction.startingPrice,
-                  ),
-                  PriceRow(
-                    label: getTranslated('sold_amount', context) ?? '',
-                    value: auction.soldAmount,
-                  ),
-                  PriceRow(
-                    label: getTranslated('vat_tax', context) ?? '',
-                    value: auction.vatTax,
-                  ),
-                  PriceRow(
-                    label: getTranslated('shipping_fee', context) ?? '',
-                    value: auction.shippingFee,
-                  ),
-                  PriceRow(
-                    label: getTranslated('gross_sales_before_commission', context) ?? '',
-                    value: auction.grossSalesBeforeCommission,
-                  ),
-
-                  PriceRow(
-                    label: getTranslated('commission_paid', context) ?? '',
-                    value: auction.commissionPaid,
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  Divider(
-                      height: 1,
-                      color: theme.hintColor.withValues(alpha: 0.3)),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  PriceRow(
-                    label: getTranslated('gross_sales_after_commission', context) ?? '',
-                    value: auction.grossSalesAfterCommission,
-                    isTotal: true,
-                  ),
-                ],
+                children: _buildStartingPriceChildren(context, theme),
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  List<Widget> _buildStartingPriceChildren(BuildContext context, ThemeData theme) {
+    return [
+      PriceRow(
+        label: getTranslated('starting_price', context) ?? '',
+        value: auction.startingPrice,
+      ),
+      PriceRow(
+        label: getTranslated('sold_amount', context) ?? '',
+        value: auction.soldAmount,
+      ),
+      PriceRow(
+        label: getTranslated('vat_tax', context) ?? '',
+        value: auction.vatTax,
+      ),
+      PriceRow(
+        label: getTranslated('shipping_fee', context) ?? '',
+        value: auction.shippingFee,
+      ),
+      PriceRow(
+        label: getTranslated('gross_sales_before_commission', context) ?? '',
+        value: auction.grossSalesBeforeCommission,
+      ),
+
+      PriceRow(
+        label: getTranslated('commission_paid', context) ?? '',
+        value: auction.commissionPaid,
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      Divider(
+          height: 1,
+          color: theme.hintColor.withValues(alpha: 0.3)),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      PriceRow(
+        label: getTranslated('gross_sales_after_commission', context) ?? '',
+        value: auction.grossSalesAfterCommission,
+        isTotal: true,
+      ),
+    ];
   }
 }
 

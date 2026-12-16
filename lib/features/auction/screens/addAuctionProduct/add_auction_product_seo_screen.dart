@@ -297,12 +297,7 @@ class AddAuctionProductSeoScreenState extends State<AddAuctionProductSeoScreen> 
                           Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaMaxImagePreview: val ? '1' : '0');
                         },
                         metaMaxImagePreviewValue: metaMaxImagePreviewValue,
-                        onMetaMaxImagePreviewValueChanged: (val) {
-                          if (val != null) {
-                            setState(() => metaMaxImagePreviewValue = val);
-                            Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaMaxImagePreviewValue: val);
-                          }
-                        },
+                        onMetaMaxImagePreviewValueChanged: (val) => _handleUpdateSeoFieldsMetaMaxImagePreviewValueChanged(val, context),
                       ),
                     ],
                   ),
@@ -319,6 +314,13 @@ class AddAuctionProductSeoScreenState extends State<AddAuctionProductSeoScreen> 
         );
       },
     );
+  }
+
+  void _handleUpdateSeoFieldsMetaMaxImagePreviewValueChanged(String? val, BuildContext context) {
+    if (val != null) {
+      setState(() => metaMaxImagePreviewValue = val);
+      Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaMaxImagePreviewValue: val);
+    }
   }
 
   ProductSeoWidget _buildMediaControllerProductSeoWidget(AddAuctionProductMediaController mediaController, AuctionAiController aiController, bool aiEnabled) {

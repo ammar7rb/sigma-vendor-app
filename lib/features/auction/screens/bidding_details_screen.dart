@@ -148,17 +148,7 @@ class _BiddingDetailsScreenState extends State<BiddingDetailsScreen> {
 
     return PopScope(
         canPop: false,
-        onPopInvokedWithResult: (didPop, _) async {
-          if (widget.fromNotification) {
-            Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(
-              builder: (BuildContext context) => const DashboardScreen(),
-            ), (route) => false);
-          } else {
-            if (!didPop) {
-              Navigator.of(context).pop();
-            }
-          }
-        },
+        onPopInvokedWithResult: (didPop, _) => _handleFromNotificationPopInvokedWithResult(context, didPop),
         child: Scaffold(
           bottomNavigationBar: isUnsold ? _buildSafeArea(context) : null,
           body: SingleChildScrollView(
@@ -214,14 +204,7 @@ class _BiddingDetailsScreenState extends State<BiddingDetailsScreen> {
                           
                           bool submitOffline = await showDialog(
                             context: context,
-                            builder: (ctx) => OfflinePaymentDialogWidget(
-                              paymentBy: paymentByController,
-                              transactionId: transactionIdController,
-                              paymentNote: paymentNoteController,
-                              onTap: () {
-                                Navigator.of(ctx).pop(true);
-                              },
-                            ),
+                            builder: (ctx) => _buildPaymentByControllerOfflinePaymentDialogWidget(paymentByController, transactionIdController, paymentNoteController, ctx),
                           ) ?? false;
 
                           if (!submitOffline) return;
@@ -261,34 +244,8 @@ class _BiddingDetailsScreenState extends State<BiddingDetailsScreen> {
                           }
                         }
                       },
-                      onWithdrawPressed: () {
-                        if (breakdown?.vendorReceivable != null && breakdown!.vendorReceivable! > 0) {
-                          showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true,
-                            backgroundColor: Colors.transparent,
-                            builder: (c) => AuctionWithdrawalBottomSheet(
-                              auctionProductId: _detailsProduct!.id!,
-                              amount: breakdown.vendorReceivable!,
-                            ),
-                          );
-                        }
-                      },
-                      onEditPressed: () {
-                        showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (c) => AuctionWithdrawalBottomSheet(
-                            auctionProductId: _detailsProduct!.id!,
-                            amount: withdraw?.amount ?? breakdown?.vendorReceivable ?? 0,
-                            initialNote: withdraw?.transactionNote,
-                            initialMethodId: withdraw?.withdrawalMethodId,
-                            initialMethodFields: withdraw?.withdrawalMethodFields,
-                            initialWithdrawId: withdraw?.id,
-                          ),
-                        );
-                      },
+                      onWithdrawPressed: () => _handleShowModalBottomSheetWithdrawPressed(breakdown, context),
+                      onEditPressed: () => _handleShowModalBottomSheetEditPressed(context, withdraw, breakdown),
                     );
                   },
                 ),
@@ -319,14 +276,7 @@ class _BiddingDetailsScreenState extends State<BiddingDetailsScreen> {
                 if (isReadyToDelivery || isOnTheWay || isDelivered) _buildRefreshProductDetailsAddressWidget(context),
 
                 if (isReadyToDelivery || isOnTheWay || isDelivered) const SizedBox(height: Dimensions.paddingSizeSmall),
-                if (isReadyToDelivery || isOnTheWay || isDelivered) UploadTrackingUrlWidget(
-                  initialUrl: _detailsProduct?.trackingUrl ?? '',
-                  onSave: (url) async {
-                    final productId = _detailsProduct?.id;
-                    if (productId == null) return false;
-                    return await Provider.of<AuctionProductController>(context, listen: false).uploadTrackingUrl(productId, url);
-                  },
-                ),
+                if (isReadyToDelivery || isOnTheWay || isDelivered) _buildUploadTrackingUrlWidget(context),
 
                 if (isLive || isReadyToClaim || isReadyToDelivery || isPurchaseComplete ) const SizedBox(height: Dimensions.paddingSizeSmall),
                 if (_detailsProduct?.winner != null) _buildAuctionWinnerWidget(context),
@@ -338,6 +288,70 @@ class _BiddingDetailsScreenState extends State<BiddingDetailsScreen> {
             ),
           ),
         ));
+  }
+
+  Future<void> _handleFromNotificationPopInvokedWithResult(BuildContext context, bool didPop) async {
+    if (widget.fromNotification) {
+      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(
+        builder: (BuildContext context) => const DashboardScreen(),
+      ), (route) => false);
+    } else {
+      if (!didPop) {
+        Navigator.of(context).pop();
+      }
+    }
+  }
+
+  OfflinePaymentDialogWidget _buildPaymentByControllerOfflinePaymentDialogWidget(TextEditingController paymentByController, TextEditingController transactionIdController, TextEditingController paymentNoteController, BuildContext ctx) {
+    return OfflinePaymentDialogWidget(
+      paymentBy: paymentByController,
+      transactionId: transactionIdController,
+      paymentNote: paymentNoteController,
+      onTap: () {
+        Navigator.of(ctx).pop(true);
+      },
+    );
+  }
+
+  void _handleShowModalBottomSheetWithdrawPressed(PayoutBreakdown? breakdown, BuildContext context) {
+    if (breakdown?.vendorReceivable != null && breakdown!.vendorReceivable! > 0) {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (c) => AuctionWithdrawalBottomSheet(
+          auctionProductId: _detailsProduct!.id!,
+          amount: breakdown.vendorReceivable!,
+        ),
+      );
+    }
+  }
+
+  void _handleShowModalBottomSheetEditPressed(BuildContext context, Withdraw? withdraw, PayoutBreakdown? breakdown) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (c) => AuctionWithdrawalBottomSheet(
+        auctionProductId: _detailsProduct!.id!,
+        amount: withdraw?.amount ?? breakdown?.vendorReceivable ?? 0,
+        initialNote: withdraw?.transactionNote,
+        initialMethodId: withdraw?.withdrawalMethodId,
+        initialMethodFields: withdraw?.withdrawalMethodFields,
+        initialWithdrawId: withdraw?.id,
+      ),
+    );
+  }
+
+  UploadTrackingUrlWidget _buildUploadTrackingUrlWidget(BuildContext context) {
+    return UploadTrackingUrlWidget(
+      initialUrl: _detailsProduct?.trackingUrl ?? '',
+      onSave: (url) async {
+        final productId = _detailsProduct?.id;
+        if (productId == null) return false;
+        return await Provider.of<AuctionProductController>(context, listen: false).uploadTrackingUrl(productId, url);
+      },
+    );
   }
 
   SafeArea _buildSafeArea(BuildContext context) {

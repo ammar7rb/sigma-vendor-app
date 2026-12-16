@@ -77,56 +77,7 @@ class _AuctionGenerateTitleBottomSheetState extends State<AuctionGenerateTitleBo
               Flexible(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-                    Text(
-                      getTranslated('great', context) ?? '',
-                      style: robotoBold.copyWith(color: Theme.of(context).textTheme.titleMedium?.color),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                    Text(
-                      getTranslated('now_tell_me_which_product_you_want_to_create_just_type_it_simply_like', context) ?? '',
-                      style: robotoBold.copyWith(color: Theme.of(context).textTheme.titleMedium?.color),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    _buildEnterSomeKeywordsYouWantInTheNameRow(context),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    _buildHeadlineLargeRow(context),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    Text(
-                      getTranslated('feel_free_to_describe_it_your_own_way', context) ?? '',
-                      style: robotoRegular.copyWith(
-                        color: Theme.of(context).textTheme.headlineLarge?.color,
-                        fontSize: Dimensions.fontSizeSmall,
-                      ),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-                    _buildContainer(context),
-                    const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-                    if (!aiController.titleSuggestionsLoading)
-                      _buildPleaseAddAKeywordToGenerateFoodNameCustomButtonWidget(context, aiController),
-
-                    if (aiController.titleSuggestionsLoading) ...[
-                      const SizedBox(height: Dimensions.paddingSizeLarge),
-                      _buildGeneratingShimmer(context),
-                    ],
-
-                    if (aiController.titleSuggestions.isNotEmpty) ...[
-                      const SizedBox(height: Dimensions.paddingSizeDefault),
-                      Text(
-                        getTranslated('suggested_titles', context) ?? '',
-                        style: robotoBold.copyWith(color: Theme.of(context).textTheme.titleMedium?.color),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                      _buildAiControllerListView(aiController),
-                    ],
-                  ]),
+                  child: _buildGreatColumn(context, aiController),
                 ),
               ),
             ]);
@@ -134,6 +85,67 @@ class _AuctionGenerateTitleBottomSheetState extends State<AuctionGenerateTitleBo
         ),
       ),
     );
+  }
+
+  Column _buildGreatColumn(BuildContext context, AuctionAiController aiController) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+
+      Text(
+        getTranslated('great', context) ?? '',
+        style: robotoBold.copyWith(color: Theme.of(context).textTheme.titleMedium?.color),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+      Text(
+        getTranslated('now_tell_me_which_product_you_want_to_create_just_type_it_simply_like', context) ?? '',
+        style: robotoBold.copyWith(color: Theme.of(context).textTheme.titleMedium?.color),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildEnterSomeKeywordsYouWantInTheNameRow(context),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildHeadlineLargeRow(context),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildFeelFreeToDescribeItYourOwnWayText(context),
+      const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+
+      _buildContainer(context),
+      const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+
+      if (!aiController.titleSuggestionsLoading)
+        _buildPleaseAddAKeywordToGenerateFoodNameCustomButtonWidget(context, aiController),
+
+      if (aiController.titleSuggestionsLoading) ...[
+        const SizedBox(height: Dimensions.paddingSizeLarge),
+        _buildGeneratingShimmer(context),
+      ],
+
+      if (aiController.titleSuggestions.isNotEmpty) ..._buildSuggestedTitlesChildren(context, aiController),
+    ]);
+  }
+
+  Text _buildFeelFreeToDescribeItYourOwnWayText(BuildContext context) {
+    return Text(
+      getTranslated('feel_free_to_describe_it_your_own_way', context) ?? '',
+      style: robotoRegular.copyWith(
+        color: Theme.of(context).textTheme.headlineLarge?.color,
+        fontSize: Dimensions.fontSizeSmall,
+      ),
+    );
+  }
+
+  List<Widget> _buildSuggestedTitlesChildren(BuildContext context, AuctionAiController aiController) {
+    return [
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      Text(
+        getTranslated('suggested_titles', context) ?? '',
+        style: robotoBold.copyWith(color: Theme.of(context).textTheme.titleMedium?.color),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildAiControllerListView(aiController),
+    ];
   }
 
   Row _buildCloseRow(BuildContext context) {

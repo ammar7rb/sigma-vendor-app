@@ -118,13 +118,7 @@ class _AddAuctionInfoWidgetState extends State<AddAuctionInfoWidget> {
             child: _buildAuctionInfoRow(context),
           ),
 
-          Padding(padding: const EdgeInsets.symmetric(vertical: 0, horizontal: Dimensions.fontSizeExtraLarge),
-            child: Text(getTranslated('auction_info_description', context) ?? '',
-              style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.headlineLarge?.color),
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
+          _buildAuctionInfoDescriptionPadding(context),
 
           _ShimmerOverlayWrapper(
             isActive: widget.isAiGenerating,
@@ -173,6 +167,16 @@ class _AddAuctionInfoWidgetState extends State<AddAuctionInfoWidget> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Padding _buildAuctionInfoDescriptionPadding(BuildContext context) {
+    return Padding(padding: const EdgeInsets.symmetric(vertical: 0, horizontal: Dimensions.fontSizeExtraLarge),
+      child: Text(getTranslated('auction_info_description', context) ?? '',
+        style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.headlineLarge?.color),
+        maxLines: 4,
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }

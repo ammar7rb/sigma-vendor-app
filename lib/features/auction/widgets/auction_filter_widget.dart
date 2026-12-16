@@ -294,14 +294,7 @@ class _AuctionFilterWidgetState extends State<AuctionFilterWidget> {
                     const SizedBox(height: Dimensions.paddingSizeSmall),
 
                     if (_config.showCategory)
-                      Consumer<CategoryController>(
-                        builder: (context, categoryController, _) {
-                          final cats = categoryController.categoryList ?? [];
-                          if (cats.isEmpty) return const SizedBox.shrink();
-                          final visible = _categorySeeMore ? cats : cats.take(4).toList();
-                          return _buildCategorySectionContainer(context, cats, visible);
-                        },
-                      ),
+                      _buildCategoryListConsumer(),
                     const SizedBox(height: Dimensions.paddingSizeLarge),
                   ],
                 ),
@@ -312,6 +305,17 @@ class _AuctionFilterWidgetState extends State<AuctionFilterWidget> {
           _buildResetPadding(context),
         ],
       ),
+    );
+  }
+
+  Consumer<CategoryController> _buildCategoryListConsumer() {
+    return Consumer<CategoryController>(
+      builder: (context, categoryController, _) {
+        final cats = categoryController.categoryList ?? [];
+        if (cats.isEmpty) return const SizedBox.shrink();
+        final visible = _categorySeeMore ? cats : cats.take(4).toList();
+        return _buildCategorySectionContainer(context, cats, visible);
+      },
     );
   }
 

@@ -62,54 +62,66 @@ class OrderStatusWidget extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            getTranslated('order', context) ?? 'Order',
-            style: titilliumBold.copyWith(
-              fontSize: Dimensions.fontSizeLarge,
-              color: theme.textTheme.bodyLarge?.color,
-            ),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeMedium),
-          Divider(height: 1, color: theme.hintColor.withValues(alpha: 0.30)),
-          const SizedBox(height: Dimensions.paddingSizeMedium),
-
-          Text(
-            getTranslated('payment_status', context) ?? 'Payment Status',
-            style: titilliumRegular.copyWith(
-              fontSize: Dimensions.fontSizeSmall,
-              color: theme.textTheme.bodyLarge?.color,
-            ),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-          _PaymentStatusRow(
-            isPaid: isPaid,
-            isEditable: isPaymentEditable,
-            isLoading: isPaymentStatusUpdating,
-            onChanged: onPaymentStatusChanged,
-          ),
-
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-          Text(
-            getTranslated('change_delivery_status', context) ?? 'Delivery Status',
-            style: titilliumRegular.copyWith(
-              fontSize: Dimensions.fontSizeSmall,
-              color: theme.textTheme.bodyLarge?.color,
-            ),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-          selectedDeliveryStatus == null
-              ? _StartDeliveryButton(
-                  isLoading: isDeliveryStatusUpdating,
-                  onPressed: () => onDeliveryStatusChanged(AuctionDeliveryStatus.readyToDelivery),
-                )
-              : _DeliveryStatusDropdown(
-                  selectedStatus: selectedDeliveryStatus!,
-                  isLoading: isDeliveryStatusUpdating,
-                  onChanged: onDeliveryStatusChanged,
-                ),
-        ],
+        children: _buildPaymentStatusChildren(context, theme),
       ),
+    );
+  }
+
+  List<Widget> _buildPaymentStatusChildren(BuildContext context, ThemeData theme) {
+    return [
+      _buildOrderText(context, theme),
+      const SizedBox(height: Dimensions.paddingSizeMedium),
+      Divider(height: 1, color: theme.hintColor.withValues(alpha: 0.30)),
+      const SizedBox(height: Dimensions.paddingSizeMedium),
+
+      Text(
+        getTranslated('payment_status', context) ?? 'Payment Status',
+        style: titilliumRegular.copyWith(
+          fontSize: Dimensions.fontSizeSmall,
+          color: theme.textTheme.bodyLarge?.color,
+        ),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildOnPaymentStatusChangedPaymentStatusRow(),
+
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      Text(
+        getTranslated('change_delivery_status', context) ?? 'Delivery Status',
+        style: titilliumRegular.copyWith(
+          fontSize: Dimensions.fontSizeSmall,
+          color: theme.textTheme.bodyLarge?.color,
+        ),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      selectedDeliveryStatus == null
+          ? _StartDeliveryButton(
+              isLoading: isDeliveryStatusUpdating,
+              onPressed: () => onDeliveryStatusChanged(AuctionDeliveryStatus.readyToDelivery),
+            )
+          : _DeliveryStatusDropdown(
+              selectedStatus: selectedDeliveryStatus!,
+              isLoading: isDeliveryStatusUpdating,
+              onChanged: onDeliveryStatusChanged,
+            ),
+    ];
+  }
+
+  Text _buildOrderText(BuildContext context, ThemeData theme) {
+    return Text(
+      getTranslated('order', context) ?? 'Order',
+      style: titilliumBold.copyWith(
+        fontSize: Dimensions.fontSizeLarge,
+        color: theme.textTheme.bodyLarge?.color,
+      ),
+    );
+  }
+
+  _PaymentStatusRow _buildOnPaymentStatusChangedPaymentStatusRow() {
+    return _PaymentStatusRow(
+      isPaid: isPaid,
+      isEditable: isPaymentEditable,
+      isLoading: isPaymentStatusUpdating,
+      onChanged: onPaymentStatusChanged,
     );
   }
 }

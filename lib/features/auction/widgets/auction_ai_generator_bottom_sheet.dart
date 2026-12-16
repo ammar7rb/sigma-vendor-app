@@ -56,70 +56,88 @@ class AuctionAiGeneratorBottomSheet extends StatelessWidget {
         ),
       ),
       child: Consumer<AuctionAiController>(
-        builder: (context, aiController, child) {
-          return Column(mainAxisSize: MainAxisSize.min, children: [
+        builder: (context, aiController, child) => _renderIAmHereToHelpYouBuilder(context),
+      ),
+    );
+  }
 
-            Container(
-              height: 5, width: 50,
-              decoration: BoxDecoration(
-                color: Theme.of(context).hintColor.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-              ),
-            ),
-            const SizedBox(height: 20),
+  Column _renderIAmHereToHelpYouBuilder(BuildContext context) {
+    return Column(mainAxisSize: MainAxisSize.min, children: [
 
-            CustomAssetImageWidget(Images.aiAssistance, height: 70, width: 70),
-            const SizedBox(height: 10),
+      _buildContainer(context),
+      const SizedBox(height: 20),
 
-            Text(
-              getTranslated('hi_there', context) ?? '',
-              style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeLarge,
-                color: Theme.of(context).textTheme.headlineLarge?.color,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
+      CustomAssetImageWidget(Images.aiAssistance, height: 70, width: 70),
+      const SizedBox(height: 10),
 
-            Text(
-              getTranslated('i_am_here_to_help_you', context) ?? '',
-              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildHiThereText(context),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
 
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-              child: Text(
-                getTranslated('ai_assistance_description', context) ?? '',
-                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+      Text(
+        getTranslated('i_am_here_to_help_you', context) ?? '',
+        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
+        textAlign: TextAlign.center,
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
 
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-              child: _buildUploadImageCustomButtonWidget(context),
-            ),
-            const SizedBox(height: 20),
+      _buildAiAssistanceDescriptionPadding(context),
+      const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-              child: _buildGenerateProductNameCustomButtonWidget(context),
-            ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+        child: _buildUploadImageCustomButtonWidget(context),
+      ),
+      const SizedBox(height: 20),
 
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-              child: Text(
-                getTranslated('ai_may_make_mistakes', context) ?? '',
-                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ]);
-        },
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+        child: _buildGenerateProductNameCustomButtonWidget(context),
+      ),
+
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildAiMayMakeMistakesPadding(context),
+    ]);
+  }
+
+  Container _buildContainer(BuildContext context) {
+    return Container(
+      height: 5, width: 50,
+      decoration: BoxDecoration(
+        color: Theme.of(context).hintColor.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+      ),
+    );
+  }
+
+  Text _buildHiThereText(BuildContext context) {
+    return Text(
+      getTranslated('hi_there', context) ?? '',
+      style: robotoRegular.copyWith(
+        fontSize: Dimensions.fontSizeLarge,
+        color: Theme.of(context).textTheme.headlineLarge?.color,
+      ),
+      textAlign: TextAlign.center,
+    );
+  }
+
+  Padding _buildAiAssistanceDescriptionPadding(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+      child: Text(
+        getTranslated('ai_assistance_description', context) ?? '',
+        style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
+
+  Padding _buildAiMayMakeMistakesPadding(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+      child: Text(
+        getTranslated('ai_may_make_mistakes', context) ?? '',
+        style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
+        textAlign: TextAlign.center,
       ),
     );
   }

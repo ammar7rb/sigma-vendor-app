@@ -70,13 +70,7 @@ class _AuctionImageAnalyzeBottomSheetState extends State<AuctionImageAnalyzeBott
                 ),
                 const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-                Text(
-                  getTranslated('please_give_proper_image_to_generate_full_data_for_your_food', context) ?? '',
-                  style: robotoRegular.copyWith(
-                    color: Theme.of(context).textTheme.headlineLarge?.color,
-                    fontSize: Dimensions.fontSizeSmall,
-                  ),
-                ),
+                _buildHeadlineLargeText(context),
                 const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
                 _buildTryToUseACleanAndAvoidBlurImageRow(context),
@@ -137,6 +131,16 @@ class _AuctionImageAnalyzeBottomSheetState extends State<AuctionImageAnalyzeBott
             ),
           ]);
         },
+      ),
+    );
+  }
+
+  Text _buildHeadlineLargeText(BuildContext context) {
+    return Text(
+      getTranslated('please_give_proper_image_to_generate_full_data_for_your_food', context) ?? '',
+      style: robotoRegular.copyWith(
+        color: Theme.of(context).textTheme.headlineLarge?.color,
+        fontSize: Dimensions.fontSizeSmall,
       ),
     );
   }

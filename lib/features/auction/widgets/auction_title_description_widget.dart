@@ -36,46 +36,50 @@ class _AuctionTitleDescriptionWidgetState extends State<AuctionTitleDescriptionW
       padding: const EdgeInsets.symmetric(horizontal: Dimensions.iconSizeSmall),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // AI button for title
-          if (aiEnabled)
-            Consumer<AuctionAiController>(
-              builder: (context, aiController, child) {
-                return _buildProductNameRequiredRow(context, aiController);
-              },
-            ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          // Title input field
-          CustomTextFieldWidget(
-            controller: widget.titleControllerList[widget.index],
-            hintText: getTranslated('product_name', context) ?? 'Type Product Name',
-            border: true,
-            borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          // AI button for description
-          if (aiEnabled)
-            Consumer<AuctionAiController>(
-              builder: (context, aiController, child) {
-                return _buildProductNameRequiredRow2(context, aiController);
-              },
-            ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          // Description input field
-          CustomTextFieldWidget(
-            controller: widget.descriptionControllerList[widget.index],
-            hintText: getTranslated('product_description', context) ?? 'Description',
-            border: true,
-            borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
-            maxLine: 3,
-          ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-        ],
+        children: _buildProductNameChildren(aiEnabled, context),
       ),
     );
+  }
+
+  List<Widget> _buildProductNameChildren(bool aiEnabled, BuildContext context) {
+    return [
+      // AI button for title
+      if (aiEnabled)
+        Consumer<AuctionAiController>(
+          builder: (context, aiController, child) {
+            return _buildProductNameRequiredRow(context, aiController);
+          },
+        ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      // Title input field
+      CustomTextFieldWidget(
+        controller: widget.titleControllerList[widget.index],
+        hintText: getTranslated('product_name', context) ?? 'Type Product Name',
+        border: true,
+        borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      // AI button for description
+      if (aiEnabled)
+        Consumer<AuctionAiController>(
+          builder: (context, aiController, child) {
+            return _buildProductNameRequiredRow2(context, aiController);
+          },
+        ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      // Description input field
+      CustomTextFieldWidget(
+        controller: widget.descriptionControllerList[widget.index],
+        hintText: getTranslated('product_description', context) ?? 'Description',
+        border: true,
+        borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
+        maxLine: 3,
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+    ];
   }
 
   Row _buildProductNameRequiredRow(BuildContext context, AuctionAiController aiController) {

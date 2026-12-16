@@ -70,17 +70,7 @@ class _AuctionDetailsScreenState extends State<AuctionDetailsScreen> {
 
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (didPop, _) async {
-        if(widget.fromNotification) {
-          Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(
-            builder: (BuildContext context) => const DashboardScreen(),
-          ), (route) => false);
-        } else {
-          if(!didPop) {
-            Navigator.of(context).pop();
-          }
-        }
-      },
+      onPopInvokedWithResult: (didPop, _) => _handleFromNotificationPopInvokedWithResult(context, didPop),
       child: Scaffold(
         appBar: CustomAppBarWidget(
           title: selectedTab == 0
@@ -96,12 +86,7 @@ class _AuctionDetailsScreenState extends State<AuctionDetailsScreen> {
           isAction: isPurchaseComplete || isUpcoming,
           isFilter: isPurchaseComplete || isUpcoming,
           widget: isPurchaseComplete
-            ? GestureDetector(
-              onTap: auctionController.isInvoiceLoading || detailsProduct?.id == null
-                ? null : () => auctionController.getAuctionInvoice(detailsProduct!.id!),
-              child: auctionController.isInvoiceLoading
-                ? const SizedBox(width: 30, height: 30, child: CircularProgressIndicator(strokeWidth: 2))
-                : const CustomAssetImageWidget(Images.downloadInvoice, height: 30, width: 30))
+            ? _buildDownloadInvoiceGestureDetector(auctionController, detailsProduct)
             : isUpcoming
               ? _buildToggleStatusWidget(context, auctionController, detailsProduct)
               : null),
@@ -117,6 +102,27 @@ class _AuctionDetailsScreenState extends State<AuctionDetailsScreen> {
 
       )
     );
+  }
+
+  Future<void> _handleFromNotificationPopInvokedWithResult(BuildContext context, bool didPop) async {
+    if(widget.fromNotification) {
+      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(
+        builder: (BuildContext context) => const DashboardScreen(),
+      ), (route) => false);
+    } else {
+      if(!didPop) {
+        Navigator.of(context).pop();
+      }
+    }
+  }
+
+  GestureDetector _buildDownloadInvoiceGestureDetector(AuctionProductController auctionController, AuctionDetailsProduct? detailsProduct) {
+    return GestureDetector(
+    onTap: auctionController.isInvoiceLoading || detailsProduct?.id == null
+      ? null : () => auctionController.getAuctionInvoice(detailsProduct!.id!),
+    child: auctionController.isInvoiceLoading
+      ? const SizedBox(width: 30, height: 30, child: CircularProgressIndicator(strokeWidth: 2))
+      : const CustomAssetImageWidget(Images.downloadInvoice, height: 30, width: 30));
   }
 
   Container _buildEditContainer(BuildContext context, AuctionDetailsProduct? detailsProduct, AuctionProductController auctionController) {
@@ -398,12 +404,7 @@ class ProductDetailsTab extends StatelessWidget {
           ),
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
-          AuctionProductCardWidget(
-            title: detailsProduct?.name ?? '',
-            startingPrice: detailsProduct?.startingPrice ?? 0,
-            entryFee: entryFee,
-            imageUrls: imageUrls,
-          ),
+          _buildEntryFeeAuctionProductCardWidget(entryFee, imageUrls),
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
           if(detailsProduct?.rejectedNote != null  && detailsProduct!.rejectedNote!.isNotEmpty)...[
@@ -411,22 +412,10 @@ class ProductDetailsTab extends StatelessWidget {
             const SizedBox(height: Dimensions.paddingSizeSmall),
           ],
 
-          if(detailsProduct?.auctionDetails?.endTime != null && (DateTime.tryParse(detailsProduct!.auctionDetails!.endTime!)?.toLocal().isAfter(DateTime.now()) ?? false))...[
-            AuctionDurationCardWidget(
-              startDate: _safeDate(detailsProduct?.auctionDetails?.startTime, DateTime.now()),
-              endDate: _safeDate(detailsProduct?.auctionDetails?.endTime, DateTime.now()),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-          ],
+          if(detailsProduct?.auctionDetails?.endTime != null && (DateTime.tryParse(detailsProduct!.auctionDetails!.endTime!)?.toLocal().isAfter(DateTime.now()) ?? false))..._buildAuctionDurationCardWidgetChildren(),
 
 
-          AuctionProductDetailsWidget(
-            title: detailsProduct?.name ?? '',
-            description: description,
-            videoProvider: detailsProduct?.videoProvider,
-            videoUrl: detailsProduct?.youtubeVideoUrl,
-            customVideoUrl: detailsProduct?.customVideoUrlFullUrl?.path,
-          ),
+          _buildDescriptionAuctionProductDetailsWidget(description),
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
           _buildProductInfoInfoSectionWidget(context, taxList),
@@ -435,23 +424,10 @@ class ProductDetailsTab extends StatelessWidget {
           _buildShippingChargeReturnPolicyInfoSectionWidget(context),
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
-          if((detailsProduct?.metaImageFullUrl?.path != null && detailsProduct!.metaImageFullUrl!.path!.isNotEmpty))...[
-            ProductSeoMetaDataWidget(
-              seoTitle: detailsProduct?.seoInfo?.title ?? '',
-              metaDescription: detailsProduct?.seoInfo?.description ?? '',
-              imageUrl: detailsProduct?.metaImageFullUrl?.path ?? '',
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-          ],
+          if((detailsProduct?.metaImageFullUrl?.path != null && detailsProduct!.metaImageFullUrl!.path!.isNotEmpty))..._buildProductSeoMetaDataWidgetChildren(),
 
 
-          if(detailsProduct?.videoUrl != null && detailsProduct!.videoUrl!.isNotEmpty)...[
-            ProductVideoCardWidget(
-              linkLabel: 'youtube_video_link',
-              videoUrl: detailsProduct?.videoUrl ?? '',
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-          ],
+          if(detailsProduct?.videoUrl != null && detailsProduct!.videoUrl!.isNotEmpty)..._buildProductVideoCardWidgetChildren(),
 
           _buildAuctionTimelineWidget(),
           const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -460,6 +436,56 @@ class ProductDetailsTab extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  AuctionProductCardWidget _buildEntryFeeAuctionProductCardWidget(double entryFee, List<String> imageUrls) {
+    return AuctionProductCardWidget(
+      title: detailsProduct?.name ?? '',
+      startingPrice: detailsProduct?.startingPrice ?? 0,
+      entryFee: entryFee,
+      imageUrls: imageUrls,
+    );
+  }
+
+  List<Widget> _buildAuctionDurationCardWidgetChildren() {
+    return [
+      AuctionDurationCardWidget(
+        startDate: _safeDate(detailsProduct?.auctionDetails?.startTime, DateTime.now()),
+        endDate: _safeDate(detailsProduct?.auctionDetails?.endTime, DateTime.now()),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+    ];
+  }
+
+  AuctionProductDetailsWidget _buildDescriptionAuctionProductDetailsWidget(String description) {
+    return AuctionProductDetailsWidget(
+      title: detailsProduct?.name ?? '',
+      description: description,
+      videoProvider: detailsProduct?.videoProvider,
+      videoUrl: detailsProduct?.youtubeVideoUrl,
+      customVideoUrl: detailsProduct?.customVideoUrlFullUrl?.path,
+    );
+  }
+
+  List<Widget> _buildProductSeoMetaDataWidgetChildren() {
+    return [
+      ProductSeoMetaDataWidget(
+        seoTitle: detailsProduct?.seoInfo?.title ?? '',
+        metaDescription: detailsProduct?.seoInfo?.description ?? '',
+        imageUrl: detailsProduct?.metaImageFullUrl?.path ?? '',
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+    ];
+  }
+
+  List<Widget> _buildProductVideoCardWidgetChildren() {
+    return [
+      ProductVideoCardWidget(
+        linkLabel: 'youtube_video_link',
+        videoUrl: detailsProduct?.videoUrl ?? '',
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+    ];
   }
 
   InfoSectionWidget _buildProductInfoInfoSectionWidget(BuildContext context, List<String> taxList) {

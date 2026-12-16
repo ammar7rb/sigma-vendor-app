@@ -24,51 +24,59 @@ class AuctionTransactionFilterBottomSheet extends StatelessWidget {
             right: Dimensions.paddingSizeSmall,
             bottom: MediaQuery.of(context).viewInsets.bottom + Dimensions.paddingSizeDefault,
           ),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-
-            // Handle bar
-            _buildAlign(context),
-
-            // Header row
-            _buildFilterPadding(context, controller),
-
-            Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: 0.5)),
-            const SizedBox(height: Dimensions.paddingSizeMedium),
-
-            // Transaction type chips
-            _buildTransactionStatusAlign(context),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-              child: _buildCreditRow(context, controller),
-            ),
-
-            const SizedBox(height: Dimensions.paddingSizeMedium),
-
-            // Duration type selector
-            _buildDurationAlign(context),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            _buildAllTimePadding(context, controller),
-
-            // Custom date pickers (shown only when custom is selected)
-            if (controller.filterDurationType == 'custom_date') ...[
-              const SizedBox(height: Dimensions.paddingSizeMedium),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                child: _buildStartDateRow(context, controller),
-              ),
-            ],
-
-            const SizedBox(height: Dimensions.paddingSizeLarge),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-              child: _buildFilterCustomButtonWidget(controller, context),
-            ),
-          ]),
+          child: _buildFilterDurationTypeColumn(context, controller),
         );
       },
     );
+  }
+
+  Column _buildFilterDurationTypeColumn(BuildContext context, AuctionTransactionController controller) {
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+
+      // Handle bar
+      _buildAlign(context),
+
+      // Header row
+      _buildFilterPadding(context, controller),
+
+      Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: 0.5)),
+      const SizedBox(height: Dimensions.paddingSizeMedium),
+
+      // Transaction type chips
+      _buildTransactionStatusAlign(context),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        child: _buildCreditRow(context, controller),
+      ),
+
+      const SizedBox(height: Dimensions.paddingSizeMedium),
+
+      // Duration type selector
+      _buildDurationAlign(context),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildAllTimePadding(context, controller),
+
+      // Custom date pickers (shown only when custom is selected)
+      if (controller.filterDurationType == 'custom_date') ..._buildChildren(context, controller),
+
+      const SizedBox(height: Dimensions.paddingSizeLarge),
+
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        child: _buildFilterCustomButtonWidget(controller, context),
+      ),
+    ]);
+  }
+
+  List<Widget> _buildChildren(BuildContext context, AuctionTransactionController controller) {
+    return [
+      const SizedBox(height: Dimensions.paddingSizeMedium),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        child: _buildStartDateRow(context, controller),
+      ),
+    ];
   }
 
   Align _buildAlign(BuildContext context) {

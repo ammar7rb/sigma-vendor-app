@@ -96,13 +96,7 @@ class AuctionCardWidget extends StatelessWidget {
 
           child: Slidable(
             key: ValueKey(auctionId),
-            endActionPane: status.isEditableStatus ? ActionPane(
-              motion: const DrawerMotion(),
-              extentRatio: 0.22,
-              children: [
-                _buildDeleteOutlineRoundedCustomSlidableAction(context),
-              ],
-            ) : null,
+            endActionPane: status.isEditableStatus ? _buildActionPane(context) : null,
 
             child: Stack(
               children: [
@@ -164,6 +158,16 @@ class AuctionCardWidget extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  ActionPane _buildActionPane(BuildContext context) {
+    return ActionPane(
+      motion: const DrawerMotion(),
+      extentRatio: 0.22,
+      children: [
+        _buildDeleteOutlineRoundedCustomSlidableAction(context),
+      ],
     );
   }
 
@@ -657,20 +661,10 @@ class AuctionCardBody extends StatelessWidget {
         );
 
       case AuctionStatus.live:
-        return LiveAuctionBody(
-          startingPrice: startingPrice,
-          highestBid: highestBid,
-          minIncrement: minIncrement,
-          maxDecrement: maxDecrement,
-        );
+        return _buildLiveAuctionBody();
 
       case AuctionStatus.complete:
-        return CompleteAuctionBody(
-          startingPrice: startingPrice,
-          highestBid: highestBid,
-          claimedByName: claimedByName,
-          claimedByAvatarUrl: claimedByAvatarUrl,
-        );
+        return _buildCompleteAuctionBody2();
       case AuctionStatus.upcoming:
         return PendingAuctionBody(
           startingPrice: startingPrice,
@@ -692,41 +686,15 @@ class AuctionCardBody extends StatelessWidget {
           maxDecrement: maxDecrement,
         );
       case AuctionStatus.readyToClaim:
-        return CompleteAuctionBody(
-          startingPrice: startingPrice,
-          highestBid: highestBid,
-          claimedByName: claimedByName,
-          claimedByAvatarUrl: claimedByAvatarUrl,
-          showClaimedBy: false,
-        );
+        return _buildCompleteAuctionBody();
       case AuctionStatus.readyToDelivery:
-        return CompleteAuctionBody(
-          startingPrice: startingPrice,
-          highestBid: highestBid,
-          claimedByName: claimedByName,
-          claimedByAvatarUrl: claimedByAvatarUrl,
-        );
+        return _buildCompleteAuctionBody3();
       case AuctionStatus.onTheWay:
-        return CompleteAuctionBody(
-          startingPrice: startingPrice,
-          highestBid: highestBid,
-          claimedByName: claimedByName,
-          claimedByAvatarUrl: claimedByAvatarUrl,
-        );
+        return _buildCompleteAuctionBody4();
       case AuctionStatus.delivered:
-        return CompleteAuctionBody(
-          startingPrice: startingPrice,
-          highestBid: highestBid,
-          claimedByName: claimedByName,
-          claimedByAvatarUrl: claimedByAvatarUrl,
-        );
+        return _buildCompleteAuctionBody5();
       case AuctionStatus.purchaseComplete:
-        return CompleteAuctionBody(
-          startingPrice: startingPrice,
-          highestBid: highestBid,
-          claimedByName: claimedByName,
-          claimedByAvatarUrl: claimedByAvatarUrl,
-        );
+        return _buildCompleteAuctionBody6();
       case AuctionStatus.all:
         return PendingAuctionBody(
           startingPrice: startingPrice,
@@ -746,6 +714,70 @@ class AuctionCardBody extends StatelessWidget {
           maxDecrement: maxDecrement,
         );
     }
+  }
+
+  LiveAuctionBody _buildLiveAuctionBody() {
+    return LiveAuctionBody(
+      startingPrice: startingPrice,
+      highestBid: highestBid,
+      minIncrement: minIncrement,
+      maxDecrement: maxDecrement,
+    );
+  }
+
+  CompleteAuctionBody _buildCompleteAuctionBody2() {
+    return CompleteAuctionBody(
+      startingPrice: startingPrice,
+      highestBid: highestBid,
+      claimedByName: claimedByName,
+      claimedByAvatarUrl: claimedByAvatarUrl,
+    );
+  }
+
+  CompleteAuctionBody _buildCompleteAuctionBody() {
+    return CompleteAuctionBody(
+      startingPrice: startingPrice,
+      highestBid: highestBid,
+      claimedByName: claimedByName,
+      claimedByAvatarUrl: claimedByAvatarUrl,
+      showClaimedBy: false,
+    );
+  }
+
+  CompleteAuctionBody _buildCompleteAuctionBody3() {
+    return CompleteAuctionBody(
+      startingPrice: startingPrice,
+      highestBid: highestBid,
+      claimedByName: claimedByName,
+      claimedByAvatarUrl: claimedByAvatarUrl,
+    );
+  }
+
+  CompleteAuctionBody _buildCompleteAuctionBody4() {
+    return CompleteAuctionBody(
+      startingPrice: startingPrice,
+      highestBid: highestBid,
+      claimedByName: claimedByName,
+      claimedByAvatarUrl: claimedByAvatarUrl,
+    );
+  }
+
+  CompleteAuctionBody _buildCompleteAuctionBody5() {
+    return CompleteAuctionBody(
+      startingPrice: startingPrice,
+      highestBid: highestBid,
+      claimedByName: claimedByName,
+      claimedByAvatarUrl: claimedByAvatarUrl,
+    );
+  }
+
+  CompleteAuctionBody _buildCompleteAuctionBody6() {
+    return CompleteAuctionBody(
+      startingPrice: startingPrice,
+      highestBid: highestBid,
+      claimedByName: claimedByName,
+      claimedByAvatarUrl: claimedByAvatarUrl,
+    );
   }
 }
 

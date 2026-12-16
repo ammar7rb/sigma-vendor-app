@@ -1,3 +1,4 @@
+import 'package:sixvalley_vendor_app/features/auction/domain/models/auctionAi/auction_ai_info_model.dart' show AuctionInfoData;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_snackbar_widget.dart';
@@ -164,23 +165,7 @@ class AuctionInfoScreenState extends State<AuctionInfoScreen> with TickerProvide
       auctionTagsController.addTag = t;
     }
 
-    setState(() {
-      if (data.startingPrice != null) {
-        startPriceController.text = data.startingPrice.toString();
-      }
-      if (data.minimumIncrementAmount != null) {
-        minimumIncrementController.text = data.minimumIncrementAmount.toString();
-      }
-      if (data.maximumDecrementAmount != null) {
-        maximumDecrementController.text = data.maximumDecrementAmount.toString();
-      }
-      if (data.startTime != null && data.startTime!.isNotEmpty) {
-        selectedStartTime = DateTime.tryParse(data.startTime!)?.toLocal();
-      }
-      if (data.endTime != null && data.endTime!.isNotEmpty) {
-        selectedEndTime = DateTime.tryParse(data.endTime!)?.toLocal();
-      }
-    });
+    setState(() => _handleDataSetState(data));
 
     // Apply tax selections from taxIds
     if (data.taxIds != null && data.taxIds!.isNotEmpty) {
@@ -197,6 +182,24 @@ class AuctionInfoScreenState extends State<AuctionInfoScreen> with TickerProvide
         }
       }
       setState(() => selectedVatTaxes = taxController.selectedTaxList);
+    }
+  }
+
+  void _handleDataSetState(AuctionInfoData data) {
+    if (data.startingPrice != null) {
+      startPriceController.text = data.startingPrice.toString();
+    }
+    if (data.minimumIncrementAmount != null) {
+      minimumIncrementController.text = data.minimumIncrementAmount.toString();
+    }
+    if (data.maximumDecrementAmount != null) {
+      maximumDecrementController.text = data.maximumDecrementAmount.toString();
+    }
+    if (data.startTime != null && data.startTime!.isNotEmpty) {
+      selectedStartTime = DateTime.tryParse(data.startTime!)?.toLocal();
+    }
+    if (data.endTime != null && data.endTime!.isNotEmpty) {
+      selectedEndTime = DateTime.tryParse(data.endTime!)?.toLocal();
     }
   }
 

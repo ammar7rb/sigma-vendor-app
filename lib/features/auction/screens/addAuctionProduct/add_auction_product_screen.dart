@@ -282,28 +282,30 @@ class AddAuctionProductScreenState extends State<AddAuctionProductScreen> with T
         shipping: c.shippingSetupLoading,
         desc: c.descLoading,
       ),
-      builder: (context, aiFlags, _) {
-        final bool anyAiLoading = aiFlags.basic || aiFlags.general || aiFlags.shipping || aiFlags.desc;
-        return Scaffold(
-          floatingActionButton: aiEnabled
-              ? Padding(
-            padding: const EdgeInsets.only(bottom: 70),
-            child: _buildUseAiFloatingActionButton(),
-          ) : null,
+      builder: (context, aiFlags, _) => _renderAiFlagsBuilder(aiFlags, aiEnabled, imageController, categoryNames, brandNames),
+    );
+  }
 
-          body: Column(crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+  Scaffold _renderAiFlagsBuilder(({bool basic, bool desc, bool general, bool shipping}) aiFlags, bool aiEnabled, AddAuctionProductMediaController imageController, List<String> categoryNames, List<String> brandNames) {
+    final bool anyAiLoading = aiFlags.basic || aiFlags.general || aiFlags.shipping || aiFlags.desc;
+    return Scaffold(
+      floatingActionButton: aiEnabled
+          ? Padding(
+        padding: const EdgeInsets.only(bottom: 70),
+        child: _buildUseAiFloatingActionButton(),
+      ) : null,
 
-              Expanded(
-                child: _buildRemoveProductImageSingleChildScrollView(aiFlags, imageController, aiEnabled, categoryNames, brandNames),
-              ),
+      body: Column(crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-              _buildNextConsumer(anyAiLoading),
-            ],
+          Expanded(
+            child: _buildRemoveProductImageSingleChildScrollView(aiFlags, imageController, aiEnabled, categoryNames, brandNames),
           ),
-        );
-      },
+
+          _buildNextConsumer(anyAiLoading),
+        ],
+      ),
     );
   }
 
