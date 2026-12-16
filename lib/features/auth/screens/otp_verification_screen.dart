@@ -68,43 +68,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                 child: Consumer<AuthController>(
                   builder: (context, authProvider, child) => Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Align(alignment: Alignment.centerLeft,
-                        child: IconButton(icon: const Icon(Icons.arrow_back_ios, size: Dimensions.iconSizeDefault),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                      ),
-                      const SizedBox(height: 55),
-
-                      Image.asset(Images.logo, width: 100, height: 100,),
-                      const SizedBox(height: 40),
-
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 50),
-                        child: Center(child: Text('${getTranslated('please_enter_4_digit_code', context)}\n${widget.mobileNumber}',
-                            textAlign: TextAlign.center, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeButton),
-
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 35),
-                        child: _buildAuthProviderPinCodeTextField(context, authProvider),
-                      ),
-
-                      Center(child: Text(getTranslated('i_didnt_receive_the_code', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))),
-
-                      _buildResendCodeSuccessfulConsumer(configModel),
-                      const SizedBox(height: 48),
-
-                      (authProvider.isEnableVerificationCode) ? !authProvider.isPhoneNumberVerificationButtonLoading ?
-                      authProvider.resendButtonLoading ? SizedBox() :
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                        child: _buildVerifyCustomButtonWidget(context, authProvider),
-                      ) : Center(child: CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)))
-                          : const SizedBox.shrink()
-                    ],
+                    children: _buildPleaseEnterDigitCodeChildren(context, authProvider, configModel),
                   ),
                 ),
               ),
@@ -113,6 +77,46 @@ class _VerificationScreenState extends State<VerificationScreen> {
         ),
       ),
     );
+  }
+
+  List<Widget> _buildPleaseEnterDigitCodeChildren(BuildContext context, AuthController authProvider, ConfigModel configModel) {
+    return [
+      Align(alignment: Alignment.centerLeft,
+        child: IconButton(icon: const Icon(Icons.arrow_back_ios, size: Dimensions.iconSizeDefault),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      const SizedBox(height: 55),
+
+      Image.asset(Images.logo, width: 100, height: 100,),
+      const SizedBox(height: 40),
+
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 50),
+        child: Center(child: Text('${getTranslated('please_enter_4_digit_code', context)}\n${widget.mobileNumber}',
+            textAlign: TextAlign.center, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeButton),
+
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 35),
+        child: _buildAuthProviderPinCodeTextField(context, authProvider),
+      ),
+
+      Center(child: Text(getTranslated('i_didnt_receive_the_code', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))),
+
+      _buildResendCodeSuccessfulConsumer(configModel),
+      const SizedBox(height: 48),
+
+      (authProvider.isEnableVerificationCode) ? !authProvider.isPhoneNumberVerificationButtonLoading ?
+      authProvider.resendButtonLoading ? SizedBox() :
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+        child: _buildVerifyCustomButtonWidget(context, authProvider),
+      ) : Center(child: CircularProgressIndicator(
+          valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)))
+          : const SizedBox.shrink()
+    ];
   }
 
   PinCodeTextField _buildAuthProviderPinCodeTextField(BuildContext context, AuthController authProvider) {

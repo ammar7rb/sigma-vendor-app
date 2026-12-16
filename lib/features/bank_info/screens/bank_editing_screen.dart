@@ -165,14 +165,7 @@ class BankEditingScreenState extends State<BankEditingScreen> {
                     )),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                CustomTextFieldWidget(
-                  border: true,
-                  hintText: getTranslated('branch_name_hint', context),
-                  focusNode: _branchNode,
-                  controller: _branchController,
-                  textInputType: TextInputType.text,
-                  textInputAction: TextInputAction.next,
-                ),
+                _buildBranchNameHintCustomTextFieldWidget(context),
                 const SizedBox(height: Dimensions.paddingSizeDefault),
 
                 Text(getTranslated('account_no', context)!,
@@ -182,14 +175,7 @@ class BankEditingScreenState extends State<BankEditingScreen> {
                     )),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                CustomTextFieldWidget(
-                  border: true,
-                  hintText: getTranslated('account_no_hint', context),
-                  controller: _accountController,
-                  focusNode: _accountNode,
-                  textInputAction: TextInputAction.done,
-                  textInputType: TextInputType.number,
-                ),
+                _buildAccountNoHintCustomTextFieldWidget(context),
                 // for save button
                 const SizedBox(height: Dimensions.paddingSizeButton),
 
@@ -199,6 +185,28 @@ class BankEditingScreenState extends State<BankEditingScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  CustomTextFieldWidget _buildBranchNameHintCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('branch_name_hint', context),
+      focusNode: _branchNode,
+      controller: _branchController,
+      textInputType: TextInputType.text,
+      textInputAction: TextInputAction.next,
+    );
+  }
+
+  CustomTextFieldWidget _buildAccountNoHintCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('account_no_hint', context),
+      controller: _accountController,
+      focusNode: _accountNode,
+      textInputAction: TextInputAction.done,
+      textInputType: TextInputType.number,
     );
   }
 

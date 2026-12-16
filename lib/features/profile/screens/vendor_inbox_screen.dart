@@ -93,13 +93,7 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
   Widget build(BuildContext context) => Scaffold(
         appBar: widget.embedded
             ? null
-            : CustomAppBarWidget(
-                addProductButton: !widget.suspended,
-                title: text(widget.messages
-                    ? 'administration_messages'
-                    : widget.ordersOnly
-                        ? 'order_notifications'
-                        : 'notification')),
+            : _buildSuspendedCustomAppBarWidget(),
         body: AnimatedBuilder(
             animation: workspace,
             builder: (context, _) {
@@ -162,6 +156,16 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
                   ));
             }),
       );
+
+  CustomAppBarWidget _buildSuspendedCustomAppBarWidget() {
+    return CustomAppBarWidget(
+    addProductButton: !widget.suspended,
+    title: text(widget.messages
+        ? 'administration_messages'
+        : widget.ordersOnly
+            ? 'order_notifications'
+            : 'notification'));
+  }
 
   Widget _item(Map<String, dynamic> item) {
     final key = '${item['kind']}:${item['id']}';

@@ -199,23 +199,12 @@ class _ShopProductWidgetState extends State<ShopProductWidget> {
               SpeedDialChild(
                 elevation: 0,
                 child: Padding(padding: const EdgeInsets.all(8.0), child: Image.asset(Images.barCode)),
-                onTap: () async {
-                  setState(() { isDialOpen.value = false; extend = false; });
-                  await Future.delayed(const Duration(milliseconds : 350));
-                  Navigator.of(Get.context!).push(MaterialPageRoute(builder: (_) => BarCodeGenerateScreen(product: widget.productModel)));
-                  Provider.of<BarcodeController>(Get.context!, listen: false).setBarCodeQuantity(4);
-                },
+                onTap: () => _handleProductModelTap(),
               ),
               SpeedDialChild(
                 elevation: 0,
                 child: Padding(padding: const EdgeInsets.all(8.0), child: Image.asset(Images.delete)),
-                onTap: () async {
-                  setState(() { isDialOpen.value = false; extend = false; });
-                  await Future.delayed(const Duration(milliseconds : 350));
-                  showDialog(context: Get.context!, builder: (BuildContext context){
-                    return _buildAreYouSureWantToDeleteThisProductConfirmationDialogWidget(context);
-                  });
-                },
+                onTap: () => _handleShowDialogTap(),
               ),
             ],
           ),
@@ -224,6 +213,21 @@ class _ShopProductWidgetState extends State<ShopProductWidget> {
 
       ],
     );
+  }
+
+  Future<void> _handleProductModelTap() async {
+    setState(() { isDialOpen.value = false; extend = false; });
+    await Future.delayed(const Duration(milliseconds : 350));
+    Navigator.of(Get.context!).push(MaterialPageRoute(builder: (_) => BarCodeGenerateScreen(product: widget.productModel)));
+    Provider.of<BarcodeController>(Get.context!, listen: false).setBarCodeQuantity(4);
+  }
+
+  Future<void> _handleShowDialogTap() async {
+    setState(() { isDialOpen.value = false; extend = false; });
+    await Future.delayed(const Duration(milliseconds : 350));
+    showDialog(context: Get.context!, builder: (BuildContext context){
+      return _buildAreYouSureWantToDeleteThisProductConfirmationDialogWidget(context);
+    });
   }
 
   GestureDetector _buildIsDetailsGestureDetector(BuildContext context, String reviewStatus, String? reviewReason) {

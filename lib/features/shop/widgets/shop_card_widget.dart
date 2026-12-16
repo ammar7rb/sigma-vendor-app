@@ -25,80 +25,88 @@ class ShopCardWidget extends StatelessWidget {
               color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault)
             ),
-            child: Stack(children: [
-
-                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    _buildCustomImageWidgetPadding(context, shopInfo),
-
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left:  Dimensions.paddingSizeMedium,
-                        right:  Dimensions.paddingSizeMedium,
-                        bottom:  Dimensions.paddingSizeLarge,
-                        top:  Dimensions.paddingSizeSmall,
-                      ),
-                      child: Column(
-                        children: [
-
-                          _buildCreatedAtRow(shopInfo, context),
-                          const SizedBox(height: Dimensions.paddingSizeMedium),
-
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                ShopInfoCard(
-                                  width: 110,
-                                  title: getTranslated('products', context) ?? '',
-                                  count: shopInfo.shopModel?.totalProducts.toString() ?? '0',
-                                  image: Images.productsIcon,
-                                  color: Theme.of(context).colorScheme.surfaceTint,
-                                ),
-                                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                                ShopInfoCard(
-                                  width: 110,
-                                  title: getTranslated('orders', context) ?? '',
-                                  count: shopInfo.shopModel?.totalOrder.toString() ?? '0',
-                                  image: Images.orderIcon,
-                                  color: ColorHelper.darken(Theme.of(context).colorScheme.onSecondary, 0.1),
-                                ),
-                                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                                ShopInfoCard(
-                                  width: 110,
-                                  title: getTranslated('reviews', context) ?? '',
-                                  count: shopInfo.shopModel?.totalReview.toString() ?? '0',
-                                  image: Images.reviewsIcon,
-                                  color: ColorHelper.darken(Theme.of(context).colorScheme.onTertiaryContainer, 0.1),
-                                ),
-                                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                                if(shopInfo.shopModel?.taxIdentificationNumber != null && shopInfo.shopModel?.tinExpireDate != null)
-                                  ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      minWidth: 90,
-                                      maxWidth: 200,
-                                    ),
-                                    child: _buildTinContainer(context, shopInfo),
-                                  )
-
-                              ],
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                  ]),
-
-
-                _buildCustomImageWidgetPositioned(shopInfo),
-
-              ]),
+            child: _buildSingleChildScrollViewStack(context, shopInfo),
           ),
         );
       }
     );
+  }
+
+  Stack _buildSingleChildScrollViewStack(BuildContext context, ShopController shopInfo) {
+    return Stack(children: [
+
+      Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          _buildCustomImageWidgetPadding(context, shopInfo),
+
+          Padding(
+            padding: const EdgeInsets.only(
+              left:  Dimensions.paddingSizeMedium,
+              right:  Dimensions.paddingSizeMedium,
+              bottom:  Dimensions.paddingSizeLarge,
+              top:  Dimensions.paddingSizeSmall,
+            ),
+            child: Column(
+              children: [
+
+                _buildCreatedAtRow(shopInfo, context),
+                const SizedBox(height: Dimensions.paddingSizeMedium),
+
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: _buildProductsChildren(context, shopInfo),
+                  ),
+                )
+              ],
+            ),
+          ),
+        ]),
+
+
+      _buildCustomImageWidgetPositioned(shopInfo),
+
+    ]);
+  }
+
+  List<Widget> _buildProductsChildren(BuildContext context, ShopController shopInfo) {
+    return [
+      ShopInfoCard(
+        width: 110,
+        title: getTranslated('products', context) ?? '',
+        count: shopInfo.shopModel?.totalProducts.toString() ?? '0',
+        image: Images.productsIcon,
+        color: Theme.of(context).colorScheme.surfaceTint,
+      ),
+      const SizedBox(width: Dimensions.paddingSizeSmall),
+
+      ShopInfoCard(
+        width: 110,
+        title: getTranslated('orders', context) ?? '',
+        count: shopInfo.shopModel?.totalOrder.toString() ?? '0',
+        image: Images.orderIcon,
+        color: ColorHelper.darken(Theme.of(context).colorScheme.onSecondary, 0.1),
+      ),
+      const SizedBox(width: Dimensions.paddingSizeSmall),
+
+      ShopInfoCard(
+        width: 110,
+        title: getTranslated('reviews', context) ?? '',
+        count: shopInfo.shopModel?.totalReview.toString() ?? '0',
+        image: Images.reviewsIcon,
+        color: ColorHelper.darken(Theme.of(context).colorScheme.onTertiaryContainer, 0.1),
+      ),
+      const SizedBox(width: Dimensions.paddingSizeSmall),
+
+      if(shopInfo.shopModel?.taxIdentificationNumber != null && shopInfo.shopModel?.tinExpireDate != null)
+        ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: 90,
+            maxWidth: 200,
+          ),
+          child: _buildTinContainer(context, shopInfo),
+        )
+
+    ];
   }
 
   Padding _buildCustomImageWidgetPadding(BuildContext context, ShopController shopInfo) {

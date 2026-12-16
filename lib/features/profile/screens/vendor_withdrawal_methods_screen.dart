@@ -181,14 +181,7 @@ class _VendorWithdrawalMethodsState
                             children: [
                               Text(tr('withdrawal_method_review_hint')),
                               if (error != null)
-                                Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 16),
-                                    child: Text(error!,
-                                        style: TextStyle(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .error))),
+                                _buildPadding(context),
                               const SizedBox(height: 20),
                               section(
                                   color,
@@ -285,6 +278,17 @@ class _VendorWithdrawalMethodsState
                                               ])
                                             ])))
                             ])))));
+  }
+
+  Padding _buildPadding(BuildContext context) {
+    return Padding(
+    padding: const EdgeInsets.symmetric(
+        vertical: 16),
+    child: Text(error!,
+        style: TextStyle(
+            color: Theme.of(context)
+                .colorScheme
+                .error)));
   }
 
   TextFormField _buildTextFormField() {

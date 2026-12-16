@@ -89,14 +89,7 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))
-                          ),
-                          child: _buildOrderSetupColumn(context),
-                        ),
+                        _buildContainer(context),
                         const SizedBox(height: Dimensions.paddingSizeSmall),
 
 
@@ -172,6 +165,17 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
       ),
 
 
+    );
+  }
+
+  Container _buildContainer(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))
+      ),
+      child: _buildOrderSetupColumn(context),
     );
   }
 

@@ -29,53 +29,61 @@ class MenuBottomSheetWidget extends StatelessWidget {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
           child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Center(
-                child: Container(
-                    width: 44,
-                    height: 5,
-                    decoration: BoxDecoration(
-                        color: Theme.of(context).dividerColor,
-                        borderRadius: BorderRadius.circular(9)))),
-            const SizedBox(height: 18),
-            Text(getTranslated('vendor_other', context) ?? 'Vendor menu',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 4),
-            Text(getTranslated('vendor_menu_hint', context) ?? '',
-                style: TextStyle(color: Theme.of(context).hintColor)),
-            const SizedBox(height: 18),
-            _section(context, 'vendor_business_tools', [
-              _MenuEntry(Icons.person_outline, 'vendor_account',
-                  () => _open(context, const VendorAccountScreen())),
-              _MenuEntry(Icons.campaign_outlined, 'vendor_subscriptions',
-                  () => _open(context, const SellerPackageScreen())),
-              _MenuEntry(Icons.receipt_long_outlined, 'vendor_invoices',
-                  () => _open(context, const VendorInvoicesScreen())),
-              _MenuEntry(Icons.support_agent_outlined, 'technical_support',
-                  () => _open(context, const VendorSupportChatScreen())),
-              _MenuEntry(
-                  Icons.mail_outline,
-                  'administration_messages',
-                  () =>
-                      _open(context, const VendorInboxScreen(messages: true))),
-              _MenuEntry(Icons.notifications_outlined, 'notification',
-                  () => _open(context, const VendorInboxScreen())),
-            ]),
-            const SizedBox(height: 14),
-            _buildLogoutMaterial(context),
-            const SizedBox(height: 12),
-            Center(
-                child: Text(
-                    '${getTranslated('app_version', context) ?? 'Version'} ${AppConstants.appVersion}',
-                    style: TextStyle(
-                        fontSize: 12, color: Theme.of(context).hintColor))),
-          ]),
+              _buildVendorOtherColumn(context),
         ),
       ),
     );
+  }
+
+  Column _buildVendorOtherColumn(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _buildCenter(context),
+      const SizedBox(height: 18),
+      Text(getTranslated('vendor_other', context) ?? 'Vendor menu',
+          style: Theme.of(context)
+              .textTheme
+              .titleLarge
+              ?.copyWith(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 4),
+      Text(getTranslated('vendor_menu_hint', context) ?? '',
+          style: TextStyle(color: Theme.of(context).hintColor)),
+      const SizedBox(height: 18),
+      _section(context, 'vendor_business_tools', [
+        _MenuEntry(Icons.person_outline, 'vendor_account',
+            () => _open(context, const VendorAccountScreen())),
+        _MenuEntry(Icons.campaign_outlined, 'vendor_subscriptions',
+            () => _open(context, const SellerPackageScreen())),
+        _MenuEntry(Icons.receipt_long_outlined, 'vendor_invoices',
+            () => _open(context, const VendorInvoicesScreen())),
+        _MenuEntry(Icons.support_agent_outlined, 'technical_support',
+            () => _open(context, const VendorSupportChatScreen())),
+        _MenuEntry(
+            Icons.mail_outline,
+            'administration_messages',
+            () =>
+                _open(context, const VendorInboxScreen(messages: true))),
+        _MenuEntry(Icons.notifications_outlined, 'notification',
+            () => _open(context, const VendorInboxScreen())),
+      ]),
+      const SizedBox(height: 14),
+      _buildLogoutMaterial(context),
+      const SizedBox(height: 12),
+      Center(
+          child: Text(
+              '${getTranslated('app_version', context) ?? 'Version'} ${AppConstants.appVersion}',
+              style: TextStyle(
+                  fontSize: 12, color: Theme.of(context).hintColor))),
+    ]);
+  }
+
+  Center _buildCenter(BuildContext context) {
+    return Center(
+    child: Container(
+        width: 44,
+        height: 5,
+        decoration: BoxDecoration(
+            color: Theme.of(context).dividerColor,
+            borderRadius: BorderRadius.circular(9))));
   }
 
   Material _buildLogoutMaterial(BuildContext context) {

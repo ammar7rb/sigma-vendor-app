@@ -116,20 +116,8 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
                                 child: DropdownButton<String>(
                                   icon: const Icon(Icons.keyboard_arrow_down_outlined),
                                   borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
-                                  hint: Text(
-                                    shopInfo.selectedPaymentMethod!.isNotEmpty ? shopInfo.selectedPaymentMethod ?? '' :
-                                    getTranslated('select_payment_method', context) ?? '',
-                                    style: robotoMedium.copyWith(
-                                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                                      fontSize: Dimensions.fontSizeExtraLarge,
-                                    ),
-                                  ),
-                                  items: paymentMethodList.map((String value) {
-                                    return DropdownMenuItem<String>(
-                                      value: value,
-                                      child: Text(value, style: robotoMedium),
-                                    );
-                                  }).toList(),
+                                  hint: _buildSelectPaymentMethodText(shopInfo, context),
+                                  items: paymentMethodList.map((String value) => _handleDropdownMenuItemMap(value)).toList(),
                                   onChanged: (val) {
                                     shopInfo.setSelectedPaymentMethod(val ?? '');
                                   },
@@ -163,13 +151,7 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
                     return Padding(padding: const  EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
                       child: Row(
                         children: [
-                          Expanded(
-                            child: CustomButtonWidget(
-                              backgroundColor: Theme.of(context).hintColor,
-                              btnTxt: getTranslated('reset', context),
-                              onTap: () {}
-                            ),
-                          ),
+                          _buildResetExpanded(context),
                           const SizedBox(width: Dimensions.paddingSizeSmall),
           
                           Expanded(
@@ -258,6 +240,34 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
             ],
           );
         }
+      ),
+    );
+  }
+
+  Text _buildSelectPaymentMethodText(ShopController shopInfo, BuildContext context) {
+    return Text(
+      shopInfo.selectedPaymentMethod!.isNotEmpty ? shopInfo.selectedPaymentMethod ?? '' :
+      getTranslated('select_payment_method', context) ?? '',
+      style: robotoMedium.copyWith(
+        color: Theme.of(context).textTheme.bodyLarge?.color,
+        fontSize: Dimensions.fontSizeExtraLarge,
+      ),
+    );
+  }
+
+  DropdownMenuItem<String> _handleDropdownMenuItemMap(String value) {
+    return DropdownMenuItem<String>(
+      value: value,
+      child: Text(value, style: robotoMedium),
+    );
+  }
+
+  Expanded _buildResetExpanded(BuildContext context) {
+    return Expanded(
+      child: CustomButtonWidget(
+        backgroundColor: Theme.of(context).hintColor,
+        btnTxt: getTranslated('reset', context),
+        onTap: () {}
       ),
     );
   }

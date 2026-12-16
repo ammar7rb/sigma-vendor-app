@@ -538,48 +538,50 @@ class VideoLayout extends StatelessWidget {
 
               SizedBox(height: MediaQuery.of(context).size.width / 4.5,
                 child: Row(
-                  children: List.generate(visibleItems.length, (i) {
-                      final originalIndex = visibleItems[i].key;
-                      final attachment = visibleItems[i].value;
-
-                      final isVideo = chatController.isVideoExtension(attachment.path ?? '');
-                      final thumbnail = isVideo && originalIndex < videoThumbnails.length ? videoThumbnails[originalIndex] : null;
-                      final isLast = i == visibleItems.length - 1;
-                      final showOverlay = isLast && extraCount > 0;
-
-                      return Expanded(
-                        child: Padding(padding: EdgeInsets.only(left: i == 0 ? 0 : Dimensions.paddingSizeSmall),
-                          child: InkWell(
-                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaViewerScreen(clickedIndex: originalIndex, serverMedia: images))),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                              child: Stack(fit: StackFit.expand,
-                                children: [
-                                  if (isVideo && thumbnail != null && thumbnail.isNotEmpty) Image.file(File(thumbnail), fit: BoxFit.cover)
-                                  else CustomImageWidget(image: attachment.path ?? '', fit: BoxFit.cover),
-
-                                  if (isVideo) Center(child: Icon(Icons.play_circle_fill, color: Theme.of(context).cardColor, size: Dimensions.iconSizeExtraLarge)),
-
-                                  if (showOverlay)
-                                    Container(color: Theme.of(context).disabledColor.withValues(alpha: 0.6),
-                                      child: Center(
-                                        child: Text('+$extraCount',
-                                          style: robotoRegular.copyWith(color: Theme.of(context).cardColor, fontSize: Dimensions.fontSizeLarge),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+                  children: List.generate(visibleItems.length, (i) => _handlePlayCircleFillAction(visibleItems, i, chatController, extraCount, context),
                   ),
                 ),
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+
+  Expanded _handlePlayCircleFillAction(List<MapEntry<int, Attachment>> visibleItems, int i, ChatController chatController, int extraCount, BuildContext context) {
+    final originalIndex = visibleItems[i].key;
+    final attachment = visibleItems[i].value;
+
+    final isVideo = chatController.isVideoExtension(attachment.path ?? '');
+    final thumbnail = isVideo && originalIndex < videoThumbnails.length ? videoThumbnails[originalIndex] : null;
+    final isLast = i == visibleItems.length - 1;
+    final showOverlay = isLast && extraCount > 0;
+
+    return Expanded(
+      child: Padding(padding: EdgeInsets.only(left: i == 0 ? 0 : Dimensions.paddingSizeSmall),
+        child: InkWell(
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaViewerScreen(clickedIndex: originalIndex, serverMedia: images))),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            child: Stack(fit: StackFit.expand,
+              children: [
+                if (isVideo && thumbnail != null && thumbnail.isNotEmpty) Image.file(File(thumbnail), fit: BoxFit.cover)
+                else CustomImageWidget(image: attachment.path ?? '', fit: BoxFit.cover),
+
+                if (isVideo) Center(child: Icon(Icons.play_circle_fill, color: Theme.of(context).cardColor, size: Dimensions.iconSizeExtraLarge)),
+
+                if (showOverlay)
+                  Container(color: Theme.of(context).disabledColor.withValues(alpha: 0.6),
+                    child: Center(
+                      child: Text('+$extraCount',
+                        style: robotoRegular.copyWith(color: Theme.of(context).cardColor, fontSize: Dimensions.fontSizeLarge),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

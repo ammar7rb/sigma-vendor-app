@@ -78,52 +78,60 @@ class OrderWiseShippingAddScreenState extends State<OrderWiseShippingAddScreen> 
     return Dialog(
       child: Padding(
         padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-        child: Consumer<AuthController>(
-          builder: (context, authProvider, child) => Form(
-            key: _formKeyLogin,
-            child: ListView(shrinkWrap: true, physics: const BouncingScrollPhysics(), children: [
+        child: _buildShippingMethodTitleConsumer(),
+      ),
+    );
+  }
 
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                Text(getTranslated('shipping_method_title', context)!,
-                    style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).hintColor,)),
+  Consumer<AuthController> _buildShippingMethodTitleConsumer() {
+    return Consumer<AuthController>(
+      builder: (context, authProvider, child) => Form(
+        key: _formKeyLogin,
+        child: ListView(shrinkWrap: true, physics: const BouncingScrollPhysics(), children: [
 
-                const SizedBox(height: Dimensions.paddingSizeSmall),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+            Text(getTranslated('shipping_method_title', context)!,
+                style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
+                  color: Theme.of(context).hintColor,)),
 
-                _buildEnterShippingMethodTitleCustomTextFieldWidget(context),
-                const SizedBox(height: Dimensions.paddingSizeLarge),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                Text(getTranslated('duration', context)!,
-                    style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).hintColor,)),
+            _buildEnterShippingMethodTitleCustomTextFieldWidget(context),
+            const SizedBox(height: Dimensions.paddingSizeLarge),
 
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                CustomTextFieldWidget(
-                  border: true,
-                  hintText: getTranslated('example_shipping_duration', context),
-                  focusNode: _addressNode,
-                  controller: _durationController,
-                  textInputType: TextInputType.streetAddress,
-                  textInputAction: TextInputAction.next,
-                ),
+            Text(getTranslated('duration', context)!,
+                style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
+                  color: Theme.of(context).hintColor,)),
 
-                const SizedBox(height: 22),
-                Text(getTranslated('cost', context)!,
-                    style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).hintColor,)),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+            _buildExampleShippingDurationCustomTextFieldWidget(context),
 
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                _buildExampleCustomTextFieldWidget(context),
+            const SizedBox(height: 22),
+            Text(getTranslated('cost', context)!,
+                style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
+                  color: Theme.of(context).hintColor,)),
 
-                // for login button
-                const SizedBox(height: 50),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+            _buildExampleCustomTextFieldWidget(context),
 
-                _buildSaveConsumer(),
-              ],
-            ),
-          ),
+            // for login button
+            const SizedBox(height: 50),
+
+            _buildSaveConsumer(),
+          ],
         ),
       ),
+    );
+  }
+
+  CustomTextFieldWidget _buildExampleShippingDurationCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('example_shipping_duration', context),
+      focusNode: _addressNode,
+      controller: _durationController,
+      textInputType: TextInputType.streetAddress,
+      textInputAction: TextInputAction.next,
     );
   }
 

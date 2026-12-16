@@ -279,14 +279,18 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                             }),
                     icon: const Icon(Icons.delete_outline)),
               ])),
-        TextButton.icon(
-            onPressed: busy || list.length >= 10
-                ? null
-                : () => setState(() => list.add(TextEditingController())),
-            icon: const Icon(Icons.add),
-            label: Text(text('add'))),
+        _buildAddTextButton(list),
         const SizedBox(height: 20),
       ]);
+
+  TextButton _buildAddTextButton(List<TextEditingController> list) {
+    return TextButton.icon(
+    onPressed: busy || list.length >= 10
+        ? null
+        : () => setState(() => list.add(TextEditingController())),
+    icon: const Icon(Icons.add),
+    label: Text(text('add')));
+  }
   @override
   Widget build(BuildContext context) => Scaffold(
       appBar: CustomAppBarWidget(title: text('vendor_account')),
@@ -301,57 +305,65 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                     padding: const EdgeInsets.only(bottom: 16),
                     child: Text(error!,
                         style: const TextStyle(color: AppDesign.danger))),
-              Form(
-                  key: form,
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _buildPersonOutlineRow(),
-                        const SizedBox(height: 20),
-                        _buildTextFormFieldRow(context),
-                        const SizedBox(height: 16),
-                        input('f_name', 'first_name'),
-                        input('l_name', 'last_name'),
-                        input('store_name', 'store_name'),
-                        input('email', 'email', required: false),
-                        ValueListenableBuilder<TextEditingValue>(
-                          valueListenable: fields['email']!,
-                          builder: (_, value, child) => changingEmail
-                              ? input('email_password',
-                                  'vendor_email_change_password', secret: true)
-                              : const SizedBox.shrink(),
-                        ),
-                        _buildMaxWidthLayoutBuilder(),
-                        for (final entry in {
-                          'commercial': 'commercial_registration',
-                          'tax': 'tax_card'
-                        }.entries) ...[
-                          input(entry.value, entry.value, required: false),
-                          OutlinedButton.icon(
-                              onPressed: busy
-                                  ? null
-                                  : () => pick('${entry.key}_document'),
-                              icon: const Icon(Icons.upload_file_outlined),
-                              label: Text(
-                                  uploads['${entry.key}_document']?.name ??
-                                      text('vendor_document_upload'))),
-                          Text(text('vendor_document_limit'),
-                              style: Theme.of(context).textTheme.bodySmall),
-                          if (data!['${entry.key}_document_uploaded'] == true)
-                            TextButton(
-                                onPressed: () => document(entry.key),
-                                child: Text(text('view_uploaded_document'))),
-                          const SizedBox(height: 24),
-                        ],
-                        FilledButton(
-                            onPressed: busy ? null : save,
-                            child: Text(text(busy ? 'loading' : 'save'))),
-                      ])),
+              _buildBusyForm(context),
               const SizedBox(height: 24),
               _buildBusyExpansionTile2(),
               _buildBusyExpansionTile(),
               const SizedBox(height: 24),
             ]));
+
+  Form _buildBusyForm(BuildContext context) {
+    return Form(
+    key: form,
+    child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildPersonOutlineRow(),
+          const SizedBox(height: 20),
+          _buildTextFormFieldRow(context),
+          const SizedBox(height: 16),
+          input('f_name', 'first_name'),
+          input('l_name', 'last_name'),
+          input('store_name', 'store_name'),
+          input('email', 'email', required: false),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: fields['email']!,
+            builder: (_, value, child) => changingEmail
+                ? input('email_password',
+                    'vendor_email_change_password', secret: true)
+                : const SizedBox.shrink(),
+          ),
+          _buildMaxWidthLayoutBuilder(),
+          for (final entry in {
+            'commercial': 'commercial_registration',
+            'tax': 'tax_card'
+          }.entries) ..._buildUploadFileOutlinedChildren(entry, context),
+          FilledButton(
+              onPressed: busy ? null : save,
+              child: Text(text(busy ? 'loading' : 'save'))),
+        ]));
+  }
+
+  List<Widget> _buildUploadFileOutlinedChildren(MapEntry<String, String> entry, BuildContext context) {
+    return [
+      input(entry.value, entry.value, required: false),
+      OutlinedButton.icon(
+          onPressed: busy
+              ? null
+              : () => pick('${entry.key}_document'),
+          icon: const Icon(Icons.upload_file_outlined),
+          label: Text(
+              uploads['${entry.key}_document']?.name ??
+                  text('vendor_document_upload'))),
+      Text(text('vendor_document_limit'),
+          style: Theme.of(context).textTheme.bodySmall),
+      if (data!['${entry.key}_document_uploaded'] == true)
+        TextButton(
+            onPressed: () => document(entry.key),
+            child: Text(text('view_uploaded_document'))),
+      const SizedBox(height: 24),
+    ];
+  }
 
   Row _buildPersonOutlineRow() {
     return Row(children: [

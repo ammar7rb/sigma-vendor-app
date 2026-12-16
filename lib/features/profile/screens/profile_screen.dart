@@ -154,43 +154,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                           left: Dimensions.paddingSizeDefault,
                           right: Dimensions.paddingSizeDefault),
                       child: Column(
-                        children: [
-
-
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-                          _buildFirstNameCustomTextFieldWidget(context, profile),
-
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-                          _buildLastNameCustomTextFieldWidget(context, profile),
-
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-                          CustomTextFieldWidget(
-                            idDate: true,
-                            hintText: profile.userInfoModel!.email ?? "",
-                            border: true,
-
-                          ),
-
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                          _buildMobileHintRow(context),
-
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-                          _buildPasswordCustomTextFieldWidget(context, authController),
-
-                          authController.showPassView ? const PassView() : const SizedBox(),
-
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-                          CustomTextFieldWidget(
-                            border: true,
-                            hintText: getTranslated('confirm_password', context),
-                            isPassword: true,
-                            controller: _confirmPasswordController,
-                            focusNode: _confirmPasswordFocus,
-                            textInputAction: TextInputAction.done,
-                          ),
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-                        ],
+                        children: _buildConfirmPasswordChildren(context, profile, authController),
                       ),
                     ),
 
@@ -203,6 +167,46 @@ class ProfileScreenState extends State<ProfileScreen> {
       ),
       bottomNavigationBar: _buildUpdateProfileConsumer(),
     );
+  }
+
+  List<Widget> _buildConfirmPasswordChildren(BuildContext context, ProfileController profile, AuthController authController) {
+    return [
+
+
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      _buildFirstNameCustomTextFieldWidget(context, profile),
+
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      _buildLastNameCustomTextFieldWidget(context, profile),
+
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      CustomTextFieldWidget(
+        idDate: true,
+        hintText: profile.userInfoModel!.email ?? "",
+        border: true,
+
+      ),
+
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      _buildMobileHintRow(context),
+
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      _buildPasswordCustomTextFieldWidget(context, authController),
+
+      authController.showPassView ? const PassView() : const SizedBox(),
+
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      CustomTextFieldWidget(
+        border: true,
+        hintText: getTranslated('confirm_password', context),
+        isPassword: true,
+        controller: _confirmPasswordController,
+        focusNode: _confirmPasswordFocus,
+        textInputAction: TextInputAction.done,
+      ),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+    ];
   }
 
   Container _buildProfileContainer(BuildContext context, ProfileController profile) {

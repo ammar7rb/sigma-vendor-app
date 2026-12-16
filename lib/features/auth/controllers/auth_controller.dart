@@ -564,51 +564,8 @@ class AuthController with ChangeNotifier {
     await FirebaseAuth.instance.verifyPhoneNumber(
       phoneNumber: phoneNumber,
       verificationCompleted: (PhoneAuthCredential credential) {},
-      verificationFailed: (FirebaseAuthException e) {
-        _isPhoneNumberVerificationButtonLoading = false;
-        _isLoading = false;
-        notifyListeners();
-
-        // Navigator.of(Get.context!).pop();
-
-        if (e.code == 'invalid-phone-number') {
-          showCustomSnackBarWidget(
-              getTranslated('please_submit_a_valid_phone_number', Get.context!),
-              Get.context!);
-        } else {
-          showCustomSnackBarWidget(
-              getTranslated('${e.message}'.replaceAll('_', ' ').toCapitalized(),
-                  Get.context!),
-              Get.context!);
-        }
-      },
-      codeSent: (String vId, int? resendToken) async {
-        _isPhoneNumberVerificationButtonLoading = false;
-        _resendButtonLoading = false;
-        notifyListeners();
-
-        bool callRoute = !isResend;
-
-        await callFirebaseStoretiken(phoneNumber, vId);
-
-        _verificationID = vId;
-
-        if (isResend) {
-          showCustomSnackBarWidget(
-              getTranslated('resend_code_successful', Get.context!),
-              Get.context!,
-              isError: false);
-        }
-
-        if (callRoute) {
-          Navigator.push(
-              Get.context!,
-              MaterialPageRoute(
-                  builder: (_) =>
-                      VerificationScreen(phoneNumber, session: vId)));
-          _isLoading = false;
-        }
-      },
+      verificationFailed: (FirebaseAuthException e) => _handlePleaseSubmitAValidPhoneNumberVerificationFailed(e),
+      codeSent: (String vId, int? resendToken) => _handleResendCodeSuccessfulCodeSent(isResend, phoneNumber, vId),
       codeAutoRetrievalTimeout: (String verificationId) {
         _resendButtonLoading = false;
         _isLoading = false;
@@ -619,6 +576,53 @@ class AuthController with ChangeNotifier {
 
     _resendButtonLoading = false;
     notifyListeners();
+  }
+
+  void _handlePleaseSubmitAValidPhoneNumberVerificationFailed(FirebaseAuthException e) {
+    _isPhoneNumberVerificationButtonLoading = false;
+    _isLoading = false;
+    notifyListeners();
+
+    // Navigator.of(Get.context!).pop();
+
+    if (e.code == 'invalid-phone-number') {
+      showCustomSnackBarWidget(
+          getTranslated('please_submit_a_valid_phone_number', Get.context!),
+          Get.context!);
+    } else {
+      showCustomSnackBarWidget(
+          getTranslated('${e.message}'.replaceAll('_', ' ').toCapitalized(),
+              Get.context!),
+          Get.context!);
+    }
+  }
+
+  Future<void> _handleResendCodeSuccessfulCodeSent(bool isResend, String phoneNumber, String vId) async {
+    _isPhoneNumberVerificationButtonLoading = false;
+    _resendButtonLoading = false;
+    notifyListeners();
+
+    bool callRoute = !isResend;
+
+    await callFirebaseStoretiken(phoneNumber, vId);
+
+    _verificationID = vId;
+
+    if (isResend) {
+      showCustomSnackBarWidget(
+          getTranslated('resend_code_successful', Get.context!),
+          Get.context!,
+          isError: false);
+    }
+
+    if (callRoute) {
+      Navigator.push(
+          Get.context!,
+          MaterialPageRoute(
+              builder: (_) =>
+                  VerificationScreen(phoneNumber, session: vId)));
+      _isLoading = false;
+    }
   }
 
   Future<void> callFirebaseStoretiken(String phoneNumber, String vID) async {

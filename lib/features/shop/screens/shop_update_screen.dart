@@ -151,72 +151,7 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
                       physics: const BouncingScrollPhysics(), children: [
 
                       const SizedBox(height: Dimensions.paddingSizeSmall),
-                      Consumer<ShopController>(
-                        builder: (context, shopInfo, _) {
-                          return                 Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                            child: GuidelineWarningWidget(
-                              guidelineStatus: ((shopInfo.shopModel?.temporaryClose ?? false) && !(shopInfo.shopModel?.vacationStatus ?? false))
-                                  ? GuidelineStatus.success :
-                              (shopInfo.shopModel?.vacationStatus ?? false) ?
-                              GuidelineStatus.error :
-                              GuidelineStatus.warning,
-
-                              content: RichText(
-                                text: TextSpan(
-                                  style: DefaultTextStyle.of(context).style.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
-                                  children: <InlineSpan>[
-                                    if(!(shopInfo.shopModel!.temporaryClose ?? false))...[
-                                      TextSpan(text: getTranslated('your_shop_is_currently', context) ?? ''),
-                                      TextSpan(
-                                        text: getTranslated('shop_availability_status', context) ?? '',
-                                        style: const TextStyle(fontWeight: FontWeight.bold),
-                                      ),
-                                      TextSpan(text: getTranslated('is_turned_off', context) ?? ''),
-                                    ],
-
-                                    if((shopInfo.shopModel?.temporaryClose ?? false) && !(shopInfo.shopModel?.vacationStatus ?? false))...[
-                                      TextSpan(
-                                        text: getTranslated('your_shop_is_running_up_do_date', context) ?? '',
-                                        style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.onTertiaryContainer),
-                                      ),
-                                    ],
-
-                                    if((shopInfo.shopModel?.vacationStatus ?? false) && (shopInfo.shopModel?.temporaryClose ?? false))...[
-                                      TextSpan(
-                                        text: getTranslated('you_have_scheduled_shop', context) ?? '',
-                                        style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),
-                                      ),
-
-                                      TextSpan(
-                                        text: DateConverter.localToIsoString(DateTime.tryParse(shopInfo.shopModel?.vacationStartDate ?? '') ?? DateTime.now()),
-                                        style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.error),
-                                      ),
-
-                                      TextSpan(
-                                        text: getTranslated('to', context) ?? '',
-                                        style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),
-                                      ),
-
-                                      TextSpan(
-                                        text: DateConverter.localToIsoString(DateTime.tryParse(shopInfo.shopModel?.vacationStartDate ?? '') ?? DateTime.now()),
-                                        style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.error),
-                                      ),
-
-                                      TextSpan(
-                                        text: getTranslated('if_you_wish_to_reopen_your_shop', context) ?? '',
-                                        style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),
-                                      ),
-                                    ]
-                                  ],
-                                ),
-                                textAlign: TextAlign.justify,
-                              ),
-                              showCrossButton: false,
-                            ),
-                          );
-                        }
-                      ),
+                      _buildConsumer(),
 
 
                       // Padding(
@@ -280,6 +215,83 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
         },
       ),
     );
+  }
+
+  Consumer<ShopController> _buildConsumer() {
+    return Consumer<ShopController>(
+      builder: (context, shopInfo, _) {
+        return                 Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+          child: _buildYourShopIsCurrentlyGuidelineWarningWidget(shopInfo, context),
+        );
+      }
+    );
+  }
+
+  GuidelineWarningWidget _buildYourShopIsCurrentlyGuidelineWarningWidget(ShopController shopInfo, BuildContext context) {
+    return GuidelineWarningWidget(
+      guidelineStatus: ((shopInfo.shopModel?.temporaryClose ?? false) && !(shopInfo.shopModel?.vacationStatus ?? false))
+          ? GuidelineStatus.success :
+      (shopInfo.shopModel?.vacationStatus ?? false) ?
+      GuidelineStatus.error :
+      GuidelineStatus.warning,
+
+      content: RichText(
+        text: TextSpan(
+          style: DefaultTextStyle.of(context).style.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
+          children: <InlineSpan>[
+            if(!(shopInfo.shopModel!.temporaryClose ?? false))...[
+              TextSpan(text: getTranslated('your_shop_is_currently', context) ?? ''),
+              TextSpan(
+                text: getTranslated('shop_availability_status', context) ?? '',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              TextSpan(text: getTranslated('is_turned_off', context) ?? ''),
+            ],
+
+            if((shopInfo.shopModel?.temporaryClose ?? false) && !(shopInfo.shopModel?.vacationStatus ?? false))...[
+              TextSpan(
+                text: getTranslated('your_shop_is_running_up_do_date', context) ?? '',
+                style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.onTertiaryContainer),
+              ),
+            ],
+
+            if((shopInfo.shopModel?.vacationStatus ?? false) && (shopInfo.shopModel?.temporaryClose ?? false))..._buildYouHaveScheduledShopChildren(context, shopInfo)
+          ],
+        ),
+        textAlign: TextAlign.justify,
+      ),
+      showCrossButton: false,
+    );
+  }
+
+  List<InlineSpan> _buildYouHaveScheduledShopChildren(BuildContext context, ShopController shopInfo) {
+    return [
+      TextSpan(
+        text: getTranslated('you_have_scheduled_shop', context) ?? '',
+        style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),
+      ),
+
+      TextSpan(
+        text: DateConverter.localToIsoString(DateTime.tryParse(shopInfo.shopModel?.vacationStartDate ?? '') ?? DateTime.now()),
+        style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.error),
+      ),
+
+      TextSpan(
+        text: getTranslated('to', context) ?? '',
+        style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),
+      ),
+
+      TextSpan(
+        text: DateConverter.localToIsoString(DateTime.tryParse(shopInfo.shopModel?.vacationStartDate ?? '') ?? DateTime.now()),
+        style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.error),
+      ),
+
+      TextSpan(
+        text: getTranslated('if_you_wish_to_reopen_your_shop', context) ?? '',
+        style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),
+      ),
+    ];
   }
 
   Container _buildContainer(BuildContext context) {

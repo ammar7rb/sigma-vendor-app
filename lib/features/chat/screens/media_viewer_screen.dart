@@ -95,21 +95,23 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       chewController?.videoPlayerController.addListener(() {
         if((controller?.value.isInitialized ?? false) && isNotExecute){
           isNotExecute = false;
-          setState(() {
-            chewController = ChewieController(
-              videoPlayerController: controller!,
-              autoPlay: true,
-              looping: true,
-              allowFullScreen: false,
-              aspectRatio: controller?.value.aspectRatio,
-              placeholder: const Center(child: CircularProgressIndicator()),
-            );
-
-
-          });
+          setState(() => _handleCircularProgressIndicatorSetState());
         }
       });
     }
+
+
+  }
+
+  void _handleCircularProgressIndicatorSetState() {
+    chewController = ChewieController(
+      videoPlayerController: controller!,
+      autoPlay: true,
+      looping: true,
+      allowFullScreen: false,
+      aspectRatio: controller?.value.aspectRatio,
+      placeholder: const Center(child: CircularProgressIndicator()),
+    );
 
 
   }

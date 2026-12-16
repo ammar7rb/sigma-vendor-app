@@ -69,25 +69,9 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                 title: getTranslated('vendor_account', context) ?? 'Account',
                 subtitle: getTranslated('vendor_account_hint', context) ?? '',
                 onTap: () => _open(const VendorAccountScreen())),
-            _ActionCard(
-                icon: Icons.mail_outline,
-                title: getTranslated('administration_messages', context) ??
-                    'Messages',
-                subtitle: '',
-                onTap: () => _open(const VendorInboxScreen(messages: true))),
-            _ActionCard(
-                icon: Icons.notifications_outlined,
-                title:
-                    getTranslated('notification', context) ?? 'Notifications',
-                subtitle: '',
-                onTap: () => _open(const VendorInboxScreen())),
-            Text(
-                getTranslated('vendor_account_summary', context) ??
-                    'Account summary',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w800)),
+            _buildAdministrationMessagesActionCard(context),
+            _buildNotificationActionCard(context),
+            _buildVendorAccountSummaryText(context),
             const SizedBox(height: 10),
             LayoutBuilder(builder: (context, constraints) {
               final columns = constraints.maxWidth >= 700 ? 4 : 2;
@@ -119,12 +103,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
               );
             }),
             const SizedBox(height: 16),
-            _ActionCard(
-                icon: Icons.account_balance_outlined,
-                title:
-                    getTranslated('bank_info', context) ?? 'Bank information',
-                subtitle: getTranslated('vendor_bank_info_hint', context) ?? '',
-                onTap: () => _open(const SellerBankInfoScreen())),
+            _buildBankInfoActionCard(context),
             const SizedBox(height: 10),
             _ActionCard(
                 icon: Icons.settings_outlined,
@@ -137,6 +116,43 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
         );
       }),
     );
+  }
+
+  _ActionCard _buildAdministrationMessagesActionCard(BuildContext context) {
+    return _ActionCard(
+    icon: Icons.mail_outline,
+    title: getTranslated('administration_messages', context) ??
+        'Messages',
+    subtitle: '',
+    onTap: () => _open(const VendorInboxScreen(messages: true)));
+  }
+
+  _ActionCard _buildNotificationActionCard(BuildContext context) {
+    return _ActionCard(
+    icon: Icons.notifications_outlined,
+    title:
+        getTranslated('notification', context) ?? 'Notifications',
+    subtitle: '',
+    onTap: () => _open(const VendorInboxScreen()));
+  }
+
+  Text _buildVendorAccountSummaryText(BuildContext context) {
+    return Text(
+    getTranslated('vendor_account_summary', context) ??
+        'Account summary',
+    style: Theme.of(context)
+        .textTheme
+        .titleMedium
+        ?.copyWith(fontWeight: FontWeight.w800));
+  }
+
+  _ActionCard _buildBankInfoActionCard(BuildContext context) {
+    return _ActionCard(
+    icon: Icons.account_balance_outlined,
+    title:
+        getTranslated('bank_info', context) ?? 'Bank information',
+    subtitle: getTranslated('vendor_bank_info_hint', context) ?? '',
+    onTap: () => _open(const SellerBankInfoScreen()));
   }
 
   Container _buildCustomImageWidgetContainer(BuildContext context, ProfileInfoModel seller) {

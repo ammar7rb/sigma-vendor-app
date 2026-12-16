@@ -39,12 +39,7 @@ class MenuBottomSheetWidget extends StatelessWidget {
       // Vendor support, delivery, earnings, and review workflows are managed by admin.
       // Keep their entry points out of the vendor navigation without removing backend support.
       List<CustomBottomSheetWidget> activateMenu = [
-        CustomBottomSheetWidget(
-            image:
-                '${Provider.of<ProfileController>(context, listen: false).userInfoModel?.imageFullUrl?.path}',
-            isProfile: true,
-            title: getTranslated('profile', context),
-            onTap: () => _handleMenuTap(context, const ProfileScreenView())),
+        _buildProfileCustomBottomSheetWidget(context),
 
         CustomBottomSheetWidget(
             image: Images.myShop,
@@ -63,12 +58,7 @@ class MenuBottomSheetWidget extends StatelessWidget {
           onTap: () => _handleMenuTap(context, const VendorProductsScreen()),
         ),
 
-        CustomBottomSheetWidget(
-          image: Images.productIconPp,
-          title: getTranslated('phase5_spaces', context),
-          onTap: () => _handleMenuTap(context,
-              const ProductListMenuScreen(showAdvertisingSlots: true)),
-        ),
+        _buildPhase5SpacesCustomBottomSheetWidget(context),
 
         CustomBottomSheetWidget(
           image: Images.wallet,
@@ -150,6 +140,24 @@ class MenuBottomSheetWidget extends StatelessWidget {
 
       return _buildKeyboardArrowDownOutlinedContainer(context, activateMenu);
     });
+  }
+
+  CustomBottomSheetWidget _buildProfileCustomBottomSheetWidget(BuildContext context) {
+    return CustomBottomSheetWidget(
+    image:
+        '${Provider.of<ProfileController>(context, listen: false).userInfoModel?.imageFullUrl?.path}',
+    isProfile: true,
+    title: getTranslated('profile', context),
+    onTap: () => _handleMenuTap(context, const ProfileScreenView()));
+  }
+
+  CustomBottomSheetWidget _buildPhase5SpacesCustomBottomSheetWidget(BuildContext context) {
+    return CustomBottomSheetWidget(
+      image: Images.productIconPp,
+      title: getTranslated('phase5_spaces', context),
+      onTap: () => _handleMenuTap(context,
+          const ProductListMenuScreen(showAdvertisingSlots: true)),
+    );
   }
 
   CustomBottomSheetWidget _buildLogoutCustomBottomSheetWidget(BuildContext context) {

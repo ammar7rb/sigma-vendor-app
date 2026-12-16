@@ -183,42 +183,46 @@ class _PasswordSupportScreenState extends State<PasswordSupportScreen> {
                                   type: TextInputType.phone, max: 30),
                               _field(_email, 'email',
                                   type: TextInputType.emailAddress, max: 255, optional: true),
-                            ] else ...[
-                              Text('${tr('support_ticket')} #${_ticket!['id']}',
-                                  style:
-                                      Theme.of(context).textTheme.titleMedium),
-                              _bubble('${_ticket!['initial_message']}', true),
-                              for (final message
-                                  in _ticket!['messages'] as List? ?? [])
-                                Column(children: [
-                                  _bubble('${message['body']}',
-                                      message['sender'] == 'requester'),
-                                  if ((message['attachments'] as List? ??
-                                          const [])
-                                      .isNotEmpty)
-                                    Align(
-                                        alignment: message['sender'] ==
-                                                'requester'
-                                            ? AlignmentDirectional.centerEnd
-                                            : AlignmentDirectional.centerStart,
-                                        child: Wrap(children: [
-                                          for (final attachment
-                                              in message['attachments'])
-                                            TextButton.icon(
-                                                onPressed: () =>
-                                                    _openAttachment(
-                                                        '${attachment['url']}'),
-                                                icon: const Icon(
-                                                    Icons.attach_file_rounded),
-                                                label: Text(
-                                                    '${attachment['name']}'))
-                                        ])),
-                                ]),
-                            ],
+                            ] else ..._buildAttachFileRoundedChildren(context),
                           ])),
                       _buildContainer(context),
                     ]))),
       );
+
+  List<Widget> _buildAttachFileRoundedChildren(BuildContext context) {
+    return [
+      Text('${tr('support_ticket')} #${_ticket!['id']}',
+          style:
+              Theme.of(context).textTheme.titleMedium),
+      _bubble('${_ticket!['initial_message']}', true),
+      for (final message
+          in _ticket!['messages'] as List? ?? [])
+        Column(children: [
+          _bubble('${message['body']}',
+              message['sender'] == 'requester'),
+          if ((message['attachments'] as List? ??
+                  const [])
+              .isNotEmpty)
+            Align(
+                alignment: message['sender'] ==
+                        'requester'
+                    ? AlignmentDirectional.centerEnd
+                    : AlignmentDirectional.centerStart,
+                child: Wrap(children: [
+                  for (final attachment
+                      in message['attachments'])
+                    TextButton.icon(
+                        onPressed: () =>
+                            _openAttachment(
+                                '${attachment['url']}'),
+                        icon: const Icon(
+                            Icons.attach_file_rounded),
+                        label: Text(
+                            '${attachment['name']}'))
+                ])),
+        ]),
+    ];
+  }
 
   Container _buildContainer(BuildContext context) {
     return Container(

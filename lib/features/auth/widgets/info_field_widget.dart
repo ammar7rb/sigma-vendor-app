@@ -50,78 +50,7 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
           children: [
             if (!widget.isShopInfo)
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                  child: Container(
-                    decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        borderRadius: const BorderRadius.all(
-                            Radius.circular(Dimensions.paddingEye)),
-                        border: Border.all(
-                            color: Theme.of(context)
-                                .primaryColor
-                                .withValues(alpha: 0.04)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Provider.of<ThemeController>(context,
-                                        listen: false)
-                                    .darkTheme
-                                ? Theme.of(context)
-                                    .primaryColor
-                                    .withValues(alpha: 0)
-                                : Theme.of(context)
-                                    .primaryColor
-                                    .withValues(alpha: .10),
-                            offset: const Offset(0, 2.0),
-                            blurRadius: 4.0,
-                          )
-                        ]),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        _buildCreateAnAccountAlign(context),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        Divider(
-                            color: Theme.of(context)
-                                .primaryColor
-                                .withValues(alpha: 0.04),
-                            height: 0,
-                            indent: 0,
-                            thickness: 1),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        _buildEmailContainer(context, authProvider),
-                        const SizedBox(
-                            height: Dimensions.paddingSizeExtraSmall),
-                        Padding(
-                            padding: const EdgeInsets.only(
-                                left: Dimensions.paddingSizeSmall,
-                                right: Dimensions.paddingSizeSmall),
-                            child: Text(getTranslated('phone', context)!,
-                                style: robotoRegular.copyWith(
-                                    fontSize: Dimensions.fontSizeDefault))),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        _buildAuthProviderContainer(context, authProvider),
-                        const SizedBox(height: Dimensions.paddingSizeMedium),
-                        _buildNewPasswordContainer(authProvider, context),
-                        authProvider.showPassView
-                            ? const Padding(
-                                padding: EdgeInsets.only(
-                                    left: Dimensions.paddingSizeSmall,
-                                    right: Dimensions.paddingSizeSmall),
-                                child: PassView())
-                            : const SizedBox(),
-                        authProvider.showPassView
-                            ? const SizedBox(
-                                height: Dimensions.paddingSizeSmall)
-                            : const SizedBox(),
-                        _buildConfirmPasswordContainer(context, authProvider),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        const SizedBox(height: 100),
-                      ],
-                    ),
-                  ),
-                ),
+                _buildAuthProviderPadding7(context, authProvider),
 
                 // Padding( padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
                 //   child: Align(alignment: Alignment.center, child:
@@ -275,139 +204,7 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
               ]),
             if (widget.isShopInfo)
               Column(children: [
-                Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                  child: Container(
-                    decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        borderRadius: const BorderRadius.all(
-                            Radius.circular(Dimensions.paddingEye)),
-                        border: Border.all(
-                            color: Theme.of(context)
-                                .primaryColor
-                                .withValues(alpha: 0.04)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Provider.of<ThemeController>(context,
-                                        listen: false)
-                                    .darkTheme
-                                ? Theme.of(context)
-                                    .primaryColor
-                                    .withValues(alpha: 0)
-                                : Theme.of(context)
-                                    .primaryColor
-                                    .withValues(alpha: .10),
-                            offset: const Offset(0, 2.0),
-                            blurRadius: 4.0,
-                          )
-                        ]),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        _buildCreateAnAccountAlign2(context),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        Divider(
-                            color: Theme.of(context)
-                                .primaryColor
-                                .withValues(alpha: 0.04),
-                            height: 0,
-                            indent: 0,
-                            thickness: 1),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        Padding(
-                            padding: const EdgeInsets.only(
-                                left: Dimensions.paddingSizeSmall,
-                                right: Dimensions.paddingSizeSmall),
-                            child: Text(
-                                getTranslated('seller_information', context)!,
-                                style: robotoRegular.copyWith(
-                                    fontSize: Dimensions.fontSizeLarge))),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        _buildFirstNameContainer(context, authProvider),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        _buildLastNameContainer(context, authProvider),
-                        _buildAuthProviderPadding2(context, authProvider),
-                        Divider(
-                            color: Theme.of(context)
-                                .primaryColor
-                                .withValues(alpha: 0.04),
-                            height: 0,
-                            indent: 0,
-                            thickness: 1),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        _buildShopNameContainer(context, authProvider),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        _buildShopAddressContainer(context, authProvider),
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-                        _buildAuthProviderPadding5(context, authProvider),
-                        _buildAuthProviderPadding3(context, authProvider),
-                        Provider.of<SplashController>(context, listen: false)
-                                    .configModel!
-                                    .activeTheme !=
-                                "default"
-                            ? Padding(
-                                padding: const EdgeInsets.all(
-                                    Dimensions.paddingSizeSmall),
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context).cardColor,
-                                    borderRadius: const BorderRadius.all(
-                                        Radius.circular(Dimensions.paddingEye)),
-                                    border: Border.all(
-                                        color: Theme.of(context)
-                                            .primaryColor
-                                            .withValues(alpha: 0.04)),
-                                  ),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical:
-                                                  Dimensions.paddingSizeSmall),
-                                          child: Align(
-                                              alignment: Alignment.center,
-                                              child: _buildAuthProviderDottedBorder2(context, authProvider))),
-                                      const SizedBox(
-                                          height: Dimensions.paddingSizeSmall),
-                                      _buildSecondaryBannerText(context),
-                                      const SizedBox(
-                                          height:
-                                              Dimensions.paddingSizeExtraSmall),
-                                      Text(
-                                          getTranslated(
-                                              'image_ratio3', context)!,
-                                          style: robotoRegular.copyWith(
-                                              fontSize:
-                                                  Dimensions.fontSizeDefault,
-                                              color:
-                                                  Theme.of(context).hintColor)),
-                                      const SizedBox(
-                                          height:
-                                              Dimensions.paddingSizeExtraSmall),
-                                      Text(
-                                          getTranslated(
-                                              'image_size_2_mb', context)!,
-                                          style: robotoRegular.copyWith(
-                                              fontSize:
-                                                  Dimensions.fontSizeDefault,
-                                              color:
-                                                  Theme.of(context).hintColor)),
-                                      const SizedBox(
-                                          height:
-                                              Dimensions.paddingSizeDefault),
-                                    ],
-                                  ),
-                                ),
-                              )
-                            : const SizedBox(),
-                      ],
-                    ),
-                  ),
-                ),
+                _buildAuthProviderPadding8(context, authProvider),
 
                 // Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
                 //     bottom: Dimensions.paddingSizeSmall,top: Dimensions.paddingSizeSmall),
@@ -617,6 +414,245 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
         ),
       );
     });
+  }
+
+  Padding _buildAuthProviderPadding7(BuildContext context, AuthController authProvider) {
+    return Padding(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      child: Container(
+        decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: const BorderRadius.all(
+                Radius.circular(Dimensions.paddingEye)),
+            border: Border.all(
+                color: Theme.of(context)
+                    .primaryColor
+                    .withValues(alpha: 0.04)),
+            boxShadow: [
+              BoxShadow(
+                color: Provider.of<ThemeController>(context,
+                            listen: false)
+                        .darkTheme
+                    ? Theme.of(context)
+                        .primaryColor
+                        .withValues(alpha: 0)
+                    : Theme.of(context)
+                        .primaryColor
+                        .withValues(alpha: .10),
+                offset: const Offset(0, 2.0),
+                blurRadius: 4.0,
+              )
+            ]),
+        child: _buildPhoneColumn(context, authProvider),
+      ),
+    );
+  }
+
+  Column _buildPhoneColumn(BuildContext context, AuthController authProvider) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _buildCreateAnAccountAlign(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _buildDivider(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _buildEmailContainer(context, authProvider),
+        const SizedBox(
+            height: Dimensions.paddingSizeExtraSmall),
+        Padding(
+            padding: const EdgeInsets.only(
+                left: Dimensions.paddingSizeSmall,
+                right: Dimensions.paddingSizeSmall),
+            child: Text(getTranslated('phone', context)!,
+                style: robotoRegular.copyWith(
+                    fontSize: Dimensions.fontSizeDefault))),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _buildAuthProviderContainer(context, authProvider),
+        const SizedBox(height: Dimensions.paddingSizeMedium),
+        _buildNewPasswordContainer(authProvider, context),
+        authProvider.showPassView
+            ? const Padding(
+                padding: EdgeInsets.only(
+                    left: Dimensions.paddingSizeSmall,
+                    right: Dimensions.paddingSizeSmall),
+                child: PassView())
+            : const SizedBox(),
+        authProvider.showPassView
+            ? const SizedBox(
+                height: Dimensions.paddingSizeSmall)
+            : const SizedBox(),
+        _buildConfirmPasswordContainer(context, authProvider),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        const SizedBox(height: 100),
+      ],
+    );
+  }
+
+  Divider _buildDivider(BuildContext context) {
+    return Divider(
+    color: Theme.of(context)
+        .primaryColor
+        .withValues(alpha: 0.04),
+    height: 0,
+    indent: 0,
+    thickness: 1);
+  }
+
+  Padding _buildAuthProviderPadding8(BuildContext context, AuthController authProvider) {
+    return Padding(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      child: Container(
+        decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: const BorderRadius.all(
+                Radius.circular(Dimensions.paddingEye)),
+            border: Border.all(
+                color: Theme.of(context)
+                    .primaryColor
+                    .withValues(alpha: 0.04)),
+            boxShadow: [
+              BoxShadow(
+                color: Provider.of<ThemeController>(context,
+                            listen: false)
+                        .darkTheme
+                    ? Theme.of(context)
+                        .primaryColor
+                        .withValues(alpha: 0)
+                    : Theme.of(context)
+                        .primaryColor
+                        .withValues(alpha: .10),
+                offset: const Offset(0, 2.0),
+                blurRadius: 4.0,
+              )
+            ]),
+        child: _buildSellerInformationColumn(context, authProvider),
+      ),
+    );
+  }
+
+  Column _buildSellerInformationColumn(BuildContext context, AuthController authProvider) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _buildCreateAnAccountAlign2(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _buildDivider2(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        Padding(
+            padding: const EdgeInsets.only(
+                left: Dimensions.paddingSizeSmall,
+                right: Dimensions.paddingSizeSmall),
+            child: Text(
+                getTranslated('seller_information', context)!,
+                style: robotoRegular.copyWith(
+                    fontSize: Dimensions.fontSizeLarge))),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _buildFirstNameContainer(context, authProvider),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _buildLastNameContainer(context, authProvider),
+        _buildAuthProviderPadding2(context, authProvider),
+        _buildDivider3(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _buildShopNameContainer(context, authProvider),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _buildShopAddressContainer(context, authProvider),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+        _buildAuthProviderPadding5(context, authProvider),
+        _buildAuthProviderPadding3(context, authProvider),
+        Provider.of<SplashController>(context, listen: false)
+                    .configModel!
+                    .activeTheme !=
+                "default"
+            ? _buildAuthProviderPadding6(context, authProvider)
+            : const SizedBox(),
+      ],
+    );
+  }
+
+  Divider _buildDivider2(BuildContext context) {
+    return Divider(
+    color: Theme.of(context)
+        .primaryColor
+        .withValues(alpha: 0.04),
+    height: 0,
+    indent: 0,
+    thickness: 1);
+  }
+
+  Divider _buildDivider3(BuildContext context) {
+    return Divider(
+    color: Theme.of(context)
+        .primaryColor
+        .withValues(alpha: 0.04),
+    height: 0,
+    indent: 0,
+    thickness: 1);
+  }
+
+  Padding _buildAuthProviderPadding6(BuildContext context, AuthController authProvider) {
+    return Padding(
+      padding: const EdgeInsets.all(
+          Dimensions.paddingSizeSmall),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: const BorderRadius.all(
+              Radius.circular(Dimensions.paddingEye)),
+          border: Border.all(
+              color: Theme.of(context)
+                  .primaryColor
+                  .withValues(alpha: 0.04)),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment:
+              CrossAxisAlignment.center,
+          children: _buildImageRatio3Children(context, authProvider),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildImageRatio3Children(BuildContext context, AuthController authProvider) {
+    return [
+      Padding(
+          padding: const EdgeInsets.symmetric(
+              vertical:
+                  Dimensions.paddingSizeSmall),
+          child: Align(
+              alignment: Alignment.center,
+              child: _buildAuthProviderDottedBorder2(context, authProvider))),
+      const SizedBox(
+          height: Dimensions.paddingSizeSmall),
+      _buildSecondaryBannerText(context),
+      const SizedBox(
+          height:
+              Dimensions.paddingSizeExtraSmall),
+      Text(
+          getTranslated(
+              'image_ratio3', context)!,
+          style: robotoRegular.copyWith(
+              fontSize:
+                  Dimensions.fontSizeDefault,
+              color:
+                  Theme.of(context).hintColor)),
+      const SizedBox(
+          height:
+              Dimensions.paddingSizeExtraSmall),
+      Text(
+          getTranslated(
+              'image_size_2_mb', context)!,
+          style: robotoRegular.copyWith(
+              fontSize:
+                  Dimensions.fontSizeDefault,
+              color:
+                  Theme.of(context).hintColor)),
+      const SizedBox(
+          height:
+              Dimensions.paddingSizeDefault),
+    ];
   }
 
   Align _buildCreateAnAccountAlign(BuildContext context) {
