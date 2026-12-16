@@ -153,20 +153,24 @@ class _VendorInvoicesState extends State<VendorInvoicesScreen> {
                 ),
               ],
             ],
-            if (reference != null && reference.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: () => openOrder(reference),
-                icon: const Icon(Icons.receipt_long_outlined),
-                label: Text(tr('view_order')),
-              ),
-            ],
+            if (reference != null && reference.isNotEmpty) ..._buildReceiptLongOutlinedChildren(reference),
             if (documentOrderId != null && documentOrderId > 0)
               _buildPictureAsPdfOutlinedTextButton(documentOrderId),
           ],
         ),
       ),
     );
+  }
+
+  List<Widget> _buildReceiptLongOutlinedChildren(String reference) {
+    return [
+      const SizedBox(height: 10),
+      OutlinedButton.icon(
+        onPressed: () => openOrder(reference),
+        icon: const Icon(Icons.receipt_long_outlined),
+        label: Text(tr('view_order')),
+      ),
+    ];
   }
 
   TextButton _buildPictureAsPdfOutlinedTextButton(int? documentOrderId) {
@@ -214,14 +218,7 @@ class _VendorInvoicesState extends State<VendorInvoicesScreen> {
                     padding: const EdgeInsets.all(16),
                     children: [
                       if (loading) const LinearProgressIndicator(),
-                      if (error != null) ...[
-                        Text(error!,
-                            style: TextStyle(
-                                color: Theme.of(context).colorScheme.error)),
-                        TextButton(
-                            onPressed: loading ? null : () => load(),
-                            child: Text(tr('retry'))),
-                      ],
+                      if (error != null) ..._buildLoadingChildren(context),
                       if (data != null) ...[
                         VendorBlock(
                           color: AppDesign.primary,
@@ -270,6 +267,17 @@ class _VendorInvoicesState extends State<VendorInvoicesScreen> {
               ),
             ),
     );
+  }
+
+  List<Widget> _buildLoadingChildren(BuildContext context) {
+    return [
+      Text(error!,
+          style: TextStyle(
+              color: Theme.of(context).colorScheme.error)),
+      TextButton(
+          onPressed: loading ? null : () => load(),
+          child: Text(tr('retry'))),
+    ];
   }
 
   Row _buildPageRow(int lastPage) {

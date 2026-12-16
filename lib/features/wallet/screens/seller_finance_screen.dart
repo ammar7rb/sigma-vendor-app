@@ -253,28 +253,34 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
                   decoration:
                       InputDecoration(labelText: tr('withdrawal_amount'))),
               const SizedBox(height: 12),
-              FilledButton(
-                  onPressed: submitting ? null : withdraw,
-                  child: submitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(tr('submit_withdrawal_request'))),
+              _buildSubmittingFilledButton(),
             ],
             TextButton(
-                onPressed: () async {
-                  await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) =>
-                              const VendorWithdrawalMethodsScreen()));
-                  if (mounted) load();
-                },
+                onPressed: () => _handleVendorWithdrawalMethodsScreenPressed(),
                 child: Text(methods.isEmpty
                     ? t('إضافة طريقة سحب', 'Add a withdrawal method')
                     : tr('manage_withdrawal_methods'))),
           ])));
+
+  FilledButton _buildSubmittingFilledButton() {
+    return FilledButton(
+    onPressed: submitting ? null : withdraw,
+    child: submitting
+        ? const SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2))
+        : Text(tr('submit_withdrawal_request')));
+  }
+
+  Future<void> _handleVendorWithdrawalMethodsScreenPressed() async {
+    await Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) =>
+                const VendorWithdrawalMethodsScreen()));
+    if (mounted) load();
+  }
 
   Widget rowIcon(IconData icon, Color color) => CircleAvatar(
       backgroundColor: color.withValues(alpha: .1),
@@ -461,26 +467,13 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
                                           .titleSmall
                                           ?.copyWith(
                                               fontWeight: FontWeight.w800))),
-                              Text(
-                                  left > 0
-                                      ? t('مستحقة', 'Open')
-                                      : t('مسددة', 'Paid'),
-                                  style: TextStyle(
-                                      color: color,
-                                      fontWeight: FontWeight.w700)),
+                              _buildLeftText(left, color),
                             ]),
                             Text(
                                 '${charge['reference']} · ${financeDate(context, charge['assessed_at'])}',
                                 style: Theme.of(context).textTheme.bodySmall),
                             const SizedBox(height: 8),
-                            Row(children: [
-                              debtFact(t('القيمة', 'Amount'),
-                                  debtMoney(amount)),
-                              debtFact(t('المسدد', 'Paid'),
-                                  debtMoney(amount > left ? amount - left : 0)),
-                              debtFact(t('المتبقي', 'Remaining'),
-                                  debtMoney(left)),
-                            ]),
+                            _buildAmountRow(amount, left),
                           ])));
             })),
       if (charges.isEmpty) rows(const []),
@@ -500,6 +493,27 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
                               deposit['debt_allocation']))
                     ]))),
     ];
+  }
+
+  Text _buildLeftText(double left, Color color) {
+    return Text(
+    left > 0
+        ? t('مستحقة', 'Open')
+        : t('مسددة', 'Paid'),
+    style: TextStyle(
+        color: color,
+        fontWeight: FontWeight.w700));
+  }
+
+  Row _buildAmountRow(double amount, double left) {
+    return Row(children: [
+      debtFact(t('القيمة', 'Amount'),
+          debtMoney(amount)),
+      debtFact(t('المسدد', 'Paid'),
+          debtMoney(amount > left ? amount - left : 0)),
+      debtFact(t('المتبقي', 'Remaining'),
+          debtMoney(left)),
+    ]);
   }
 
   List<Widget> activity(Map transactions) => [
@@ -526,14 +540,7 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
     final methods = data?['withdrawal_methods'] as List? ?? [];
     final available = double.tryParse('${summary['available']}') ?? 0;
     return Scaffold(
-        appBar: VendorFinanceAppBar(
-            showLogo: widget.embedded,
-            title: switch (widget.page) {
-          'activity' => t('حركات المحفظة', 'Wallet activity'),
-          'withdrawals' => t('السحوبات', 'Withdrawals'),
-          'debts' => t('المديونيات', 'Debts'),
-          _ => tr(isPayments ? 'payments_balance' : 'finance_my_wallet'),
-        }),
+        appBar: _buildEmbeddedVendorFinanceAppBar(),
         body: loading && data == null
             ? const Center(child: CircularProgressIndicator())
             : RefreshIndicator(
@@ -546,13 +553,7 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
                             padding: const EdgeInsets.all(16),
                             children: [
                               if (error != null)
-                                Padding(
-                                    padding: const EdgeInsets.only(bottom: 16),
-                                    child: Text(error!,
-                                        style: TextStyle(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .error))),
+                                _buildPadding(context),
                               if (data != null && widget.page.isEmpty) ...[
                                 if (isPayments)
                                   VendorDebtPanel(
@@ -647,6 +648,27 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
                                     data?['vendor_debt'] as Map? ?? {},
                                     deposits['data'] as List? ?? []),
                             ])))));
+  }
+
+  VendorFinanceAppBar _buildEmbeddedVendorFinanceAppBar() {
+    return VendorFinanceAppBar(
+        showLogo: widget.embedded,
+        title: switch (widget.page) {
+      'activity' => t('حركات المحفظة', 'Wallet activity'),
+      'withdrawals' => t('السحوبات', 'Withdrawals'),
+      'debts' => t('المديونيات', 'Debts'),
+      _ => tr(isPayments ? 'payments_balance' : 'finance_my_wallet'),
+    });
+  }
+
+  Padding _buildPadding(BuildContext context) {
+    return Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Text(error!,
+        style: TextStyle(
+            color: Theme.of(context)
+                .colorScheme
+                .error)));
   }
 
   SegmentedButton<bool> _buildFirstSegmentedButton() {

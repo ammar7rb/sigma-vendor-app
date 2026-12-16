@@ -128,14 +128,7 @@ class _SellerPackageScreenState extends State<SellerPackageScreen> {
             : RefreshIndicator(
                 onRefresh: load,
                 child: ListView(padding: const EdgeInsets.all(16), children: [
-                  if (error != null) ...[
-                    Text(error!,
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.error)),
-                    TextButton(
-                        onPressed: load,
-                        child: Text(label('إعادة المحاولة', 'Retry')))
-                  ],
+                  if (error != null) ..._buildLoadChildren(context),
                   VendorTintCard(
                       color: packageColor,
                       child: Column(children: [
@@ -243,6 +236,17 @@ class _SellerPackageScreenState extends State<SellerPackageScreen> {
                             },
                     ),
                 ])));
+  }
+
+  List<Widget> _buildLoadChildren(BuildContext context) {
+    return [
+      Text(error!,
+          style: TextStyle(
+              color: Theme.of(context).colorScheme.error)),
+      TextButton(
+          onPressed: load,
+          child: Text(label('إعادة المحاولة', 'Retry')))
+    ];
   }
 
   Widget notice(IconData icon, String title, String detail) => Padding(

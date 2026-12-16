@@ -48,13 +48,7 @@ class SellerPackagePlanCard extends StatelessWidget {
                 : (label('اشتراك', 'Subscribe'), Icons.card_membership_outlined);
 
     Widget fact(IconData fact, String text) =>
-        Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(fact, size: 18),
-          const SizedBox(width: 4),
-          Text(text,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w600)),
-        ]);
+        _buildFactRow(fact, text, theme);
 
     return Padding(
         padding: const EdgeInsets.only(bottom: 10),
@@ -99,15 +93,29 @@ class SellerPackagePlanCard extends StatelessWidget {
                         fact(Icons.schedule_outlined, duration),
                       ]),
                       if (plan.description.isNotEmpty)
-                        Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: Text(plan.description,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall)),
+                        _buildThemePadding(theme),
                       const SizedBox(height: 10),
                       _buildOnSubscribeFilledButton(actionIcon, action),
                     ]))));
+  }
+
+  Row _buildFactRow(IconData fact, String text, ThemeData theme) {
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(fact, size: 18),
+      const SizedBox(width: 4),
+      Text(text,
+          style: theme.textTheme.bodyMedium
+              ?.copyWith(fontWeight: FontWeight.w600)),
+    ]);
+  }
+
+  Padding _buildThemePadding(ThemeData theme) {
+    return Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Text(plan.description,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.bodySmall));
   }
 
   FilledButton _buildOnSubscribeFilledButton(IconData actionIcon, String action) {

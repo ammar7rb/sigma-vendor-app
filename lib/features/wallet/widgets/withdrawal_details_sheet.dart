@@ -103,32 +103,40 @@ class _WithdrawalDetailsSheetState extends State<_WithdrawalDetailsSheet> {
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: _buildItemRow(item, context),
                   ),
-                if (row['has_payout_proof'] == true) ...[
-                  const SizedBox(height: 12),
-                  if (proof == null)
-                    _buildReceiptLongOutlinedOutlinedButton()
-                  else if (proofIsPdf)
-                    SizedBox(
-                      height: MediaQuery.sizeOf(context).height * .5,
-                      child: SfPdfViewer.memory(proof!),
-                    )
-                  else
-                    ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: InteractiveViewer(
-                            child: Image.memory(proof!, fit: BoxFit.contain))),
-                ],
+                if (row['has_payout_proof'] == true) ..._buildChildren(context),
                 if (error != null)
-                  Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(error!,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              color: Theme.of(context).colorScheme.error))),
+                  _buildErrorPadding(context),
               ]),
         ),
       ),
     );
+  }
+
+  List<Widget> _buildChildren(BuildContext context) {
+    return [
+      const SizedBox(height: 12),
+      if (proof == null)
+        _buildReceiptLongOutlinedOutlinedButton()
+      else if (proofIsPdf)
+        SizedBox(
+          height: MediaQuery.sizeOf(context).height * .5,
+          child: SfPdfViewer.memory(proof!),
+        )
+      else
+        ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: InteractiveViewer(
+                child: Image.memory(proof!, fit: BoxFit.contain))),
+    ];
+  }
+
+  Padding _buildErrorPadding(BuildContext context) {
+    return Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Text(error!,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+            color: Theme.of(context).colorScheme.error)));
   }
 
   Row _buildItemRow((String, String) item, BuildContext context) {

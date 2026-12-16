@@ -177,15 +177,7 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
                         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                         children: [
                           if (busy) const LinearProgressIndicator(),
-                          if (error != null) ...[
-                            Text(error!,
-                                style: TextStyle(
-                                    color:
-                                        Theme.of(context).colorScheme.error)),
-                            TextButton(
-                                onPressed: load,
-                                child: Text(tr('إعادة المحاولة', 'Retry')))
-                          ],
+                          if (error != null) ..._buildLoadChildren(context),
                           summaryCard(cycle, capacity),
                           const SizedBox(height: 12),
                           for (final raw in slots)
@@ -208,6 +200,18 @@ class _SellerSlotsScreenState extends State<SellerSlotsScreen> {
           title: tr('المساحات الإعلانية', 'Advertising slots')),
       body: body,
     );
+  }
+
+  List<Widget> _buildLoadChildren(BuildContext context) {
+    return [
+      Text(error!,
+          style: TextStyle(
+              color:
+                  Theme.of(context).colorScheme.error)),
+      TextButton(
+          onPressed: load,
+          child: Text(tr('إعادة المحاولة', 'Retry')))
+    ];
   }
 
   VendorTintCard _buildSearchVendorTintCard(BuildContext context) {

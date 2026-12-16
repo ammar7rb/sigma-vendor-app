@@ -205,59 +205,8 @@ class _ExtraAdsState extends State<SellerExtraAdsScreen> {
                     Text(t(
                         'سعر ثابت ونهائي للمساحة مهما كانت المدة المتبقية. تنتهي الإضافات مع الاشتراك ولا تتجدد تلقائيًا. لا تضمن موضعًا مميزًا في الرئيسية أو البحث.',
                         'A fixed final price per slot for the remaining subscription time. Extras expire with your subscription and do not renew automatically. Featured placement is not guaranteed.')),
-                    if (error != null) ...[
-                      const SizedBox(height: 12),
-                      Text(error!,
-                          style: TextStyle(
-                              color: Theme.of(context).colorScheme.error)),
-                      TextButton(
-                          onPressed: busy ? null : load,
-                          child: Text(t('تحديث', 'Refresh')))
-                    ],
-                    if (canBuy) ...[
-                      const SizedBox(height: 20),
-                      Text(
-                          '${t('سعر المساحة', 'Unit price')}: ${financeMoney(context, price)}'),
-                      Text(
-                          '${t('النهاية', 'Expires')}: ${widget.subscription?['expires_at']}'),
-                      const SizedBox(height: 16),
-                      _buildTextFormField(),
-                      const SizedBox(height: 12),
-                      Text(
-                          '${t('الإجمالي النهائي', 'Final total')}: ${financeMoney(context, price * count)}',
-                          style: Theme.of(context).textTheme.titleLarge),
-                      const SizedBox(height: 16),
-                      _buildOverviewDropdownButtonFormField(),
-                      if (method != null) ...[
-                        const SizedBox(height: 16),
-                        TransferAccountDetails(fields: method!.methodFields),
-                        _buildTextFormField2(),
-                        for (final f
-                            in method!.methodInformations.where((f) => !const [
-                                  'payment_screenshot',
-                                  'transfer_reference',
-                                  'transaction_reference',
-                                  'transaction_id',
-                                  'reference_number',
-                                  'reference'
-                                ].contains(f.inputName)))
-                          Padding(
-                              padding: const EdgeInsets.only(top: 12),
-                              child: _buildPlaceholderTextFormField(f)),
-                        TextFormField(
-                            controller: note,
-                            enabled: !busy,
-                            maxLength: 1000,
-                            decoration: InputDecoration(
-                                labelText: t('ملاحظة', 'Note'))),
-                        _buildAttachFileOutlinedButton(),
-                        Text(t(
-                            'إذا انتهى الاشتراك قبل اعتماد التحويل يبقى المبلغ معلقًا لتسوية يدوية، دون رصيد أو مساحات تلقائية.',
-                            'If your subscription expires before payment approval, the transfer stays pending for manual settlement. No credit or slots are added automatically.')),
-                      ],
-                      const SizedBox(height: 16),
-                      _buildBusyFilledButton(),
-                    ] else
+                    if (error != null) ..._buildBusyChildren(context),
+                    if (canBuy) ..._buildSubscriptionChildren(context) else
                       Padding(
                           padding: const EdgeInsets.symmetric(vertical: 20),
                           child: Text(t(
@@ -290,6 +239,69 @@ class _ExtraAdsState extends State<SellerExtraAdsScreen> {
                           onPressed: busy ? null : () => load(more: true),
                           child: Text(t('عرض المزيد', 'Load more'))),
                   ]))));
+
+  List<Widget> _buildBusyChildren(BuildContext context) {
+    return [
+      const SizedBox(height: 12),
+      Text(error!,
+          style: TextStyle(
+              color: Theme.of(context).colorScheme.error)),
+      TextButton(
+          onPressed: busy ? null : load,
+          child: Text(t('تحديث', 'Refresh')))
+    ];
+  }
+
+  List<Widget> _buildSubscriptionChildren(BuildContext context) {
+    return [
+      const SizedBox(height: 20),
+      Text(
+          '${t('سعر المساحة', 'Unit price')}: ${financeMoney(context, price)}'),
+      Text(
+          '${t('النهاية', 'Expires')}: ${widget.subscription?['expires_at']}'),
+      const SizedBox(height: 16),
+      _buildTextFormField(),
+      const SizedBox(height: 12),
+      Text(
+          '${t('الإجمالي النهائي', 'Final total')}: ${financeMoney(context, price * count)}',
+          style: Theme.of(context).textTheme.titleLarge),
+      const SizedBox(height: 16),
+      _buildOverviewDropdownButtonFormField(),
+      if (method != null) ..._buildTextFormFieldChildren(),
+      const SizedBox(height: 16),
+      _buildBusyFilledButton(),
+    ];
+  }
+
+  List<Widget> _buildTextFormFieldChildren() {
+    return [
+      const SizedBox(height: 16),
+      TransferAccountDetails(fields: method!.methodFields),
+      _buildTextFormField2(),
+      for (final f
+          in method!.methodInformations.where((f) => !const [
+                'payment_screenshot',
+                'transfer_reference',
+                'transaction_reference',
+                'transaction_id',
+                'reference_number',
+                'reference'
+              ].contains(f.inputName)))
+        Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: _buildPlaceholderTextFormField(f)),
+      TextFormField(
+          controller: note,
+          enabled: !busy,
+          maxLength: 1000,
+          decoration: InputDecoration(
+              labelText: t('ملاحظة', 'Note'))),
+      _buildAttachFileOutlinedButton(),
+      Text(t(
+          'إذا انتهى الاشتراك قبل اعتماد التحويل يبقى المبلغ معلقًا لتسوية يدوية، دون رصيد أو مساحات تلقائية.',
+          'If your subscription expires before payment approval, the transfer stays pending for manual settlement. No credit or slots are added automatically.')),
+    ];
+  }
 
   TextFormField _buildTextFormField() {
     return TextFormField(
