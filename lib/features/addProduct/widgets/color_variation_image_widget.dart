@@ -24,7 +24,7 @@ class ColorVariationImageWidget extends StatefulWidget {
 class _ColorVariationImageWidgetState extends State<ColorVariationImageWidget> {
   @override
   Widget build(BuildContext context) {
-    bool _update = widget.product != null;
+    bool isEditingProduct = widget.product != null;
     return Consumer<VariationController>(
       builder: (context, variationController, child){
 
@@ -82,10 +82,10 @@ class _ColorVariationImageWidgetState extends State<ColorVariationImageWidget> {
                             child: (addProductImageController.imagesWithColor[index].color != null && addProductImageController.imagesWithColor[index].image == null) ?
                             GestureDetector(
                               onTap: () async {
-                                addProductImageController.pickImage(false, false, false, index, update: _update);
+                                addProductImageController.pickImage(false, false, false, index, update: isEditingProduct);
                               },
                               child: Stack(children: [
-                                _buildPlaceholderImageDottedBorder(context, _update, addProductImageController, index),
+                                _buildPlaceholderImageDottedBorder(context, isEditingProduct, addProductImageController, index),
 
                                 if(addProductImageController.imagesWithColor[index].colorImage?.imageName?.path == null || addProductImageController.imagesWithColor[index].colorImage?.imageName?.path == '')
                                 _buildClickToAddPositioned(context),
@@ -169,7 +169,7 @@ class _ColorVariationImageWidgetState extends State<ColorVariationImageWidget> {
     );
   }
 
-  DottedBorder _buildPlaceholderImageDottedBorder(BuildContext context, bool _update, AddProductImageController addProductImageController, int index) {
+  DottedBorder _buildPlaceholderImageDottedBorder(BuildContext context, bool isEditingProduct, AddProductImageController addProductImageController, int index) {
     return DottedBorder(
       options: RoundedRectDottedBorderOptions (
         dashPattern: const [4,5],
@@ -178,7 +178,7 @@ class _ColorVariationImageWidgetState extends State<ColorVariationImageWidget> {
       ),
       child:  ClipRRect(
         borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-        child: (_update) ? (addProductImageController.imagesWithColor[index].colorImage?.imageName?.path != null && addProductImageController.imagesWithColor[index].colorImage?.imageName?.path != '') ?
+        child: (isEditingProduct) ? (addProductImageController.imagesWithColor[index].colorImage?.imageName?.path != null && addProductImageController.imagesWithColor[index].colorImage?.imageName?.path != '') ?
         CustomImageWidget(
           placeholder: Images.placeholderImage,
           image: addProductImageController.imagesWithColor[index].colorImage?.imageName?.path ?? "",
