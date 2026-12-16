@@ -151,64 +151,7 @@ class _ProductDiscountTextFieldWidgetState extends State<ProductDiscountTextFiel
               minHeight:widget.variant ? 5 : 20),
 
 
-          suffixIcon: Container(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-            height: 50,
-            decoration: BoxDecoration(
-                borderRadius: const BorderRadius.only(
-                  topRight: Radius.circular(8),
-                  bottomRight: Radius.circular(8),
-                ),
-                color: Theme.of(context).hintColor.withValues(alpha:0.15)
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(_isDiscountAmount ? '${getTranslated('amount', context)} (${splashProvider.myCurrency!.symbol ?? '' })' : '${getTranslated('percent', context)} %',
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                ),
-
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-
-                PopupMenuButton<int>(
-                  offset: const Offset(0, 40),
-                  onSelected: (value) {
-                    _toggleDiscountType();
-                    widget.onDiscountTypeChanged!(_isDiscountAmount ? 'amount' : 'percent');
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: 1,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('%',
-                            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 2,
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    PopupMenuItem(
-                      value: 2,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text( splashProvider.myCurrency!.symbol ?? '',
-                            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 2,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  child: Icon(Icons.arrow_drop_down, color: Theme.of(context).hintColor, size: Dimensions.paddingSizeDefault),
-                ),
-
-
-              ],
-            ),
-          ),
+          suffixIcon: _buildAmountContainer(context),
 
           // widget.isPassword? GestureDetector(onTap: _toggle,
           // child: Icon(_obscureText ? Icons.visibility_off : Icons.visibility)):const SizedBox.shrink(),
@@ -250,6 +193,71 @@ class _ProductDiscountTextFieldWidgetState extends State<ProductDiscountTextFiel
           ])) : null,
         ),
       ),
+    );
+  }
+
+  Container _buildAmountContainer(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+      height: 50,
+      decoration: BoxDecoration(
+          borderRadius: const BorderRadius.only(
+            topRight: Radius.circular(8),
+            bottomRight: Radius.circular(8),
+          ),
+          color: Theme.of(context).hintColor.withValues(alpha:0.15)
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(_isDiscountAmount ? '${getTranslated('amount', context)} (${splashProvider.myCurrency!.symbol ?? '' })' : '${getTranslated('percent', context)} %',
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+          ),
+
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+
+
+          _buildOnDiscountTypeChangedPopupMenuButton(context),
+
+
+        ],
+      ),
+    );
+  }
+
+  PopupMenuButton<int> _buildOnDiscountTypeChangedPopupMenuButton(BuildContext context) {
+    return PopupMenuButton<int>(
+      offset: const Offset(0, 40),
+      onSelected: (value) {
+        _toggleDiscountType();
+        widget.onDiscountTypeChanged!(_isDiscountAmount ? 'amount' : 'percent');
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 1,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('%',
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 2,
+              ),
+            ],
+          ),
+        ),
+
+        PopupMenuItem(
+          value: 2,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text( splashProvider.myCurrency!.symbol ?? '',
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 2,
+              ),
+            ],
+          ),
+        ),
+      ],
+      child: Icon(Icons.arrow_drop_down, color: Theme.of(context).hintColor, size: Dimensions.paddingSizeDefault),
     );
   }
 }

@@ -74,29 +74,7 @@ class _CustomSearchFieldWidgetState extends State<CustomIconSearchFieldWidget> {
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSize),
 
-              suffixIcon: InkWell(
-                onTap: () {
-                  if (_hasText) {
-                    widget.controller?.clear();
-                    widget.onClear?.call();
-                  } else {
-                    widget.iconPressed();
-                  }
-                },
-                child: Container(
-                  margin: const EdgeInsets.all(Dimensions.paddingSizeOrder),
-                  padding: EdgeInsets.all(_hasText ? Dimensions.paddingSize : Dimensions.paddingSizeSmall),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).primaryColor,
-                    borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                  ),
-                  child: Image.asset(
-                    _hasText ? Images.crossIcon : Images.iconsSearch,
-                    color: Theme.of(context).cardColor,
-                    height: 10, width: 10
-                  ),
-                ),
-              ),
+              suffixIcon: _buildCrossIconInkWell(context),
             ),
             onSubmitted: widget.onSubmit,
             onChanged: widget.onChanged as void Function(String)?,
@@ -104,5 +82,31 @@ class _CustomSearchFieldWidgetState extends State<CustomIconSearchFieldWidget> {
         ),
       ),
     ]);
+  }
+
+  InkWell _buildCrossIconInkWell(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        if (_hasText) {
+          widget.controller?.clear();
+          widget.onClear?.call();
+        } else {
+          widget.iconPressed();
+        }
+      },
+      child: Container(
+        margin: const EdgeInsets.all(Dimensions.paddingSizeOrder),
+        padding: EdgeInsets.all(_hasText ? Dimensions.paddingSize : Dimensions.paddingSizeSmall),
+        decoration: BoxDecoration(
+          color: Theme.of(context).primaryColor,
+          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+        ),
+        child: Image.asset(
+          _hasText ? Images.crossIcon : Images.iconsSearch,
+          color: Theme.of(context).cardColor,
+          height: 10, width: 10
+        ),
+      ),
+    );
   }
 }

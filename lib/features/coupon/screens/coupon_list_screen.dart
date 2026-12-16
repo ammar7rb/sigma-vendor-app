@@ -55,40 +55,7 @@ class _CouponListScreenState extends State<CouponListScreen> {
           }
 
           final coupons = couponProvider.couponModel!.coupons;
-          return Column(children: [
-            if (couponProvider.couponModel!.couponEntitlement != null)
-              _CouponEntitlementBanner(entitlement: couponProvider.couponModel!.couponEntitlement!),
-            Expanded(
-              child: coupons != null && coupons.isNotEmpty
-                  ? SingleChildScrollView(
-                      controller: scrollController,
-                      child: PaginatedListViewWidget(
-                        reverse: false,
-                        scrollController: scrollController,
-                        totalSize: couponProvider.couponModel!.totalSize,
-                        offset: int.tryParse(couponProvider.couponModel!.offset ?? '1'),
-                        onPaginate: (int? offset) async {
-                          await couponProvider.getCouponList(context, offset!, reload: false);
-                        },
-                        itemView: ListView.builder(
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: coupons.length,
-                          shrinkWrap: true,
-                          itemBuilder: (context, index) => InkWell(
-                            onTap: () {
-                              showAnimatedDialogWidget(context, CouponDetailsDialogWidget(coupons: coupons[index]));
-                            },
-                            child: Padding(
-                              padding: EdgeInsets.only(bottom: coupons.length == index + 1 ? Dimensions.paddingSizeSmall : 0),
-                              child: CouponCardWidget(coupons: coupons[index], index: index),
-                            ),
-                          ),
-                        ),
-                      ),
-                    )
-                  : const NoDataScreen(),
-            ),
-          ]);
+          return _buildShowAnimatedDialogWidgetColumn(couponProvider, coupons, context);
 
         }
       ),
@@ -102,6 +69,43 @@ class _CouponListScreenState extends State<CouponListScreen> {
         },
       ),
     );
+  }
+
+  Column _buildShowAnimatedDialogWidgetColumn(CouponController couponProvider, List<Coupons>? coupons, BuildContext context) {
+    return Column(children: [
+      if (couponProvider.couponModel!.couponEntitlement != null)
+        _CouponEntitlementBanner(entitlement: couponProvider.couponModel!.couponEntitlement!),
+      Expanded(
+        child: coupons != null && coupons.isNotEmpty
+            ? SingleChildScrollView(
+                controller: scrollController,
+                child: PaginatedListViewWidget(
+                  reverse: false,
+                  scrollController: scrollController,
+                  totalSize: couponProvider.couponModel!.totalSize,
+                  offset: int.tryParse(couponProvider.couponModel!.offset ?? '1'),
+                  onPaginate: (int? offset) async {
+                    await couponProvider.getCouponList(context, offset!, reload: false);
+                  },
+                  itemView: ListView.builder(
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: coupons.length,
+                    shrinkWrap: true,
+                    itemBuilder: (context, index) => InkWell(
+                      onTap: () {
+                        showAnimatedDialogWidget(context, CouponDetailsDialogWidget(coupons: coupons[index]));
+                      },
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: coupons.length == index + 1 ? Dimensions.paddingSizeSmall : 0),
+                        child: CouponCardWidget(coupons: coupons[index], index: index),
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            : const NoDataScreen(),
+      ),
+    ]);
   }
 
   bool couponCreationLocked(BuildContext context) {

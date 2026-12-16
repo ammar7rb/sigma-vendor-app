@@ -98,21 +98,7 @@ class _OrderWidgetState extends State<OrderWidget> {
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 child: Row(children: [
                   Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                              '${order.maskedOrderReference ?? '#${order.id}'}${order.orderType == 'POS' ? ' (POS)' : ''}${order.editedStatus == 1 ? ' · ${getTranslated('edited', context)}' : ''}',
-                              style: robotoBold.copyWith(
-                                  fontSize: Dimensions.fontSizeLarge)),
-                          if (created != null)
-                            Text(
-                                DateFormat.MMMd(Localizations.localeOf(context)
-                                        .languageCode)
-                                    .add_jm()
-                                    .format(created),
-                                style: muted),
-                        ]),
+                    child: _buildEditedColumn(order, context, created, muted),
                   ),
                   Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                     Text(arabic ? 'مستحقك' : 'Your amount', style: muted),
@@ -130,22 +116,7 @@ class _OrderWidgetState extends State<OrderWidget> {
                       for (final line in lines.take(2))
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(children: [
-                            _thumbnail(context, line.productDetails),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(line.productDetails?.name ?? '',
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: robotoMedium),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                                arabic
-                                    ? 'الكمية: ${line.qty}'
-                                    : 'Qty: ${line.qty}',
-                                style: muted),
-                          ]),
+                          child: _buildLineRow(context, line, arabic, muted),
                         ),
                       if (lines.length > 2)
                         Padding(
@@ -157,17 +128,7 @@ class _OrderWidgetState extends State<OrderWidget> {
                               style: muted),
                         ),
                       Row(children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 3),
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(50),
-                              color: statusColor.withValues(alpha: .12)),
-                          child: Text(status,
-                              style: robotoBold.copyWith(
-                                  fontSize: Dimensions.fontSizeSmall,
-                                  color: statusColor)),
-                        ),
+                        _buildStatusColorContainer(statusColor, status),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(city ?? '',
@@ -177,28 +138,7 @@ class _OrderWidgetState extends State<OrderWidget> {
                         ),
                         if (order.editedStatus == 1 &&
                             (due || (order.editReturnAmount ?? 0) > 0))
-                          JustTheTooltip(
-                            backgroundColor: Colors.black87,
-                            controller: tooltipController,
-                            preferredDirection: AxisDirection.up,
-                            content: Padding(
-                                padding: const EdgeInsets.all(
-                                    Dimensions.paddingSizeSmall),
-                                child: Text(
-                                    getTranslated(
-                                            due
-                                                ? 'customer_will_pay_due'
-                                                : 'contact_the_admin_to_return',
-                                            context) ??
-                                        '',
-                                    style: robotoRegular.copyWith(
-                                        color: Colors.white))),
-                            child: IconButton(
-                              visualDensity: VisualDensity.compact,
-                              icon: const Icon(Icons.info_outline, size: 18),
-                              onPressed: () => tooltipController.showTooltip(),
-                            ),
-                          ),
+                          _buildInfoOutlineJustTheTooltip(due, context),
                         Icon(Icons.arrow_forward_ios_rounded,
                             size: 14, color: theme.hintColor),
                       ]),
@@ -207,6 +147,82 @@ class _OrderWidgetState extends State<OrderWidget> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Column _buildEditedColumn(Order order, BuildContext context, DateTime? created, TextStyle muted) {
+    return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+          '${order.maskedOrderReference ?? '#${order.id}'}${order.orderType == 'POS' ? ' (POS)' : ''}${order.editedStatus == 1 ? ' · ${getTranslated('edited', context)}' : ''}',
+          style: robotoBold.copyWith(
+              fontSize: Dimensions.fontSizeLarge)),
+      if (created != null)
+        Text(
+            DateFormat.MMMd(Localizations.localeOf(context)
+                    .languageCode)
+                .add_jm()
+                .format(created),
+            style: muted),
+    ]);
+  }
+
+  Row _buildLineRow(BuildContext context, OrderDetailsModel line, bool arabic, TextStyle muted) {
+    return Row(children: [
+      _thumbnail(context, line.productDetails),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Text(line.productDetails?.name ?? '',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: robotoMedium),
+      ),
+      const SizedBox(width: 8),
+      Text(
+          arabic
+              ? 'الكمية: ${line.qty}'
+              : 'Qty: ${line.qty}',
+          style: muted),
+    ]);
+  }
+
+  Container _buildStatusColorContainer(Color statusColor, String status) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+          horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(50),
+          color: statusColor.withValues(alpha: .12)),
+      child: Text(status,
+          style: robotoBold.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: statusColor)),
+    );
+  }
+
+  JustTheTooltip _buildInfoOutlineJustTheTooltip(bool due, BuildContext context) {
+    return JustTheTooltip(
+      backgroundColor: Colors.black87,
+      controller: tooltipController,
+      preferredDirection: AxisDirection.up,
+      content: Padding(
+          padding: const EdgeInsets.all(
+              Dimensions.paddingSizeSmall),
+          child: Text(
+              getTranslated(
+                      due
+                          ? 'customer_will_pay_due'
+                          : 'contact_the_admin_to_return',
+                      context) ??
+                  '',
+              style: robotoRegular.copyWith(
+                  color: Colors.white))),
+      child: IconButton(
+        visualDensity: VisualDensity.compact,
+        icon: const Icon(Icons.info_outline, size: 18),
+        onPressed: () => tooltipController.showTooltip(),
       ),
     );
   }

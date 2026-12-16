@@ -45,24 +45,28 @@ class UpdateScreen extends StatelessWidget {
             ),
             SizedBox(height: MediaQuery.of(context).size.height * 0.04),
 
-            CustomButtonWidget(btnTxt: getTranslated('update_now', context)!, onTap: () async {
-              String? appUrl = 'https://google.com';
-              if(Platform.isAndroid) {
-                appUrl = Provider.of<SplashController>(context, listen: false).configModel?.sellerAppVersionControl?.forAndroid?.link;
-              }else if(Platform.isIOS) {
-                appUrl = Provider.of<SplashController>(context, listen: false).configModel?.sellerAppVersionControl?.forIos?.link;
-              }
-
-              if(appUrl?.isNotEmpty ?? false) {
-                launchUrlString(appUrl!, mode: LaunchMode.externalApplication);
-              }else {
-                showCustomSnackBarWidget('${getTranslated('can_not_launch', Get.context!)!}  $appUrl', Get.context!);
-              }
-
-            }),
+            _buildUpdateNowCustomButtonWidget(context),
           ]),
         ),
       ),
     );
+  }
+
+  CustomButtonWidget _buildUpdateNowCustomButtonWidget(BuildContext context) {
+    return CustomButtonWidget(btnTxt: getTranslated('update_now', context)!, onTap: () async {
+      String? appUrl = 'https://google.com';
+      if(Platform.isAndroid) {
+        appUrl = Provider.of<SplashController>(context, listen: false).configModel?.sellerAppVersionControl?.forAndroid?.link;
+      }else if(Platform.isIOS) {
+        appUrl = Provider.of<SplashController>(context, listen: false).configModel?.sellerAppVersionControl?.forIos?.link;
+      }
+
+      if(appUrl?.isNotEmpty ?? false) {
+        launchUrlString(appUrl!, mode: LaunchMode.externalApplication);
+      }else {
+        showCustomSnackBarWidget('${getTranslated('can_not_launch', Get.context!)!}  $appUrl', Get.context!);
+      }
+
+    });
   }
 }

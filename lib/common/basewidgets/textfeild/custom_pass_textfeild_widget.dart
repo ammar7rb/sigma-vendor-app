@@ -40,43 +40,47 @@ class CustomPasswordTextFieldWidgetState extends State<CustomPasswordTextFieldWi
           Colors.grey.withValues(alpha:0.2), spreadRadius: 1, blurRadius: 7, offset: const Offset(0, 1)) // changes position of shadow
         ],
       ),
-      child: ClipRRect( borderRadius: BorderRadius.circular(6),
-        child: TextFormField(
-          cursorColor: Theme.of(context).primaryColor,
-          controller: widget.controller,
-          obscureText: _obscureText,
-          focusNode: widget.focusNode,
-          textInputAction: widget.textInputAction ?? TextInputAction.next,
-          onFieldSubmitted: (v) {
-            setState(() {
-              widget.textInputAction == TextInputAction.done ? FocusScope.of(context).consumeKeyboardToken()
-                  : FocusScope.of(context).requestFocus(widget.nextNode);
-            });
-            },
-          validator: (value) {
-            return null;
-          },
-          decoration: InputDecoration(
-              prefixIconConstraints: const BoxConstraints( minWidth: 20, minHeight: 20),
-              prefixIcon: widget.prefixIconImage != null ?
-              Container(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                  decoration: BoxDecoration( color: Theme.of(context).primaryColor.withValues(alpha:.135)),
-                  child: Image.asset(widget.prefixIconImage!,width: 20, height: 20,)):const SizedBox(),
+      child: _buildVisibilityOffClipRRect(context),
+    );
+  }
 
-              suffixIcon: GestureDetector(onTap: _toggle,
-                  child: Icon(_obscureText ? Icons.visibility_off : Icons.visibility, size: 20,)),
-              suffixIconConstraints:  const BoxConstraints( minWidth: 50, minHeight: 20,),
-              hintText: widget.hintTxt ?? '',
-              contentPadding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 15),
-              isDense: true,
-              filled: true,
-              focusedBorder: OutlineInputBorder( borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                  borderSide: BorderSide(color: Theme.of(context).primaryColor)),
-              fillColor: Theme.of(context).highlightColor,
-              hintStyle: titilliumRegular.copyWith(color: Theme.of(context).hintColor),
-              border: InputBorder.none),
-          onChanged: widget.onChanged as void Function(String)?,
-        ),
+  ClipRRect _buildVisibilityOffClipRRect(BuildContext context) {
+    return ClipRRect( borderRadius: BorderRadius.circular(6),
+      child: TextFormField(
+        cursorColor: Theme.of(context).primaryColor,
+        controller: widget.controller,
+        obscureText: _obscureText,
+        focusNode: widget.focusNode,
+        textInputAction: widget.textInputAction ?? TextInputAction.next,
+        onFieldSubmitted: (v) {
+          setState(() {
+            widget.textInputAction == TextInputAction.done ? FocusScope.of(context).consumeKeyboardToken()
+                : FocusScope.of(context).requestFocus(widget.nextNode);
+          });
+          },
+        validator: (value) {
+          return null;
+        },
+        decoration: InputDecoration(
+            prefixIconConstraints: const BoxConstraints( minWidth: 20, minHeight: 20),
+            prefixIcon: widget.prefixIconImage != null ?
+            Container(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                decoration: BoxDecoration( color: Theme.of(context).primaryColor.withValues(alpha:.135)),
+                child: Image.asset(widget.prefixIconImage!,width: 20, height: 20,)):const SizedBox(),
+
+            suffixIcon: GestureDetector(onTap: _toggle,
+                child: Icon(_obscureText ? Icons.visibility_off : Icons.visibility, size: 20,)),
+            suffixIconConstraints:  const BoxConstraints( minWidth: 50, minHeight: 20,),
+            hintText: widget.hintTxt ?? '',
+            contentPadding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 15),
+            isDense: true,
+            filled: true,
+            focusedBorder: OutlineInputBorder( borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+                borderSide: BorderSide(color: Theme.of(context).primaryColor)),
+            fillColor: Theme.of(context).highlightColor,
+            hintStyle: titilliumRegular.copyWith(color: Theme.of(context).hintColor),
+            border: InputBorder.none),
+        onChanged: widget.onChanged as void Function(String)?,
       ),
     );
   }

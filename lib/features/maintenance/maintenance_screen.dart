@@ -122,43 +122,51 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> with WidgetsBindi
                 const SizedBox(height: Dimensions.paddingSizeDefault),
 
 
-                InkWell(
-                  onTap: (){
-                    launchUrl(Uri.parse(
-                      'tel:${Provider.of<SplashController>(context, listen: false).configModel!.companyPhone}',
-                    ), mode: LaunchMode.externalApplication);
-                  },
-                  child: Text(configModel?.companyPhone ?? "",
-                    style: titilliumRegular.copyWith(
-                      color: Theme.of(context).colorScheme.outline,
-                      fontSize: Dimensions.fontSizeDefault,
-                      decoration: TextDecoration.underline,
-                      decorationColor: Theme.of(context).colorScheme.outline,
-                    ),
-                  ),
-                ),
+                _buildLaunchUrlInkWell2(context, configModel),
                 const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-                InkWell(
-                  onTap: (){
-                    launchUrl(Uri.parse(
-                      'mailto:${Provider.of<SplashController>(context, listen: false).configModel!.companyEmail}',
-                    ), mode: LaunchMode.externalApplication);
-                  },
-
-                  child: Text(configModel?.companyEmail ?? "",
-                    style: titilliumRegular.copyWith(
-                      color: Theme.of(context).colorScheme.outline,
-                      fontSize: Dimensions.fontSizeDefault,
-                      decoration: TextDecoration.underline,
-                      decorationColor: Theme.of(context).colorScheme.outline,
-                    ),
-                  ),
-                ),
+                _buildLaunchUrlInkWell(context, configModel),
               ]
 
           ]),
           ),
+        ),
+      ),
+    );
+  }
+
+  InkWell _buildLaunchUrlInkWell2(BuildContext context, ConfigModel? configModel) {
+    return InkWell(
+      onTap: (){
+        launchUrl(Uri.parse(
+          'tel:${Provider.of<SplashController>(context, listen: false).configModel!.companyPhone}',
+        ), mode: LaunchMode.externalApplication);
+      },
+      child: Text(configModel?.companyPhone ?? "",
+        style: titilliumRegular.copyWith(
+          color: Theme.of(context).colorScheme.outline,
+          fontSize: Dimensions.fontSizeDefault,
+          decoration: TextDecoration.underline,
+          decorationColor: Theme.of(context).colorScheme.outline,
+        ),
+      ),
+    );
+  }
+
+  InkWell _buildLaunchUrlInkWell(BuildContext context, ConfigModel? configModel) {
+    return InkWell(
+      onTap: (){
+        launchUrl(Uri.parse(
+          'mailto:${Provider.of<SplashController>(context, listen: false).configModel!.companyEmail}',
+        ), mode: LaunchMode.externalApplication);
+      },
+
+      child: Text(configModel?.companyEmail ?? "",
+        style: titilliumRegular.copyWith(
+          color: Theme.of(context).colorScheme.outline,
+          fontSize: Dimensions.fontSizeDefault,
+          decoration: TextDecoration.underline,
+          decorationColor: Theme.of(context).colorScheme.outline,
         ),
       ),
     );

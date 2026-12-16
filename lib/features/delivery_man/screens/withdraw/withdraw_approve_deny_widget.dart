@@ -23,40 +23,44 @@ class ApproveAndDenyWidget extends StatelessWidget {
         clipBehavior: Clip.antiAliasWithSaveLayer,
         child: SizedBox(width: 500, child: Padding(
             padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-
-              Padding(
-                padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall,
-                bottom: Dimensions.paddingSizeLarge),
-                child: Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                  child: Image.asset(icon!,width: Dimensions.logoHeight,),
-                ),
-              ),
-
-              title != null ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                child: Text(
-                  title!, textAlign: TextAlign.center,
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge),
-                ),
-              ) : const SizedBox(),
-
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraLarge),
-                child: CustomTextFieldWidget(
-                  border: true,
-                  hintText: getTranslated('note', context),
-                  controller: note,
-                  maxLine: 3,
-                ),
-              ),
-
-              CustomButtonWidget(
-                btnTxt: getTranslated('submit',context),
-                onTap: () =>  onYesPressed!(),
-              )
-            ])),
+            child: _buildNoteColumn(context)),
         ));
+  }
+
+  Column _buildNoteColumn(BuildContext context) {
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+
+      Padding(
+        padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall,
+        bottom: Dimensions.paddingSizeLarge),
+        child: Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          child: Image.asset(icon!,width: Dimensions.logoHeight,),
+        ),
+      ),
+
+      title != null ? Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+        child: Text(
+          title!, textAlign: TextAlign.center,
+          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge),
+        ),
+      ) : const SizedBox(),
+
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraLarge),
+        child: CustomTextFieldWidget(
+          border: true,
+          hintText: getTranslated('note', context),
+          controller: note,
+          maxLine: 3,
+        ),
+      ),
+
+      CustomButtonWidget(
+        btnTxt: getTranslated('submit',context),
+        onTap: () =>  onYesPressed!(),
+      )
+    ]);
   }
 }

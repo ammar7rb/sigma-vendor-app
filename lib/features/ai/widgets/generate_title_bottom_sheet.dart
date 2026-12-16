@@ -50,27 +50,7 @@ class _GenerateTitleBottomSheetState extends State<GenerateTitleBottomSheet> {
           builder: (context, aiController, child) {
             return Column(mainAxisSize: MainAxisSize.min, children: [
 
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              const SizedBox(width: 20),
-
-              Container(
-                height: 5, width: 35,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).hintColor.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(5),
-                ),
-              ),
-
-              Padding(
-                padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeSmall),
-                child: InkWell(
-                  onTap: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: Icon(Icons.close, color: Theme.of(context).hintColor.withValues(alpha: 0.6), size: 22),
-                ),
-              ),
-            ]),
+            _buildCloseRow(context),
 
             Flexible(
               child: SingleChildScrollView(
@@ -102,96 +82,13 @@ class _GenerateTitleBottomSheetState extends State<GenerateTitleBottomSheet> {
                   Text(getTranslated('feel_free_to_describe_it_your_own_way', context) ?? '', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeSmall)),
                   SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeLarge),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).hintColor.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                    ),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-                      Row(children: [
-                        Expanded(
-                          flex: 8,
-                          child: CustomTextFieldWidget(
-                            hintText: getTranslated('enter_sample_keyword', context),
-                            labelText: getTranslated('keyword', context),
-                            controller: _titleController,
-                            textInputAction : TextInputAction.done,
-                            onFieldSubmit: (name){
-                              if(name.isNotEmpty) {
-                                aiController.setKeyWord(name);
-                                _titleController.text = '';
-                              }
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: Dimensions.paddingSizeDefault),
-
-                        Expanded(
-                          flex: 2,
-                          child: CustomButtonWidget(btnTxt: getTranslated('add', context), backgroundColor: Theme.of(context).primaryColor, onTap: (){
-                            if(_titleController.text.isNotEmpty) {
-                              aiController.setKeyWord(_titleController.text.trim());
-                              _titleController.text = '';
-                            }
-                          }),
-                        ),
-
-                      ]),
-                      SizedBox(height: aiController.keyWordList.isNotEmpty ? Dimensions.paddingSizeSmall : 0),
-
-                      aiController.keyWordList.isNotEmpty ? SizedBox(
-                        height: 40,
-                        child: ListView.builder(
-                          shrinkWrap: true, scrollDirection: Axis.horizontal,
-                          itemCount: aiController.keyWordList.length,
-                          itemBuilder: (context, index){
-                            return Container(
-                              margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                              decoration: BoxDecoration(color: Theme.of(context).hintColor.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
-                              child: Center(child: Row(children: [
-
-                                Text(aiController.keyWordList[index]!, style: robotoMedium.copyWith(color: Theme.of(context).hintColor)),
-                                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                InkWell(onTap: () => aiController.removeKeyWord(index), child: Icon(Icons.clear, size: 18, color: Theme.of(context).hintColor)),
-
-                              ])),
-                            );
-                          },
-                        ),
-                      ) : const SizedBox(),
-
-                    ]),
-                  ),
+                  _buildClearContainer(context, aiController),
                   const SizedBox(height: Dimensions.paddingSizeExtraLarge),
                   aiController.isLoading ? SizedBox() :
-                  CustomButtonWidget(
-                    isLoading: aiController.isLoading,
-                    backgroundColor: Theme.of(context).primaryColor,
-                    onTap: () {
-                      if(aiController.keyWordList.isEmpty) {
-                        showCustomSnackBarWidget(getTranslated('please_add_a_keyword_to_generate_food_name', context), context);
-                      }else{
-                        aiController.generateTitleSuggestions();
-                      }
-                    },
-                    btnTxt: getTranslated('generate_food_name', context),
-                  ),
+                  _buildPleaseAddAKeywordToGenerateFoodNameCustomButtonWidget(aiController, context),
                   SizedBox(height: !aiController.isLoading ? 0 : Dimensions.paddingSizeLarge),
 
-                  !aiController.isLoading ? SizedBox() : Shimmer.fromColors(
-                    baseColor: Theme.of(context).primaryColor,
-                    highlightColor: Colors.grey[100]!,
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.auto_awesome, color: Colors.blue),
-                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                      Text('${getTranslated('generating', context)}...', style: robotoBold.copyWith(color: Colors.blue)),
-                    ]),
-                  ),
+                  !aiController.isLoading ? SizedBox() : _buildGeneratingShimmer(context),
                   SizedBox(height: aiController.titleSuggestionModel?.data?.titles != null && aiController.titleSuggestionModel!.data!.titles!.isNotEmpty ? Dimensions.paddingSizeLarge : 0),
 
                   aiController.titleSuggestionModel?.data?.titles != null && aiController.titleSuggestionModel!.data!.titles!.isNotEmpty ?
@@ -203,41 +100,7 @@ class _GenerateTitleBottomSheetState extends State<GenerateTitleBottomSheet> {
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: aiController.titleSuggestionModel?.data?.titles?.length,
                     itemBuilder: (context, index) {
-                      return Card(
-                        elevation: 1,
-                        margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                          side: BorderSide(color: Theme.of(context).hintColor.withValues(alpha: 0.2), width: 0.5),
-                        ),
-                        child: ListTile(
-                          title: Text(aiController.titleSuggestionModel?.data?.titles?[index] ?? '', style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color)),
-                          trailing: InkWell(
-                            onTap: () async {
-                              Provider.of<AddProductController>(context, listen: false).setTitle(widget.tabController!.index, aiController.titleSuggestionModel!.data!.titles![index], isUpdate: true);
-
-                              Navigator.of(context).pop();
-                              Navigator.of(context).pop();
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
-                              decoration: BoxDecoration(
-                                border: Border.all(color: Colors.blue, width: 1),
-                                borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                              ),
-                              child: Row(mainAxisSize: MainAxisSize.min, children: [
-
-                                Icon(CupertinoIcons.checkmark_rectangle, color: Colors.blue, size: 16),
-                                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                Text(getTranslated('use', context) ?? '', style: robotoRegular.copyWith(color: Colors.blue, fontSize: Dimensions.fontSizeSmall)),
-
-                              ]),
-                            ),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
-                        ),
-                      );
+                      return _buildUseCard(context, aiController, index);
                     },
                   ) : SizedBox(),
 
@@ -247,6 +110,167 @@ class _GenerateTitleBottomSheetState extends State<GenerateTitleBottomSheet> {
           ]);
           }
         ),
+      ),
+    );
+  }
+
+  Row _buildCloseRow(BuildContext context) {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      const SizedBox(width: 20),
+
+      Container(
+        height: 5, width: 35,
+        decoration: BoxDecoration(
+          color: Theme.of(context).hintColor.withValues(alpha: 0.2),
+          borderRadius: BorderRadius.circular(5),
+        ),
+      ),
+
+      Padding(
+        padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeSmall),
+        child: InkWell(
+          onTap: () {
+            Navigator.of(context).pop();
+          },
+          child: Icon(Icons.close, color: Theme.of(context).hintColor.withValues(alpha: 0.6), size: 22),
+        ),
+      ),
+    ]);
+  }
+
+  Container _buildClearContainer(BuildContext context, AiController aiController) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeLarge),
+      decoration: BoxDecoration(
+        color: Theme.of(context).hintColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+
+        _buildEnterSampleKeywordRow(context, aiController),
+        SizedBox(height: aiController.keyWordList.isNotEmpty ? Dimensions.paddingSizeSmall : 0),
+
+        aiController.keyWordList.isNotEmpty ? SizedBox(
+          height: 40,
+          child: ListView.builder(
+            shrinkWrap: true, scrollDirection: Axis.horizontal,
+            itemCount: aiController.keyWordList.length,
+            itemBuilder: (context, index){
+              return Container(
+                margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
+                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+                decoration: BoxDecoration(color: Theme.of(context).hintColor.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
+                child: Center(child: Row(children: [
+
+                  Text(aiController.keyWordList[index]!, style: robotoMedium.copyWith(color: Theme.of(context).hintColor)),
+                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+                  InkWell(onTap: () => aiController.removeKeyWord(index), child: Icon(Icons.clear, size: 18, color: Theme.of(context).hintColor)),
+
+                ])),
+              );
+            },
+          ),
+        ) : const SizedBox(),
+
+      ]),
+    );
+  }
+
+  Row _buildEnterSampleKeywordRow(BuildContext context, AiController aiController) {
+    return Row(children: [
+      Expanded(
+        flex: 8,
+        child: CustomTextFieldWidget(
+          hintText: getTranslated('enter_sample_keyword', context),
+          labelText: getTranslated('keyword', context),
+          controller: _titleController,
+          textInputAction : TextInputAction.done,
+          onFieldSubmit: (name){
+            if(name.isNotEmpty) {
+              aiController.setKeyWord(name);
+              _titleController.text = '';
+            }
+          },
+        ),
+      ),
+      const SizedBox(width: Dimensions.paddingSizeDefault),
+
+      Expanded(
+        flex: 2,
+        child: CustomButtonWidget(btnTxt: getTranslated('add', context), backgroundColor: Theme.of(context).primaryColor, onTap: (){
+          if(_titleController.text.isNotEmpty) {
+            aiController.setKeyWord(_titleController.text.trim());
+            _titleController.text = '';
+          }
+        }),
+      ),
+
+    ]);
+  }
+
+  CustomButtonWidget _buildPleaseAddAKeywordToGenerateFoodNameCustomButtonWidget(AiController aiController, BuildContext context) {
+    return CustomButtonWidget(
+      isLoading: aiController.isLoading,
+      backgroundColor: Theme.of(context).primaryColor,
+      onTap: () {
+        if(aiController.keyWordList.isEmpty) {
+          showCustomSnackBarWidget(getTranslated('please_add_a_keyword_to_generate_food_name', context), context);
+        }else{
+          aiController.generateTitleSuggestions();
+        }
+      },
+      btnTxt: getTranslated('generate_food_name', context),
+    );
+  }
+
+  Shimmer _buildGeneratingShimmer(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: Theme.of(context).primaryColor,
+      highlightColor: Colors.grey[100]!,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.auto_awesome, color: Colors.blue),
+        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+        Text('${getTranslated('generating', context)}...', style: robotoBold.copyWith(color: Colors.blue)),
+      ]),
+    );
+  }
+
+  Card _buildUseCard(BuildContext context, AiController aiController, int index) {
+    return Card(
+      elevation: 1,
+      margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+        side: BorderSide(color: Theme.of(context).hintColor.withValues(alpha: 0.2), width: 0.5),
+      ),
+      child: ListTile(
+        title: Text(aiController.titleSuggestionModel?.data?.titles?[index] ?? '', style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color)),
+        trailing: InkWell(
+          onTap: () async {
+            Provider.of<AddProductController>(context, listen: false).setTitle(widget.tabController!.index, aiController.titleSuggestionModel!.data!.titles![index], isUpdate: true);
+
+            Navigator.of(context).pop();
+            Navigator.of(context).pop();
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.blue, width: 1),
+              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+
+              Icon(CupertinoIcons.checkmark_rectangle, color: Colors.blue, size: 16),
+              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+              Text(getTranslated('use', context) ?? '', style: robotoRegular.copyWith(color: Colors.blue, fontSize: Dimensions.fontSizeSmall)),
+
+            ]),
+          ),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
       ),
     );
   }

@@ -32,38 +32,42 @@ class GuidelineWarningWidget extends StatelessWidget {
         bottom: Dimensions.paddingSizeSmall
       ),
 
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-            child: CustomAssetImageWidget(
-              guidelineStatus == GuidelineStatus.warning ?
-              Images.infoIconGuideline :
-              guidelineStatus == GuidelineStatus.success ?
-              Images.guidelineSuccessIcon :
-              guidelineStatus == GuidelineStatus.error ?
-              Images.guidelineErrorIcon : Images.infoIconGuideline,
-              width: 15, height: 15
-            ),
+      child: _buildInfoIconGuidelineRow(),
+
+    );
+  }
+
+  Row _buildInfoIconGuidelineRow() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
+          child: CustomAssetImageWidget(
+            guidelineStatus == GuidelineStatus.warning ?
+            Images.infoIconGuideline :
+            guidelineStatus == GuidelineStatus.success ?
+            Images.guidelineSuccessIcon :
+            guidelineStatus == GuidelineStatus.error ?
+            Images.guidelineErrorIcon : Images.infoIconGuideline,
+            width: 15, height: 15
           ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+
+        Expanded(child: content),
+
+        if(showCrossButton)...[
           const SizedBox(width: Dimensions.paddingSizeSmall),
+          InkWell(
+            onTap: () {
+              onPressed!();
+            },
+            child: const CustomAssetImageWidget(Images.crossIconGuideline, width: 15, height: 15)
+          ),
+        ]
 
-          Expanded(child: content),
-
-          if(showCrossButton)...[
-            const SizedBox(width: Dimensions.paddingSizeSmall),
-            InkWell(
-              onTap: () {
-                onPressed!();
-              },
-              child: const CustomAssetImageWidget(Images.crossIconGuideline, width: 15, height: 15)
-            ),
-          ]
-
-        ],
-      ),
-
+      ],
     );
   }
 }

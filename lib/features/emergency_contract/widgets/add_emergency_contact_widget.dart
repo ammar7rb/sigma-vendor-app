@@ -71,60 +71,68 @@ class _AddEmergencyContactWidgetState extends State<AddEmergencyContactWidget> {
 
                 Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
                   bottom: Dimensions.paddingSizeSmall),
-                  child: Row(
-                    children: [
-                      CodePickerWidget(
-                        onChanged: (CountryCode countryCode) {
-                          _countryDialCode = countryCode.dialCode;
-                          emergencyContactProvider.setCountryDialCode(_countryDialCode);
-                        },
-                        initialSelection: _countryDialCode ?? emergencyContactProvider.countryDialCode,
-                        favorite: [emergencyContactProvider.countryDialCode!],
-                        showDropDownButton: true,
-                        padding: EdgeInsets.zero,
-                        showFlagMain: true,
-                        textStyle: TextStyle(color: Theme.of(context).textTheme.displayLarge!.color),
-                      ),
-
-                      Expanded(
-                        child: CustomTextFieldWidget(
-                          isPhoneNumber: true,
-                          border: true,
-                          hintText: getTranslated('phone', context),
-                          focusNode: phoneFocus,
-                          textInputType: TextInputType.phone,
-                          controller: phoneController,
-                          textInputAction: TextInputAction.next,
-                        ),
-                      )
-
-                    ],
-                  ),
+                  child: _buildPhoneRow(emergencyContactProvider, context),
                 ),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
-                Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
-                  child: emergencyContactProvider.isLoading? const CircularProgressIndicator():
-                  CustomButtonWidget(btnTxt: widget.contactList != null?  getTranslated('update', context) : getTranslated('add', context),
-                  onTap: (){
-                    int? id = widget.contactList?.id;
-                    String name = contactNameController.text.trim();
-                    String phone = phoneController.text.trim();
-                    String phoneNumberWithCountryCode = _countryDialCode! + phone;
-
-                    if(name.isEmpty){
-                      showCustomSnackBarWidget(getTranslated('contact_name_is_required', context), context, isToaster: true);
-                    }
-                    else if(phone.isEmpty){
-                      showCustomSnackBarWidget(getTranslated('phone_is_required', context), context);
-                    }else{
-                      emergencyContactProvider.addNewEmergencyContact(context, name, phoneNumberWithCountryCode, id, isUpdate: widget.contactList != null);
-                    }
-                  },),
-                )
+                _buildUpdatePadding(emergencyContactProvider, context)
               ],),
             );
           }
         ));
+  }
+
+  Row _buildPhoneRow(EmergencyContactController emergencyContactProvider, BuildContext context) {
+    return Row(
+      children: [
+        CodePickerWidget(
+          onChanged: (CountryCode countryCode) {
+            _countryDialCode = countryCode.dialCode;
+            emergencyContactProvider.setCountryDialCode(_countryDialCode);
+          },
+          initialSelection: _countryDialCode ?? emergencyContactProvider.countryDialCode,
+          favorite: [emergencyContactProvider.countryDialCode!],
+          showDropDownButton: true,
+          padding: EdgeInsets.zero,
+          showFlagMain: true,
+          textStyle: TextStyle(color: Theme.of(context).textTheme.displayLarge!.color),
+        ),
+
+        Expanded(
+          child: CustomTextFieldWidget(
+            isPhoneNumber: true,
+            border: true,
+            hintText: getTranslated('phone', context),
+            focusNode: phoneFocus,
+            textInputType: TextInputType.phone,
+            controller: phoneController,
+            textInputAction: TextInputAction.next,
+          ),
+        )
+
+      ],
+    );
+  }
+
+  Padding _buildUpdatePadding(EmergencyContactController emergencyContactProvider, BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
+      child: emergencyContactProvider.isLoading? const CircularProgressIndicator():
+      CustomButtonWidget(btnTxt: widget.contactList != null?  getTranslated('update', context) : getTranslated('add', context),
+      onTap: (){
+        int? id = widget.contactList?.id;
+        String name = contactNameController.text.trim();
+        String phone = phoneController.text.trim();
+        String phoneNumberWithCountryCode = _countryDialCode! + phone;
+
+        if(name.isEmpty){
+          showCustomSnackBarWidget(getTranslated('contact_name_is_required', context), context, isToaster: true);
+        }
+        else if(phone.isEmpty){
+          showCustomSnackBarWidget(getTranslated('phone_is_required', context), context);
+        }else{
+          emergencyContactProvider.addNewEmergencyContact(context, name, phoneNumberWithCountryCode, id, isUpdate: widget.contactList != null);
+        }
+      },),
+    );
   }
 }

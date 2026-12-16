@@ -44,67 +44,75 @@ class DeliveryManWithdrawBalanceWidget extends StatelessWidget {
           ),
           Consumer<ProfileController>(
               builder: (context, seller, child) {
-                return Container(
-                  height: MediaQuery.of(context).size.width/2.5,
-                  width: MediaQuery.of(context).size.width,
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                  margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center,crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-
-                          Row(mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SizedBox (width: Dimensions.iconSizeLarge,
-                                  height: Dimensions.iconSizeLarge,
-                                  child: Image.asset(Images.cardWhite)),
-                              const SizedBox(width: Dimensions.paddingSizeDefault),
-
-                              Text(PriceConverter.convertPrice(context, deliveryManProvider!.deliveryManDetails?.deliveryMan?.wallet != null ?
-                              double.parse(deliveryManProvider!.deliveryManDetails!.deliveryMan!.wallet!.cashInHand!) : 0),
-                                  style: robotoBold.copyWith(color: Colors.white,
-                                      fontSize: Dimensions.fontSizeWithdrawableAmount)),
-                            ],
-                          ),
-
-                          const SizedBox(height: Dimensions.paddingSizeSmall,),
-                          Text(getTranslated('cash_in_hand', context)!,
-                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-                                  color: Colors.white)),
-                        ],
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeLarge,),
-                      InkWell(
-                        child: Container(height: 40,
-                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                          decoration: BoxDecoration(
-                              color: Theme.of(context).cardColor,
-                              borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
-                          child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center,children: [
-                            InkWell(onTap: () => showModalBottomSheet(
-                                backgroundColor: Colors.transparent,
-                                isScrollControlled: true,
-                                context: context, builder: (_) =>
-                                CollectedCashFromDeliveryManDialog(
-                                  deliveryManId: deliveryManProvider!.deliveryManDetails?.deliveryMan?.id,
-                                  totalCashInHand: deliveryManProvider!.deliveryManDetails?.deliveryMan?.wallet != null ?
-                                double.parse(deliveryManProvider!.deliveryManDetails!.deliveryMan!.wallet!.cashInHand!) : 0,)),
-
-                              child: Text(getTranslated('collect_cash', context)!,
-                                  style:robotoMedium.copyWith(color: Theme.of(context).primaryColor,
-                                      fontSize: Dimensions.fontSizeLarge)),
-                            ),
-                          ],),
-                        ),
-                      )
-                    ],
-                  ),
-                );
+                return _buildCollectCashContainer(context);
               }
           ),
         ],
       ),
+    );
+  }
+
+  Container _buildCollectCashContainer(BuildContext context) {
+    return Container(
+      height: MediaQuery.of(context).size.width/2.5,
+      width: MediaQuery.of(context).size.width,
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+      margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center,crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          _buildCashInHandColumn(context),
+          const SizedBox(height: Dimensions.paddingSizeLarge,),
+          InkWell(
+            child: Container(height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+              decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
+              child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center,children: [
+                InkWell(onTap: () => showModalBottomSheet(
+                    backgroundColor: Colors.transparent,
+                    isScrollControlled: true,
+                    context: context, builder: (_) =>
+                    CollectedCashFromDeliveryManDialog(
+                      deliveryManId: deliveryManProvider!.deliveryManDetails?.deliveryMan?.id,
+                      totalCashInHand: deliveryManProvider!.deliveryManDetails?.deliveryMan?.wallet != null ?
+                    double.parse(deliveryManProvider!.deliveryManDetails!.deliveryMan!.wallet!.cashInHand!) : 0,)),
+
+                  child: Text(getTranslated('collect_cash', context)!,
+                      style:robotoMedium.copyWith(color: Theme.of(context).primaryColor,
+                          fontSize: Dimensions.fontSizeLarge)),
+                ),
+              ],),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  Column _buildCashInHandColumn(BuildContext context) {
+    return Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+
+        Row(mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox (width: Dimensions.iconSizeLarge,
+                height: Dimensions.iconSizeLarge,
+                child: Image.asset(Images.cardWhite)),
+            const SizedBox(width: Dimensions.paddingSizeDefault),
+
+            Text(PriceConverter.convertPrice(context, deliveryManProvider!.deliveryManDetails?.deliveryMan?.wallet != null ?
+            double.parse(deliveryManProvider!.deliveryManDetails!.deliveryMan!.wallet!.cashInHand!) : 0),
+                style: robotoBold.copyWith(color: Colors.white,
+                    fontSize: Dimensions.fontSizeWithdrawableAmount)),
+          ],
+        ),
+
+        const SizedBox(height: Dimensions.paddingSizeSmall,),
+        Text(getTranslated('cash_in_hand', context)!,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
+                color: Colors.white)),
+      ],
     );
   }
 }

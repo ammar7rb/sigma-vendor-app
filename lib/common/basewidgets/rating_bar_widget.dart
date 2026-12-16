@@ -92,18 +92,7 @@ class RatingBarIndicatorWidgetState extends State<RatingBarIndicatorWidget> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            FittedBox(
-              fit: BoxFit.contain,
-              child: index + 1 < _ratingNumber ?
-              widget.itemBuilder(context, index) :
-              ColorFiltered(
-                colorFilter: ColorFilter.mode(
-                  widget.unratedColor ?? Theme.of(context).disabledColor,
-                  BlendMode.srcIn,
-                ),
-                child: widget.itemBuilder(context, index),
-              ),
-            ),
+            _buildItemBuilderFittedBox(index),
             if (index + 1 == _ratingNumber)
               if (_isRTL)
                 FittedBox(
@@ -128,6 +117,21 @@ class RatingBarIndicatorWidgetState extends State<RatingBarIndicatorWidget> {
                 ),
           ],
         ),
+      ),
+    );
+  }
+
+  FittedBox _buildItemBuilderFittedBox(int index) {
+    return FittedBox(
+      fit: BoxFit.contain,
+      child: index + 1 < _ratingNumber ?
+      widget.itemBuilder(context, index) :
+      ColorFiltered(
+        colorFilter: ColorFilter.mode(
+          widget.unratedColor ?? Theme.of(context).disabledColor,
+          BlendMode.srcIn,
+        ),
+        child: widget.itemBuilder(context, index),
       ),
     );
   }

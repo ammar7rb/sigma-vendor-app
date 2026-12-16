@@ -28,29 +28,7 @@ class EarningCardWidget extends StatelessWidget {
 
             Padding(
               padding: const EdgeInsets.symmetric(vertical : Dimensions.paddingSizeMedium, horizontal: Dimensions.paddingSizeMedium),
-              child: Row(mainAxisAlignment : MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Text('${getTranslated('order_no', context)}# ',
-                        style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),),
-                      Text('${earning.id}',
-                        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),),
-                    ],
-                  ),
-
-                  Container(
-                    decoration: BoxDecoration(
-                        color: Colors.green.withValues(alpha:.125),
-                        borderRadius: BorderRadius.circular(100)
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeSmall, vertical: Dimensions.paddingEye),
-                      child: Text(PriceConverter.convertPrice(context, earning.deliverymanCharge),
-                        style: robotoMedium.copyWith(color: Colors.green),),
-                    ),),
-                ],
-              ),
+              child: _buildOrderNoRow(context),
             ),
 
             Padding(
@@ -60,30 +38,7 @@ class EarningCardWidget extends StatelessWidget {
             ),
 
 
-            Container(decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(Dimensions.paddingSizeSmall),
-                    bottomRight: Radius.circular(Dimensions.paddingSizeSmall))
-            ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical : Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
-                child: Column(children: [
-
-                  Row( mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      SizedBox(height: Dimensions.iconSizeSmall, width: Dimensions.iconSizeSmall,
-
-                        child: Image.asset(Images.orderPendingIcon),),
-                      Padding(padding: const EdgeInsets.all(8.0),
-                        child: Text(getTranslated(earning.orderStatus, context)!,
-                            style: robotoRegular.copyWith(color: Theme.of(context).primaryColor)),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                ],),
-              ),)
+            _buildOrderPendingIconContainer(context)
           ],),),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
@@ -92,6 +47,59 @@ class EarningCardWidget extends StatelessWidget {
 
       ],
     );
+  }
+
+  Row _buildOrderNoRow(BuildContext context) {
+    return Row(mainAxisAlignment : MainAxisAlignment.spaceBetween,
+      children: [
+        Row(
+          children: [
+            Text('${getTranslated('order_no', context)}# ',
+              style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),),
+            Text('${earning.id}',
+              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),),
+          ],
+        ),
+
+        Container(
+          decoration: BoxDecoration(
+              color: Colors.green.withValues(alpha:.125),
+              borderRadius: BorderRadius.circular(100)
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeSmall, vertical: Dimensions.paddingEye),
+            child: Text(PriceConverter.convertPrice(context, earning.deliverymanCharge),
+              style: robotoMedium.copyWith(color: Colors.green),),
+          ),),
+      ],
+    );
+  }
+
+  Container _buildOrderPendingIconContainer(BuildContext context) {
+    return Container(decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(Dimensions.paddingSizeSmall),
+            bottomRight: Radius.circular(Dimensions.paddingSizeSmall))
+    ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical : Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
+        child: Column(children: [
+
+          Row( mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              SizedBox(height: Dimensions.iconSizeSmall, width: Dimensions.iconSizeSmall,
+
+                child: Image.asset(Images.orderPendingIcon),),
+              Padding(padding: const EdgeInsets.all(8.0),
+                child: Text(getTranslated(earning.orderStatus, context)!,
+                    style: robotoRegular.copyWith(color: Theme.of(context).primaryColor)),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        ],),
+      ),);
   }
 }
 

@@ -23,38 +23,42 @@ class LanguageWidget extends StatelessWidget {
         boxShadow: [BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
         Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!, blurRadius: 5, spreadRadius: 1)],
       ),
-      child: InkWell(
-        splashColor: Colors.transparent,
-        onTap: (){
-          localizationController.setLanguage(Locale(
-            AppConstants.languages[index].languageCode!,
-            AppConstants.languages[index].countryCode,
-          ), index);
+      child: _buildCheckCircleInkWell(context),
+    );
+  }
 
-        },
+  InkWell _buildCheckCircleInkWell(BuildContext context) {
+    return InkWell(
+      splashColor: Colors.transparent,
+      onTap: (){
+        localizationController.setLanguage(Locale(
+          AppConstants.languages[index].languageCode!,
+          AppConstants.languages[index].countryCode,
+        ), index);
 
-        child: Stack(children: [
+      },
 
-          Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Container(height: 65, width: 65,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                  border: Border.all(color: Theme.of(context).textTheme.bodyLarge!.color!, width: 1)),
-                alignment: Alignment.center,
-                child: Image.asset(languageModel.imageUrl!, width: 36, height: 36)),
-              const SizedBox(height: Dimensions.paddingSizeLarge),
+      child: Stack(children: [
 
-              Text(languageModel.languageName!, style: robotoMedium.copyWith(color: Theme.of(context).primaryColor)),
-            ]),
-          ),
+        Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(height: 65, width: 65,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+                border: Border.all(color: Theme.of(context).textTheme.bodyLarge!.color!, width: 1)),
+              alignment: Alignment.center,
+              child: Image.asset(languageModel.imageUrl!, width: 36, height: 36)),
+            const SizedBox(height: Dimensions.paddingSizeLarge),
 
-          localizationController.languageIndex == index ?
-          Positioned(top: 10, right: 10,
-            child: Icon(Icons.check_circle, color: Theme.of(context).primaryColor, size: 25),
-          ) : const SizedBox(),
+            Text(languageModel.languageName!, style: robotoMedium.copyWith(color: Theme.of(context).primaryColor)),
+          ]),
+        ),
 
-        ]),
-      ),
+        localizationController.languageIndex == index ?
+        Positioned(top: 10, right: 10,
+          child: Icon(Icons.check_circle, color: Theme.of(context).primaryColor, size: 25),
+        ) : const SizedBox(),
+
+      ]),
     );
   }
 }

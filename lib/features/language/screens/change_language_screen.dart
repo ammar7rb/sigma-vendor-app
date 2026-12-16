@@ -22,46 +22,50 @@ class ChooseLanguageScreen extends StatelessWidget {
           return SingleChildScrollView(physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
             child: SizedBox(width: MediaQuery.of(context).size.width,
-              child: Column(mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.start, children: [
-
-                Padding(
-                  padding: const EdgeInsets.only(top: 100),
-                  child: Center(child: SizedBox(width: 200, child: Image.asset(Images.logoWithAppName))),
-                ),
-
-                const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                  child: Text(getTranslated('select_language', context)!, style: robotoMedium.copyWith(
-                    color: Theme.of(context).primaryColor,
-                    fontSize: Dimensions.fontSizeExtraLarge,
-                  )),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: (1 / 1),
-                  ),
-                  itemCount: localizationController.languages.length,
-                  physics: const NeverScrollableScrollPhysics(),
-                  shrinkWrap: true,
-                  itemBuilder: (context, index) => LanguageWidget(
-                    languageModel: localizationController.languages[index],
-                    localizationController: localizationController,
-                    index: index,
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeLarge),
-              ],
-            ),
+              child: _buildSelectLanguageColumn(context, localizationController),
           ),
           );
       },),
+    );
+  }
+
+  Column _buildSelectLanguageColumn(BuildContext context, LocalizationController localizationController) {
+    return Column(mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.start, children: [
+
+        Padding(
+          padding: const EdgeInsets.only(top: 100),
+          child: Center(child: SizedBox(width: 200, child: Image.asset(Images.logoWithAppName))),
+        ),
+
+        const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
+          child: Text(getTranslated('select_language', context)!, style: robotoMedium.copyWith(
+            color: Theme.of(context).primaryColor,
+            fontSize: Dimensions.fontSizeExtraLarge,
+          )),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        GridView.builder(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            childAspectRatio: (1 / 1),
+          ),
+          itemCount: localizationController.languages.length,
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          itemBuilder: (context, index) => LanguageWidget(
+            languageModel: localizationController.languages[index],
+            localizationController: localizationController,
+            index: index,
+          ),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeLarge),
+      ],
     );
   }
 }

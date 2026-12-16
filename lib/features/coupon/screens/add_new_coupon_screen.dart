@@ -77,25 +77,7 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
     }
 
     if (!update && !_canCreateCoupon) {
-      return Scaffold(
-        appBar: CustomAppBarWidget(title: getTranslated('coupon_setup', context)),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.lock_outline, size: 40, color: Theme.of(context).colorScheme.error),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-              Text(getTranslated('coupon_no_quota', context) ?? '', textAlign: TextAlign.center),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-              OutlinedButton.icon(
-                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SellerPackageScreen())),
-                icon: const Icon(Icons.inventory_2_outlined),
-                label: Text(getTranslated('view_packages', context) ?? ''),
-              ),
-            ]),
-          ),
-        ),
-      );
+      return _buildCouponSetupScaffold(context);
     }
 
     return Scaffold(
@@ -108,25 +90,7 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
                 child: Column(
                   children: [
                     const SizedBox(height: Dimensions.paddingSizeSmall),
-                    CustomDropDownItemWidget(
-                      title: 'coupon_type',
-                      widget: DropdownButtonFormField<String>(
-                        initialValue: coupon.selectedCouponType,
-                        isExpanded: true,
-                        decoration: const InputDecoration(border: InputBorder.none),
-                        iconSize: 24, elevation: 16, style: robotoRegular,
-                        onChanged: (value) {
-                          coupon.setSelectedCouponType(value);
-                        },
-                        items: coupon.couponTypeList.map((String value) {
-                          return DropdownMenuItem<String>(
-                            value: value,
-                            child: Text(getTranslated(value, context)!,
-                                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color)),
-                          );
-                        }).toList(),
-                      ),
-                    ),
+                    _buildCouponCustomDropDownItemWidget(coupon, context),
                           
                     Align(
                       alignment: Alignment.topLeft,
@@ -135,163 +99,40 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
                       ),
                     ),
 
-                    GestureDetector(onTap: ()=> Navigator.push(context, MaterialPageRoute(builder: (_)=> const CustomerSearchScreen(isCoupon: true,))),
-                      child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                        child: Container(width: MediaQuery.of(context).size.width,
-                          decoration: BoxDecoration(border: Border.all(width: .25, color: Theme.of(context).hintColor.withValues(alpha:.75)),
-                              color: Theme.of(context).cardColor,
-                              borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
-                          child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                            child: Row(children: [
-                              Expanded(child: Text(coupon.searchCustomerController.text, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))),
-                              Icon(Icons.arrow_drop_down, color: Theme.of(context).hintColor)
-                            ],
-                            ),
-                          )),
-                      )
-                    ),
+                    _buildArrowDropDownGestureDetector(context, coupon),
                           
                     const SizedBox(height: Dimensions.paddingSizeMedium,),
-                    CustomFieldWithTitleWidget(
-                      isCoupon: true,
-                      title: getTranslated('coupon_title', context),
-                      customTextField: CustomTextFieldWidget(
-                        border: true,
-                        controller: couponTitleController,
-                        hintText: getTranslated('coupon_title_hint', context),
-                      ),
-                    ),
+                    _buildCouponTitleCustomFieldWithTitleWidget(context),
                           
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault),
-                      child: Column(children: [
-                        Row(children: [
-                          Text(getTranslated('coupon_code', context)!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
-                          
-                          const Spacer(),
-                          InkWell(
-                            splashColor: Colors.transparent,
-                            onTap: () {
-                              const chars = 'AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz1234567890';
-                              Random rnd = Random();
-
-                              String getRandomString(int length) => String.fromCharCodes(Iterable.generate(
-                                  length, (_) => chars.codeUnitAt(rnd.nextInt(chars.length))));
-                              var code = getRandomString(10);
-                              couponCodeController.text = code.toString();
-                            },
-                            child: Text(getTranslated('generate_code', context)!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).primaryColor))),
-                        ],
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                          
-                        CustomTextFieldWidget(
-                          controller: couponCodeController,
-                          border: true,
-                          textInputAction: TextInputAction.next,
-                          textInputType: TextInputType.text,
-                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]'))],
-                          hintText: '${getTranslated('example', context)}: ze5uzkyu0s',
-                        ),
-                      ],),
+                      child: _buildCouponCodeColumn(context),
                     ),
                     const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                           
-                    CustomFieldWithTitleWidget(
-                      isCoupon: true,
-                      title: getTranslated('limit_for_same_user', context),
-                      customTextField: CustomTextFieldWidget(
-                        border: true,
-                        isAmount: true,
-                        controller: limitController,
-                        hintText: getTranslated('limit_user_hint', context),
-                      ),
-                          
-                    ),
+                    _buildLimitForSameUserCustomFieldWithTitleWidget(context),
                           
                     coupon.selectedCouponType == 'discount_on_purchase'?
                     const SizedBox(height: Dimensions.paddingSizeMedium):const SizedBox.shrink(),
                     coupon.selectedCouponType == 'discount_on_purchase'?
-                    CustomDropDownItemWidget(
-                      title: 'discount_type',
-                      widget: DropdownButtonFormField<String>(
-                        initialValue: coupon.discountTypeName,
-                        isExpanded: true,
-                        decoration: const InputDecoration(border: InputBorder.none),
-                        iconSize: 24, elevation: 16, style: robotoRegular,
-                        onChanged: (value) {
-                          coupon.setSelectedDiscountNameType(value);
-                        },
-                        items: coupon.discountTypeList.map((String value) {
-                          return DropdownMenuItem<String>(
-                            value: value,
-                            child: Text(getTranslated(value, context)!,
-                                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color)),
-                          );
-                        }).toList(),
-                      ),
-                    ):const SizedBox.shrink(),
+                    _buildCouponCustomDropDownItemWidget2(coupon, context):const SizedBox.shrink(),
                           
                           
                     coupon.selectedCouponType == 'discount_on_purchase'?
                     const SizedBox(height: Dimensions.paddingSizeExtraSmall): const SizedBox.shrink(),
                     coupon.selectedCouponType == 'discount_on_purchase'?
-                    CustomFieldWithTitleWidget(
-                      isCoupon: true,
-                      title: getTranslated('discount_amount', context),
-                      customTextField: CustomTextFieldWidget(
-                        border: true,
-                        isAmount: true,
-                        controller: discountAmountController,
-                        hintText: getTranslated('discount_amount_hint', context),
-                      ),
-                          
-                    ):const SizedBox.shrink(),
+                    _buildDiscountAmountCustomFieldWithTitleWidget(context):const SizedBox.shrink(),
                     const SizedBox(height: Dimensions.paddingSizeMedium),
                           
-                    CustomFieldWithTitleWidget(
-                      isCoupon: true,
-                      title: getTranslated('minimum_purchase', context),
-                      customTextField: CustomTextFieldWidget(
-                        border: true,
-                        isAmount: true,
-                        textInputAction: TextInputAction.done,
-                        controller: minimumPurchaseController,
-                        hintText: getTranslated('minimum_purchase_hint', context),
-                      ),
-                    ),
+                    _buildMinimumPurchaseCustomFieldWithTitleWidget(context),
                           
                     if(coupon.discountTypeName == 'percentage')
                       const SizedBox(height: Dimensions.paddingSizeMedium),
                     if(coupon.selectedCouponType != 'free_delivery' && coupon.discountTypeName == 'percentage')
-                      CustomFieldWithTitleWidget(
-                          isCoupon: true,
-                          title: getTranslated('maximum_discount', context),
-                          customTextField: CustomTextFieldWidget(
-                              border: true,
-                              isAmount: true,
-                              textInputAction: TextInputAction.done,
-                              controller: maximumDiscountController,
-                              hintText: getTranslated('minimum_purchase_hint', context))),
+                      _buildMaximumDiscountCustomFieldWithTitleWidget(context),
                           
                     const SizedBox(height: Dimensions.paddingSizeDefault),
-                    Row(children: [
-                      Expanded(child: CustomDatePickerWidget(
-                        title: getTranslated('start_date', context),
-                        image: Images.calenderIcon,
-                        text: coupon.startDate != null ?
-                        coupon.dateFormat.format(coupon.startDate!).toString() : getTranslated('select_date', context),
-                        selectDate: () => coupon.selectDate("start", context),
-                      )),
-                          
-                      Expanded(child: CustomDatePickerWidget(
-                        title: getTranslated('expire_date', context),
-                        image: Images.calenderIcon,
-                        text: coupon.endDate != null ?
-                        coupon.dateFormat.format(coupon.endDate!).toString() : getTranslated('select_date', context),
-                        selectDate: () => coupon.selectDate("end", context),
-                      )),
-                    ],),
+                    _buildStartDateRow(context, coupon),
                     const SizedBox(height: Dimensions.paddingSizeMedium),
                   ],
                 ),
@@ -377,6 +218,209 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
         }
       ),
     );
+  }
+
+  Scaffold _buildCouponSetupScaffold(BuildContext context) {
+    return Scaffold(
+      appBar: CustomAppBarWidget(title: getTranslated('coupon_setup', context)),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.lock_outline, size: 40, color: Theme.of(context).colorScheme.error),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+            Text(getTranslated('coupon_no_quota', context) ?? '', textAlign: TextAlign.center),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SellerPackageScreen())),
+              icon: const Icon(Icons.inventory_2_outlined),
+              label: Text(getTranslated('view_packages', context) ?? ''),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  CustomDropDownItemWidget _buildCouponCustomDropDownItemWidget(CouponController coupon, BuildContext context) {
+    return CustomDropDownItemWidget(
+      title: 'coupon_type',
+      widget: DropdownButtonFormField<String>(
+        initialValue: coupon.selectedCouponType,
+        isExpanded: true,
+        decoration: const InputDecoration(border: InputBorder.none),
+        iconSize: 24, elevation: 16, style: robotoRegular,
+        onChanged: (value) {
+          coupon.setSelectedCouponType(value);
+        },
+        items: coupon.couponTypeList.map((String value) {
+          return DropdownMenuItem<String>(
+            value: value,
+            child: Text(getTranslated(value, context)!,
+                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color)),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  GestureDetector _buildArrowDropDownGestureDetector(BuildContext context, CouponController coupon) {
+    return GestureDetector(onTap: ()=> Navigator.push(context, MaterialPageRoute(builder: (_)=> const CustomerSearchScreen(isCoupon: true,))),
+      child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        child: Container(width: MediaQuery.of(context).size.width,
+          decoration: BoxDecoration(border: Border.all(width: .25, color: Theme.of(context).hintColor.withValues(alpha:.75)),
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
+          child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+            child: Row(children: [
+              Expanded(child: Text(coupon.searchCustomerController.text, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))),
+              Icon(Icons.arrow_drop_down, color: Theme.of(context).hintColor)
+            ],
+            ),
+          )),
+      )
+    );
+  }
+
+  CustomFieldWithTitleWidget _buildCouponTitleCustomFieldWithTitleWidget(BuildContext context) {
+    return CustomFieldWithTitleWidget(
+      isCoupon: true,
+      title: getTranslated('coupon_title', context),
+      customTextField: CustomTextFieldWidget(
+        border: true,
+        controller: couponTitleController,
+        hintText: getTranslated('coupon_title_hint', context),
+      ),
+    );
+  }
+
+  Column _buildCouponCodeColumn(BuildContext context) {
+    return Column(children: [
+      Row(children: [
+        Text(getTranslated('coupon_code', context)!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
+
+        const Spacer(),
+        InkWell(
+          splashColor: Colors.transparent,
+          onTap: () {
+            const chars = 'AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz1234567890';
+            Random rnd = Random();
+
+            String getRandomString(int length) => String.fromCharCodes(Iterable.generate(
+                length, (_) => chars.codeUnitAt(rnd.nextInt(chars.length))));
+            var code = getRandomString(10);
+            couponCodeController.text = code.toString();
+          },
+          child: Text(getTranslated('generate_code', context)!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).primaryColor))),
+      ],
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      CustomTextFieldWidget(
+        controller: couponCodeController,
+        border: true,
+        textInputAction: TextInputAction.next,
+        textInputType: TextInputType.text,
+        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]'))],
+        hintText: '${getTranslated('example', context)}: ze5uzkyu0s',
+      ),
+    ],);
+  }
+
+  CustomFieldWithTitleWidget _buildLimitForSameUserCustomFieldWithTitleWidget(BuildContext context) {
+    return CustomFieldWithTitleWidget(
+      isCoupon: true,
+      title: getTranslated('limit_for_same_user', context),
+      customTextField: CustomTextFieldWidget(
+        border: true,
+        isAmount: true,
+        controller: limitController,
+        hintText: getTranslated('limit_user_hint', context),
+      ),
+
+    );
+  }
+
+  CustomDropDownItemWidget _buildCouponCustomDropDownItemWidget2(CouponController coupon, BuildContext context) {
+    return CustomDropDownItemWidget(
+      title: 'discount_type',
+      widget: DropdownButtonFormField<String>(
+        initialValue: coupon.discountTypeName,
+        isExpanded: true,
+        decoration: const InputDecoration(border: InputBorder.none),
+        iconSize: 24, elevation: 16, style: robotoRegular,
+        onChanged: (value) {
+          coupon.setSelectedDiscountNameType(value);
+        },
+        items: coupon.discountTypeList.map((String value) {
+          return DropdownMenuItem<String>(
+            value: value,
+            child: Text(getTranslated(value, context)!,
+                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color)),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  CustomFieldWithTitleWidget _buildDiscountAmountCustomFieldWithTitleWidget(BuildContext context) {
+    return CustomFieldWithTitleWidget(
+      isCoupon: true,
+      title: getTranslated('discount_amount', context),
+      customTextField: CustomTextFieldWidget(
+        border: true,
+        isAmount: true,
+        controller: discountAmountController,
+        hintText: getTranslated('discount_amount_hint', context),
+      ),
+
+    );
+  }
+
+  CustomFieldWithTitleWidget _buildMinimumPurchaseCustomFieldWithTitleWidget(BuildContext context) {
+    return CustomFieldWithTitleWidget(
+      isCoupon: true,
+      title: getTranslated('minimum_purchase', context),
+      customTextField: CustomTextFieldWidget(
+        border: true,
+        isAmount: true,
+        textInputAction: TextInputAction.done,
+        controller: minimumPurchaseController,
+        hintText: getTranslated('minimum_purchase_hint', context),
+      ),
+    );
+  }
+
+  CustomFieldWithTitleWidget _buildMaximumDiscountCustomFieldWithTitleWidget(BuildContext context) {
+    return CustomFieldWithTitleWidget(
+    isCoupon: true,
+    title: getTranslated('maximum_discount', context),
+    customTextField: CustomTextFieldWidget(
+        border: true,
+        isAmount: true,
+        textInputAction: TextInputAction.done,
+        controller: maximumDiscountController,
+        hintText: getTranslated('minimum_purchase_hint', context)));
+  }
+
+  Row _buildStartDateRow(BuildContext context, CouponController coupon) {
+    return Row(children: [
+      Expanded(child: CustomDatePickerWidget(
+        title: getTranslated('start_date', context),
+        image: Images.calenderIcon,
+        text: coupon.startDate != null ?
+        coupon.dateFormat.format(coupon.startDate!).toString() : getTranslated('select_date', context),
+        selectDate: () => coupon.selectDate("start", context),
+      )),
+
+      Expanded(child: CustomDatePickerWidget(
+        title: getTranslated('expire_date', context),
+        image: Images.calenderIcon,
+        text: coupon.endDate != null ?
+        coupon.dateFormat.format(coupon.endDate!).toString() : getTranslated('select_date', context),
+        selectDate: () => coupon.selectDate("end", context),
+      )),
+    ],);
   }
 
   Future<void> _checkCouponEligibility() async {

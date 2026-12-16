@@ -35,43 +35,7 @@ class _EmergencyContactScreenState extends State<EmergencyContactScreen> {
         },
         child: CustomScrollView(
           slivers: [
-            SliverPersistentHeader(delegate: SliverDelegateWidget(
-                height: 90,
-                child : Consumer<EmergencyContactController>(
-                  builder: (context, emergencyContactProvider, child) {
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault),
-                      child: CustomSearchFieldWidget(
-                        controller: searchController,
-                        hint: getTranslated('search', context),
-                        prefix: !emergencyContactProvider.isSearchActive ? Images.iconsSearch : Images.crossIcon,
-                        iconPressed: () => () {
-                          if(emergencyContactProvider.isSearchActive) {
-                            emergencyContactProvider.toggleIsSearchActive(false);
-                            searchController.text =  '';
-                          } else {
-                            emergencyContactProvider.toggleIsSearchActive(true);
-                            emergencyContactProvider.getEmergencyContactListSearch(searchController.text);
-                          }
-                        },
-                        onSubmit: (_) {
-                          if(emergencyContactProvider.isSearchActive) {
-                            emergencyContactProvider.toggleIsSearchActive(false);
-                            searchController.text =  '';
-                          } else {
-                            emergencyContactProvider.toggleIsSearchActive(true);
-                            emergencyContactProvider.getEmergencyContactListSearch(searchController.text);
-                          }
-                        },
-                        onChanged: (value){
-
-                        },
-                        isFilter: false,
-                      ),
-                    );
-                  }
-                )
-            )),
+            _buildSearchSliverPersistentHeader(),
              const SliverToBoxAdapter(
               child: Column(
                 children: [
@@ -91,6 +55,46 @@ class _EmergencyContactScreenState extends State<EmergencyContactScreen> {
         },
       ) ,
     );
+  }
+
+  SliverPersistentHeader _buildSearchSliverPersistentHeader() {
+    return SliverPersistentHeader(delegate: SliverDelegateWidget(
+        height: 90,
+        child : Consumer<EmergencyContactController>(
+          builder: (context, emergencyContactProvider, child) {
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault),
+              child: CustomSearchFieldWidget(
+                controller: searchController,
+                hint: getTranslated('search', context),
+                prefix: !emergencyContactProvider.isSearchActive ? Images.iconsSearch : Images.crossIcon,
+                iconPressed: () => () {
+                  if(emergencyContactProvider.isSearchActive) {
+                    emergencyContactProvider.toggleIsSearchActive(false);
+                    searchController.text =  '';
+                  } else {
+                    emergencyContactProvider.toggleIsSearchActive(true);
+                    emergencyContactProvider.getEmergencyContactListSearch(searchController.text);
+                  }
+                },
+                onSubmit: (_) {
+                  if(emergencyContactProvider.isSearchActive) {
+                    emergencyContactProvider.toggleIsSearchActive(false);
+                    searchController.text =  '';
+                  } else {
+                    emergencyContactProvider.toggleIsSearchActive(true);
+                    emergencyContactProvider.getEmergencyContactListSearch(searchController.text);
+                  }
+                },
+                onChanged: (value){
+
+                },
+                isFilter: false,
+              ),
+            );
+          }
+        )
+    ));
   }
 }
 

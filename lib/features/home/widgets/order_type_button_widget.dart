@@ -38,39 +38,7 @@ class OrderTypeButtonWidget extends StatelessWidget {
               color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                  vertical: Dimensions.paddingSizeSmall,
-                  horizontal: Dimensions.paddingSizeDefault),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  icon != null
-                      ? SizedBox(
-                          width: Dimensions.iconSizeLarge,
-                          child: Image.asset(icon!))
-                      : const SizedBox(),
-                  const SizedBox(width: Dimensions.paddingSizeSmall),
-                  Text(text!,
-                      style: robotoRegular.copyWith(
-                          color: Theme.of(context).textTheme.bodyLarge?.color)),
-                  const Spacer(),
-                  Container(
-                    decoration: BoxDecoration(
-                        color: color!.withValues(alpha: .10),
-                        borderRadius:
-                            BorderRadius.circular(Dimensions.paddingSizeLarge)),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: Dimensions.paddingSizeSmall,
-                          vertical: Dimensions.paddingSizeExtraSmall),
-                      child: Text(numberOfOrder.toString(),
-                          style: robotoBold.copyWith(color: color)),
-                    ),
-                  )
-                ],
-              ),
-            ),
+            child: _buildBodyLargePadding(context),
           ),
           showBorder
               ? Padding(
@@ -81,6 +49,42 @@ class OrderTypeButtonWidget extends StatelessWidget {
                       color: Theme.of(context).hintColor.withValues(alpha: .2)),
                 )
               : const SizedBox(),
+        ],
+      ),
+    );
+  }
+
+  Padding _buildBodyLargePadding(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          vertical: Dimensions.paddingSizeSmall,
+          horizontal: Dimensions.paddingSizeDefault),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          icon != null
+              ? SizedBox(
+                  width: Dimensions.iconSizeLarge,
+                  child: Image.asset(icon!))
+              : const SizedBox(),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+          Text(text!,
+              style: robotoRegular.copyWith(
+                  color: Theme.of(context).textTheme.bodyLarge?.color)),
+          const Spacer(),
+          Container(
+            decoration: BoxDecoration(
+                color: color!.withValues(alpha: .10),
+                borderRadius:
+                    BorderRadius.circular(Dimensions.paddingSizeLarge)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: Dimensions.paddingSizeSmall,
+                  vertical: Dimensions.paddingSizeExtraSmall),
+              child: Text(numberOfOrder.toString(),
+                  style: robotoBold.copyWith(color: color)),
+            ),
+          )
         ],
       ),
     );

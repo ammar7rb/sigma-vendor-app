@@ -42,20 +42,24 @@ class TitleRowWidget extends StatelessWidget {
                 TimerBox(time: seconds, isBorder: true),
             ])),
           onTap != null
-          ? InkWell(
-              splashColor: Colors.transparent,
-              onTap: onTap as void Function()?,
-              child: Row(children: [
-                isDetailsPage == null ? Text(getTranslated('VIEW_ALL', context)!,
-                        style: titilliumRegular.copyWith(
-                          color: color ?? (isPopular? Theme.of(context).cardColor : Theme.of(context).primaryColor),
-                          fontSize: Dimensions.fontSizeDefault,
-                        ))
-                    : const SizedBox.shrink(),
-              ]),
-            )
+          ? _buildVIEWALLInkWell(context)
           : const SizedBox.shrink(),
     ]);
+  }
+
+  InkWell _buildVIEWALLInkWell(BuildContext context) {
+    return InkWell(
+      splashColor: Colors.transparent,
+      onTap: onTap as void Function()?,
+      child: Row(children: [
+        isDetailsPage == null ? Text(getTranslated('VIEW_ALL', context)!,
+                style: titilliumRegular.copyWith(
+                  color: color ?? (isPopular? Theme.of(context).cardColor : Theme.of(context).primaryColor),
+                  fontSize: Dimensions.fontSizeDefault,
+                ))
+            : const SizedBox.shrink(),
+      ]),
+    );
   }
 }
 

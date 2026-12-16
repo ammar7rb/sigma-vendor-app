@@ -109,78 +109,13 @@ class CustomAppBarWidget extends StatelessWidget
             if (addProductButton) const VendorAddProductButton(),
             if (isAction)
               isSwitch
-                  ? Consumer<ProductDetailsController>(
-                      builder: (context, details, _) {
-                      return Consumer<DeliveryManController>(
-                          builder: (context, delivery, _) {
-                        return Consumer<ProductReviewController>(
-                            builder: (context, productReview, _) {
-                          return Padding(
-                            padding: const EdgeInsets.all(
-                                Dimensions.paddingSizeSmall),
-                            child: FlutterSwitch(
-                                activeColor: Theme.of(context).primaryColor,
-                                width: 40,
-                                height: 22,
-                                toggleSize: 18,
-                                padding: 2,
-                                value: productSwitch
-                                    ? details.productDetails?.status == 1
-                                    : reviewSwitch
-                                        ? productReview
-                                                .reviewList[index!].status ==
-                                            1
-                                        : productReviewSwitch
-                                            ? productReview
-                                                    .productReviewList[index!]
-                                                    .status ==
-                                                1
-                                            : delivery.deliveryManDetails
-                                                    ?.deliveryMan?.isActive ==
-                                                1,
-                                onToggle: switchAction as void Function(bool)),
-                          );
-                        });
-                      });
-                    })
+                  ? _buildFlutterSwitchConsumer()
                   : isCart
                       ? Consumer<CartController>(
                           builder: (context, cartController, _) {
                           return Padding(
                             padding: const EdgeInsets.only(right: 12.0),
-                            child: IconButton(
-                              onPressed: () {
-                                Provider.of<BottomMenuController>(context,
-                                        listen: false)
-                                    .selectHomePage();
-                              },
-                              icon: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  Image.asset(
-                                    Images.cart,
-                                    height: Dimensions.iconSizeDefault,
-                                    width: Dimensions.iconSizeDefault,
-                                    color: Theme.of(context).primaryColor,
-                                  ),
-                                  Positioned(
-                                    top: -4,
-                                    right: -4,
-                                    child: CircleAvatar(
-                                      radius: 7,
-                                      backgroundColor: Colors.green,
-                                      child: Text(
-                                          '${cartController.currentCartModel != null && cartController.currentCartModel!.cart!.isNotEmpty ? cartController.currentCartModel?.cart?.length : 0}',
-                                          style: robotoRegular.copyWith(
-                                              color:
-                                                  Theme.of(context).cardColor,
-                                              fontSize:
-                                                  Dimensions.fontSizeSmall)),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                            child: _buildCartIconButton(context, cartController),
                           );
                         })
                       : (isFilter || isTooltip)
@@ -192,6 +127,79 @@ class CustomAppBarWidget extends StatelessWidget
                           : const SizedBox()
           ],
         ),
+      ),
+    );
+  }
+
+  Consumer<ProductDetailsController> _buildFlutterSwitchConsumer() {
+    return Consumer<ProductDetailsController>(
+      builder: (context, details, _) {
+      return Consumer<DeliveryManController>(
+          builder: (context, delivery, _) {
+        return Consumer<ProductReviewController>(
+            builder: (context, productReview, _) {
+          return Padding(
+            padding: const EdgeInsets.all(
+                Dimensions.paddingSizeSmall),
+            child: FlutterSwitch(
+                activeColor: Theme.of(context).primaryColor,
+                width: 40,
+                height: 22,
+                toggleSize: 18,
+                padding: 2,
+                value: productSwitch
+                    ? details.productDetails?.status == 1
+                    : reviewSwitch
+                        ? productReview
+                                .reviewList[index!].status ==
+                            1
+                        : productReviewSwitch
+                            ? productReview
+                                    .productReviewList[index!]
+                                    .status ==
+                                1
+                            : delivery.deliveryManDetails
+                                    ?.deliveryMan?.isActive ==
+                                1,
+                onToggle: switchAction as void Function(bool)),
+          );
+        });
+      });
+    });
+  }
+
+  IconButton _buildCartIconButton(BuildContext context, CartController cartController) {
+    return IconButton(
+      onPressed: () {
+        Provider.of<BottomMenuController>(context,
+                listen: false)
+            .selectHomePage();
+      },
+      icon: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Image.asset(
+            Images.cart,
+            height: Dimensions.iconSizeDefault,
+            width: Dimensions.iconSizeDefault,
+            color: Theme.of(context).primaryColor,
+          ),
+          Positioned(
+            top: -4,
+            right: -4,
+            child: CircleAvatar(
+              radius: 7,
+              backgroundColor: Colors.green,
+              child: Text(
+                  '${cartController.currentCartModel != null && cartController.currentCartModel!.cart!.isNotEmpty ? cartController.currentCartModel?.cart?.length : 0}',
+                  style: robotoRegular.copyWith(
+                      color:
+                          Theme.of(context).cardColor,
+                      fontSize:
+                          Dimensions.fontSizeSmall)),
+            ),
+          ),
+        ],
       ),
     );
   }

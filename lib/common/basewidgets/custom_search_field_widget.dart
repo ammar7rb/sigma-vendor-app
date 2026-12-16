@@ -42,39 +42,7 @@ class _CustomSearchFieldWidgetState extends State<CustomSearchFieldWidget> {
             borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
             border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.15)),
           ),
-          child: TextField(
-            controller: widget.controller,
-            textInputAction: TextInputAction.search,
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
-            decoration: InputDecoration(
-              hintText: widget.hint,
-              hintStyle: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeDefault,
-                color: Theme.of(context).hintColor
-              ),
-              border: InputBorder.none,
-              filled: true,
-              fillColor: Colors.transparent, // Handled by Container
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 12),
-
-              // The Search Button inside the field
-              suffixIcon: InkWell(
-                onTap: () => widget.iconPressed(),
-                child: Container(
-                  margin: const EdgeInsets.all(4), // Padding around the button inside the field
-                  padding: const EdgeInsets.all(8), // Padding inside the button
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).primaryColor,
-                    borderRadius: BorderRadius.circular(Dimensions.radiusSmall), // Slightly smaller radius for inner button
-                  ),
-                  child: Icon(widget.showCloseIcon ? Icons.close : Icons.search, color: Colors.white, size: 20),
-                ),
-              ),
-            ),
-            onSubmitted: widget.onSubmit,
-            onChanged: widget.onChanged as void Function(String)?,
-          ),
+          child: _buildCloseTextField(context),
         ),
       ),
 
@@ -99,5 +67,41 @@ class _CustomSearchFieldWidgetState extends State<CustomSearchFieldWidget> {
         ),
       ) : const SizedBox(),
     ],);
+  }
+
+  TextField _buildCloseTextField(BuildContext context) {
+    return TextField(
+      controller: widget.controller,
+      textInputAction: TextInputAction.search,
+      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
+      decoration: InputDecoration(
+        hintText: widget.hint,
+        hintStyle: robotoRegular.copyWith(
+          fontSize: Dimensions.fontSizeDefault,
+          color: Theme.of(context).hintColor
+        ),
+        border: InputBorder.none,
+        filled: true,
+        fillColor: Colors.transparent, // Handled by Container
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 12),
+
+        // The Search Button inside the field
+        suffixIcon: InkWell(
+          onTap: () => widget.iconPressed(),
+          child: Container(
+            margin: const EdgeInsets.all(4), // Padding around the button inside the field
+            padding: const EdgeInsets.all(8), // Padding inside the button
+            decoration: BoxDecoration(
+              color: Theme.of(context).primaryColor,
+              borderRadius: BorderRadius.circular(Dimensions.radiusSmall), // Slightly smaller radius for inner button
+            ),
+            child: Icon(widget.showCloseIcon ? Icons.close : Icons.search, color: Colors.white, size: 20),
+          ),
+        ),
+      ),
+      onSubmitted: widget.onSubmit,
+      onChanged: widget.onChanged as void Function(String)?,
+    );
   }
 }

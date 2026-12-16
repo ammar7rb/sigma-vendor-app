@@ -178,85 +178,10 @@ class _CouponCardWidgetState extends State<CouponCardWidget> {
                   ),
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-                  Row(
-                    children: [
-                      Text(widget.coupons!.couponType == 'free_delivery' ? ""
-                        : widget.coupons!.discountType == 'percentage'
-                        ? '${widget.coupons!.discount}% ${getTranslated('off', context)}'
-                        : '\$${widget.coupons!.discount} ${getTranslated('off', context)}',
-                        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor),
-                      ),
-
-
-                      if(widget.coupons!.couponType != 'free_delivery')...[
-                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                        Container(height: 12, width: 1, color: Theme.of(context).textTheme.headlineLarge?.color),
-                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                      ],
-
-                      Text(
-                        widget.coupons!.couponType == 'free_delivery'
-                          ? getTranslated('free_delivery', context)!
-                          : '${getTranslated('discount_on_purchase', context)}',
-                        style: robotoRegular.copyWith(
-                          fontSize: Dimensions.fontSizeSmall,
-                          color: Theme.of(context).textTheme.headlineLarge?.color
-                        ),
-                      ),
-
-                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                      Container(height: 12, width: 1, color: Theme.of(context).hintColor),
-                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                      Expanded(
-                        child: Text(
-                          '${getTranslated('limit_for', context)} ${widget.coupons!.limit} ${getTranslated('user', context)}',
-                          style: robotoRegular.copyWith( fontSize: Dimensions.fontSizeSmall,
-                            color: Theme.of(context).textTheme.headlineLarge?.color
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
+                  _buildOffRow(context),
 
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        '${DateConverter.localDateToIsoStringDate(DateTime.parse(widget.coupons!.startDate!))} - ${DateConverter.localDateToIsoStringDate(DateTime.parse(widget.coupons!.expireDate!))}',
-                        style: robotoRegular.copyWith(
-                          fontSize: Dimensions.fontSizeSmall,
-                           color: Theme.of(context).textTheme.headlineLarge?.color
-                        ),
-                      ),
-
-                      InkWell(
-                        onTap: () {
-                          Clipboard.setData(ClipboardData(text: widget.coupons!.code ?? ''));
-                          showCustomSnackBarWidget(getTranslated('coupon_code_copied', context), context, isError: false);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                          ),
-                          child: Row(
-                            children: [
-                              Text(widget.coupons!.code ?? '',
-                                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
-                              ),
-                              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                              CustomAssetImageWidget(Images.copyIcon, height: 16, color: Theme.of(context).primaryColor),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  )
+                  _buildCouponCodeCopiedRow(context)
 
                 ],
               ),
@@ -264,6 +189,93 @@ class _CouponCardWidgetState extends State<CouponCardWidget> {
           ],
         ),
       ),
+    );
+  }
+
+  Row _buildOffRow(BuildContext context) {
+    return Row(
+      children: [
+        Text(widget.coupons!.couponType == 'free_delivery' ? ""
+          : widget.coupons!.discountType == 'percentage'
+          ? '${widget.coupons!.discount}% ${getTranslated('off', context)}'
+          : '\$${widget.coupons!.discount} ${getTranslated('off', context)}',
+          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor),
+        ),
+
+
+        if(widget.coupons!.couponType != 'free_delivery')...[
+          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+          Container(height: 12, width: 1, color: Theme.of(context).textTheme.headlineLarge?.color),
+          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+        ],
+
+        _buildFreeDeliveryText(context),
+
+        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+        Container(height: 12, width: 1, color: Theme.of(context).hintColor),
+        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+        Expanded(
+          child: Text(
+            '${getTranslated('limit_for', context)} ${widget.coupons!.limit} ${getTranslated('user', context)}',
+            style: robotoRegular.copyWith( fontSize: Dimensions.fontSizeSmall,
+              color: Theme.of(context).textTheme.headlineLarge?.color
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Text _buildFreeDeliveryText(BuildContext context) {
+    return Text(
+      widget.coupons!.couponType == 'free_delivery'
+        ? getTranslated('free_delivery', context)!
+        : '${getTranslated('discount_on_purchase', context)}',
+      style: robotoRegular.copyWith(
+        fontSize: Dimensions.fontSizeSmall,
+        color: Theme.of(context).textTheme.headlineLarge?.color
+      ),
+    );
+  }
+
+  Row _buildCouponCodeCopiedRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          '${DateConverter.localDateToIsoStringDate(DateTime.parse(widget.coupons!.startDate!))} - ${DateConverter.localDateToIsoStringDate(DateTime.parse(widget.coupons!.expireDate!))}',
+          style: robotoRegular.copyWith(
+            fontSize: Dimensions.fontSizeSmall,
+             color: Theme.of(context).textTheme.headlineLarge?.color
+          ),
+        ),
+
+        InkWell(
+          onTap: () {
+            Clipboard.setData(ClipboardData(text: widget.coupons!.code ?? ''));
+            showCustomSnackBarWidget(getTranslated('coupon_code_copied', context), context, isError: false);
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 4),
+            decoration: BoxDecoration(
+              color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+            ),
+            child: Row(
+              children: [
+                Text(widget.coupons!.code ?? '',
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
+                ),
+                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                CustomAssetImageWidget(Images.copyIcon, height: 16, color: Theme.of(context).primaryColor),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

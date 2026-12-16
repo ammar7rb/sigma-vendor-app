@@ -63,35 +63,7 @@ class DashboardScreenState extends State<DashboardScreen> {
     if (widget.showWelcome) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Colors.white,
-          duration: const Duration(seconds: 5),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          content: Row(children: [
-            Icon(Icons.check_circle_outline,
-                color: Theme.of(context).primaryColor),
-            const SizedBox(width: 12),
-            Expanded(
-                child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                  Text(getTranslated('vendor_login_welcome', context) ?? '',
-                      style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: 4),
-                  Text(
-                      getTranslated('vendor_login_welcome_hint', context) ?? '',
-                      style: Theme.of(context).textTheme.bodySmall),
-                ])),
-            IconButton(
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                onPressed: () =>
-                    ScaffoldMessenger.of(context).hideCurrentSnackBar(),
-                icon: const Icon(Icons.close, color: Color(0xff52627a))),
-          ]),
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(_buildVendorLoginWelcomeSnackBar());
       });
     }
     String languageCode =
@@ -139,6 +111,38 @@ class DashboardScreenState extends State<DashboardScreen> {
     NetworkInfo.checkConnectivity(context);
   }
 
+  SnackBar _buildVendorLoginWelcomeSnackBar() {
+    return SnackBar(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: Colors.white,
+      duration: const Duration(seconds: 5),
+      shape:
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      content: Row(children: [
+        Icon(Icons.check_circle_outline,
+            color: Theme.of(context).primaryColor),
+        const SizedBox(width: 12),
+        Expanded(
+            child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+              Text(getTranslated('vendor_login_welcome', context) ?? '',
+                  style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text(
+                  getTranslated('vendor_login_welcome_hint', context) ?? '',
+                  style: Theme.of(context).textTheme.bodySmall),
+            ])),
+        IconButton(
+            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+            onPressed: () =>
+                ScaffoldMessenger.of(context).hideCurrentSnackBar(),
+            icon: const Icon(Icons.close, color: Color(0xff52627a))),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -151,41 +155,45 @@ class DashboardScreenState extends State<DashboardScreen> {
         }
         if (didPop) return;
       },
-      child: Scaffold(
-        key: _scaffoldKey,
-        bottomNavigationBar: VendorBottomNavigation(
-            selectedIndex: _pageIndex,
-            onSelected: (index) {
-              if (index != 4) {
-                setPage(index);
-              } else {
-                showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (_) => const MenuBottomSheetWidget());
-              }
-            }),
-        body: Stack(
-          children: [
-            PageView.builder(
-              controller: _pageController,
-              itemCount: _screens.length,
-              physics: const NeverScrollableScrollPhysics(),
-              itemBuilder: (context, index) => _screens[index],
+      child: _buildShowModalBottomSheetScaffold(context),
+    );
+  }
+
+  Scaffold _buildShowModalBottomSheetScaffold(BuildContext context) {
+    return Scaffold(
+      key: _scaffoldKey,
+      bottomNavigationBar: VendorBottomNavigation(
+          selectedIndex: _pageIndex,
+          onSelected: (index) {
+            if (index != 4) {
+              setPage(index);
+            } else {
+              showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (_) => const MenuBottomSheetWidget());
+            }
+          }),
+      body: Stack(
+        children: [
+          PageView.builder(
+            controller: _pageController,
+            itemCount: _screens.length,
+            physics: const NeverScrollableScrollPhysics(),
+            itemBuilder: (context, index) => _screens[index],
+          ),
+          ListenableBuilder(
+            listenable: VendorWorkspace.instance,
+            builder: (context, _) => NewOrderAlert(
+              orderIds: VendorWorkspace.instance.unreadOrderIds,
+              onOpen: () {
+                context.read<OrderController>().setIndex(context, 1);
+                setPage(3);
+              },
             ),
-            ListenableBuilder(
-              listenable: VendorWorkspace.instance,
-              builder: (context, _) => NewOrderAlert(
-                orderIds: VendorWorkspace.instance.unreadOrderIds,
-                onOpen: () {
-                  context.read<OrderController>().setIndex(context, 1);
-                  setPage(3);
-                },
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -238,54 +246,62 @@ class VendorBottomNavigation extends StatelessWidget {
                 Border(top: BorderSide(color: Theme.of(context).dividerColor)),
             boxShadow: AppDesign.softShadow(Theme.of(context).brightness),
           ),
-          child: AnimatedBuilder(
-              animation: VendorWorkspace.instance,
-              builder: (context, _) => Row(
-                      children: List.generate(5, (index) {
-                    final data = [
-                      (
-                        Icons.home_outlined,
-                        Icons.home_rounded,
-                        getTranslated('home', context)
-                      ),
-                      (
-                        Icons.account_balance_wallet_outlined,
-                        Icons.account_balance_wallet_rounded,
-                        getTranslated('finance_my_wallet', context)
-                      ),
-                      (
-                        Icons.inventory_2_outlined,
-                        Icons.inventory_2_rounded,
-                        // Short label: the full title does not fit a tab.
-                        Localizations.localeOf(context).languageCode == 'ar'
-                            ? 'المساحات'
-                            : 'Spaces'
-                      ),
-                      (
-                        Icons.receipt_long_outlined,
-                        Icons.receipt_long_rounded,
-                        getTranslated('my_order', context)
-                      ),
-                      (
-                        Icons.grid_view_outlined,
-                        Icons.grid_view_rounded,
-                        getTranslated('vendor_other', context)
-                      ),
-                    ][index];
-                    return Expanded(
-                        child: _VendorNavItem(
-                      icon: data.$1,
-                      selectedIcon: data.$2,
-                      count: index == 3
-                          ? VendorWorkspace.instance.counts['order_notifications'] ?? 0
-                          : 0,
-                      label: data.$3 ?? '',
-                      selected: selectedIndex == index,
-                      onTap: () => onSelected(index),
-                    ));
-                  }))),
+          child: _buildHomeAnimatedBuilder(),
         ),
       );
+
+  AnimatedBuilder _buildHomeAnimatedBuilder() {
+    return AnimatedBuilder(
+    animation: VendorWorkspace.instance,
+    builder: (context, _) => Row(
+            children: List.generate(5, (index) {
+          final data = [
+            (
+              Icons.home_outlined,
+              Icons.home_rounded,
+              getTranslated('home', context)
+            ),
+            (
+              Icons.account_balance_wallet_outlined,
+              Icons.account_balance_wallet_rounded,
+              getTranslated('finance_my_wallet', context)
+            ),
+            (
+              Icons.inventory_2_outlined,
+              Icons.inventory_2_rounded,
+              // Short label: the full title does not fit a tab.
+              Localizations.localeOf(context).languageCode == 'ar'
+                  ? 'المساحات'
+                  : 'Spaces'
+            ),
+            (
+              Icons.receipt_long_outlined,
+              Icons.receipt_long_rounded,
+              getTranslated('my_order', context)
+            ),
+            (
+              Icons.grid_view_outlined,
+              Icons.grid_view_rounded,
+              getTranslated('vendor_other', context)
+            ),
+          ][index];
+          return Expanded(
+              child: _buildDataVendorNavItem(data, index));
+        })));
+  }
+
+  _VendorNavItem _buildDataVendorNavItem((IconData, IconData, String?) data, int index) {
+    return _VendorNavItem(
+      icon: data.$1,
+      selectedIcon: data.$2,
+      count: index == 3
+          ? VendorWorkspace.instance.counts['order_notifications'] ?? 0
+          : 0,
+      label: data.$3 ?? '',
+      selected: selectedIndex == index,
+      onTap: () => onSelected(index),
+    );
+  }
 }
 
 /// One bottom bar destination: scales down while pressed, lifts on hover,
@@ -346,42 +362,7 @@ class _VendorNavItemState extends State<_VendorNavItem>
       pressedScale: .88,
       semanticLabel: widget.label,
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOutCubic,
-          padding: EdgeInsets.symmetric(
-              horizontal: selected ? 18 : 12, vertical: 5),
-          decoration: BoxDecoration(
-            gradient: selected ? AppDesign.brandGradient : null,
-            color: selected ? null : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                        color: primary.withValues(alpha: .28),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4))
-                  ]
-                : const [],
-          ),
-          child: ScaleTransition(
-            scale: _popScale,
-            child: Badge(
-                isLabelVisible: widget.count > 0,
-                backgroundColor: AppDesign.danger,
-                label: Text('+${widget.count}'),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
-                  transitionBuilder: (child, animation) => ScaleTransition(
-                      scale: animation,
-                      child: FadeTransition(opacity: animation, child: child)),
-                  child: Icon(selected ? widget.selectedIcon : widget.icon,
-                      key: ValueKey(selected),
-                      size: 23,
-                      color: selected ? Colors.white : hint),
-                )),
-          ),
-        ),
+        _buildCountAnimatedContainer(selected, primary, hint),
         const SizedBox(height: 4),
         AnimatedDefaultTextStyle(
           duration: const Duration(milliseconds: 220),
@@ -394,6 +375,45 @@ class _VendorNavItemState extends State<_VendorNavItem>
               maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ]),
+    );
+  }
+
+  AnimatedContainer _buildCountAnimatedContainer(bool selected, Color primary, Color hint) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+      padding: EdgeInsets.symmetric(
+          horizontal: selected ? 18 : 12, vertical: 5),
+      decoration: BoxDecoration(
+        gradient: selected ? AppDesign.brandGradient : null,
+        color: selected ? null : Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                    color: primary.withValues(alpha: .28),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4))
+              ]
+            : const [],
+      ),
+      child: ScaleTransition(
+        scale: _popScale,
+        child: Badge(
+            isLabelVisible: widget.count > 0,
+            backgroundColor: AppDesign.danger,
+            label: Text('+${widget.count}'),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              transitionBuilder: (child, animation) => ScaleTransition(
+                  scale: animation,
+                  child: FadeTransition(opacity: animation, child: child)),
+              child: Icon(selected ? widget.selectedIcon : widget.icon,
+                  key: ValueKey(selected),
+                  size: 23,
+                  color: selected ? Colors.white : hint),
+            )),
+      ),
     );
   }
 }

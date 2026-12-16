@@ -48,179 +48,203 @@ class _VatReportScreenState extends State<VatReportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBarWidget(title: getTranslated('vat_report', context),
-         isAction: true, isFilter: true,
-         widget: Consumer<VatController>(
-           builder: (context, vatController, child) {
-             return (vatController.vatReportModel?.typeWiseTaxesList != null &&  vatController.vatReportModel!.typeWiseTaxesList!.isNotEmpty || (vatController.vatReportModel?.typeWiseTaxesList != null &&  vatController.vatReportModel!.typeWiseTaxesList!.isEmpty)) ? InkWell(
-              onTap: () {
-                showModalBottomSheet(
-                  backgroundColor: Theme.of(context).cardColor,
-                  useSafeArea: true,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(20),
-                    ),
-                  ),
-                  isScrollControlled: true,
-                  context: context,
-                  builder: (BuildContext context) {
-                    return VatFilterBottomSheet();
-                  },
-                );
-              },
-              child: Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: Theme.of(context).colorScheme.onTertiaryContainer),
-                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                ),
-                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                child: CustomAssetImageWidget(
-                  Images.dropdown,
-                  color: Theme.of(context).colorScheme.onTertiaryContainer,
-                  height: Dimensions.paddingSizeDefault,
-                  width: Dimensions.paddingSizeDefault,
-                ),
-              ),
-             ) : SizedBox();
-           }
-         )
-      ),
+      appBar: _buildVatReportCustomAppBarWidget(context),
       body: SingleChildScrollView(
         controller: scrollController,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium, vertical: Dimensions.paddingSizeLarge),
+        child: _buildOrderListPadding(),
+      ),
+    );
+  }
 
-          child: Consumer<VatController>(
-            builder: (context, vatController, child) {
-              return Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-
-                vatController.vatReportModel != null   ?
-                vatController.vatReportModel!.typeWiseTaxesList!.isNotEmpty ?
-                Column(
-                  children: [
-                    Row(children: [
-                      Expanded(
-                        child: OrderInfoCardWidget(
-                          image: Images.totalOrderIcon,
-                          amount: vatController.vatReportModel?.totalOrders.toString(),
-                          infoName: getTranslated('total_orders', context)!,
-                          color: Theme.of(context).colorScheme.onSecondary,
-                        ),
-                      ),
-                      SizedBox(width: Dimensions.paddingSizeSmall),
-
-                      Expanded(
-                        child: OrderInfoCardWidget(
-                          image: Images.totalAmountIcon,
-                          amount: PriceConverter.convertPrice(context,  double.tryParse(vatController.vatReportModel?.totalOrderAmount.toString() ?? '') ?? 0,),
-                          infoName: getTranslated('total_order_amount', context)!,
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                      ),
-                    ]),
-                    SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    Container(
-                      padding: EdgeInsets.all(Dimensions.paddingSizeSmall).copyWith(right: 0),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                      ),
-                      child: Column(mainAxisSize: MainAxisSize.min,crossAxisAlignment: CrossAxisAlignment.start,children: [
-
-                        Row(mainAxisAlignment: MainAxisAlignment.start,children: [
-                          CustomAssetImageWidget(
-                            Images.vatReportIcon,
-                            color: Theme.of(context).colorScheme.onTertiaryContainer,
-                            height: Dimensions.topSpace,
-                            width: Dimensions.topSpace,
-                          ),
-                          SizedBox(width: Dimensions.paddingSizeSmall),
-
-                          Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-
-                            Text(PriceConverter.convertPrice(context,  double.tryParse(vatController.vatReportModel?.totalTax.toString() ?? '') ?? 0 ), style: robotoBold.copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontSize: Dimensions.fontSizeLarge,
-                              color: Theme.of(context).colorScheme.onTertiaryContainer,
-                            )),
-
-                            Text(getTranslated('total_vat_amount', context)!, style: robotoMedium.copyWith(
-                              fontSize: Dimensions.fontSizeSmall,
-                              color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.8),
-                            )),
-                          ]),
-                        ]),
-                        SizedBox(height: Dimensions.paddingSizeLarge),
-
-                        /// ToDo:
-                        if(vatController.vatReportModel?.typeWiseTaxesList != null)
-                        Container(
-                          height: 66,
-                          padding: EdgeInsets.only(right: Dimensions.paddingSizeSmall),
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: (vatController.vatReportModel?.typeWiseTaxesList?.length) ?? 0,
-                            itemBuilder: (context, index) {
-                              return TaxInfoCard(taxModel: vatController.vatReportModel!.typeWiseTaxesList![index]);
-                            },
-                            separatorBuilder: (context, index) => SizedBox(width: Dimensions.paddingEye),
-                          ),
-                        ),
-                      ]),
-                    ),
-                  ],
-                ) : (vatController.vatReportModel?.orderTransactions?.isEmpty ?? false) ?
-                SizedBox(
-                  height: MediaQuery.of(context).size.height - 200,
-                  width: MediaQuery.of(context).size.width,
-                  child: Center(
-                    child: NoDataScreen(
-                      title: 'no_tax_report_found',
-                    ),
+  CustomAppBarWidget _buildVatReportCustomAppBarWidget(BuildContext context) {
+    return CustomAppBarWidget(title: getTranslated('vat_report', context),
+       isAction: true, isFilter: true,
+       widget: Consumer<VatController>(
+         builder: (context, vatController, child) {
+           return (vatController.vatReportModel?.typeWiseTaxesList != null &&  vatController.vatReportModel!.typeWiseTaxesList!.isNotEmpty || (vatController.vatReportModel?.typeWiseTaxesList != null &&  vatController.vatReportModel!.typeWiseTaxesList!.isEmpty)) ? InkWell(
+            onTap: () {
+              showModalBottomSheet(
+                backgroundColor: Theme.of(context).cardColor,
+                useSafeArea: true,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(20),
                   ),
-                ) : SizedBox()
-                : VatReportShimmerWidget(isEnabled: true),
-                
+                ),
+                isScrollControlled: true,
+                context: context,
+                builder: (BuildContext context) {
+                  return VatFilterBottomSheet();
+                },
+              );
+            },
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: Theme.of(context).colorScheme.onTertiaryContainer),
+                borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+              ),
+              padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+              child: CustomAssetImageWidget(
+                Images.dropdown,
+                color: Theme.of(context).colorScheme.onTertiaryContainer,
+                height: Dimensions.paddingSizeDefault,
+                width: Dimensions.paddingSizeDefault,
+              ),
+            ),
+           ) : SizedBox();
+         }
+       )
+    );
+  }
 
-                if(vatController.vatReportModel?.orderTransactions?.isNotEmpty ?? false) ...[
-                  SizedBox(height: Dimensions.paddingSizeLarge),
-                  Text(getTranslated('order_list', context)!, style: robotoBold.copyWith(
-                    fontSize: Dimensions.fontSizeLarge,
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                  )),
-                  SizedBox(height: Dimensions.paddingSizeSmall),
-                ],
+  Padding _buildOrderListPadding() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium, vertical: Dimensions.paddingSizeLarge),
 
-              vatController.vatReportModel != null ? (vatController.vatReportModel?.orderTransactions?.isNotEmpty ?? false) ?
-                PaginatedListViewWidget(
-                  scrollController: scrollController,
-                  totalSize: vatController.vatReportModel?.totalOrders,
-                  offset: vatController.vatReportModel?.offset,
-                  onPaginate: (int? offset) async {
-                    await vatController.getVatReportList(
-                      offset ?? 1,
-                      startDate: (vatController.isFilterActive ?? false) ? vatController.startDate.toString() : null,
-                      endDate: (vatController.isFilterActive ?? false) ? vatController.endDate.toString() : null
-                    );
-                  },
-                  itemView: ListView.separated(
-                    itemCount:vatController.vatReportModel?.orderTransactions?.length ?? 0,
-                    padding: const EdgeInsets.all(0),
-                    physics: const NeverScrollableScrollPhysics(),
-                    shrinkWrap: true,
-                    itemBuilder: (BuildContext context, int index) {
-                      return OrderListCardWidget(orderModel:  vatController.vatReportModel?.orderTransactions?[index]);
-                    },
-                    separatorBuilder: (BuildContext context, int index) => SizedBox(height: Dimensions.paddingSizeSmall),
-                  ),
-                ) : SizedBox() : OrderListCardShimmer(),
+      child: Consumer<VatController>(
+        builder: (context, vatController, child) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
 
-              ]);
-            }
+            vatController.vatReportModel != null   ?
+            vatController.vatReportModel!.typeWiseTaxesList!.isNotEmpty ?
+            _buildTotalOrdersColumn(vatController, context) : (vatController.vatReportModel?.orderTransactions?.isEmpty ?? false) ?
+            SizedBox(
+              height: MediaQuery.of(context).size.height - 200,
+              width: MediaQuery.of(context).size.width,
+              child: Center(
+                child: NoDataScreen(
+                  title: 'no_tax_report_found',
+                ),
+              ),
+            ) : SizedBox()
+            : VatReportShimmerWidget(isEnabled: true),
+
+
+            if(vatController.vatReportModel?.orderTransactions?.isNotEmpty ?? false) ...[
+              SizedBox(height: Dimensions.paddingSizeLarge),
+              Text(getTranslated('order_list', context)!, style: robotoBold.copyWith(
+                fontSize: Dimensions.fontSizeLarge,
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+              )),
+              SizedBox(height: Dimensions.paddingSizeSmall),
+            ],
+
+          vatController.vatReportModel != null ? (vatController.vatReportModel?.orderTransactions?.isNotEmpty ?? false) ?
+            _buildVatControllerPaginatedListViewWidget(vatController) : SizedBox() : OrderListCardShimmer(),
+
+          ]);
+        }
+      ),
+    );
+  }
+
+  Column _buildTotalOrdersColumn(VatController vatController, BuildContext context) {
+    return Column(
+      children: [
+        Row(children: [
+          Expanded(
+            child: OrderInfoCardWidget(
+              image: Images.totalOrderIcon,
+              amount: vatController.vatReportModel?.totalOrders.toString(),
+              infoName: getTranslated('total_orders', context)!,
+              color: Theme.of(context).colorScheme.onSecondary,
+            ),
+          ),
+          SizedBox(width: Dimensions.paddingSizeSmall),
+
+          Expanded(
+            child: OrderInfoCardWidget(
+              image: Images.totalAmountIcon,
+              amount: PriceConverter.convertPrice(context,  double.tryParse(vatController.vatReportModel?.totalOrderAmount.toString() ?? '') ?? 0,),
+              infoName: getTranslated('total_order_amount', context)!,
+              color: Theme.of(context).colorScheme.outline,
+            ),
+          ),
+        ]),
+        SizedBox(height: Dimensions.paddingSizeSmall),
+
+        _buildListViewContainer2(context, vatController),
+      ],
+    );
+  }
+
+  Container _buildListViewContainer2(BuildContext context, VatController vatController) {
+    return Container(
+      padding: EdgeInsets.all(Dimensions.paddingSizeSmall).copyWith(right: 0),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+      ),
+      child: Column(mainAxisSize: MainAxisSize.min,crossAxisAlignment: CrossAxisAlignment.start,children: [
+
+        _buildTotalVatAmountRow(context, vatController),
+        SizedBox(height: Dimensions.paddingSizeLarge),
+
+        /// ToDo:
+        if(vatController.vatReportModel?.typeWiseTaxesList != null)
+        Container(
+          height: 66,
+          padding: EdgeInsets.only(right: Dimensions.paddingSizeSmall),
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: (vatController.vatReportModel?.typeWiseTaxesList?.length) ?? 0,
+            itemBuilder: (context, index) {
+              return TaxInfoCard(taxModel: vatController.vatReportModel!.typeWiseTaxesList![index]);
+            },
+            separatorBuilder: (context, index) => SizedBox(width: Dimensions.paddingEye),
           ),
         ),
+      ]),
+    );
+  }
+
+  Row _buildTotalVatAmountRow(BuildContext context, VatController vatController) {
+    return Row(mainAxisAlignment: MainAxisAlignment.start,children: [
+      CustomAssetImageWidget(
+        Images.vatReportIcon,
+        color: Theme.of(context).colorScheme.onTertiaryContainer,
+        height: Dimensions.topSpace,
+        width: Dimensions.topSpace,
+      ),
+      SizedBox(width: Dimensions.paddingSizeSmall),
+
+      Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
+
+        Text(PriceConverter.convertPrice(context,  double.tryParse(vatController.vatReportModel?.totalTax.toString() ?? '') ?? 0 ), style: robotoBold.copyWith(
+          fontWeight: FontWeight.w700,
+          fontSize: Dimensions.fontSizeLarge,
+          color: Theme.of(context).colorScheme.onTertiaryContainer,
+        )),
+
+        Text(getTranslated('total_vat_amount', context)!, style: robotoMedium.copyWith(
+          fontSize: Dimensions.fontSizeSmall,
+          color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.8),
+        )),
+      ]),
+    ]);
+  }
+
+  PaginatedListViewWidget _buildVatControllerPaginatedListViewWidget(VatController vatController) {
+    return PaginatedListViewWidget(
+      scrollController: scrollController,
+      totalSize: vatController.vatReportModel?.totalOrders,
+      offset: vatController.vatReportModel?.offset,
+      onPaginate: (int? offset) async {
+        await vatController.getVatReportList(
+          offset ?? 1,
+          startDate: (vatController.isFilterActive ?? false) ? vatController.startDate.toString() : null,
+          endDate: (vatController.isFilterActive ?? false) ? vatController.endDate.toString() : null
+        );
+      },
+      itemView: ListView.separated(
+        itemCount:vatController.vatReportModel?.orderTransactions?.length ?? 0,
+        padding: const EdgeInsets.all(0),
+        physics: const NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        itemBuilder: (BuildContext context, int index) {
+          return OrderListCardWidget(orderModel:  vatController.vatReportModel?.orderTransactions?[index]);
+        },
+        separatorBuilder: (BuildContext context, int index) => SizedBox(height: Dimensions.paddingSizeSmall),
       ),
     );
   }
@@ -263,61 +287,69 @@ class VatReportShimmerWidget extends StatelessWidget {
             const SizedBox(height: Dimensions.paddingSizeSmall),
 
             /// === VAT summary container ===
-            Container(
-              padding: EdgeInsets.all(Dimensions.paddingSizeSmall).copyWith(right: 0),
-              decoration: BoxDecoration(
-                color: Theme.of(context).highlightColor,
-                borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    Container(
-                      height: Dimensions.topSpace,
-                      width: Dimensions.topSpace,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[400],
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                    ),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(width: 80, height: 14, color: Colors.grey[400]),
-                        const SizedBox(height: 6),
-                        Container(width: 100, height: 12, color: Colors.grey[400]),
-                      ],
-                    )
-                  ]),
-                  const SizedBox(height: Dimensions.paddingSizeLarge),
-
-                  /// Horizontal tax list placeholders
-                  SizedBox(
-                    height: Dimensions.topSpace,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: 3,
-                      separatorBuilder: (_, __) => const SizedBox(width: Dimensions.paddingEye),
-                      itemBuilder: (context, index) => Container(
-                        width: Dimensions.topSpace * 2,
-                        height: Dimensions.topSpace,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[400],
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            _buildListViewContainer(context),
             const SizedBox(height: Dimensions.paddingSizeLarge),
           ],
         ),
       ),
     );
+  }
+
+  Container _buildListViewContainer(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(Dimensions.paddingSizeSmall).copyWith(right: 0),
+      decoration: BoxDecoration(
+        color: Theme.of(context).highlightColor,
+        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildRow(),
+          const SizedBox(height: Dimensions.paddingSizeLarge),
+
+          /// Horizontal tax list placeholders
+          SizedBox(
+            height: Dimensions.topSpace,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: 3,
+              separatorBuilder: (_, __) => const SizedBox(width: Dimensions.paddingEye),
+              itemBuilder: (context, index) => Container(
+                width: Dimensions.topSpace * 2,
+                height: Dimensions.topSpace,
+                decoration: BoxDecoration(
+                  color: Colors.grey[400],
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Row _buildRow() {
+    return Row(children: [
+      Container(
+        height: Dimensions.topSpace,
+        width: Dimensions.topSpace,
+        decoration: BoxDecoration(
+          color: Colors.grey[400],
+          borderRadius: BorderRadius.circular(6),
+        ),
+      ),
+      const SizedBox(width: Dimensions.paddingSizeSmall),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(width: 80, height: 14, color: Colors.grey[400]),
+          const SizedBox(height: 6),
+          Container(width: 100, height: 12, color: Colors.grey[400]),
+        ],
+      )
+    ]);
   }
 
   /// mini skeleton for each stat card

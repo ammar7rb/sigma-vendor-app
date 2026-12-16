@@ -50,33 +50,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
         child: CustomScrollView(
           controller: _scrollController,
           slivers: [
-            SliverAppBar(
-              pinned: true,
-              floating: true,
-              elevation: 0,
-              toolbarHeight: 60,
-              centerTitle: false,
-              titleSpacing: 16,
-              automaticallyImplyLeading: false,
-              surfaceTintColor: Colors.transparent,
-              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-              snap: true,
-              title: Builder(builder: (context) {
-                final dark = Theme.of(context).brightness == Brightness.dark;
-                final image = Image.asset(Images.sigmaLogoTransparent,
-                    width: 100,
-                    height: 40,
-                    fit: BoxFit.contain,
-                    alignment: AlignmentDirectional.centerStart);
-                return dark
-                    ? ColorFiltered(
-                        colorFilter: const ColorFilter.mode(
-                            Colors.white, BlendMode.srcIn),
-                        child: image)
-                    : image;
-              }),
-              actions: const [_AccountShortcut()],
-            ),
+            _buildSigmaLogoTransparentSliverAppBar(context),
             SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,6 +65,36 @@ class _HomePageScreenState extends State<HomePageScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  SliverAppBar _buildSigmaLogoTransparentSliverAppBar(BuildContext context) {
+    return SliverAppBar(
+      pinned: true,
+      floating: true,
+      elevation: 0,
+      toolbarHeight: 60,
+      centerTitle: false,
+      titleSpacing: 16,
+      automaticallyImplyLeading: false,
+      surfaceTintColor: Colors.transparent,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      snap: true,
+      title: Builder(builder: (context) {
+        final dark = Theme.of(context).brightness == Brightness.dark;
+        final image = Image.asset(Images.sigmaLogoTransparent,
+            width: 100,
+            height: 40,
+            fit: BoxFit.contain,
+            alignment: AlignmentDirectional.centerStart);
+        return dark
+            ? ColorFiltered(
+                colorFilter: const ColorFilter.mode(
+                    Colors.white, BlendMode.srcIn),
+                child: image)
+            : image;
+      }),
+      actions: const [_AccountShortcut()],
     );
   }
 }
@@ -112,41 +116,45 @@ class _AccountShortcut extends StatelessWidget {
         return Padding(
             padding: const EdgeInsetsDirectional.only(end: 12),
             child: Center(
-                child: Material(
-                    color: theme.colorScheme.primary.withValues(alpha: .09),
-                    shape: const StadiumBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                        onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const VendorAccountScreen())),
-                        child: Padding(
-                            padding: const EdgeInsetsDirectional.fromSTEB(
-                                4, 4, 12, 4),
-                            child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              CircleAvatar(
-                                  radius: 16,
-                                  backgroundColor: theme.cardColor,
-                                  child: photo.isEmpty
-                                      ? initial
-                                      : ClipOval(
-                                          child: Image.network(photo,
-                                              width: 32,
-                                              height: 32,
-                                              fit: BoxFit.cover,
-                                              errorBuilder: (_, __, ___) =>
-                                                  initial))),
-                              const SizedBox(width: 8),
-                              ConstrainedBox(
-                                  constraints:
-                                      const BoxConstraints(maxWidth: 140),
-                                  child: Text(name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.titleSmall
-                                          ?.copyWith(
-                                              fontWeight: FontWeight.w700))),
-                            ]))))));
+                child: _buildVendorAccountScreenMaterial(theme, context, photo, initial, name)));
       });
+
+  Material _buildVendorAccountScreenMaterial(ThemeData theme, BuildContext context, String photo, Icon initial, String name) {
+    return Material(
+    color: theme.colorScheme.primary.withValues(alpha: .09),
+    shape: const StadiumBorder(),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+        onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (_) => const VendorAccountScreen())),
+        child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+                4, 4, 12, 4),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              CircleAvatar(
+                  radius: 16,
+                  backgroundColor: theme.cardColor,
+                  child: photo.isEmpty
+                      ? initial
+                      : ClipOval(
+                          child: Image.network(photo,
+                              width: 32,
+                              height: 32,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) =>
+                                  initial))),
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                  constraints:
+                      const BoxConstraints(maxWidth: 140),
+                  child: Text(name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall
+                          ?.copyWith(
+                              fontWeight: FontWeight.w700))),
+            ]))));
+  }
 }

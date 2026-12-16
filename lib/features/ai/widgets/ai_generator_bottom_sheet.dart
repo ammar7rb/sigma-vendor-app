@@ -60,83 +60,13 @@ class AiGeneratorBottomSheet extends StatelessWidget {
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-              child: CustomButtonWidget(
-                btnTxt: getTranslated('upload_image', context) ?? '',
-                borderColor: Colors.blue,
-               // iconColor: Colors.blue,
-                textSize: Dimensions.fontSizeDefault,
-                backgroundColor: Colors.transparent,
-                textStyle: robotoBold.copyWith(
-                  fontSize: Dimensions.fontSizeDefault,
-                  color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white,
-                  fontWeight: FontWeight.w400
-                ),
-                onTap: () {
-                  showModalBottomSheet(
-                    backgroundColor: Theme.of(context).cardColor,
-                    useSafeArea: true,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(20),
-                      ),
-                    ),
-                    isScrollControlled: true,
-                    context: context,
-                    builder: (BuildContext context) {
-                      return Padding(
-                        padding: EdgeInsets.only(
-                          bottom: MediaQuery.of(context).viewInsets.bottom,
-                        ),
-                        child: ImageAnalyzeBottomSheet(
-                          languageList: languageList,
-                          tabController: tabController,
-                          nameControllerList: nameControllerList,
-                          descriptionControllerList: descriptionControllerList,
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
+              child: _buildUploadImageCustomButtonWidget(context),
             ),
             const SizedBox(height: 20),
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-              child: CustomButtonWidget(
-                borderColor: Colors.blue,
-                btnTxt: getTranslated('generate_product_name', context) ?? '',
-                textStyle:  robotoBold.copyWith(
-                  fontSize: Dimensions.fontSizeDefault,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w400
-                ),
-                onTap: () {
-                  showModalBottomSheet(
-                    backgroundColor: Theme.of(context).cardColor,
-                    useSafeArea: true,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(20),
-                      ),
-                    ),
-                    isScrollControlled: true,
-                    context: context,
-                    builder: (BuildContext context) {
-                      return Padding(
-                        padding: EdgeInsets.only(
-                          bottom: MediaQuery.of(context).viewInsets.bottom,
-                        ),
-                        child: GenerateTitleBottomSheet(
-                          languageList: languageList,
-                          tabController: tabController,
-                          nameControllerList: nameControllerList,
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
+              child: _buildGenerateProductNameCustomButtonWidget(context),
             ),
 
             SizedBox(height: Dimensions.paddingSizeSmall),
@@ -149,6 +79,84 @@ class AiGeneratorBottomSheet extends StatelessWidget {
           ]);
         }
       )
+    );
+  }
+
+  CustomButtonWidget _buildUploadImageCustomButtonWidget(BuildContext context) {
+    return CustomButtonWidget(
+      btnTxt: getTranslated('upload_image', context) ?? '',
+      borderColor: Colors.blue,
+     // iconColor: Colors.blue,
+      textSize: Dimensions.fontSizeDefault,
+      backgroundColor: Colors.transparent,
+      textStyle: robotoBold.copyWith(
+        fontSize: Dimensions.fontSizeDefault,
+        color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white,
+        fontWeight: FontWeight.w400
+      ),
+      onTap: () {
+        showModalBottomSheet(
+          backgroundColor: Theme.of(context).cardColor,
+          useSafeArea: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(20),
+            ),
+          ),
+          isScrollControlled: true,
+          context: context,
+          builder: (BuildContext context) {
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: ImageAnalyzeBottomSheet(
+                languageList: languageList,
+                tabController: tabController,
+                nameControllerList: nameControllerList,
+                descriptionControllerList: descriptionControllerList,
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  CustomButtonWidget _buildGenerateProductNameCustomButtonWidget(BuildContext context) {
+    return CustomButtonWidget(
+      borderColor: Colors.blue,
+      btnTxt: getTranslated('generate_product_name', context) ?? '',
+      textStyle:  robotoBold.copyWith(
+        fontSize: Dimensions.fontSizeDefault,
+        color: Colors.white,
+        fontWeight: FontWeight.w400
+      ),
+      onTap: () {
+        showModalBottomSheet(
+          backgroundColor: Theme.of(context).cardColor,
+          useSafeArea: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(20),
+            ),
+          ),
+          isScrollControlled: true,
+          context: context,
+          builder: (BuildContext context) {
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: GenerateTitleBottomSheet(
+                languageList: languageList,
+                tabController: tabController,
+                nameControllerList: nameControllerList,
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

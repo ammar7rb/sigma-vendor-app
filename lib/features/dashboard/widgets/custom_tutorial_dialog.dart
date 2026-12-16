@@ -18,112 +18,7 @@ class CustomTutorialDialog extends StatelessWidget {
 
     return Stack(
       children: [
-        Positioned(
-          bottom: 165,
-          left: Dimensions.paddingSizeDefault,
-          right: Dimensions.paddingSizeDefault,
-          child: Material(
-            color: Colors.transparent,
-            child: Container(
-              height: MediaQuery.of(context).size.height / 2,
-              width: MediaQuery.of(context).size.width - 90,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.only(
-                  topRight: const Radius.circular(Dimensions.radiusDefault),
-                  topLeft: const Radius.circular(Dimensions.radiusDefault),
-                  bottomLeft: Radius.circular(isLtr ? 0 : Dimensions.radiusDefault),
-                  bottomRight: Radius.circular(isLtr ? Dimensions.radiusDefault : 0),
-                ),
-                color: Theme.of(context).cardColor,
-              ),
-              child: Consumer<ShopController>(
-                  builder: (context, shopController, _) {
-                    double completionPercentage = ((shopController.shopModel?.setupGuideApp!.values.where((v) => v == 1).length ?? 0) / (shopController.shopModel?.setupGuideApp?.length ?? 0)) * 100;
-                    return Column(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).hintColor.withValues(alpha: 0.15),
-                            borderRadius: const BorderRadius.only(
-                              topRight: Radius.circular(Dimensions.radiusDefault),
-                              topLeft: Radius.circular(Dimensions.radiusDefault),
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        getTranslated('setup_start_your_selling', context) ?? '',
-                                        style: robotoBold.copyWith(
-                                          color: Theme.of(context).textTheme.bodyLarge?.color,
-                                          fontSize: Dimensions.fontSizeLarge,
-                                        ),
-                                      ),
-                                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                                      Text(
-                                        getTranslated('setup_and_start_managing', context) ?? '',
-                                        style: robotoRegular.copyWith(
-                                          color: Theme.of(context).textTheme.headlineLarge?.color,
-                                          fontSize: Dimensions.fontSizeDefault,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: Dimensions.paddingSizeSmall),
-                                CircularProgressWithPercentage(progress: completionPercentage / 100),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        Expanded(
-                          child: SingleChildScrollView(
-                            child: ListView.builder(
-                              padding: EdgeInsets.zero,
-                              physics: const NeverScrollableScrollPhysics(),
-                              shrinkWrap: true,
-                              itemCount: (shopController.shopModel?.setupGuideApp?.length ?? 0) +1,
-                              itemBuilder: (context, index) {
-                                int length =  (shopController.shopModel?.setupGuideApp?.length ?? 0) +1;
-                                String? key;
-                                bool? isCompleted;
-
-                                if(index < length-1) {
-                                  key = shopController.shopModel?.setupGuideApp?.keys.elementAt(index);
-                                  isCompleted = shopController.shopModel?.setupGuideApp?[key] == 1;
-                                }
-                                return
-                                (index+1 == length) ?
-                                const SizedBox(height: Dimensions.paddingSizeButton) :
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: Dimensions.paddingSizeSmall,
-                                    horizontal: Dimensions.paddingSizeMedium,
-                                  ),
-                                  child: TutorialItemWidget(
-                                    keyName: key,
-                                    isActive: isCompleted,
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: Dimensions.paddingSizeSmall)
-                      ],
-                    );
-                  }
-              ),
-            ),
-          ),
-        ),
+        _buildIsLtrPositioned(context, isLtr),
 
 
         Positioned(
@@ -134,69 +29,198 @@ class CustomTutorialDialog extends StatelessWidget {
             color: Colors.transparent,
             child: Consumer<ShopController>(
                 builder: (context, shopController, _) {
-                  return InkWell(
-                    onTap: () {
-                      final setupGuide = (shopController.shopModel?.setupGuideApp ?? {});
-
-                      for (var entry in setupGuide.entries) {
-                        String keyName = entry.key;
-                        int value = entry.value;
-                        if(value == 0) {
-                          Navigator.of(context).pop();
-                          Provider.of<ShopController>(context, listen: false).updateTutorialFlow(keyName);
-                          Provider.of<ShopController>(context, listen: false).updateSetupGuideApp(keyName, 1);
-                        }
-                        if(keyName == 'shop_setup' && value == 0) {
-                          Navigator.push(context, MaterialPageRoute(builder: (_)=> const ShopScreen(tabIndex: 0)));
-                          break;
-                        } else if (keyName == 'order_setup' && value == 0) {
-                          Navigator.push(context, MaterialPageRoute(builder: (_)=> const ShopScreen(tabIndex: 2)));
-                          break;
-                        } else if (keyName == 'withdraw_setup' && value == 0) {
-                          Navigator.push(context, MaterialPageRoute(builder: (_)=> const WalletScreen()));
-                          break;
-                        } else if (keyName == 'add_new_product' && value == 0) {
-                          Navigator.push(context, MaterialPageRoute(builder: (_)=> const AddProductTabView(fromHome: false,)));
-                          break;
-                        } else if (keyName == 'payment_information' && value == 0) {
-                          Navigator.push(context, MaterialPageRoute(builder: (_)=> const ShopScreen(tabIndex: 1)));
-                          break;
-                        }else{
-                          continue;
-                        }
-                      }
-                    },
-
-                    child: Container(
-                      height: 35,
-                      width: 125,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).primaryColor,
-                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
-                      ),
-                      child: Center(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              getTranslated('lets_start', context) ?? '',
-                              style: robotoBold.copyWith(
-                                color: Colors.white,
-                                fontSize: Dimensions.fontSizeDefault,
-                              ),
-                            ),
-                            const SizedBox(width: Dimensions.paddingSizeSmall),
-                            Icon(Icons.arrow_forward, color: Colors.white)
-                          ],
-                        ),
-                      )
-                    ),
-                  );
+                  return _buildUpdateTutorialFlowInkWell(shopController, context);
                 }
             ),
           ),
         )
       ],
+    );
+  }
+
+  Positioned _buildIsLtrPositioned(BuildContext context, bool isLtr) {
+    return Positioned(
+      bottom: 165,
+      left: Dimensions.paddingSizeDefault,
+      right: Dimensions.paddingSizeDefault,
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          height: MediaQuery.of(context).size.height / 2,
+          width: MediaQuery.of(context).size.width - 90,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.only(
+              topRight: const Radius.circular(Dimensions.radiusDefault),
+              topLeft: const Radius.circular(Dimensions.radiusDefault),
+              bottomLeft: Radius.circular(isLtr ? 0 : Dimensions.radiusDefault),
+              bottomRight: Radius.circular(isLtr ? Dimensions.radiusDefault : 0),
+            ),
+            color: Theme.of(context).cardColor,
+          ),
+          child: _buildShopModelConsumer(),
+        ),
+      ),
+    );
+  }
+
+  Consumer<ShopController> _buildShopModelConsumer() {
+    return Consumer<ShopController>(
+        builder: (context, shopController, _) {
+          double completionPercentage = ((shopController.shopModel?.setupGuideApp!.values.where((v) => v == 1).length ?? 0) / (shopController.shopModel?.setupGuideApp?.length ?? 0)) * 100;
+          return Column(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).hintColor.withValues(alpha: 0.15),
+                  borderRadius: const BorderRadius.only(
+                    topRight: Radius.circular(Dimensions.radiusDefault),
+                    topLeft: Radius.circular(Dimensions.radiusDefault),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
+                  child: _buildSetupStartYourSellingRow(context, completionPercentage),
+                ),
+              ),
+
+              Expanded(
+                child: _buildShopControllerSingleChildScrollView(shopController),
+              ),
+
+              const SizedBox(height: Dimensions.paddingSizeSmall)
+            ],
+          );
+        }
+    );
+  }
+
+  Row _buildSetupStartYourSellingRow(BuildContext context, double completionPercentage) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                getTranslated('setup_start_your_selling', context) ?? '',
+                style: robotoBold.copyWith(
+                  color: Theme.of(context).textTheme.bodyLarge?.color,
+                  fontSize: Dimensions.fontSizeLarge,
+                ),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              Text(
+                getTranslated('setup_and_start_managing', context) ?? '',
+                style: robotoRegular.copyWith(
+                  color: Theme.of(context).textTheme.headlineLarge?.color,
+                  fontSize: Dimensions.fontSizeDefault,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        CircularProgressWithPercentage(progress: completionPercentage / 100),
+      ],
+    );
+  }
+
+  SingleChildScrollView _buildShopControllerSingleChildScrollView(ShopController shopController) {
+    return SingleChildScrollView(
+      child: ListView.builder(
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        itemCount: (shopController.shopModel?.setupGuideApp?.length ?? 0) +1,
+        itemBuilder: (context, index) {
+          int length =  (shopController.shopModel?.setupGuideApp?.length ?? 0) +1;
+          String? key;
+          bool? isCompleted;
+
+          if(index < length-1) {
+            key = shopController.shopModel?.setupGuideApp?.keys.elementAt(index);
+            isCompleted = shopController.shopModel?.setupGuideApp?[key] == 1;
+          }
+          return
+          (index+1 == length) ?
+          const SizedBox(height: Dimensions.paddingSizeButton) :
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: Dimensions.paddingSizeSmall,
+              horizontal: Dimensions.paddingSizeMedium,
+            ),
+            child: TutorialItemWidget(
+              keyName: key,
+              isActive: isCompleted,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  InkWell _buildUpdateTutorialFlowInkWell(ShopController shopController, BuildContext context) {
+    return InkWell(
+      onTap: () {
+        final setupGuide = (shopController.shopModel?.setupGuideApp ?? {});
+
+        for (var entry in setupGuide.entries) {
+          String keyName = entry.key;
+          int value = entry.value;
+          if(value == 0) {
+            Navigator.of(context).pop();
+            Provider.of<ShopController>(context, listen: false).updateTutorialFlow(keyName);
+            Provider.of<ShopController>(context, listen: false).updateSetupGuideApp(keyName, 1);
+          }
+          if(keyName == 'shop_setup' && value == 0) {
+            Navigator.push(context, MaterialPageRoute(builder: (_)=> const ShopScreen(tabIndex: 0)));
+            break;
+          } else if (keyName == 'order_setup' && value == 0) {
+            Navigator.push(context, MaterialPageRoute(builder: (_)=> const ShopScreen(tabIndex: 2)));
+            break;
+          } else if (keyName == 'withdraw_setup' && value == 0) {
+            Navigator.push(context, MaterialPageRoute(builder: (_)=> const WalletScreen()));
+            break;
+          } else if (keyName == 'add_new_product' && value == 0) {
+            Navigator.push(context, MaterialPageRoute(builder: (_)=> const AddProductTabView(fromHome: false,)));
+            break;
+          } else if (keyName == 'payment_information' && value == 0) {
+            Navigator.push(context, MaterialPageRoute(builder: (_)=> const ShopScreen(tabIndex: 1)));
+            break;
+          }else{
+            continue;
+          }
+        }
+      },
+
+      child: _buildLetsStartContainer(context),
+    );
+  }
+
+  Container _buildLetsStartContainer(BuildContext context) {
+    return Container(
+      height: 35,
+      width: 125,
+      decoration: BoxDecoration(
+        color: Theme.of(context).primaryColor,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
+      ),
+      child: Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              getTranslated('lets_start', context) ?? '',
+              style: robotoBold.copyWith(
+                color: Colors.white,
+                fontSize: Dimensions.fontSizeDefault,
+              ),
+            ),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+            Icon(Icons.arrow_forward, color: Colors.white)
+          ],
+        ),
+      )
     );
   }
 }
@@ -258,33 +282,37 @@ class TutorialItemWidget extends StatelessWidget {
           Provider.of<ShopController>(context, listen: false).updateSetupGuideApp(keyName ?? '', 1);
         }
       },
-      child: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).hintColor.withValues(alpha: 0.15),
-          borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusDefault)),
-        ),
-        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                SizedBox(
-                  height: 20, width: 20,
-                  child: Checkbox(
-                    value: isActive,
-                    onChanged: (_) {}
-                  ),
-                ),
-                const SizedBox(width: Dimensions.paddingSizeDefault),
+      child: _buildBodyLargeContainer(context),
+    );
+  }
 
-                Text(
-                  getTranslated(keyName, context) ?? '',
-                  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeDefault)
+  Container _buildBodyLargeContainer(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).hintColor.withValues(alpha: 0.15),
+        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusDefault)),
+      ),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                height: 20, width: 20,
+                child: Checkbox(
+                  value: isActive,
+                  onChanged: (_) {}
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+              const SizedBox(width: Dimensions.paddingSizeDefault),
+
+              Text(
+                getTranslated(keyName, context) ?? '',
+                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeDefault)
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

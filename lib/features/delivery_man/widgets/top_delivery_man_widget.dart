@@ -33,91 +33,103 @@ class TopDeliveryManWidget extends StatelessWidget {
                     blurRadius: 1,spreadRadius: 1,offset: const Offset(0,1))]
 
               ),
-              child: Column(children: [
-                Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeLarge),
-                  child: Container(decoration: BoxDecoration(
-                    color: Theme.of(context).primaryColor.withValues(alpha:.10),
-                    borderRadius: BorderRadius.circular(100),
-                    border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:.1), width: .5)),
-                    width: Provider.of<LocalizationController>(context, listen: false).isLtr?  75: 72,
-                    height: Provider.of<LocalizationController>(context, listen: false).isLtr?  75: 72,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(100),
-                      child: CustomImageWidget(image: '${deliveryMan!.imageFullUrl?.path}',
-                        height: Dimensions.imageSize,width: Dimensions.imageSize,)
-
-                    ),
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall,),
-                Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                      child: Text('${deliveryMan!.fName!} ${deliveryMan!.lName!}',textAlign: TextAlign.center,
-                        style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
-                        maxLines: 1, overflow: TextOverflow.ellipsis
-                      ),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSeven),
-
-                  ],),
-                ),
-                Container(
-                  width: MediaQuery.of(context).size.width/2,
-                  padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeSmall),
-                  decoration: BoxDecoration(
-                    color: ColorHelper.blendColors(Theme.of(context).cardColor, Theme.of(context).primaryColor, 0.15),
-                    borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(Dimensions.paddingSizeExtraSmall),
-                      bottomRight: Radius.circular(Dimensions.paddingSizeExtraSmall)
-                    )
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Text('${getTranslated('order_deliver', context)} : ',
-                           style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
-                          ),
-
-                          Text(NumberFormat.compact().format(deliveryMan?.deliveredOrderCount ?? 0),
-                            style: robotoRegular.copyWith(color: Theme.of(context).primaryColor),
-                          ),
-                        ],
-                      ),
-
-
-                      if(ratting == 0)
-                        SizedBox(height: Dimensions.paddingSizeDefault),
-
-                        Row(
-                        children: [
-                          if(ratting > 0)
-                          Text('${getTranslated('rating', context)} : ',
-                            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),),
-
-
-                          if(ratting > 0) Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                              child: Text(ratting.toStringAsFixed(1), style: robotoMedium.copyWith(
-                                fontSize: Dimensions.fontSizeSmall,
-                                color: Theme.of(context).primaryColor,
-                              )),
-                            ),
-
-                            const Icon(Icons.star_rate_rounded, color: Colors.orange, size: Dimensions.paddingSizeDefault),
-                          ]),
-                        ],
-                      ),
-                    ],
-                  ),
-                )
-              ],),
+              child: _buildCustomImageWidgetColumn(context, ratting),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Column _buildCustomImageWidgetColumn(BuildContext context, double ratting) {
+    return Column(children: [
+      Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeLarge),
+        child: Container(decoration: BoxDecoration(
+          color: Theme.of(context).primaryColor.withValues(alpha:.10),
+          borderRadius: BorderRadius.circular(100),
+          border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:.1), width: .5)),
+          width: Provider.of<LocalizationController>(context, listen: false).isLtr?  75: 72,
+          height: Provider.of<LocalizationController>(context, listen: false).isLtr?  75: 72,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(100),
+            child: CustomImageWidget(image: '${deliveryMan!.imageFullUrl?.path}',
+              height: Dimensions.imageSize,width: Dimensions.imageSize,)
+
+          ),
+        ),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall,),
+      Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+            child: Text('${deliveryMan!.fName!} ${deliveryMan!.lName!}',textAlign: TextAlign.center,
+              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
+              maxLines: 1, overflow: TextOverflow.ellipsis
+            ),
+          ),
+          const SizedBox(height: Dimensions.paddingSeven),
+
+        ],),
+      ),
+      _buildOrderDeliverContainer(context, ratting)
+    ],);
+  }
+
+  Container _buildOrderDeliverContainer(BuildContext context, double ratting) {
+    return Container(
+      width: MediaQuery.of(context).size.width/2,
+      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+        color: ColorHelper.blendColors(Theme.of(context).cardColor, Theme.of(context).primaryColor, 0.15),
+        borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(Dimensions.paddingSizeExtraSmall),
+          bottomRight: Radius.circular(Dimensions.paddingSizeExtraSmall)
+        )
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Text('${getTranslated('order_deliver', context)} : ',
+               style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
+              ),
+
+              Text(NumberFormat.compact().format(deliveryMan?.deliveredOrderCount ?? 0),
+                style: robotoRegular.copyWith(color: Theme.of(context).primaryColor),
+              ),
+            ],
+          ),
+
+
+          if(ratting == 0)
+            SizedBox(height: Dimensions.paddingSizeDefault),
+
+            _buildRatingRow(ratting, context),
+        ],
+      ),
+    );
+  }
+
+  Row _buildRatingRow(double ratting, BuildContext context) {
+    return Row(
+      children: [
+        if(ratting > 0)
+        Text('${getTranslated('rating', context)} : ',
+          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),),
+
+
+        if(ratting > 0) Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2.0),
+            child: Text(ratting.toStringAsFixed(1), style: robotoMedium.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: Theme.of(context).primaryColor,
+            )),
+          ),
+
+          const Icon(Icons.star_rate_rounded, color: Colors.orange, size: Dimensions.paddingSizeDefault),
+        ]),
+      ],
     );
   }
 }

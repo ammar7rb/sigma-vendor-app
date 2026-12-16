@@ -30,45 +30,49 @@ class _DeliveryManWithdrawScreenState extends State<DeliveryManWithdrawScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('withdraw_list', context),isBackButtonExist: true,),
-      body: RefreshIndicator(
-        onRefresh: () async{},
-        child: CustomScrollView(
-          slivers: [
-
-            SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
-                    child: SizedBox(
-                      height: 40,
-                      child: ListView(
-                        shrinkWrap: true,
-                        scrollDirection: Axis.horizontal,
-                        children: [
-                          WithdrawTypeButton(text: getTranslated('all', context), index: 0),
-                          const SizedBox(width: 5),
-
-                          WithdrawTypeButton(text: getTranslated('pending', context), index: 1),
-                          const SizedBox(width: 5),
-
-                          WithdrawTypeButton(text: getTranslated('accepted', context), index: 2),
-                          const SizedBox(width: 5),
-
-                          WithdrawTypeButton(text: getTranslated('denied', context), index: 3),
-                          const SizedBox(width: 5),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const WithdrawListView(),
-                ],
-              ),
-            )
-          ],
-        ),),
+      body: _buildAllRefreshIndicator(context),
     );
+  }
+
+  RefreshIndicator _buildAllRefreshIndicator(BuildContext context) {
+    return RefreshIndicator(
+    onRefresh: () async{},
+    child: CustomScrollView(
+      slivers: [
+
+        SliverToBoxAdapter(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
+                child: SizedBox(
+                  height: 40,
+                  child: ListView(
+                    shrinkWrap: true,
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      WithdrawTypeButton(text: getTranslated('all', context), index: 0),
+                      const SizedBox(width: 5),
+
+                      WithdrawTypeButton(text: getTranslated('pending', context), index: 1),
+                      const SizedBox(width: 5),
+
+                      WithdrawTypeButton(text: getTranslated('accepted', context), index: 2),
+                      const SizedBox(width: 5),
+
+                      WithdrawTypeButton(text: getTranslated('denied', context), index: 3),
+                      const SizedBox(width: 5),
+                    ],
+                  ),
+                ),
+              ),
+
+              const WithdrawListView(),
+            ],
+          ),
+        )
+      ],
+    ),);
   }
 }
 

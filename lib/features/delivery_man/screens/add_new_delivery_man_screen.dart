@@ -87,44 +87,7 @@ class _AddNewDeliveryManScreenState extends State<AddNewDeliveryManScreen> with 
 
       body: Consumer<DeliveryManController>(
           builder: (authContext,deliveryManProvider, _) {
-            return Column( children: [
-              Center(
-                child: Container(
-                  width: MediaQuery.of(context).size.width,
-                  color: Theme.of(context).cardColor,
-                  child: TabBar(
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraLarge),
-                    controller: _tabController,
-                    labelColor: Theme.of(context).primaryColor,
-                    unselectedLabelColor: Theme.of(context).hintColor,
-                    indicatorColor: Theme.of(context).primaryColor,
-                    indicatorWeight: 1,
-                    dividerColor: Colors.transparent,
-                    unselectedLabelStyle: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      fontWeight: FontWeight.w400,
-                    ),
-                    labelStyle: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    tabs: [
-                      Tab(text: getTranslated("delivery_man_info", context)),
-                      Tab(text: getTranslated("account_info", context)),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: Dimensions.paddingSizeSmall,),
-              Expanded(child: TabBarView(
-                controller: _tabController,
-                children: [
-                  DeliveryManInfoWidget(deliveryMan: widget.deliveryMan),
-                  DeliveryManInfoWidget(isPassword : true, deliveryMan: widget.deliveryMan),
-                ],
-              )),
-            ]);
+            return _buildDeliveryManInfoColumn(context);
           }
       ),
 
@@ -148,48 +111,10 @@ class _AddNewDeliveryManScreenState extends State<AddNewDeliveryManScreen> with 
                       ),
                       child:(deliveryManProvider.selectionTabIndex ==1)?
 
-                      CustomButtonWidget(btnTxt: getTranslated('next', context), onTap: (){
-                        if(deliveryManProvider.firstNameController.text.trim().isEmpty){
-                          showCustomSnackBarWidget(getTranslated('first_name_is_required', context), context);
-                        }else if(deliveryManProvider.lastNameController.text.trim().isEmpty){
-                          showCustomSnackBarWidget(getTranslated('last_name_is_required', context), context);
-                        }else if(deliveryManProvider.emailController.text.trim().isEmpty){
-                          showCustomSnackBarWidget(getTranslated('email_is_required', context), context);
-                        }
-                        else if (EmailChecker.isNotValid(deliveryManProvider.emailController.text.trim())) {
-                          showCustomSnackBarWidget(getTranslated('email_is_ot_valid', context), context);
-                        }else if(deliveryManProvider.phoneController.text.trim().isEmpty){
-                          showCustomSnackBarWidget(getTranslated('phone_is_required', context), context);
-                        }
-                        else if(deliveryManProvider.phoneController.text.trim().length < 8){
-                          showCustomSnackBarWidget(getTranslated('phone_number_is_not_valid', context), context);
-                        }
-                        else if(deliveryManProvider.profileImage == null && widget.deliveryMan == null){
-                          showCustomSnackBarWidget(getTranslated('profile_image_is_required', context), context);
-                        }
-                        else if(deliveryManProvider.identityNumber.text.trim().isEmpty){
-                          showCustomSnackBarWidget(getTranslated('identity_number_is_required', context), context);
-                        }else if(deliveryManProvider.identityImages.isEmpty && widget.deliveryMan == null){
-                          showCustomSnackBarWidget(getTranslated('identity_image_is_required', context), context);
-                        }
-                        else{
-                          _tabController!.animateTo((_tabController!.index + 1) % 2);
-                          selectedIndex = _tabController!.index + 1;
-                          deliveryManProvider.setIndexForTabBar(selectedIndex);
-                        }
-                      }) :
+                      _buildNextCustomButtonWidget(context, deliveryManProvider) :
 
                       Row(children: [
-                          SizedBox(width: 120,
-                            child: CustomButtonWidget(btnTxt: getTranslated('back', context),
-                              backgroundColor: Theme.of(context).hintColor,
-                              isColor: true,
-                              onTap: (){
-                                _tabController!.animateTo((_tabController!.index + 1) % 2);
-                                selectedIndex = _tabController!.index + 1;
-                                deliveryManProvider.setIndexForTabBar(selectedIndex);
-                              },),
-                          ),
+                          _buildBackSizedBox(context, deliveryManProvider),
                           const SizedBox(width: Dimensions.paddingSizeSmall),
 
                           Expanded(child: deliveryManProvider.isLoading? const Center(child: CircularProgressIndicator()):
@@ -258,6 +183,93 @@ class _AddNewDeliveryManScreenState extends State<AddNewDeliveryManScreen> with 
             );
           }
       ),
+    );
+  }
+
+  Column _buildDeliveryManInfoColumn(BuildContext context) {
+    return Column( children: [
+      Center(
+        child: Container(
+          width: MediaQuery.of(context).size.width,
+          color: Theme.of(context).cardColor,
+          child: TabBar(
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraLarge),
+            controller: _tabController,
+            labelColor: Theme.of(context).primaryColor,
+            unselectedLabelColor: Theme.of(context).hintColor,
+            indicatorColor: Theme.of(context).primaryColor,
+            indicatorWeight: 1,
+            dividerColor: Colors.transparent,
+            unselectedLabelStyle: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeDefault,
+              fontWeight: FontWeight.w400,
+            ),
+            labelStyle: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeDefault,
+              fontWeight: FontWeight.w700,
+            ),
+            tabs: [
+              Tab(text: getTranslated("delivery_man_info", context)),
+              Tab(text: getTranslated("account_info", context)),
+            ],
+          ),
+        ),
+      ),
+
+      const SizedBox(height: Dimensions.paddingSizeSmall,),
+      Expanded(child: TabBarView(
+        controller: _tabController,
+        children: [
+          DeliveryManInfoWidget(deliveryMan: widget.deliveryMan),
+          DeliveryManInfoWidget(isPassword : true, deliveryMan: widget.deliveryMan),
+        ],
+      )),
+    ]);
+  }
+
+  CustomButtonWidget _buildNextCustomButtonWidget(BuildContext context, DeliveryManController deliveryManProvider) {
+    return CustomButtonWidget(btnTxt: getTranslated('next', context), onTap: (){
+      if(deliveryManProvider.firstNameController.text.trim().isEmpty){
+        showCustomSnackBarWidget(getTranslated('first_name_is_required', context), context);
+      }else if(deliveryManProvider.lastNameController.text.trim().isEmpty){
+        showCustomSnackBarWidget(getTranslated('last_name_is_required', context), context);
+      }else if(deliveryManProvider.emailController.text.trim().isEmpty){
+        showCustomSnackBarWidget(getTranslated('email_is_required', context), context);
+      }
+      else if (EmailChecker.isNotValid(deliveryManProvider.emailController.text.trim())) {
+        showCustomSnackBarWidget(getTranslated('email_is_ot_valid', context), context);
+      }else if(deliveryManProvider.phoneController.text.trim().isEmpty){
+        showCustomSnackBarWidget(getTranslated('phone_is_required', context), context);
+      }
+      else if(deliveryManProvider.phoneController.text.trim().length < 8){
+        showCustomSnackBarWidget(getTranslated('phone_number_is_not_valid', context), context);
+      }
+      else if(deliveryManProvider.profileImage == null && widget.deliveryMan == null){
+        showCustomSnackBarWidget(getTranslated('profile_image_is_required', context), context);
+      }
+      else if(deliveryManProvider.identityNumber.text.trim().isEmpty){
+        showCustomSnackBarWidget(getTranslated('identity_number_is_required', context), context);
+      }else if(deliveryManProvider.identityImages.isEmpty && widget.deliveryMan == null){
+        showCustomSnackBarWidget(getTranslated('identity_image_is_required', context), context);
+      }
+      else{
+        _tabController!.animateTo((_tabController!.index + 1) % 2);
+        selectedIndex = _tabController!.index + 1;
+        deliveryManProvider.setIndexForTabBar(selectedIndex);
+      }
+    });
+  }
+
+  SizedBox _buildBackSizedBox(BuildContext context, DeliveryManController deliveryManProvider) {
+    return SizedBox(width: 120,
+      child: CustomButtonWidget(btnTxt: getTranslated('back', context),
+        backgroundColor: Theme.of(context).hintColor,
+        isColor: true,
+        onTap: (){
+          _tabController!.animateTo((_tabController!.index + 1) % 2);
+          selectedIndex = _tabController!.index + 1;
+          deliveryManProvider.setIndexForTabBar(selectedIndex);
+        },),
     );
   }
 }

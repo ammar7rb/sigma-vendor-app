@@ -26,45 +26,49 @@ class TaxInfoCard extends StatelessWidget {
 
           SizedBox(
             height: 35,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: taxModel.data?.length ?? 0,
-              padding: const EdgeInsets.all(0),
-              physics: const NeverScrollableScrollPhysics(),
-              shrinkWrap: true,
-              itemBuilder: (BuildContext context, int i) {
-                return Container(
-                  padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingEye),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Text('${taxModel.data?[i].name} (${taxModel.data?[i].taxRate}%)', style: robotoMedium.copyWith(
-                        fontSize: Dimensions.fontSizeExtraSmall,
-                        color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.8),
-                      )),
-                      SizedBox(width: Dimensions.paddingSizeButton),
-
-                      Text(PriceConverter.convertPrice(context, taxModel.data?[i].totalAmount), style: robotoBold.copyWith(
-                        fontSize: Dimensions.fontSizeExtraSmall,
-                        color: Theme.of(context).textTheme.bodyLarge?.color,
-                      )),
-                  ]),
-                );
-              },
-              separatorBuilder: (BuildContext context, int i) {
-                return SizedBox(width: Dimensions.paddingSizeSmall);
-              },
-            ),
+            child: _buildDataListView(),
           ),
 
 
 
         ],
       ),
+    );
+  }
+
+  ListView _buildDataListView() {
+    return ListView.separated(
+      scrollDirection: Axis.horizontal,
+      itemCount: taxModel.data?.length ?? 0,
+      padding: const EdgeInsets.all(0),
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      itemBuilder: (BuildContext context, int i) {
+        return Container(
+          padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingEye),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Text('${taxModel.data?[i].name} (${taxModel.data?[i].taxRate}%)', style: robotoMedium.copyWith(
+                fontSize: Dimensions.fontSizeExtraSmall,
+                color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.8),
+              )),
+              SizedBox(width: Dimensions.paddingSizeButton),
+
+              Text(PriceConverter.convertPrice(context, taxModel.data?[i].totalAmount), style: robotoBold.copyWith(
+                fontSize: Dimensions.fontSizeExtraSmall,
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+              )),
+          ]),
+        );
+      },
+      separatorBuilder: (BuildContext context, int i) {
+        return SizedBox(width: Dimensions.paddingSizeSmall);
+      },
     );
   }
 }

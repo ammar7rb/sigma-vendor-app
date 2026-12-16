@@ -73,36 +73,7 @@ class _DeliveryManDetailsScreenState extends State<DeliveryManDetailsScreen> wit
       body: Consumer<AuthController>(
           builder: (authContext,authProvider, _) {
             return Column( children: [
-              Center(
-                child: Container(
-                  color: Theme.of(context).cardColor,
-                  child: TabBar(
-                    tabAlignment: TabAlignment.start,
-                    padding: EdgeInsets.zero,
-                    controller: _tabController,
-                    isScrollable: true,
-                    labelColor: Theme.of(context).primaryColor,
-                    unselectedLabelColor: Theme.of(context).hintColor,
-                    indicatorColor: Theme.of(context).primaryColor,
-                    indicatorWeight: 1,
-                    unselectedLabelStyle: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      fontWeight: FontWeight.w400,
-                    ),
-                    labelStyle: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    tabs: [
-                      Tab(text: getTranslated("overview", context)),
-                      Tab(text: getTranslated("order_history", context)),
-                      Tab(text: getTranslated("earnings", context)),
-                      Tab(text: getTranslated("reviews", context)),
-                      Tab(text: getTranslated("collected_cash", context)),
-                    ],
-                  ),
-                ),
-              ),
+              _buildOverviewCenter(context),
 
               const SizedBox(height: Dimensions.paddingSizeSmall,),
               Expanded(child: TabBarView(
@@ -119,6 +90,39 @@ class _DeliveryManDetailsScreenState extends State<DeliveryManDetailsScreen> wit
           }
       ),
 
+    );
+  }
+
+  Center _buildOverviewCenter(BuildContext context) {
+    return Center(
+      child: Container(
+        color: Theme.of(context).cardColor,
+        child: TabBar(
+          tabAlignment: TabAlignment.start,
+          padding: EdgeInsets.zero,
+          controller: _tabController,
+          isScrollable: true,
+          labelColor: Theme.of(context).primaryColor,
+          unselectedLabelColor: Theme.of(context).hintColor,
+          indicatorColor: Theme.of(context).primaryColor,
+          indicatorWeight: 1,
+          unselectedLabelStyle: robotoRegular.copyWith(
+            fontSize: Dimensions.fontSizeDefault,
+            fontWeight: FontWeight.w400,
+          ),
+          labelStyle: robotoRegular.copyWith(
+            fontSize: Dimensions.fontSizeDefault,
+            fontWeight: FontWeight.w700,
+          ),
+          tabs: [
+            Tab(text: getTranslated("overview", context)),
+            Tab(text: getTranslated("order_history", context)),
+            Tab(text: getTranslated("earnings", context)),
+            Tab(text: getTranslated("reviews", context)),
+            Tab(text: getTranslated("collected_cash", context)),
+          ],
+        ),
+      ),
     );
   }
 }

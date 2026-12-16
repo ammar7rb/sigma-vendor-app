@@ -82,16 +82,7 @@ class OngoingOrderWidget extends StatelessWidget {
                                 'this_month',
                                 'this_year'
                               ].map((String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: Text(getTranslated(value, context)!,
-                                      style: robotoRegular.copyWith(
-                                          fontSize: Dimensions.fontSizeDefault,
-                                          color: Theme.of(context)
-                                              .textTheme
-                                              .bodyLarge
-                                              ?.color)),
-                                );
+                                return _buildDropdownMenuItem(value, context);
                               }).toList(),
                               onChanged: (value) {
                                 bankInfoController.setAnalyticsFilterName(
@@ -116,75 +107,100 @@ class OngoingOrderWidget extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
-                    Consumer<BankInfoController>(
-                      builder: (context, bankInfoController, child) =>
-                          GridView.count(
-                        physics: const NeverScrollableScrollPhysics(),
-                        crossAxisCount:
-                            MediaQuery.sizeOf(context).width >= 700 ? 3 : 2,
-                        crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
-                        childAspectRatio: 1.18,
-                        shrinkWrap: true,
-                        padding: EdgeInsets.zero,
-                        children: [
-                          OrderTypeButtonHeadWidget(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .tertiary
-                                .withValues(alpha: 0.15),
-                            circleColor: Theme.of(context).colorScheme.tertiary,
-                            image: Images.packagingOrdersCardIcon,
-                            text: getTranslated('processing', context),
-                            index: 2,
-                            numberOfOrder: bankInfoController
-                                    .businessAnalyticsFilterData?.processing ??
-                                0,
-                            callback: callback,
-                            subText: getTranslated('orders', context),
-                          ),
-                          OrderTypeButtonHeadWidget(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onTertiaryContainer
-                                .withValues(alpha: 0.15),
-                            circleColor: Theme.of(context)
-                                .colorScheme
-                                .onTertiaryContainer,
-                            image: Images.confirmOrderCardIcon,
-                            text: getTranslated('confirmed', context),
-                            index: 7,
-                            subText: getTranslated('orders', context),
-                            numberOfOrder: bankInfoController
-                                    .businessAnalyticsFilterData?.confirmed ??
-                                0,
-                            callback: callback,
-                          ),
-                          OrderTypeButtonHeadWidget(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onTertiaryContainer
-                                .withValues(alpha: 0.15),
-                            circleColor: Theme.of(context)
-                                .colorScheme
-                                .onTertiaryContainer,
-                            image: Images.delivered,
-                            text: getTranslated('delivered', context),
-                            index: 3,
-                            subText: getTranslated('orders', context),
-                            numberOfOrder: bankInfoController
-                                    .businessAnalyticsFilterData?.delivered ??
-                                0,
-                            callback: callback,
-                          ),
-                        ],
-                      ),
-                    ),
+                    _buildProcessingConsumer(),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
                   ],
                 ),
               );
       },
+    );
+  }
+
+  DropdownMenuItem<String> _buildDropdownMenuItem(String value, BuildContext context) {
+    return DropdownMenuItem<String>(
+      value: value,
+      child: Text(getTranslated(value, context)!,
+          style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeDefault,
+              color: Theme.of(context)
+                  .textTheme
+                  .bodyLarge
+                  ?.color)),
+    );
+  }
+
+  Consumer<BankInfoController> _buildProcessingConsumer() {
+    return Consumer<BankInfoController>(
+      builder: (context, bankInfoController, child) =>
+          GridView.count(
+        physics: const NeverScrollableScrollPhysics(),
+        crossAxisCount:
+            MediaQuery.sizeOf(context).width >= 700 ? 3 : 2,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        childAspectRatio: 1.18,
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        children: [
+          OrderTypeButtonHeadWidget(
+            color: Theme.of(context)
+                .colorScheme
+                .tertiary
+                .withValues(alpha: 0.15),
+            circleColor: Theme.of(context).colorScheme.tertiary,
+            image: Images.packagingOrdersCardIcon,
+            text: getTranslated('processing', context),
+            index: 2,
+            numberOfOrder: bankInfoController
+                    .businessAnalyticsFilterData?.processing ??
+                0,
+            callback: callback,
+            subText: getTranslated('orders', context),
+          ),
+          _buildConfirmedOrderTypeButtonHeadWidget(context, bankInfoController),
+          _buildDeliveredOrderTypeButtonHeadWidget(context, bankInfoController),
+        ],
+      ),
+    );
+  }
+
+  OrderTypeButtonHeadWidget _buildConfirmedOrderTypeButtonHeadWidget(BuildContext context, BankInfoController bankInfoController) {
+    return OrderTypeButtonHeadWidget(
+      color: Theme.of(context)
+          .colorScheme
+          .onTertiaryContainer
+          .withValues(alpha: 0.15),
+      circleColor: Theme.of(context)
+          .colorScheme
+          .onTertiaryContainer,
+      image: Images.confirmOrderCardIcon,
+      text: getTranslated('confirmed', context),
+      index: 7,
+      subText: getTranslated('orders', context),
+      numberOfOrder: bankInfoController
+              .businessAnalyticsFilterData?.confirmed ??
+          0,
+      callback: callback,
+    );
+  }
+
+  OrderTypeButtonHeadWidget _buildDeliveredOrderTypeButtonHeadWidget(BuildContext context, BankInfoController bankInfoController) {
+    return OrderTypeButtonHeadWidget(
+      color: Theme.of(context)
+          .colorScheme
+          .onTertiaryContainer
+          .withValues(alpha: 0.15),
+      circleColor: Theme.of(context)
+          .colorScheme
+          .onTertiaryContainer,
+      image: Images.delivered,
+      text: getTranslated('delivered', context),
+      index: 3,
+      subText: getTranslated('orders', context),
+      numberOfOrder: bankInfoController
+              .businessAnalyticsFilterData?.delivered ??
+          0,
+      callback: callback,
     );
   }
 }
@@ -216,57 +232,65 @@ class BusinessAnalyticsShimmer extends StatelessWidget {
       child: Shimmer.fromColors(
         baseColor: baseColor,
         highlightColor: highlightColor,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header Row (Icon + Title + Dropdown)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Container(width: 36, height: 36, color: shimmerColor),
-                  const SizedBox(width: 12),
-                  Container(height: 14, width: 140, color: shimmerColor),
-                  const Spacer(),
-                  Container(height: 50, width: 120, color: shimmerColor),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            // Section Title
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 7),
-              child: Container(height: 14, width: 120, color: shimmerColor),
-            ),
-
-            // Grid Shimmer
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 1 / 0.65,
-                children: List.generate(4, (_) {
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: shimmerColor,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  );
-                }),
-              ),
-            ),
-
-            const SizedBox(height: 12),
-          ],
-        ),
+        child: _buildShimmerColorColumn(shimmerColor),
       ),
+    );
+  }
+
+  Column _buildShimmerColorColumn(Color shimmerColor) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Header Row (Icon + Title + Dropdown)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(width: 36, height: 36, color: shimmerColor),
+              const SizedBox(width: 12),
+              Container(height: 14, width: 140, color: shimmerColor),
+              const Spacer(),
+              Container(height: 50, width: 120, color: shimmerColor),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        // Section Title
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 7),
+          child: Container(height: 14, width: 120, color: shimmerColor),
+        ),
+
+        // Grid Shimmer
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: _buildShimmerColorGridView(shimmerColor),
+        ),
+
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+
+  GridView _buildShimmerColorGridView(Color shimmerColor) {
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisSpacing: 12,
+      mainAxisSpacing: 12,
+      childAspectRatio: 1 / 0.65,
+      children: List.generate(4, (_) {
+        return Container(
+          decoration: BoxDecoration(
+            color: shimmerColor,
+            borderRadius: BorderRadius.circular(8),
+          ),
+        );
+      }),
     );
   }
 }

@@ -28,43 +28,47 @@ class _CustomDatePickerWidgetState extends State<CustomDatePickerWidget> {
     return Container(
       margin:  EdgeInsets.only(left: !widget.fromClearance ? Dimensions.paddingSizeDefault : 0,
         right: !widget.fromClearance ?  Dimensions.paddingSizeDefault : 0),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-        // RichText(
-        //   text: TextSpan(
-        //     text: widget.title, style:  widget.fromClearance ? robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge!.color) : robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-        //     children: <TextSpan>[
-        //       widget.requiredField ? TextSpan(text: '  *', style: robotoBold.copyWith(color: Colors.red)) : const TextSpan(),
-        //     ],
-        //   ),
-        // ),
-        // const SizedBox(height: Dimensions.paddingSizeSmall),
+      child: _buildTitleColumn(context),
+    );
+  }
 
-        DropdownDecoratorWidget(
-          title: widget.title,
-          isTitleTransparent: widget.isTitleTransparent ?? false,
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSize),
-            child: InkWell(
-              onTap: widget.selectDate as void Function()?,
-              child: Row(mainAxisAlignment: widget.prefixIcon! ? MainAxisAlignment.spaceBetween : MainAxisAlignment.spaceBetween, children: [
-                if(widget.prefixIcon!)...[
-                  SizedBox(width: 20,height: 20,child: Image.asset(widget.image!, color: widget.fromClearance ? Theme.of(context).primaryColor : Theme.of(context).hintColor)),
-                  const SizedBox(width: Dimensions.paddingSizeSmall),
-                ],
-                Text(widget.text!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).textTheme.bodyLarge!.color)),
-            
-                if(!widget.prefixIcon!)...[
-                  const SizedBox(width: Dimensions.paddingSizeSmall),
-                  SizedBox(width: 20,height: 20,child: Image.asset(widget.image!, color: widget.fromClearance  ? widget.iconHintColor! ? Theme.of(context).hintColor : Theme.of(context).primaryColor : Theme.of(context).hintColor))
-                ],
-              ]),
-            ),
+  Column _buildTitleColumn(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
+      // RichText(
+      //   text: TextSpan(
+      //     text: widget.title, style:  widget.fromClearance ? robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge!.color) : robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
+      //     children: <TextSpan>[
+      //       widget.requiredField ? TextSpan(text: '  *', style: robotoBold.copyWith(color: Colors.red)) : const TextSpan(),
+      //     ],
+      //   ),
+      // ),
+      // const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      DropdownDecoratorWidget(
+        title: widget.title,
+        isTitleTransparent: widget.isTitleTransparent ?? false,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSize),
+          child: InkWell(
+            onTap: widget.selectDate as void Function()?,
+            child: Row(mainAxisAlignment: widget.prefixIcon! ? MainAxisAlignment.spaceBetween : MainAxisAlignment.spaceBetween, children: [
+              if(widget.prefixIcon!)...[
+                SizedBox(width: 20,height: 20,child: Image.asset(widget.image!, color: widget.fromClearance ? Theme.of(context).primaryColor : Theme.of(context).hintColor)),
+                const SizedBox(width: Dimensions.paddingSizeSmall),
+              ],
+              Text(widget.text!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).textTheme.bodyLarge!.color)),
+
+              if(!widget.prefixIcon!)...[
+                const SizedBox(width: Dimensions.paddingSizeSmall),
+                SizedBox(width: 20,height: 20,child: Image.asset(widget.image!, color: widget.fromClearance  ? widget.iconHintColor! ? Theme.of(context).hintColor : Theme.of(context).primaryColor : Theme.of(context).hintColor))
+              ],
+            ]),
           ),
         ),
+      ),
 
 
 
-      ]),
-    );
+    ]);
   }
 }

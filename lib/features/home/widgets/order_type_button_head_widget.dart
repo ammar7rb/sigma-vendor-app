@@ -31,43 +31,47 @@ class OrderTypeButtonHeadWidget extends StatelessWidget {
             .setIndex(context, index);
         callback?.call();
       },
-      child: Container(
-        padding: const EdgeInsets.all(13),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          border: Border.all(color: Theme.of(context).dividerColor),
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Container(
-                width: 38,
-                height: 38,
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                    color: circleColor?.withValues(alpha: .12),
-                    borderRadius: BorderRadius.circular(12)),
-                child: CustomAssetImageWidget(image!, color: circleColor)),
-            Icon(Icons.arrow_forward_ios_rounded,
-                size: 13, color: Theme.of(context).hintColor),
-          ]),
-          const Spacer(),
-          Text(numberOfOrder.toString(),
-              style: TextStyle(
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800)),
-          const SizedBox(height: 3),
-          Text(
-              [text, subText].where((e) => e != null && e.isNotEmpty).join(' '),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).hintColor)),
-        ]),
+      child: _buildArrowForwardIosRoundedContainer(context),
+    );
+  }
+
+  Container _buildArrowForwardIosRoundedContainer(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        border: Border.all(color: Theme.of(context).dividerColor),
+        borderRadius: BorderRadius.circular(18),
       ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Container(
+              width: 38,
+              height: 38,
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                  color: circleColor?.withValues(alpha: .12),
+                  borderRadius: BorderRadius.circular(12)),
+              child: CustomAssetImageWidget(image!, color: circleColor)),
+          Icon(Icons.arrow_forward_ios_rounded,
+              size: 13, color: Theme.of(context).hintColor),
+        ]),
+        const Spacer(),
+        Text(numberOfOrder.toString(),
+            style: TextStyle(
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+                fontSize: 22,
+                fontWeight: FontWeight.w800)),
+        const SizedBox(height: 3),
+        Text(
+            [text, subText].where((e) => e != null && e.isNotEmpty).join(' '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).hintColor)),
+      ]),
     );
   }
 }

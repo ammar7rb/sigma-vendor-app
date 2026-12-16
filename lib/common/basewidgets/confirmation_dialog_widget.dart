@@ -28,59 +28,67 @@ class ConfirmationDialogWidget extends StatelessWidget {
       clipBehavior: Clip.antiAliasWithSaveLayer,
       child: SizedBox(width: 500, child: Padding(
         padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-
-          Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-            child: Image.asset(icon, width: 50, height: 50),
-          ),
-
-          title != null ? Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-            child: Text(
-              title!, textAlign: TextAlign.center,
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: color ?? Colors.red),
-            ),
-          ) : const SizedBox(),
-
-          Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-            child: Column( children: [
-                Text(description??'', style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color), textAlign: TextAlign.center,),
-                refund? TextFormField(
-                  controller: note,
-                  decoration: InputDecoration(
-                    hintText: getTranslated('note', context),
-                    hintStyle: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: Theme.of(context).hintColor),
-                  ),
-                  textAlign: TextAlign.center,
-
-                ):const SizedBox()
-              ],
-            ),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeLarge),
-
-          Consumer<ShippingController>(builder: (context, shippingProvider, child) {
-            return !shippingProvider.isLoading ? Row(children: [
-              Expanded(child: InkWell(
-                splashColor: Colors.transparent,
-                onTap: () => Navigator.pop(context),
-               child: CustomButtonWidget(
-                 btnTxt: getTranslated('no',context),
-                 backgroundColor: Theme.of(context).hintColor,
-                 isColor: true,
-               ),
-              )),
-              const SizedBox(width: Dimensions.paddingSizeLarge),
-              Expanded(child: (isLoading ?? false) ?
-              const Center(child: SizedBox(width: 35, child: CircularProgressIndicator())) : CustomButtonWidget(
-                btnTxt: getTranslated('yes',context),
-                onTap: () =>  onYesPressed(),
-              )),
-            ]) : const Center(child: CircularProgressIndicator());
-        }),
-      ])),
+        child: _buildNoteColumn(context)),
     ));
+  }
+
+  Column _buildNoteColumn(BuildContext context) {
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+
+        Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+          child: Image.asset(icon, width: 50, height: 50),
+        ),
+
+        title != null ? Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+          child: Text(
+            title!, textAlign: TextAlign.center,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: color ?? Colors.red),
+          ),
+        ) : const SizedBox(),
+
+        Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+          child: Column( children: [
+              Text(description??'', style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color), textAlign: TextAlign.center,),
+              refund? TextFormField(
+                controller: note,
+                decoration: InputDecoration(
+                  hintText: getTranslated('note', context),
+                  hintStyle: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: Theme.of(context).hintColor),
+                ),
+                textAlign: TextAlign.center,
+
+              ):const SizedBox()
+            ],
+          ),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeLarge),
+
+        _buildYesConsumer(),
+    ]);
+  }
+
+  Consumer<ShippingController> _buildYesConsumer() {
+    return Consumer<ShippingController>(builder: (context, shippingProvider, child) {
+        return !shippingProvider.isLoading ? Row(children: [
+          Expanded(child: InkWell(
+            splashColor: Colors.transparent,
+            onTap: () => Navigator.pop(context),
+           child: CustomButtonWidget(
+             btnTxt: getTranslated('no',context),
+             backgroundColor: Theme.of(context).hintColor,
+             isColor: true,
+           ),
+          )),
+          const SizedBox(width: Dimensions.paddingSizeLarge),
+          Expanded(child: (isLoading ?? false) ?
+          const Center(child: SizedBox(width: 35, child: CircularProgressIndicator())) : CustomButtonWidget(
+            btnTxt: getTranslated('yes',context),
+            onTap: () =>  onYesPressed(),
+          )),
+        ]) : const Center(child: CircularProgressIndicator());
+    });
   }
 }

@@ -42,43 +42,47 @@ class CompletedOrderWidget extends StatelessWidget {
                             color: Theme.of(context).textTheme.bodyLarge?.color,
                             fontSize: Dimensions.fontSizeLarge)),
                   ),
-                  Consumer<BankInfoController>(
-                    builder: (context, bankInfoController, child) => SizedBox(
-                      child: ListView(
-                        shrinkWrap: true,
-                        padding: EdgeInsets.zero,
-                        physics: const NeverScrollableScrollPhysics(),
-                        children: [
-                          OrderTypeButtonWidget(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onTertiaryContainer,
-                            icon: Images.delivered,
-                            text: getTranslated('delivered', context),
-                            index: 3,
-                            numberOfOrder: bankInfoController
-                                .businessAnalyticsFilterData?.delivered,
-                            callback: callback,
-                          ),
-                          OrderTypeButtonWidget(
-                            showBorder: false,
-                            color: Theme.of(context).colorScheme.error,
-                            icon: Images.cancelled,
-                            text: getTranslated('cancelled', context),
-                            index: 6,
-                            numberOfOrder: bankInfoController
-                                .businessAnalyticsFilterData?.canceled,
-                            callback: callback,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  _buildDeliveredConsumer(),
                   const SizedBox(height: Dimensions.paddingSizeSmall),
                 ],
               ),
             );
     });
+  }
+
+  Consumer<BankInfoController> _buildDeliveredConsumer() {
+    return Consumer<BankInfoController>(
+      builder: (context, bankInfoController, child) => SizedBox(
+        child: ListView(
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            OrderTypeButtonWidget(
+              color: Theme.of(context)
+                  .colorScheme
+                  .onTertiaryContainer,
+              icon: Images.delivered,
+              text: getTranslated('delivered', context),
+              index: 3,
+              numberOfOrder: bankInfoController
+                  .businessAnalyticsFilterData?.delivered,
+              callback: callback,
+            ),
+            OrderTypeButtonWidget(
+              showBorder: false,
+              color: Theme.of(context).colorScheme.error,
+              icon: Images.cancelled,
+              text: getTranslated('cancelled', context),
+              index: 6,
+              numberOfOrder: bankInfoController
+                  .businessAnalyticsFilterData?.canceled,
+              callback: callback,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -105,41 +109,45 @@ class CompletedOrdersShimmer extends StatelessWidget {
           ),
         ],
       ),
-      child: Shimmer.fromColors(
-        baseColor: baseColor,
-        highlightColor: highlightColor,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Title shimmer
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Container(height: 14, width: 160, color: shimmerColor),
-            ),
-            const SizedBox(height: 12),
+      child: _buildListViewShimmer(baseColor, highlightColor, shimmerColor),
+    );
+  }
 
-            // Shimmer list
-            ListView.builder(
-              shrinkWrap: true,
-              padding: EdgeInsets.zero,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: 2,
-              itemBuilder: (_, __) {
-                return Container(
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  height: 70,
-                  decoration: BoxDecoration(
-                    color: shimmerColor,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                );
-              },
-            ),
+  Shimmer _buildListViewShimmer(Color baseColor, Color highlightColor, Color shimmerColor) {
+    return Shimmer.fromColors(
+      baseColor: baseColor,
+      highlightColor: highlightColor,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Title shimmer
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Container(height: 14, width: 160, color: shimmerColor),
+          ),
+          const SizedBox(height: 12),
 
-            const SizedBox(height: 12),
-          ],
-        ),
+          // Shimmer list
+          ListView.builder(
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: 2,
+            itemBuilder: (_, __) {
+              return Container(
+                margin:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                height: 70,
+                decoration: BoxDecoration(
+                  color: shimmerColor,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              );
+            },
+          ),
+
+          const SizedBox(height: 12),
+        ],
       ),
     );
   }

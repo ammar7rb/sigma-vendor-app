@@ -38,59 +38,7 @@ class OrderChangeLogWidget extends StatelessWidget {
                   (changelog.changeLogList != null) ?
                     (changelog.changeLogList!.isNotEmpty) ?
                     Expanded(
-                    child: ListView.builder(
-                        shrinkWrap: true,
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: changelog.changeLogList?.length,
-                        itemBuilder: (context,index) {
-
-                          return IntrinsicHeight(
-                            child: Row(mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-
-                                Expanded(flex: 2,
-                                  child:Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.start, children: [
-                                    Container(
-                                      width: 30,height: 30,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeLarge),
-                                        color: Theme.of(context).primaryColor,
-                                      ),
-                                      child: Icon(Icons.info_outline,size: Dimensions.iconSizeDefault, color: Theme.of(context).cardColor),
-                                    ),
-                                    index == (changelog.changeLogList?.length ?? 0) - 1 ? const SizedBox() :
-                                    Expanded(child: Container(width: 2, color: Theme.of(context).primaryColor)),
-                                  ]),
-                                ),
-
-
-                                Expanded(flex:6,
-                                  child: Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeExtraSmall,
-                                      right: Dimensions.paddingSizeExtraSmall),
-
-                                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-                                      Text(getTranslated(changelog.changeLogList?[index].status, context)!,
-                                          style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-
-                                      Text(changelog.changeLogList?[index].userType ?? '',
-                                          style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-
-                                      Text(DateConverter.isoStringToDateTimeString(changelog.changeLogList?[index].createdAt ?? ''),
-                                          style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                    ]),
-                                  ),
-                                ),
-                              ],
-                            ),
-
-                          );
-                        }
-                    ),
+                    child: _buildInfoOutlineListView(changelog),
                   ) :
                     Text(getTranslated('no_data_found', context) ?? '',
                       style: titilliumBold.copyWith(color: Theme.of(context).textTheme.bodySmall?.color)
@@ -99,6 +47,66 @@ class OrderChangeLogWidget extends StatelessWidget {
               ),
             );
           }
+      ),
+    );
+  }
+
+  ListView _buildInfoOutlineListView(DeliveryManController changelog) {
+    return ListView.builder(
+        shrinkWrap: true,
+        physics: const BouncingScrollPhysics(),
+        itemCount: changelog.changeLogList?.length,
+        itemBuilder: (context,index) {
+
+          return IntrinsicHeight(
+            child: Row(mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+
+                Expanded(flex: 2,
+                  child:Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.start, children: [
+                    Container(
+                      width: 30,height: 30,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeLarge),
+                        color: Theme.of(context).primaryColor,
+                      ),
+                      child: Icon(Icons.info_outline,size: Dimensions.iconSizeDefault, color: Theme.of(context).cardColor),
+                    ),
+                    index == (changelog.changeLogList?.length ?? 0) - 1 ? const SizedBox() :
+                    Expanded(child: Container(width: 2, color: Theme.of(context).primaryColor)),
+                  ]),
+                ),
+
+
+                _buildChangelogExpanded(changelog, index, context),
+              ],
+            ),
+
+          );
+        }
+    );
+  }
+
+  Expanded _buildChangelogExpanded(DeliveryManController changelog, int index, BuildContext context) {
+    return Expanded(flex:6,
+      child: Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeExtraSmall,
+          right: Dimensions.paddingSizeExtraSmall),
+
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+
+          Text(getTranslated(changelog.changeLogList?[index].status, context)!,
+              style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+
+
+          Text(changelog.changeLogList?[index].userType ?? '',
+              style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
+
+          Text(DateConverter.isoStringToDateTimeString(changelog.changeLogList?[index].createdAt ?? ''),
+              style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        ]),
       ),
     );
   }

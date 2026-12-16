@@ -333,16 +333,7 @@ class MyApp extends StatelessWidget {
                                                                           1)
                                                                 ],
                                                               ),
-                                                              child: const Padding(
-                                                                  padding: EdgeInsets.all(
-                                                                      Dimensions
-                                                                          .paddingSize),
-                                                                  child: CustomAssetImageWidget(
-                                                                      Images
-                                                                          .tutorialFlowIcon,
-                                                                      width: 20,
-                                                                      height:
-                                                                          20)),
+                                                              child: _buildCustomAssetImageWidgetPadding(),
                                                             )
                                                           : const SizedBox();
                                                     }),
@@ -354,16 +345,7 @@ class MyApp extends StatelessWidget {
                                                             ?.length ??
                                                         0) >
                                                     0)
-                                                  Positioned(
-                                                    top: 0,
-                                                    right: isLtr ? 0 : null,
-                                                    left: isLtr ? null : 0,
-                                                    child: const Material(
-                                                        color:
-                                                            Colors.transparent,
-                                                        child:
-                                                            TutorialCountWidget()),
-                                                  ),
+                                                  _buildTutorialCountWidgetPositioned(isLtr),
                                               ],
                                             )))),
                               )
@@ -393,6 +375,32 @@ class MyApp extends StatelessWidget {
       ],
       supportedLocales: locals,
       home: SplashScreen(body: body),
+    );
+  }
+
+  Padding _buildCustomAssetImageWidgetPadding() {
+    return const Padding(
+    padding: EdgeInsets.all(
+        Dimensions
+            .paddingSize),
+    child: CustomAssetImageWidget(
+        Images
+            .tutorialFlowIcon,
+        width: 20,
+        height:
+            20));
+  }
+
+  Positioned _buildTutorialCountWidgetPositioned(bool isLtr) {
+    return Positioned(
+      top: 0,
+      right: isLtr ? 0 : null,
+      left: isLtr ? null : 0,
+      child: const Material(
+          color:
+              Colors.transparent,
+          child:
+              TutorialCountWidget()),
     );
   }
 }

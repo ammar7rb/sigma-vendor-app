@@ -27,39 +27,43 @@ class _CollectedCashFromDeliveryManScreenState extends State<CollectedCashFromDe
 
           return collectedCashController.collectedCashModel != null ?
           ( collectedCashController.collectedCashModel!.collectedCash != null && collectedCashController.collectedCashModel!.collectedCash!.isNotEmpty) ?
-          RefreshIndicator(
-            backgroundColor: Theme.of(context).primaryColor,
-            onRefresh: () async {
-              await collectedCashController.getDeliveryCollectedCashList(context, widget.deliveryMan!.id, 1);
-            },
-            child: SingleChildScrollView(
-              controller: scrollController,
-              child: PaginatedListViewWidget(
-                reverse: false,
-                scrollController: scrollController,
-                totalSize: collectedCashController.collectedCashModel?.totalSize,
-                offset: collectedCashController.collectedCashModel != null ? int.parse(collectedCashController.collectedCashModel!.offset.toString()) : null,
-                onPaginate: (int? offset) async {
-                  if (kDebugMode) {
-                    print('==========offset========>$offset');
-                  }
-                  await collectedCashController.getDeliveryCollectedCashList(context, widget.deliveryMan!.id, offset!);
-                },
-
-                itemView: ListView.builder(
-                  itemCount: collectedCashController.collectedCashModel!.collectedCash?.length,
-                  padding: const EdgeInsets.all(0),
-                  physics: const NeverScrollableScrollPhysics(),
-                  shrinkWrap: true,
-                  itemBuilder: (BuildContext context, int index) {
-                    return DeliveryManCollectedCashCardWidget(collectedCash: collectedCashController.collectedCashModel!.collectedCash![index], index: index);
-                  },
-                ),
-              ),
-            ),
-
-          ) : const NoDataScreen(title: 'no_order_found', padding: EdgeInsets.only(top: 100)) : const OrderShimmerWidget(isEnabled: true);
+          _buildDeliveryManRefreshIndicator(context, collectedCashController) : const NoDataScreen(title: 'no_order_found', padding: EdgeInsets.only(top: 100)) : const OrderShimmerWidget(isEnabled: true);
         }
+    );
+  }
+
+  RefreshIndicator _buildDeliveryManRefreshIndicator(BuildContext context, DeliveryManController collectedCashController) {
+    return RefreshIndicator(
+      backgroundColor: Theme.of(context).primaryColor,
+      onRefresh: () async {
+        await collectedCashController.getDeliveryCollectedCashList(context, widget.deliveryMan!.id, 1);
+      },
+      child: SingleChildScrollView(
+        controller: scrollController,
+        child: PaginatedListViewWidget(
+          reverse: false,
+          scrollController: scrollController,
+          totalSize: collectedCashController.collectedCashModel?.totalSize,
+          offset: collectedCashController.collectedCashModel != null ? int.parse(collectedCashController.collectedCashModel!.offset.toString()) : null,
+          onPaginate: (int? offset) async {
+            if (kDebugMode) {
+              print('==========offset========>$offset');
+            }
+            await collectedCashController.getDeliveryCollectedCashList(context, widget.deliveryMan!.id, offset!);
+          },
+
+          itemView: ListView.builder(
+            itemCount: collectedCashController.collectedCashModel!.collectedCash?.length,
+            padding: const EdgeInsets.all(0),
+            physics: const NeverScrollableScrollPhysics(),
+            shrinkWrap: true,
+            itemBuilder: (BuildContext context, int index) {
+              return DeliveryManCollectedCashCardWidget(collectedCash: collectedCashController.collectedCashModel!.collectedCash![index], index: index);
+            },
+          ),
+        ),
+      ),
+
     );
   }
 }

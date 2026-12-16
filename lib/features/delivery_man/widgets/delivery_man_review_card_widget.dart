@@ -22,50 +22,54 @@ class DeliveryManReviewCardWidget extends StatelessWidget {
         child: Column(mainAxisAlignment: MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.start, children: [
 
 
-          Row(children: [
-            if(reviewModel.customer != null)ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeExtraLarge)),
-                child: SizedBox(width: Dimensions.productImageSize, height: Dimensions.productImageSize,
-                    child: CustomImageWidget(image:"${reviewModel.customer!.imageFullUrl?.path}"))),
-            const SizedBox(width: Dimensions.paddingSizeSmall,),
-
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              reviewModel.customer != null?
-              Text("${reviewModel.customer!.fName!} ${reviewModel.customer!.lName!}",
-                style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-              ):Text(getTranslated('customer_not_available', context)!,
-                style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              Row(children: [
-                SizedBox(width: Dimensions.iconSizeSmall,
-                    child: Image.asset(Images.ratting)),
-
-                Padding(padding: const EdgeInsets.only(left: Dimensions.paddingSizeExtraSmall),
-                    child: Text(reviewModel.rating.toString(),
-                        style: robotoRegular.copyWith(color: Theme.of(context).hintColor))),
-                const Spacer(),
-
-                Text(DateConverter.reviewDate(DateTime.parse(reviewModel.createdAt!)),
-                  style: robotoRegular.copyWith(color: Theme.of(context).hintColor),)
-              ]),
-
-              Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall,
-                bottom: Dimensions.paddingSizeExtraSmall),
-                child: Row(children: [
-                  Text('${getTranslated('order_id', context)}# ', style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                  Text(reviewModel.orderId.toString(), style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))]
-                ))
-            ])),
-          ],
-          ),
+          _buildCustomerNotAvailableRow(context),
 
           Padding(padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall,top : Dimensions.paddingSizeExtraSmall),
               child: Text(reviewModel.comment!, style: robotoRegular.copyWith(), textAlign: TextAlign.start)),
         ],
         ),
       ),
+    );
+  }
+
+  Row _buildCustomerNotAvailableRow(BuildContext context) {
+    return Row(children: [
+      if(reviewModel.customer != null)ClipRRect(
+          borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeExtraLarge)),
+          child: SizedBox(width: Dimensions.productImageSize, height: Dimensions.productImageSize,
+              child: CustomImageWidget(image:"${reviewModel.customer!.imageFullUrl?.path}"))),
+      const SizedBox(width: Dimensions.paddingSizeSmall,),
+
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        reviewModel.customer != null?
+        Text("${reviewModel.customer!.fName!} ${reviewModel.customer!.lName!}",
+          style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
+        ):Text(getTranslated('customer_not_available', context)!,
+          style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+
+
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        Row(children: [
+          SizedBox(width: Dimensions.iconSizeSmall,
+              child: Image.asset(Images.ratting)),
+
+          Padding(padding: const EdgeInsets.only(left: Dimensions.paddingSizeExtraSmall),
+              child: Text(reviewModel.rating.toString(),
+                  style: robotoRegular.copyWith(color: Theme.of(context).hintColor))),
+          const Spacer(),
+
+          Text(DateConverter.reviewDate(DateTime.parse(reviewModel.createdAt!)),
+            style: robotoRegular.copyWith(color: Theme.of(context).hintColor),)
+        ]),
+
+        Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall,
+          bottom: Dimensions.paddingSizeExtraSmall),
+          child: Row(children: [
+            Text('${getTranslated('order_id', context)}# ', style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+            Text(reviewModel.orderId.toString(), style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))]
+          ))
+      ])),
+    ],
     );
   }
 }

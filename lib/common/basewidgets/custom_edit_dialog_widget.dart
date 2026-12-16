@@ -87,16 +87,7 @@ class CustomEditDialogWidgetState extends State<CustomEditDialogWidget> {
     for (var values in groupItems) {
       if((values == 'my_methods' &&  walletController.myMethodsIds.isNotEmpty) || values == 'other') {
         dropdownItems.add(
-          DropdownMenuItem<MethodModel>(
-            enabled: false,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Text(
-                getTranslated(values, context) ?? '',
-                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
-              ),
-            ),
-          ),
+          _buildValuesDropdownMenuItem(values, context),
         );
       }
 
@@ -128,305 +119,366 @@ class CustomEditDialogWidgetState extends State<CustomEditDialogWidget> {
 
 
     return SingleChildScrollView(
-      child: Padding(padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom,),
-        child: Container(decoration: BoxDecoration(
-          color: Provider.of<ThemeController>(context).darkTheme ?
-          Theme.of(context).cardColor :
-          Theme.of(context).highlightColor,
-          borderRadius: const BorderRadius.only(topLeft:  Radius.circular(25), topRight: Radius.circular(25)),),
-          child: Container(width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
+      child: _buildExistingTransactionPadding(context, dropdownItems),
+    );
+  }
 
-              BottomSheetTopBarWidget(),
+  DropdownMenuItem<MethodModel> _buildValuesDropdownMenuItem(String values, BuildContext context) {
+    return DropdownMenuItem<MethodModel>(
+      enabled: false,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8.0),
+        child: Text(
+          getTranslated(values, context) ?? '',
+          style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+        ),
+      ),
+    );
+  }
 
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall,),
-              Consumer<WalletController>(
-                  builder: (context, withdraw,_) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeSmall),
+  Padding _buildExistingTransactionPadding(BuildContext context, List<DropdownMenuItem<MethodModel>> dropdownItems) {
+    return Padding(padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom,),
+      child: Container(decoration: BoxDecoration(
+        color: Provider.of<ThemeController>(context).darkTheme ?
+        Theme.of(context).cardColor :
+        Theme.of(context).highlightColor,
+        borderRadius: const BorderRadius.only(topLeft:  Radius.circular(25), topRight: Radius.circular(25)),),
+        child: Container(width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
 
-                      child: Column(children: [
-                        if(groupItems.isEmpty)
-                          GuidelineWarningWidget(
-                            guidelineStatus: GuidelineStatus.warning,
-                            content: RichText(
-                              text: TextSpan(
-                                style: DefaultTextStyle.of(context).style.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
-                                children: <InlineSpan>[
-                                  TextSpan(text: getTranslated('you_have_setup_any_payment_information', context) ?? ''),
+            BottomSheetTopBarWidget(),
 
-                                  WidgetSpan(
-                                    alignment: PlaceholderAlignment.baseline,
-                                    baseline: TextBaseline.alphabetic,
-                                    child: IntrinsicWidth(
-                                      child: InkWell(
-                                        onTap: () {
-                                          Navigator.pop(context);
+            const SizedBox(height: Dimensions.paddingSizeExtraSmall,),
+            Consumer<WalletController>(
+                builder: (context, withdraw,_) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeSmall),
 
-                                          Future.microtask(
-                                                  () =>Navigator.push(Get.context!, MaterialPageRoute(builder: (_)=> const ShopScreen(tabIndex: 1)))
-                                          );
-                                        },
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              getTranslated('payment_options', context) ?? '',
-                                              style: robotoRegular.copyWith(
-                                                color: Theme.of(context).colorScheme.surfaceTint,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 1),
-                                            Container(
-                                              height: 1,
-                                              color: Theme.of(context).colorScheme.surfaceTint,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  TextSpan(text: getTranslated('page', context) ?? ''),
-                                ],
-                              ),
-                              textAlign: TextAlign.left,
-                            ),
-                            showCrossButton: false,
-                          ),
-
-                        if(groupItems.isEmpty)
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        if (dropdownItems.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                            child: Text(
-                              getTranslated('no_payment_info', context) ?? 'No approved payment method available',
-                              style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal:Dimensions.paddingSizeSmall),
-                          decoration: BoxDecoration(color: Theme.of(context).cardColor,
-                            border: Border.all(width: .5, color: Theme.of(context).hintColor.withValues(alpha:.7)),
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
-                          child: DropdownButton<MethodModel>(
-                            hint: Text(getTranslated('select_withdraw_method', context) ?? ''),
-                            value: (dropdownItems.isEmpty ? null : withdraw.methodSelected),
-                            items: dropdownItems,
-                            onChanged: (MethodModel? value) {
-                              withdraw.setMethodTypeIndex(value);
-                            },
-                            isExpanded: true, underline: const SizedBox()
-                          ),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-                        if(withdraw.methodSelected?.methodInfo != null &&
-                            withdraw.methodSelected?.methodInfo != null &&
-                            withdraw.methodSelected!.methodInfo!.isNotEmpty && withdraw.methodSelected?.type == 'my_methods')
-                          Container(
-                            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).hintColor.withValues(alpha: 0.07) ,
-                              borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusDefault)),
-                            ),
-                            child: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const CustomAssetImageWidget(
-                                            Images.bankInfoIcon,
-                                            width: 15, height: 15
-                                        ),
-
-                                        const SizedBox(width: Dimensions.paddingSizeSmall),
-                                        Text(withdraw.methodSelected?.inputName ?? '', style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.paddingSizeDefault)),
-                                      ],
-                                    ),
-
-
-                                  ],
-                                ),
-                                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                Container(
-                                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                                    decoration:  BoxDecoration(
-                                        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
-                                        color: Theme.of(context).cardColor
-                                    ),
-                                    child: Table(
-                                      columnWidths: const {
-                                        0 : FixedColumnWidth(100), // Fixed width for the label column
-                                      },
-                                      children: [
-
-                                        for (var methodInfo in withdraw.methodSelected?.methodInfo?.entries ?? {}.entries) ...[
-                                          _buildTableRow(
-                                            getTranslated(methodInfo.key, context) ?? '',
-                                            methodInfo.value ?? '',
-                                          ),
-
-                                          const TableRow(children: [
-                                            SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                                            SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                                          ]),
-                                        ]
-
-                                      ],
-                                    )
-                                ),
-
-                              ],
-                            ),
-                          ),
-
-
-
-                        if(withdraw.methodSelected?.methodFields != null &&
-                            withdraw.inputFieldControllerList.isNotEmpty &&
-                            withdraw.methodSelected!.methodFields!.isNotEmpty && withdraw.methodSelected?.type == 'other')
-                          ListView.builder(
-                              physics: const NeverScrollableScrollPhysics(),
-                              shrinkWrap: true,
-                              itemCount: withdraw.methodSelected?.methodFields?.length,
-                              itemBuilder: (context, index){
-                                String? type = withdraw.methodSelected?.methodFields![index].inputType;
-                                return Padding(
-                                  padding:  const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                                  child: Column(mainAxisSize: MainAxisSize.min,crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      CustomTextFieldWidget(
-                                        textInputType: (type == 'number' || type == "phone") ? TextInputType.number : TextInputType.text,
-                                        border: true,
-                                        controller: withdraw.inputFieldControllerList[index],
-                                        hintText: withdraw.methodSelected?.methodFields![index].placeholder,
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }
-                          )
-
-
-                      ],),
-                    );
-                  }
-              ),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                child: CustomTextFieldWidget(
-                  controller: _balanceController,
-                  textInputType: TextInputType.number,
-                  textInputAction: TextInputAction.done,
-                  border: true,
-                  labelText: getTranslated('enter_withdraw_amount', context) ?? '',
-                  hintText: getTranslated('enter_withdraw_amount', context) ?? '',
-                  inputFormatters: [
-                    TextInputFormatter.withFunction((oldValue, newValue) {
-                      final text = newValue.text;
-
-                      // Remove any character not matching digits or decimal point
-                      final filtered = text.replaceAll(RegExp(r'[^0-9.]'), '');
-
-                      // Ensure only one decimal point and max 5 digits after decimal
-                      final parts = filtered.split('.');
-                      if (parts.length > 2) {
-                        return oldValue; // Invalid, more than one dot
-                      }
-
-                      if (parts.length == 2 && parts[1].length > 5) {
-                        return oldValue; // More than 5 decimals
-                      }
-
-                      return TextEditingValue(
-                        text: filtered,
-                        selection: TextSelection.collapsed(offset: filtered.length),
-                      );
-                    }),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: Dimensions.incrementButton),
-
-              widget.existingTransaction != null
-                  ? Row(children: [Expanded(
-                    child: InkWell(
-                      splashColor: Colors.transparent,
-                      onTap: () {
-                        Navigator.pop(context);
-                      },
-                      child: Card(
-                        color: Theme.of(context).hintColor.withValues(alpha: 0.15),
-                        shadowColor: Colors.transparent,
-                        margin: EdgeInsets.zero,
-                        child: SizedBox(height: 40,
-                          child: Center(
-                            child: Text(getTranslated('cancel', context)!,
-                              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, fontWeight: FontWeight.w600, color: Theme.of(context).textTheme.bodyLarge?.color),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: Dimensions.paddingSizeDefault),
-
-                  Expanded(
-                    child: !Provider.of<WalletController>(context).isLoading ? Consumer<WalletController>(
-                      builder: (context, withdraw, _) {
-                        return InkWell(splashColor: Colors.transparent,
-                          onTap: () => _onSubmitTap(context, withdraw),
-                          child: Card(color: double.parse(_balanceController.text.isNotEmpty ? _balanceController.text : '0') <= 0 ? Theme.of(context).hintColor : Theme.of(context).primaryColor,
-                            margin: EdgeInsets.zero,
-                            child: SizedBox(height: 40,
-                              child: Center(
-                                child: Text(getTranslated('update', context)!,
-                                  style: TextStyle(fontSize: Dimensions.fontSizeLarge, fontWeight: FontWeight.w500, color: Theme.of(context).cardColor),
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ) : Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))),
-                  ),
-                ],
-              ) : !Provider.of<WalletController>(context).isLoading ? Consumer<WalletController>(
-                builder: (context, withdraw, _) {
-                  return InkWell(splashColor: Colors.transparent,
-                    onTap: () => _onSubmitTap(context, withdraw),
-                    child: Card(
-                      color: double.parse(_balanceController.text.isNotEmpty ? _balanceController.text : '0') <= 0 ? Theme.of(context).hintColor : Theme.of(context).primaryColor,
-                      child: SizedBox(height: 40,
-                        child: Center(
-                          child: Text(getTranslated('withdraw', context)!,
-                            style: TextStyle(fontSize: Dimensions.fontSizeLarge, fontWeight: FontWeight.w500, color: Colors.white),
-                          ),
-                        ),
-                      ),
-                    ),
+                    child: _buildNoPaymentInfoColumn(context, dropdownItems, withdraw),
                   );
-                },
-              ) : Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))),
-            ],
+                }
             ),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+              child: _buildEnterWithdrawAmountCustomTextFieldWidget(context),
+            ),
+
+            const SizedBox(height: Dimensions.incrementButton),
+
+            widget.existingTransaction != null
+                ? _buildCancelRow(context) : !Provider.of<WalletController>(context).isLoading ? _buildWithdrawConsumer() : Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))),
+          ],
           ),
         ),
       ),
+    );
+  }
+
+  Column _buildNoPaymentInfoColumn(BuildContext context, List<DropdownMenuItem<MethodModel>> dropdownItems, WalletController withdraw) {
+    return Column(children: [
+      if(groupItems.isEmpty)
+        _buildYouHaveSetupAnyPaymentInformationGuidelineWarningWidget(context),
+
+      if(groupItems.isEmpty)
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      if (dropdownItems.isEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+          child: Text(
+            getTranslated('no_payment_info', context) ?? 'No approved payment method available',
+            style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
+            textAlign: TextAlign.center,
+          ),
+        ),
+
+      _buildSelectWithdrawMethodContainer(context, dropdownItems, withdraw),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+
+      if(withdraw.methodSelected?.methodInfo != null &&
+          withdraw.methodSelected?.methodInfo != null &&
+          withdraw.methodSelected!.methodInfo!.isNotEmpty && withdraw.methodSelected?.type == 'my_methods')
+        _buildBankInfoIconContainer(context, withdraw),
+
+
+
+      if(withdraw.methodSelected?.methodFields != null &&
+          withdraw.inputFieldControllerList.isNotEmpty &&
+          withdraw.methodSelected!.methodFields!.isNotEmpty && withdraw.methodSelected?.type == 'other')
+        _buildWithdrawListView(withdraw)
+
+
+    ],);
+  }
+
+  GuidelineWarningWidget _buildYouHaveSetupAnyPaymentInformationGuidelineWarningWidget(BuildContext context) {
+    return GuidelineWarningWidget(
+      guidelineStatus: GuidelineStatus.warning,
+      content: RichText(
+        text: TextSpan(
+          style: DefaultTextStyle.of(context).style.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
+          children: <InlineSpan>[
+            TextSpan(text: getTranslated('you_have_setup_any_payment_information', context) ?? ''),
+
+            WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
+              child: _buildPaymentOptionsIntrinsicWidth(context),
+            ),
+            TextSpan(text: getTranslated('page', context) ?? ''),
+          ],
+        ),
+        textAlign: TextAlign.left,
+      ),
+      showCrossButton: false,
+    );
+  }
+
+  IntrinsicWidth _buildPaymentOptionsIntrinsicWidth(BuildContext context) {
+    return IntrinsicWidth(
+      child: InkWell(
+        onTap: () {
+          Navigator.pop(context);
+
+          Future.microtask(
+                  () =>Navigator.push(Get.context!, MaterialPageRoute(builder: (_)=> const ShopScreen(tabIndex: 1)))
+          );
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              getTranslated('payment_options', context) ?? '',
+              style: robotoRegular.copyWith(
+                color: Theme.of(context).colorScheme.surfaceTint,
+              ),
+            ),
+            const SizedBox(height: 1),
+            Container(
+              height: 1,
+              color: Theme.of(context).colorScheme.surfaceTint,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Container _buildSelectWithdrawMethodContainer(BuildContext context, List<DropdownMenuItem<MethodModel>> dropdownItems, WalletController withdraw) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal:Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(color: Theme.of(context).cardColor,
+        border: Border.all(width: .5, color: Theme.of(context).hintColor.withValues(alpha:.7)),
+        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
+      child: DropdownButton<MethodModel>(
+        hint: Text(getTranslated('select_withdraw_method', context) ?? ''),
+        value: (dropdownItems.isEmpty ? null : withdraw.methodSelected),
+        items: dropdownItems,
+        onChanged: (MethodModel? value) {
+          withdraw.setMethodTypeIndex(value);
+        },
+        isExpanded: true, underline: const SizedBox()
+      ),
+    );
+  }
+
+  Container _buildBankInfoIconContainer(BuildContext context, WalletController withdraw) {
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      decoration: BoxDecoration(
+        color: Theme.of(context).hintColor.withValues(alpha: 0.07) ,
+        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusDefault)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CustomAssetImageWidget(
+                      Images.bankInfoIcon,
+                      width: 15, height: 15
+                  ),
+
+                  const SizedBox(width: Dimensions.paddingSizeSmall),
+                  Text(withdraw.methodSelected?.inputName ?? '', style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.paddingSizeDefault)),
+                ],
+              ),
+
+
+            ],
+          ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+
+          _buildWithdrawContainer(context, withdraw),
+
+        ],
+      ),
+    );
+  }
+
+  Container _buildWithdrawContainer(BuildContext context, WalletController withdraw) {
+    return Container(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        decoration:  BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSmall)),
+            color: Theme.of(context).cardColor
+        ),
+        child: Table(
+          columnWidths: const {
+            0 : FixedColumnWidth(100), // Fixed width for the label column
+          },
+          children: [
+
+            for (var methodInfo in withdraw.methodSelected?.methodInfo?.entries ?? {}.entries) ...[
+              _buildTableRow(
+                getTranslated(methodInfo.key, context) ?? '',
+                methodInfo.value ?? '',
+              ),
+
+              const TableRow(children: [
+                SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              ]),
+            ]
+
+          ],
+        )
+    );
+  }
+
+  ListView _buildWithdrawListView(WalletController withdraw) {
+    return ListView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        itemCount: withdraw.methodSelected?.methodFields?.length,
+        itemBuilder: (context, index){
+          String? type = withdraw.methodSelected?.methodFields![index].inputType;
+          return Padding(
+            padding:  const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+            child: Column(mainAxisSize: MainAxisSize.min,crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CustomTextFieldWidget(
+                  textInputType: (type == 'number' || type == "phone") ? TextInputType.number : TextInputType.text,
+                  border: true,
+                  controller: withdraw.inputFieldControllerList[index],
+                  hintText: withdraw.methodSelected?.methodFields![index].placeholder,
+                ),
+              ],
+            ),
+          );
+        }
+    );
+  }
+
+  CustomTextFieldWidget _buildEnterWithdrawAmountCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      controller: _balanceController,
+      textInputType: TextInputType.number,
+      textInputAction: TextInputAction.done,
+      border: true,
+      labelText: getTranslated('enter_withdraw_amount', context) ?? '',
+      hintText: getTranslated('enter_withdraw_amount', context) ?? '',
+      inputFormatters: [
+        TextInputFormatter.withFunction((oldValue, newValue) {
+          final text = newValue.text;
+
+          // Remove any character not matching digits or decimal point
+          final filtered = text.replaceAll(RegExp(r'[^0-9.]'), '');
+
+          // Ensure only one decimal point and max 5 digits after decimal
+          final parts = filtered.split('.');
+          if (parts.length > 2) {
+            return oldValue; // Invalid, more than one dot
+          }
+
+          if (parts.length == 2 && parts[1].length > 5) {
+            return oldValue; // More than 5 decimals
+          }
+
+          return TextEditingValue(
+            text: filtered,
+            selection: TextSelection.collapsed(offset: filtered.length),
+          );
+        }),
+      ],
+    );
+  }
+
+  Row _buildCancelRow(BuildContext context) {
+    return Row(children: [Expanded(
+          child: InkWell(
+            splashColor: Colors.transparent,
+            onTap: () {
+              Navigator.pop(context);
+            },
+            child: Card(
+              color: Theme.of(context).hintColor.withValues(alpha: 0.15),
+              shadowColor: Colors.transparent,
+              margin: EdgeInsets.zero,
+              child: SizedBox(height: 40,
+                child: Center(
+                  child: Text(getTranslated('cancel', context)!,
+                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, fontWeight: FontWeight.w600, color: Theme.of(context).textTheme.bodyLarge?.color),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeDefault),
+
+        Expanded(
+          child: !Provider.of<WalletController>(context).isLoading ? _buildUpdateConsumer() : Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))),
+        ),
+      ],
+    );
+  }
+
+  Consumer<WalletController> _buildUpdateConsumer() {
+    return Consumer<WalletController>(
+      builder: (context, withdraw, _) {
+        return InkWell(splashColor: Colors.transparent,
+          onTap: () => _onSubmitTap(context, withdraw),
+          child: Card(color: double.parse(_balanceController.text.isNotEmpty ? _balanceController.text : '0') <= 0 ? Theme.of(context).hintColor : Theme.of(context).primaryColor,
+            margin: EdgeInsets.zero,
+            child: SizedBox(height: 40,
+              child: Center(
+                child: Text(getTranslated('update', context)!,
+                  style: TextStyle(fontSize: Dimensions.fontSizeLarge, fontWeight: FontWeight.w500, color: Theme.of(context).cardColor),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Consumer<WalletController> _buildWithdrawConsumer() {
+    return Consumer<WalletController>(
+      builder: (context, withdraw, _) {
+        return InkWell(splashColor: Colors.transparent,
+          onTap: () => _onSubmitTap(context, withdraw),
+          child: Card(
+            color: double.parse(_balanceController.text.isNotEmpty ? _balanceController.text : '0') <= 0 ? Theme.of(context).hintColor : Theme.of(context).primaryColor,
+            child: SizedBox(height: 40,
+              child: Center(
+                child: Text(getTranslated('withdraw', context)!,
+                  style: TextStyle(fontSize: Dimensions.fontSizeLarge, fontWeight: FontWeight.w500, color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
   void _onSubmitTap(BuildContext context, WalletController withdraw) {

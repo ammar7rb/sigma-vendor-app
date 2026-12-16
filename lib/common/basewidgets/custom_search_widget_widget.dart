@@ -89,141 +89,157 @@ class CustomSerachWidgetState extends State<CustomSerachWidget>
             ),
           ],
         ),
-        child: Stack(
-          children: [
-            AnimatedPositioned(
-              duration: Duration(milliseconds: widget.animationDurationInMilli),
-              top: 6.0,
-              right: 7.0,
-              curve: Curves.easeOut,
-              child: AnimatedOpacity(
-                opacity: (toggle == 0) ? 0.0 : 1.0,
-                duration: const Duration(milliseconds: 200),
-                child: Container(
-                  padding: const EdgeInsets.all(8.0),
-                  decoration: BoxDecoration(
-                    color: widget.color ?? Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(30.0),
-                  ),
-                  child: AnimatedBuilder(
-                    builder: (context, widget) {
-                      return Transform.rotate(
-                        angle: _con.value * 2.0 * pi,
-                        child: widget,
-                      );
-                    },
-                    animation: _con,
-                    child: GestureDetector(
-                      onTap: () {
-                        try {
-                          widget.onSuffixTap();
-                          if (widget.closeSearchOnSuffixTap) {
-                            unfocusKeyboard();
-                            setState(() {
-                              toggle = 0;
-                            });
-                          }
-                        }finally {}
-                      },
+        child: _buildAnimationDurationInMilliStack(context),
+      ),
+    );
+  }
 
-                      child: widget.suffixIcon ?? const Icon(
-                        Icons.close,
-                        size: 20.0,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            AnimatedPositioned(
-              duration: Duration(milliseconds: widget.animationDurationInMilli),
-              left: (toggle == 0) ? 20.0 : 40.0,
-              curve: Curves.easeOut,
-              top: 11.0,
-
-              child: AnimatedOpacity(
-                opacity: (toggle == 0) ? 0.0 : 1.0,
-                duration: const Duration(milliseconds: 200),
-                child: Container(
-                  padding: const EdgeInsets.only(left: 10),
-                  alignment: Alignment.topCenter,
-                  width: widget.width / 1.7,
-                  child: TextField(
-                    controller: widget.textController,
-                    inputFormatters: widget.inputFormatters,
-                    focusNode: focusNode,
-                    cursorRadius: const Radius.circular(10.0),
-                    cursorWidth: 2.0,
-                    onEditingComplete: () {
-                      unfocusKeyboard();
-                      setState(() {
-                        toggle = 0;
-                      });
-                    },
-                    onChanged: widget.onChanged as void Function(String)?,
-                    style: widget.style ?? TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                    cursorColor: Theme.of(context).colorScheme.primary,
-                    decoration: InputDecoration(
-                      contentPadding: const EdgeInsets.only(bottom: 5),
-                      isDense: true,
-                      floatingLabelBehavior: FloatingLabelBehavior.never,
-                      labelText: widget.helpText,
-                      labelStyle: TextStyle(
-                        color: Theme.of(context).hintColor,
-                        fontSize: 17.0,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      alignLabelWithHint: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20.0),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            Material(
-              color: widget.color ?? Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(30.0),
-              child: IconButton(
-                splashRadius: 19.0,
-                icon: widget.prefixIcon != null
-                    ? toggle == 1
-                    ? const Icon(Icons.arrow_back_ios)
-                    : widget.prefixIcon!
-                    : Icon(
-                  toggle == 1 ? Icons.arrow_back_ios : Icons.search,
-                  size: 20.0,
-                ),
-                onPressed: () {
-                  setState(
-                        () {
-                      if (toggle == 0) {
-                        toggle = 1;
-                        setState(() {
-                          if (widget.autoFocus) {
-                            FocusScope.of(context).requestFocus(focusNode);
-                          }
-                        });
-
-                        _con.forward();
-                      } else {
-                        toggle = 0;
-
-                        setState(() {
-                          if (widget.autoFocus) unfocusKeyboard();
-                        });
-                        _con.reverse();
-                      }
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
+  Stack _buildAnimationDurationInMilliStack(BuildContext context) {
+    return Stack(
+      children: [
+        AnimatedPositioned(
+          duration: Duration(milliseconds: widget.animationDurationInMilli),
+          top: 6.0,
+          right: 7.0,
+          curve: Curves.easeOut,
+          child: _buildColorAnimatedOpacity(context),
         ),
+        AnimatedPositioned(
+          duration: Duration(milliseconds: widget.animationDurationInMilli),
+          left: (toggle == 0) ? 20.0 : 40.0,
+          curve: Curves.easeOut,
+          top: 11.0,
+
+          child: AnimatedOpacity(
+            opacity: (toggle == 0) ? 0.0 : 1.0,
+            duration: const Duration(milliseconds: 200),
+            child: _buildWidthContainer(context),
+          ),
+        ),
+
+        _buildColorMaterial(context),
+      ],
+    );
+  }
+
+  AnimatedOpacity _buildColorAnimatedOpacity(BuildContext context) {
+    return AnimatedOpacity(
+      opacity: (toggle == 0) ? 0.0 : 1.0,
+      duration: const Duration(milliseconds: 200),
+      child: Container(
+        padding: const EdgeInsets.all(8.0),
+        decoration: BoxDecoration(
+          color: widget.color ?? Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(30.0),
+        ),
+        child: AnimatedBuilder(
+          builder: (context, widget) {
+            return Transform.rotate(
+              angle: _con.value * 2.0 * pi,
+              child: widget,
+            );
+          },
+          animation: _con,
+          child: GestureDetector(
+            onTap: () {
+              try {
+                widget.onSuffixTap();
+                if (widget.closeSearchOnSuffixTap) {
+                  unfocusKeyboard();
+                  setState(() {
+                    toggle = 0;
+                  });
+                }
+              }finally {}
+            },
+
+            child: widget.suffixIcon ?? const Icon(
+              Icons.close,
+              size: 20.0,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Container _buildWidthContainer(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.only(left: 10),
+      alignment: Alignment.topCenter,
+      width: widget.width / 1.7,
+      child: TextField(
+        controller: widget.textController,
+        inputFormatters: widget.inputFormatters,
+        focusNode: focusNode,
+        cursorRadius: const Radius.circular(10.0),
+        cursorWidth: 2.0,
+        onEditingComplete: () {
+          unfocusKeyboard();
+          setState(() {
+            toggle = 0;
+          });
+        },
+        onChanged: widget.onChanged as void Function(String)?,
+        style: widget.style ?? TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        cursorColor: Theme.of(context).colorScheme.primary,
+        decoration: InputDecoration(
+          contentPadding: const EdgeInsets.only(bottom: 5),
+          isDense: true,
+          floatingLabelBehavior: FloatingLabelBehavior.never,
+          labelText: widget.helpText,
+          labelStyle: TextStyle(
+            color: Theme.of(context).hintColor,
+            fontSize: 17.0,
+            fontWeight: FontWeight.w500,
+          ),
+          alignLabelWithHint: true,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(20.0),
+            borderSide: BorderSide.none,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Material _buildColorMaterial(BuildContext context) {
+    return Material(
+      color: widget.color ?? Theme.of(context).cardColor,
+      borderRadius: BorderRadius.circular(30.0),
+      child: IconButton(
+        splashRadius: 19.0,
+        icon: widget.prefixIcon != null
+            ? toggle == 1
+            ? const Icon(Icons.arrow_back_ios)
+            : widget.prefixIcon!
+            : Icon(
+          toggle == 1 ? Icons.arrow_back_ios : Icons.search,
+          size: 20.0,
+        ),
+        onPressed: () {
+          setState(
+                () {
+              if (toggle == 0) {
+                toggle = 1;
+                setState(() {
+                  if (widget.autoFocus) {
+                    FocusScope.of(context).requestFocus(focusNode);
+                  }
+                });
+
+                _con.forward();
+              } else {
+                toggle = 0;
+
+                setState(() {
+                  if (widget.autoFocus) unfocusKeyboard();
+                });
+                _con.reverse();
+              }
+            },
+          );
+        },
       ),
     );
   }

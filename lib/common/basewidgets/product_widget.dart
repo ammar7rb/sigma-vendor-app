@@ -61,19 +61,7 @@ class _ProductWidgetState extends State<ProductWidget> {
               Container(decoration: BoxDecoration(color: Theme.of(context).cardColor),
 
                 child: Column(children: [
-                  Container(decoration: BoxDecoration(
-                    color: Theme.of(context).primaryColor.withValues(alpha:.10),
-                    borderRadius: const BorderRadius.only(topLeft:Radius.circular(Dimensions.paddingSizeSmall),
-                        topRight: Radius.circular(Dimensions.paddingSizeSmall)),),
-                    width: imageSize, height:  imageSize,
-
-                    child: ClipRRect(
-                      borderRadius: const BorderRadius.only(topLeft:Radius.circular(Dimensions.paddingSizeSmall),
-                          topRight: Radius.circular(Dimensions.paddingSizeSmall)),
-                      child: CustomImageWidget(height: imageSize,width: imageSize,
-                          image: '${widget.productModel.thumbnailFullUrl?.path}'),
-                    ),
-                  ),
+                  _buildProductModelContainer(context, imageSize),
                   const SizedBox(height: Dimensions.paddingSizeSmall,),
 
                   Flexible(child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
@@ -163,21 +151,7 @@ class _ProductWidgetState extends State<ProductWidget> {
 
                           await Future.delayed(const Duration(milliseconds : 350));
                           showDialog(context: Get.context!, builder: (BuildContext context){
-                            return ConfirmationDialogWidget(icon: Images.deleteProduct,
-                              refund: false,
-                              description: getTranslated('are_you_sure_want_to_delete_this_product', context),
-                              onYesPressed: () {
-                                Provider.of<ProductController>(context, listen:false).deleteProduct(context ,widget.productModel.id).then((value) {
-                                  Provider.of<ProductController>(Get.context!,listen: false).getStockOutProductList(1, 'en');
-                                  Provider.of<ProductController>(Get.context!, listen: false).getSellerProductList(
-                                    Provider.of<ProfileController>(Get.context!, listen: false).userInfoModel!.id.toString(), 1, 'en','',
-                                      filterSearchModel: FilterModel(
-                                      reload: true
-                                    )
-                                  );
-                                });
-                              },
-                            );});
+                            return _buildAreYouSureWantToDeleteThisProductConfirmationDialogWidget(context);});
                           },
                         ),
                     ],
@@ -188,6 +162,40 @@ class _ProductWidgetState extends State<ProductWidget> {
           ),
         ),
       ),
+    );
+  }
+
+  Container _buildProductModelContainer(BuildContext context, double imageSize) {
+    return Container(decoration: BoxDecoration(
+      color: Theme.of(context).primaryColor.withValues(alpha:.10),
+      borderRadius: const BorderRadius.only(topLeft:Radius.circular(Dimensions.paddingSizeSmall),
+          topRight: Radius.circular(Dimensions.paddingSizeSmall)),),
+      width: imageSize, height:  imageSize,
+
+      child: ClipRRect(
+        borderRadius: const BorderRadius.only(topLeft:Radius.circular(Dimensions.paddingSizeSmall),
+            topRight: Radius.circular(Dimensions.paddingSizeSmall)),
+        child: CustomImageWidget(height: imageSize,width: imageSize,
+            image: '${widget.productModel.thumbnailFullUrl?.path}'),
+      ),
+    );
+  }
+
+  ConfirmationDialogWidget _buildAreYouSureWantToDeleteThisProductConfirmationDialogWidget(BuildContext context) {
+    return ConfirmationDialogWidget(icon: Images.deleteProduct,
+      refund: false,
+      description: getTranslated('are_you_sure_want_to_delete_this_product', context),
+      onYesPressed: () {
+        Provider.of<ProductController>(context, listen:false).deleteProduct(context ,widget.productModel.id).then((value) {
+          Provider.of<ProductController>(Get.context!,listen: false).getStockOutProductList(1, 'en');
+          Provider.of<ProductController>(Get.context!, listen: false).getSellerProductList(
+            Provider.of<ProfileController>(Get.context!, listen: false).userInfoModel!.id.toString(), 1, 'en','',
+              filterSearchModel: FilterModel(
+              reload: true
+            )
+          );
+        });
+      },
     );
   }
 }

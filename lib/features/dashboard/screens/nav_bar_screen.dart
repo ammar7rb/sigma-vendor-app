@@ -55,41 +55,45 @@ class _NavBarScreenState extends State<NavBarScreen> {
               child: Padding(padding: const EdgeInsets.all(15.0),
                   child: Image.asset(Images.scanner)))),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        bottomNavigationBar: Container(height: 60,
-          decoration: BoxDecoration(color: Theme.of(context).bottomNavigationBarTheme.backgroundColor,
-          boxShadow: [BoxShadow(color: Colors.grey.withValues(alpha:0.14),
-              blurRadius: 80, offset: const Offset(0, 20)),
-            BoxShadow(color: Theme.of(context).cardColor,
-                blurRadius: 0.5, offset: const Offset(0, 0)),]),
-
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              customBottomItem(tap: () => menuController.selectHomePage(),
-                icon: menuController.currentTab == 0 ? Images.pos : Images.pos,
-                name: getTranslated('pos', context)!, selectIndex: 0,),
-              customBottomItem(tap: () => menuController.selectPosScreen(),
-                icon: menuController.currentTab == 1 ? Images.order : Images.order, name: getTranslated('my_order', context)!, selectIndex: 1),
-              const SizedBox(height: 20, width: 20),
-              customBottomItem(tap: () => menuController.selectItemsScreen(),
-                icon: menuController.currentTab == 2 ? Images.productIcon : Images.productIcon, name: getTranslated('products', context)!, selectIndex: 2,
-              ),
-              customBottomItem(tap: () {
-                showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (con) => const MenuBottomSheetWidget()
-                );
-              },
-                icon: menuController.currentTab == 3 ? Images.menu : Images.menu, name: getTranslated('menu', context)!, selectIndex: 3,
-              ),
-            ],
-          ),
-        ),
+        bottomNavigationBar: _buildPosContainer(context, menuController),
       );
     });
 
 
+  }
+
+  Container _buildPosContainer(BuildContext context, BottomMenuController menuController) {
+    return Container(height: 60,
+      decoration: BoxDecoration(color: Theme.of(context).bottomNavigationBarTheme.backgroundColor,
+      boxShadow: [BoxShadow(color: Colors.grey.withValues(alpha:0.14),
+          blurRadius: 80, offset: const Offset(0, 20)),
+        BoxShadow(color: Theme.of(context).cardColor,
+            blurRadius: 0.5, offset: const Offset(0, 0)),]),
+
+      child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          customBottomItem(tap: () => menuController.selectHomePage(),
+            icon: menuController.currentTab == 0 ? Images.pos : Images.pos,
+            name: getTranslated('pos', context)!, selectIndex: 0,),
+          customBottomItem(tap: () => menuController.selectPosScreen(),
+            icon: menuController.currentTab == 1 ? Images.order : Images.order, name: getTranslated('my_order', context)!, selectIndex: 1),
+          const SizedBox(height: 20, width: 20),
+          customBottomItem(tap: () => menuController.selectItemsScreen(),
+            icon: menuController.currentTab == 2 ? Images.productIcon : Images.productIcon, name: getTranslated('products', context)!, selectIndex: 2,
+          ),
+          customBottomItem(tap: () {
+            showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (con) => const MenuBottomSheetWidget()
+            );
+          },
+            icon: menuController.currentTab == 3 ? Images.menu : Images.menu, name: getTranslated('menu', context)!, selectIndex: 3,
+          ),
+        ],
+      ),
+    );
   }
 
 

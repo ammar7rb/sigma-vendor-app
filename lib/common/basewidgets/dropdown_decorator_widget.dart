@@ -46,26 +46,30 @@ class DropdownDecoratorWidget extends StatelessWidget {
 
         // Title
         if (title?.isNotEmpty ?? false)
-          Positioned(
-            top: 0,
-            left: Dimensions.paddingSizeDefault,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  getTranslated(title, context)!,
-                  style: robotoRegular.copyWith(
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                  ),
-                ),
-                if (isRequired)
-                  Text(' *',
-                    style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error, fontSize: Dimensions.fontSizeDefault,),
-                  ),
-              ],
+          _buildBodyLargePositioned(context),
+      ],
+    );
+  }
+
+  Positioned _buildBodyLargePositioned(BuildContext context) {
+    return Positioned(
+      top: 0,
+      left: Dimensions.paddingSizeDefault,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            getTranslated(title, context)!,
+            style: robotoRegular.copyWith(
+              color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
           ),
-      ],
+          if (isRequired)
+            Text(' *',
+              style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error, fontSize: Dimensions.fontSizeDefault,),
+            ),
+        ],
+      ),
     );
   }
 

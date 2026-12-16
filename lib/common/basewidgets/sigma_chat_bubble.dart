@@ -50,41 +50,45 @@ class SigmaChatBubble extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * .8),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
-          child: Column(
-            crossAxisAlignment: mine ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                child: Text(sender, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: theme.hintColor)),
-              ),
-              Opacity(
-                opacity: pending ? .65 : 1,
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(14, 9, 14, 8),
-                  decoration: BoxDecoration(
-                    color: mine ? primary : theme.cardColor,
-                    borderRadius: radius,
-                    border: failed
-                        ? Border.all(color: Colors.red, width: 1.5)
-                        : (mine ? null : Border.all(color: theme.dividerColor)),
-                    boxShadow: const [BoxShadow(color: Color(0x0F172942), blurRadius: 2, offset: Offset(0, 1))],
-                  ),
-                  child: SelectableText(
-                    body,
-                    textDirection: rtlText ? TextDirection.rtl : TextDirection.ltr,
-                    style: TextStyle(fontSize: 14, height: 1.6, color: mine ? Colors.white : null),
-                  ),
-                ),
-              ),
-              if (label.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  child: Text(label, style: TextStyle(fontSize: 11, color: failed ? Colors.red : theme.hintColor)),
-                ),
-            ],
-          ),
+          child: _buildThemeColumn(theme, radius, rtlText, label),
         ),
       ),
+    );
+  }
+
+  Column _buildThemeColumn(ThemeData theme, BorderRadiusDirectional radius, bool rtlText, String label) {
+    return Column(
+      crossAxisAlignment: mine ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          child: Text(sender, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: theme.hintColor)),
+        ),
+        Opacity(
+          opacity: pending ? .65 : 1,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 9, 14, 8),
+            decoration: BoxDecoration(
+              color: mine ? primary : theme.cardColor,
+              borderRadius: radius,
+              border: failed
+                  ? Border.all(color: Colors.red, width: 1.5)
+                  : (mine ? null : Border.all(color: theme.dividerColor)),
+              boxShadow: const [BoxShadow(color: Color(0x0F172942), blurRadius: 2, offset: Offset(0, 1))],
+            ),
+            child: SelectableText(
+              body,
+              textDirection: rtlText ? TextDirection.rtl : TextDirection.ltr,
+              style: TextStyle(fontSize: 14, height: 1.6, color: mine ? Colors.white : null),
+            ),
+          ),
+        ),
+        if (label.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            child: Text(label, style: TextStyle(fontSize: 11, color: failed ? Colors.red : theme.hintColor)),
+          ),
+      ],
     );
   }
 }

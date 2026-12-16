@@ -28,74 +28,16 @@ class DeliveryManOverViewScreen extends StatelessWidget {
                 DeliveryManWithdrawBalanceWidget(deliveryManProvider: deliveryManProvider),
                 const SizedBox(height: Dimensions.paddingSizeDefault),
 
-                Container(
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.125), blurRadius: 1, spreadRadius: 1, offset: const Offset(0,1))]
-                  ),
-                  child: Column(children: [
-
-                    BalanceStatementWidget(icon: Images.currentBalance, text: getTranslated('current_balance', context),
-                        color: Colors.green[900],amount: deliveryManProvider.deliveryManDetails?.deliveryMan?.wallet != null ?
-                        double.parse(deliveryManProvider.deliveryManDetails!.deliveryMan!.wallet!.currentBalance!) : 0),
-                    const Divider(thickness: .1,),
-                    BalanceStatementWidget(icon: Images.withdrawableBalance, text: getTranslated('withdrawable_balance', context),
-                        color: Colors.orange,amount: deliveryManProvider.deliveryManDetails?.withdrawbaleBalance != null ?
-                        deliveryManProvider.deliveryManDetails!.withdrawbaleBalance : 0),
-                    const Divider(thickness: .1,),
-                    BalanceStatementWidget(icon: Images.pendingWithdraw, text: getTranslated('pending_withdraw', context),
-                        color: Colors.green,amount: deliveryManProvider.deliveryManDetails?.deliveryMan?.wallet != null ?
-                        double.parse(deliveryManProvider.deliveryManDetails!.deliveryMan!.wallet!.pendingWithdraw!) : 0),
-                    const Divider(thickness: .1,),
-                    BalanceStatementWidget(icon: Images.totalWithdrawn, text: getTranslated('total_withdrawn', context),
-                        color: Theme.of(context).primaryColor, amount: deliveryManProvider.deliveryManDetails?.deliveryMan?.wallet != null ?
-                        double.parse(deliveryManProvider.deliveryManDetails!.deliveryMan!.wallet!.totalWithdraw!) : 0),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                ],),),
+                _buildCurrentBalanceContainer(context, deliveryManProvider),
 
                 const SizedBox(height: Dimensions.paddingSizeDefault),
                 Padding(
                   padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall,left: Dimensions.paddingSizeSmall, bottom: Dimensions.paddingSizeMedium),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(text: '${getTranslated('details_information', context)}',
-                                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor)),
-                          ])))
-                  ],),
+                  child: _buildDetailsInformationRow(context),
                 ),
-                Container(
-                  decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                      boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.125), blurRadius: 1,spreadRadius: 1,offset: const Offset(0,1))]
+                _buildCallIconContainer(context, deliveryManProvider),
 
-                  ),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-                    const SizedBox(height: Dimensions.paddingSizeSmall,),
-                    InfoItem(icon: Images.callIcon, title: '${deliveryManProvider.deliveryManDetails?.deliveryMan?.countryCode??''} ${deliveryManProvider.deliveryManDetails?.deliveryMan?.phone??''}'),
-                    InfoItem(icon: Images.emailIcon, title: deliveryManProvider.deliveryManDetails?.deliveryMan?.email??''),
-                    InfoItem(icon: Images.address, title: deliveryManProvider.deliveryManDetails?.deliveryMan?.address??''),
-                    const SizedBox(height: Dimensions.paddingSizeSmall,),
-                  ],),
-                ),
-
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault,
-                      Dimensions.paddingSizeSmall, Dimensions.paddingSizeMedium),
-                  child: Row(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                        child: Text(getTranslated('bank_information', context)!,
-                          style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge),),
-                      ),
-                    ],
-                  ),
-                ),
+                _buildBankInformationPadding(context),
                 Container(
                   color: Theme.of(context).cardColor,
                   child: BankInfoWidget(
@@ -110,6 +52,80 @@ class DeliveryManOverViewScreen extends StatelessWidget {
 
           );
         }
+      ),
+    );
+  }
+
+  Container _buildCurrentBalanceContainer(BuildContext context, DeliveryManController deliveryManProvider) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.125), blurRadius: 1, spreadRadius: 1, offset: const Offset(0,1))]
+      ),
+      child: Column(children: [
+
+        BalanceStatementWidget(icon: Images.currentBalance, text: getTranslated('current_balance', context),
+            color: Colors.green[900],amount: deliveryManProvider.deliveryManDetails?.deliveryMan?.wallet != null ?
+            double.parse(deliveryManProvider.deliveryManDetails!.deliveryMan!.wallet!.currentBalance!) : 0),
+        const Divider(thickness: .1,),
+        BalanceStatementWidget(icon: Images.withdrawableBalance, text: getTranslated('withdrawable_balance', context),
+            color: Colors.orange,amount: deliveryManProvider.deliveryManDetails?.withdrawbaleBalance != null ?
+            deliveryManProvider.deliveryManDetails!.withdrawbaleBalance : 0),
+        const Divider(thickness: .1,),
+        BalanceStatementWidget(icon: Images.pendingWithdraw, text: getTranslated('pending_withdraw', context),
+            color: Colors.green,amount: deliveryManProvider.deliveryManDetails?.deliveryMan?.wallet != null ?
+            double.parse(deliveryManProvider.deliveryManDetails!.deliveryMan!.wallet!.pendingWithdraw!) : 0),
+        const Divider(thickness: .1,),
+        BalanceStatementWidget(icon: Images.totalWithdrawn, text: getTranslated('total_withdrawn', context),
+            color: Theme.of(context).primaryColor, amount: deliveryManProvider.deliveryManDetails?.deliveryMan?.wallet != null ?
+            double.parse(deliveryManProvider.deliveryManDetails!.deliveryMan!.wallet!.totalWithdraw!) : 0),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+    ],),);
+  }
+
+  Row _buildDetailsInformationRow(BuildContext context) {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        child: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: '${getTranslated('details_information', context)}',
+                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor)),
+            ])))
+    ],);
+  }
+
+  Container _buildCallIconContainer(BuildContext context, DeliveryManController deliveryManProvider) {
+    return Container(
+      decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+          boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.125), blurRadius: 1,spreadRadius: 1,offset: const Offset(0,1))]
+
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
+        const SizedBox(height: Dimensions.paddingSizeSmall,),
+        InfoItem(icon: Images.callIcon, title: '${deliveryManProvider.deliveryManDetails?.deliveryMan?.countryCode??''} ${deliveryManProvider.deliveryManDetails?.deliveryMan?.phone??''}'),
+        InfoItem(icon: Images.emailIcon, title: deliveryManProvider.deliveryManDetails?.deliveryMan?.email??''),
+        InfoItem(icon: Images.address, title: deliveryManProvider.deliveryManDetails?.deliveryMan?.address??''),
+        const SizedBox(height: Dimensions.paddingSizeSmall,),
+      ],),
+    );
+  }
+
+  Padding _buildBankInformationPadding(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault,
+          Dimensions.paddingSizeSmall, Dimensions.paddingSizeMedium),
+      child: Row(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+            child: Text(getTranslated('bank_information', context)!,
+              style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge),),
+          ),
+        ],
       ),
     );
   }

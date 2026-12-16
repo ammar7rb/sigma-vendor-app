@@ -20,140 +20,164 @@ class VatFilterBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-      child: Consumer<VatController>(
-        builder: (context, vatController, child) {
-          return Column(mainAxisSize: MainAxisSize.min,children: [
+      child: _buildConsumer(),
+    );
+  }
 
-            Align(
-              alignment: Alignment.center,
-              child: Container(
-                height: 4, width: 40,
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.all(Radius.circular(20)),
-                  color: Theme.of(context).hintColor.withValues(alpha: 0.5),
-                ),
+  Consumer<VatController> _buildConsumer() {
+    return Consumer<VatController>(
+      builder: (context, vatController, child) {
+        return Column(mainAxisSize: MainAxisSize.min,children: [
+
+          Align(
+            alignment: Alignment.center,
+            child: Container(
+              height: 4, width: 40,
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.all(Radius.circular(20)),
+                color: Theme.of(context).hintColor.withValues(alpha: 0.5),
               ),
             ),
+          ),
 
-            Transform.translate(
-              offset: Offset(0, -7),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: InkWell(
-                  onTap: () => Navigator.of(context).pop(),
-                  child: Icon(
-                    Icons.cancel_outlined,
-                    size: Dimensions.iconSizeMedium,
-                    color: Theme.of(context).hintColor,
-                  ),
-                ),
-              ),
-            ),
-           // SizedBox(height: Dimensions.paddingSizeSmall),
+          _buildCancelOutlinedTransform(context),
+         // SizedBox(height: Dimensions.paddingSizeSmall),
 
-            Row(
-              children: [
-                Expanded(flex: 1, child: SizedBox()),
+          _buildFilterDateRow(context, vatController),
 
-                Expanded(
-                  flex: 1,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Padding(padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault,
-                        top: Dimensions.paddingSizeExtraLarge,),
-                        child: Text(getTranslated('filter_date', context)!, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),),),
-                    ],
-                  ),
-                ),
-
-                Expanded(
-                  flex: 1,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      (vatController.startDate != null || vatController.endDate != null )  ?
-                      InkWell(
-                        onTap: () async {
-                          vatController.resetReviewData();
-                          await Provider.of<VatController>(context, listen: false).getVatReportList(1);
-                          if(context.mounted) {
-                            Navigator.of(context).pop();
-                          }
-                        },
-                        child: Row(children: [
-                          SizedBox(width: 20, child: Image.asset(Images.reset)),
-                          Text('${getTranslated('reset', context)}', style: robotoRegular.copyWith(color: Theme.of(context).primaryColor)),
-                          const SizedBox(width: Dimensions.paddingSizeDefault,)
-                        ]),
-                      ) : SizedBox(),
-                    ],
-                  ))
-              ],
-            ),
-
-            SizedBox(height: Dimensions.paddingSizeSmall),
+          SizedBox(height: Dimensions.paddingSizeSmall),
 
 
-            Container(
-              margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-              child: Row(
-                children: [
-                  Expanded(child: CustomDatePickerWidget(
-                    fromClearance: true,
-                    title: getTranslated('start_date', context),
-                    image: Images.calenderIcon,
-                    text: vatController.startDate != null ?
-                    vatController.dateFormat.format(vatController.startDate!).toString() : getTranslated('select_date', context),
-                    selectDate: () {
-                      vatController.selectDate("start", context);
-                    },
-                  )),
-                  const SizedBox(width: Dimensions.paddingSizeSmall),
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
+            child: _buildStartDateRow(context, vatController),
+          ),
 
-                  Expanded(child: CustomDatePickerWidget(
-                    fromClearance: true,
-                    title: getTranslated('end_date', context),
-                    image: Images.calenderIcon,
-                    text: vatController.endDate != null ?
-                    vatController.dateFormat.format(vatController.endDate!).toString() : getTranslated('select_date', context),
-                    selectDate: () => vatController.selectDate("end", context),
-                  )),
-                ],
-              ),
-            ),
+          Padding(
+            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            child: _buildFilterConsumer(vatController),
+          ),
 
-            Padding(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-              child: Consumer<RefundController>(
-                builder: (context, refundController, child) {
-                  return CustomButtonWidget(
-                    isLoading: formRefund ? refundController.isLoading : vatController.isLoading!,
-                    buttonHeight: 50,
-                    btnTxt: getTranslated('filter', context),
-                    onTap: () async {
-                      if ((vatController.startDate != null &&  vatController.endDate == null) || (vatController.startDate == null &&  vatController.endDate != null)) {
-                        showCustomToast(message: getTranslated('select_start_and_end_time', context)!, context:  context, isSuccess: false);
-                      } else if(vatController.startDate != null && vatController.endDate != null && !isEndDateValid(vatController.startDate!, vatController.endDate!)) {
-                        showCustomToast(message: getTranslated('end_date_should_not_before_start_date', context)!, context:  context, isSuccess: false);
-                      } else {
-                        if(formRefund) {
-                          await Provider.of<RefundController>(context, listen: false).getRefundList(context, type: 'custom_date', startDate: vatController.startDate.toString(), endDate: vatController.endDate.toString(), isReload: true);
-                          Navigator.of(Get.context!).pop();
-                        } else {
-                          await vatController.getVatReportList(1, startDate: vatController.startDate.toString(), endDate: vatController.endDate.toString());
-                          vatController.setFilterActive(true);
-                        }
-                      }
-                    }
-                  );
-                }
-              ),
-            ),
+        ]);
+      }
+    );
+  }
 
-          ]);
-        }
+  Transform _buildCancelOutlinedTransform(BuildContext context) {
+    return Transform.translate(
+      offset: Offset(0, -7),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: InkWell(
+          onTap: () => Navigator.of(context).pop(),
+          child: Icon(
+            Icons.cancel_outlined,
+            size: Dimensions.iconSizeMedium,
+            color: Theme.of(context).hintColor,
+          ),
+        ),
       ),
+    );
+  }
+
+  Row _buildFilterDateRow(BuildContext context, VatController vatController) {
+    return Row(
+      children: [
+        Expanded(flex: 1, child: SizedBox()),
+
+        Expanded(
+          flex: 1,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Padding(padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault,
+                top: Dimensions.paddingSizeExtraLarge,),
+                child: Text(getTranslated('filter_date', context)!, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),),),
+            ],
+          ),
+        ),
+
+        Expanded(
+          flex: 1,
+          child: _buildResetRow(vatController, context))
+      ],
+    );
+  }
+
+  Row _buildResetRow(VatController vatController, BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        (vatController.startDate != null || vatController.endDate != null )  ?
+        InkWell(
+          onTap: () async {
+            vatController.resetReviewData();
+            await Provider.of<VatController>(context, listen: false).getVatReportList(1);
+            if(context.mounted) {
+              Navigator.of(context).pop();
+            }
+          },
+          child: Row(children: [
+            SizedBox(width: 20, child: Image.asset(Images.reset)),
+            Text('${getTranslated('reset', context)}', style: robotoRegular.copyWith(color: Theme.of(context).primaryColor)),
+            const SizedBox(width: Dimensions.paddingSizeDefault,)
+          ]),
+        ) : SizedBox(),
+      ],
+    );
+  }
+
+  Row _buildStartDateRow(BuildContext context, VatController vatController) {
+    return Row(
+      children: [
+        Expanded(child: CustomDatePickerWidget(
+          fromClearance: true,
+          title: getTranslated('start_date', context),
+          image: Images.calenderIcon,
+          text: vatController.startDate != null ?
+          vatController.dateFormat.format(vatController.startDate!).toString() : getTranslated('select_date', context),
+          selectDate: () {
+            vatController.selectDate("start", context);
+          },
+        )),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+
+        Expanded(child: CustomDatePickerWidget(
+          fromClearance: true,
+          title: getTranslated('end_date', context),
+          image: Images.calenderIcon,
+          text: vatController.endDate != null ?
+          vatController.dateFormat.format(vatController.endDate!).toString() : getTranslated('select_date', context),
+          selectDate: () => vatController.selectDate("end", context),
+        )),
+      ],
+    );
+  }
+
+  Consumer<RefundController> _buildFilterConsumer(VatController vatController) {
+    return Consumer<RefundController>(
+      builder: (context, refundController, child) {
+        return CustomButtonWidget(
+          isLoading: formRefund ? refundController.isLoading : vatController.isLoading!,
+          buttonHeight: 50,
+          btnTxt: getTranslated('filter', context),
+          onTap: () async {
+            if ((vatController.startDate != null &&  vatController.endDate == null) || (vatController.startDate == null &&  vatController.endDate != null)) {
+              showCustomToast(message: getTranslated('select_start_and_end_time', context)!, context:  context, isSuccess: false);
+            } else if(vatController.startDate != null && vatController.endDate != null && !isEndDateValid(vatController.startDate!, vatController.endDate!)) {
+              showCustomToast(message: getTranslated('end_date_should_not_before_start_date', context)!, context:  context, isSuccess: false);
+            } else {
+              if(formRefund) {
+                await Provider.of<RefundController>(context, listen: false).getRefundList(context, type: 'custom_date', startDate: vatController.startDate.toString(), endDate: vatController.endDate.toString(), isReload: true);
+                Navigator.of(Get.context!).pop();
+              } else {
+                await vatController.getVatReportList(1, startDate: vatController.startDate.toString(), endDate: vatController.endDate.toString());
+                vatController.setFilterActive(true);
+              }
+            }
+          }
+        );
+      }
     );
   }
   bool isEndDateValid(DateTime startDate, DateTime endDate) {
