@@ -74,14 +74,7 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
                     children: [
                       SizedBox(height: Dimensions.paddingSizeSmall),
 
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        ),
-                        child: _buildSortingColumn(context, productProvider),
-                      ),
+                      _buildProductProviderContainer(context, productProvider),
                       SizedBox(height: Dimensions.paddingSizeSmall),
 
 
@@ -171,6 +164,17 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
           ]),
         );
       }),
+    );
+  }
+
+  Container _buildProductProviderContainer(BuildContext context, ProductController productProvider) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
+      decoration: BoxDecoration(
+        color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: _buildSortingColumn(context, productProvider),
     );
   }
 

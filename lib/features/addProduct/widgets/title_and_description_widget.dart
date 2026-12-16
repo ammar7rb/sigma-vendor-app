@@ -25,46 +25,50 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal : Dimensions.iconSizeSmall),
       // color: Colors.red,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // Padding(
-          //   padding: const EdgeInsets.symmetric(horizontal: 2),
-          //   child: Text('${getTranslated('inset_lang_wise_title_des', context)}',
-          //     style: robotoRegular.copyWith(color: Theme.of(context).hintColor,
-          //       fontSize: Dimensions.fontSizeSmall),),
-          // ),
-          // const SizedBox(height: Dimensions.paddingSizeSmall,),
-
-        if(Provider.of<SplashController>(context,listen: false).configModel?.isAiFeatureActive == 1)
-        _buildProductNameRequiredConsumer(),
-
-
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          _buildProductNameCustomTextFieldWidget(context),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-          // Row(
-          //   children: [
-          //     Text(getTranslated('product_description',context)!,
-          //       style: robotoRegular.copyWith(color:  ColorResources.titleColor(context),
-          //           fontSize: Dimensions.fontSizeDefault),),
-          //
-          //     Text('*',style: robotoBold.copyWith(color: ColorResources.mainCardFourColor(context),
-          //         fontSize: Dimensions.fontSizeDefault),),
-          //   ],
-          // ),
-
-          if(Provider.of<SplashController>(context,listen: false).configModel?.isAiFeatureActive == 1)
-          _buildProductNameRequiredConsumer2(),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          _buildProductDescriptionCustomTextFieldWidget(context),
-          const SizedBox(height: Dimensions.paddingSizeSmall,),
-
-        ],
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: _buildInsetLangWiseTitleDesChildren(context),
       ),
     );
+  }
+
+  List<Widget> _buildInsetLangWiseTitleDesChildren(BuildContext context) {
+    return [
+      // Padding(
+      //   padding: const EdgeInsets.symmetric(horizontal: 2),
+      //   child: Text('${getTranslated('inset_lang_wise_title_des', context)}',
+      //     style: robotoRegular.copyWith(color: Theme.of(context).hintColor,
+      //       fontSize: Dimensions.fontSizeSmall),),
+      // ),
+      // const SizedBox(height: Dimensions.paddingSizeSmall,),
+
+    if(Provider.of<SplashController>(context,listen: false).configModel?.isAiFeatureActive == 1)
+    _buildProductNameRequiredConsumer(),
+
+
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildProductNameCustomTextFieldWidget(context),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+
+      // Row(
+      //   children: [
+      //     Text(getTranslated('product_description',context)!,
+      //       style: robotoRegular.copyWith(color:  ColorResources.titleColor(context),
+      //           fontSize: Dimensions.fontSizeDefault),),
+      //
+      //     Text('*',style: robotoBold.copyWith(color: ColorResources.mainCardFourColor(context),
+      //         fontSize: Dimensions.fontSizeDefault),),
+      //   ],
+      // ),
+
+      if(Provider.of<SplashController>(context,listen: false).configModel?.isAiFeatureActive == 1)
+      _buildProductNameRequiredConsumer2(),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildProductDescriptionCustomTextFieldWidget(context),
+      const SizedBox(height: Dimensions.paddingSizeSmall,),
+
+    ];
   }
 
   Consumer<AiController> _buildProductNameRequiredConsumer() {

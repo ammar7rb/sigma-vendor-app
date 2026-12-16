@@ -52,45 +52,47 @@ class StockOutProductView extends StatelessWidget {
 
 
     return Consumer<ProductController>(
-      builder: (context, prodProvider, child) {
-        List<Product> productList;
-        productList = prodProvider.stockOutProductList ?? [];
-
-
-        return Column(children: [
-
-          isHome && productList.isNotEmpty ?
-          _buildStockOutProductPadding(context):const SizedBox(),
-
-          prodProvider.stockOutProductList != null ? productList.isNotEmpty ?
-          Expanded(child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-            child: isHome? ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: productList.length,
-              itemBuilder: (ctx,index){
-                return ProductWidget(productModel: productList[index]);
-
-              }) :
-            ListView.builder(
-              controller: scrollController,
-              padding: EdgeInsets.zero,
-              physics: AlwaysScrollableScrollPhysics(),
-              shrinkWrap: true,
-                itemCount: productList.length,
-                itemBuilder: (ctx,index){
-                  return StockOutProductWidget(productModel: productList[index]);
-                })),
-          ): const Expanded(child: NoDataScreen()) : const Expanded(child: OrderShimmer()),
-
-          prodProvider.isPaginationLoading ? Center(child: Padding(
-            padding: const EdgeInsets.all(Dimensions.iconSizeExtraSmall),
-            child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
-          )) : const SizedBox.shrink(),
-
-        ]);
-      },
+      builder: (context, prodProvider, child) => _renderListViewBuilder(prodProvider, context, scrollController),
     );
+  }
+
+  Column _renderListViewBuilder(ProductController prodProvider, BuildContext context, ScrollController scrollController) {
+    List<Product> productList;
+    productList = prodProvider.stockOutProductList ?? [];
+
+
+    return Column(children: [
+
+      isHome && productList.isNotEmpty ?
+      _buildStockOutProductPadding(context):const SizedBox(),
+
+      prodProvider.stockOutProductList != null ? productList.isNotEmpty ?
+      Expanded(child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        child: isHome? ListView.builder(
+          scrollDirection: Axis.horizontal,
+          itemCount: productList.length,
+          itemBuilder: (ctx,index){
+            return ProductWidget(productModel: productList[index]);
+
+          }) :
+        ListView.builder(
+          controller: scrollController,
+          padding: EdgeInsets.zero,
+          physics: AlwaysScrollableScrollPhysics(),
+          shrinkWrap: true,
+            itemCount: productList.length,
+            itemBuilder: (ctx,index){
+              return StockOutProductWidget(productModel: productList[index]);
+            })),
+      ): const Expanded(child: NoDataScreen()) : const Expanded(child: OrderShimmer()),
+
+      prodProvider.isPaginationLoading ? Center(child: Padding(
+        padding: const EdgeInsets.all(Dimensions.iconSizeExtraSmall),
+        child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
+      )) : const SizedBox.shrink(),
+
+    ]);
   }
 
   Padding _buildStockOutProductPadding(BuildContext context) {

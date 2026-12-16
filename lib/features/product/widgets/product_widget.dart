@@ -147,29 +147,7 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
         .toString();
 
     return RefreshIndicator(
-      onRefresh: () async {
-        Provider.of<ProductController>(context, listen: false)
-            .getSellerProductList(
-                Provider.of<ProfileController>(context, listen: false)
-                    .userId
-                    .toString(),
-                1,
-                Provider.of<LocalizationController>(context, listen: false)
-                            .locale
-                            .languageCode ==
-                        'US'
-                    ? 'en'
-                    : Provider.of<LocalizationController>(
-                            context,
-                            listen: false)
-                        .locale
-                        .countryCode!
-                        .toLowerCase(),
-                '',
-                filterSearchModel:
-                    Provider.of<ProductController>(context, listen: false)
-                        .filterModel);
-      },
+      onRefresh: () => _handleRefresh(context),
       child: Consumer<ProductController>(
         builder: (context, prodProvider, child) {
           return SizedBox(
@@ -247,6 +225,30 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
         },
       ),
     );
+  }
+
+  Future<void> _handleRefresh(BuildContext context) async {
+    Provider.of<ProductController>(context, listen: false)
+        .getSellerProductList(
+            Provider.of<ProfileController>(context, listen: false)
+                .userId
+                .toString(),
+            1,
+            Provider.of<LocalizationController>(context, listen: false)
+                        .locale
+                        .languageCode ==
+                    'US'
+                ? 'en'
+                : Provider.of<LocalizationController>(
+                        context,
+                        listen: false)
+                    .locale
+                    .countryCode!
+                    .toLowerCase(),
+            '',
+            filterSearchModel:
+                Provider.of<ProductController>(context, listen: false)
+                    .filterModel);
   }
 
   ListView _buildProdProviderListView(ProductController prodProvider) {

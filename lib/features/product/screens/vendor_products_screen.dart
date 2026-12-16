@@ -100,15 +100,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
     if (sellerId == null) return;
     final request = ++_request;
     final requestedPage = reset ? 1 : _page + 1;
-    setState(() {
-      if (reset) {
-        _loading = true;
-        _loadingMore = false;
-        _error = null;
-      } else {
-        _loadingMore = true;
-      }
-    });
+    setState(() => _handleResetSetState(reset));
     try {
       final slots = reset ? _slotProducts() : null;
       final response = await VendorWorkspace.instance.client.get(
@@ -152,6 +144,16 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
           _loadingMore = false;
         });
       }
+    }
+  }
+
+  void _handleResetSetState(bool reset) {
+    if (reset) {
+      _loading = true;
+      _loadingMore = false;
+      _error = null;
+    } else {
+      _loadingMore = true;
     }
   }
 
@@ -264,46 +266,50 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               // Bottom room so the floating action never covers a card.
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-              children: [
-                _searchField(),
-                const SizedBox(height: 12),
-                if (_loading) const LinearProgressIndicator(),
-                if (_error != null && !_loading) ...[
-                  const SizedBox(height: 24),
-                  _message(
-                    icon: Icons.cloud_off_outlined,
-                    text: _error!,
-                    action: TextButton(
-                        onPressed: () => _load(reset: true),
-                        child:
-                            Text(getTranslated('retry', context) ?? 'Retry')),
-                  ),
-                ] else if (!_loading && _products.isEmpty) ...[
-                  const SizedBox(height: 24),
-                  _message(
-                    icon: Icons.inventory_2_outlined,
-                    text: _search.trim().isEmpty
-                        ? _label('لا توجد منتجات.', 'No products.')
-                        : _label('لا توجد نتائج.', 'No results.'),
-                  ),
-                ] else ...[
-                  for (final product in _products)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _card(product),
-                    ),
-                  if (_loadingMore)
-                    const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                ],
-              ],
+              children: _buildRetryChildren(context),
             ),
           ),
         ),
       ),
     );
+  }
+
+  List<Widget> _buildRetryChildren(BuildContext context) {
+    return [
+      _searchField(),
+      const SizedBox(height: 12),
+      if (_loading) const LinearProgressIndicator(),
+      if (_error != null && !_loading) ...[
+        const SizedBox(height: 24),
+        _message(
+          icon: Icons.cloud_off_outlined,
+          text: _error!,
+          action: TextButton(
+              onPressed: () => _load(reset: true),
+              child:
+                  Text(getTranslated('retry', context) ?? 'Retry')),
+        ),
+      ] else if (!_loading && _products.isEmpty) ...[
+        const SizedBox(height: 24),
+        _message(
+          icon: Icons.inventory_2_outlined,
+          text: _search.trim().isEmpty
+              ? _label('لا توجد منتجات.', 'No products.')
+              : _label('لا توجد نتائج.', 'No results.'),
+        ),
+      ] else ...[
+        for (final product in _products)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _card(product),
+          ),
+        if (_loadingMore)
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+      ],
+    ];
   }
 
   Widget _searchField() => TextField(

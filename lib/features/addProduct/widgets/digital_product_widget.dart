@@ -205,14 +205,7 @@ class _DigitalProductWidgetState extends State<DigitalProductWidget> {
                                                               }
                                                             }
                                                           },
-                                                          child: Column(
-                                                            children: [
-                                                              SizedBox(width: 30, child: CustomAssetImageWidget(Images.addImageIcon, height: 30, width: 30, color: Theme.of(context).hintColor.withValues(alpha: .7))),
-                                                              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                                                              Text(getTranslated('click_to_add', context)!,
-                                                                  style: robotoRegular.copyWith( fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodySmall?.color))
-                                                            ],
-                                                          ),
+                                                          child: _buildClickToAddColumn(context),
                                                         )
                                                       ],
 
@@ -256,6 +249,17 @@ class _DigitalProductWidgetState extends State<DigitalProductWidget> {
       const SizedBox(height: Dimensions.paddingSizeDefault) : const SizedBox(),
 
     ]);
+  }
+
+  Column _buildClickToAddColumn(BuildContext context) {
+    return Column(
+      children: [
+        SizedBox(width: 30, child: CustomAssetImageWidget(Images.addImageIcon, height: 30, width: 30, color: Theme.of(context).hintColor.withValues(alpha: .7))),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        Text(getTranslated('click_to_add', context)!,
+            style: robotoRegular.copyWith( fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodySmall?.color))
+      ],
+    );
   }
 
   DropdownDecoratorWidget _buildResProviderDropdownDecoratorWidget(BuildContext context) {

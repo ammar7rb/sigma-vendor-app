@@ -50,44 +50,7 @@ class _ReviewFilterBottomSheetWidgetState extends State<ReviewFilterBottomSheetW
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
-                      children: [
-
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeDefault),
-                          child: _buildFilterDataRow(context),
-                        ),
-
-                        Divider(color: Theme.of(context).hintColor.withValues(alpha: 0.1), height: 1),
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-                        if(productProvider.sellerProductModel != null && productProvider.sellerProductModel!.products != null && productProvider.sellerProductModel!.products!.isNotEmpty)
-                          Consumer<ProductReviewController>(
-                            builder: (context,productReviewController,_){
-                              return CustomContainerWidget(title: productReviewController.selectedProductName, onTap: (){
-                                showDialog(context: context, barrierDismissible: true,
-                                  builder: (_) => const ReviewProductFilterWidget());
-                              });
-                            },
-                          ),
-
-
-                        _buildSelectCustomerConsumer(),
-
-
-                        _buildReviewProviderCustomDropDownItemWidget(reviewProvider, context),
-
-
-                        _buildFromRow(context, reviewProvider),
-                        const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-                        Padding(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                          child: _buildClearFilterRow(context, reviewProvider),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                      ],
+                      children: _buildShowDialogChildren(context, productProvider, reviewProvider),
                     ),
                   );
                 }
@@ -95,6 +58,47 @@ class _ReviewFilterBottomSheetWidgetState extends State<ReviewFilterBottomSheetW
           }
       ),
     );
+  }
+
+  List<Widget> _buildShowDialogChildren(BuildContext context, ProductController productProvider, ProductReviewController reviewProvider) {
+    return [
+
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeDefault),
+        child: _buildFilterDataRow(context),
+      ),
+
+      Divider(color: Theme.of(context).hintColor.withValues(alpha: 0.1), height: 1),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+
+      if(productProvider.sellerProductModel != null && productProvider.sellerProductModel!.products != null && productProvider.sellerProductModel!.products!.isNotEmpty)
+        Consumer<ProductReviewController>(
+          builder: (context,productReviewController,_){
+            return CustomContainerWidget(title: productReviewController.selectedProductName, onTap: (){
+              showDialog(context: context, barrierDismissible: true,
+                builder: (_) => const ReviewProductFilterWidget());
+            });
+          },
+        ),
+
+
+      _buildSelectCustomerConsumer(),
+
+
+      _buildReviewProviderCustomDropDownItemWidget(reviewProvider, context),
+
+
+      _buildFromRow(context, reviewProvider),
+      const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+
+      Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+        child: _buildClearFilterRow(context, reviewProvider),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+    ];
   }
 
   Row _buildFilterDataRow(BuildContext context) {

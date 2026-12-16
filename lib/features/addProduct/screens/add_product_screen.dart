@@ -465,13 +465,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                             SizedBox(
                                                 height: Dimensions
                                                     .paddingSizeLarge),
-                                            Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: Dimensions
-                                                          .paddingSizeSmall),
-                                              child: _buildSellerProductMainImageColumn(context),
-                                            ),
+                                            _buildPadding(context),
                                           ],
                                         );
                                       }),
@@ -567,14 +561,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                             const SizedBox(
                                                 height: Dimensions
                                                     .paddingSizeSmall),
-                                            Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: Dimensions
-                                                          .paddingSizeMedium),
-                                              child: SelectCategoryWidget(
-                                                  product: widget.product),
-                                            ),
+                                            _buildProductPadding2(),
                                             Provider.of<SplashController>(
                                                                 context,
                                                                 listen: false)
@@ -584,66 +571,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                                     resProvider
                                                             .productTypeIndex !=
                                                         1
-                                                ? Padding(
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                        horizontal: Dimensions
-                                                            .paddingSizeMedium),
-                                                    child: Column(
-                                                      children: [
-                                                        Consumer<
-                                                                ProductController>(
-                                                            builder: (context,
-                                                                productController,
-                                                                _) {
-                                                          brandIds = [];
-                                                          brandIds.add(-1);
-                                                          brandIds.add(0);
-                                                          if (productController
-                                                                  .brandList !=
-                                                              null) {
-                                                            for (int index = 0;
-                                                                index <
-                                                                    productController
-                                                                        .brandList!
-                                                                        .length;
-                                                                index++) {
-                                                              brandIds.add(
-                                                                  productController
-                                                                      .brandList![
-                                                                          index]
-                                                                      .id);
-                                                            }
-                                                            // «أخرى»: the vendor types the brand name.
-                                                            brandIds.add(-3);
-                                                            if (_update &&
-                                                                widget.product!
-                                                                        .brandId !=
-                                                                    null) {
-                                                              if (brand == 0) {
-                                                                productController.setBrandIndex(
-                                                                    brandIds.indexOf(widget
-                                                                        .product!
-                                                                        .brandId),
-                                                                    false);
-                                                                brand++;
-                                                              }
-                                                            }
-                                                          }
-
-                                                          return _buildProductControllerDropdownDecoratorWidget(productController, context);
-                                                        }),
-                                                        // «أخرى» is the last entry: after "select" (-1), "no brand" (0) and the brands.
-                                                        Consumer<ProductController>(builder: (context, brandState, _) =>
-                                                            brandState.brandIndex == (brandState.brandList?.length ?? 0) + 2
-                                                                ? _buildEnterBrandNameIfNotListedColumn(context)
-                                                                : const SizedBox.shrink()),
-                                                        const SizedBox(
-                                                            height: Dimensions
-                                                                .paddingSizeMedium),
-                                                      ],
-                                                    ),
-                                                  )
+                                                ? _buildBrandIndexPadding()
                                                 : const SizedBox(),
                                             _buildNoProductionExpiryDatesCheckboxListTile(resProvider, context),
                                             if (!resProvider
@@ -673,19 +601,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                                               String>(
                                                             optionsBuilder:
                                                                 (TextEditingValue
-                                                                    value) {
-                                                              if (value.text
-                                                                  .isEmpty) {
-                                                                return const Iterable<
-                                                                    String>.empty();
-                                                              } else {
-                                                                return authors.where((author) => author
-                                                                    .toLowerCase()
-                                                                    .contains(value
-                                                                        .text
-                                                                        .toLowerCase()));
-                                                              }
-                                                            },
+                                                                    value) => _handleTextAction(value),
                                                             fieldViewBuilder:
                                                                 (context,
                                                                     controller,
@@ -711,19 +627,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                                                 onEditingComplete:
                                                                     onComplete,
                                                                 onSubmitted:
-                                                                    (value) {
-                                                                  if (digitalProductController
-                                                                      .selectedAuthors!
-                                                                      .isEmpty) {
-                                                                    _scrollController.jumpTo(
-                                                                        _scrollController.offset +
-                                                                            20);
-                                                                  }
-                                                                  digitalProductController
-                                                                      .addAuthor(
-                                                                          value);
-                                                                  // controller.text = '';
-                                                                },
+                                                                    (value) => _handleTextSubmitted(digitalProductController, value),
                                                                 onChanged: (value) =>
                                                                     _onChangeOptionHeight(
                                                                         value,
@@ -871,13 +775,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                                       digitalProductController
                                                           .selectedAuthors!
                                                           .isNotEmpty)
-                                                    Padding(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                          horizontal: Dimensions
-                                                              .paddingSizeMedium),
-                                                      child: _buildListViewSizedBox(resProvider, digitalProductController),
-                                                    ),
+                                                    _buildResProviderPadding2(resProvider, digitalProductController),
 
                                                   const SizedBox(
                                                       height: Dimensions
@@ -897,19 +795,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                                               String>(
                                                             optionsBuilder:
                                                                 (TextEditingValue
-                                                                    value) {
-                                                              if (value.text
-                                                                  .isEmpty) {
-                                                                return const Iterable<
-                                                                    String>.empty();
-                                                              } else {
-                                                                return publishingHouses.where((author) => author
-                                                                    .toLowerCase()
-                                                                    .contains(value
-                                                                        .text
-                                                                        .toLowerCase()));
-                                                              }
-                                                            },
+                                                                    value) => _handleTextAction2(value),
                                                             fieldViewBuilder:
                                                                 (context,
                                                                     controller,
@@ -935,18 +821,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                                                 onEditingComplete:
                                                                     onComplete,
                                                                 onSubmitted:
-                                                                    (value) {
-                                                                  if (digitalProductController
-                                                                      .selectedPublishingHouse!
-                                                                      .isEmpty) {
-                                                                    _scrollController.jumpTo(
-                                                                        _scrollController.offset +
-                                                                            20);
-                                                                  }
-                                                                  digitalProductController
-                                                                      .addPublishingHouse(
-                                                                          value);
-                                                                },
+                                                                    (value) => _handleDigitalProductControllerSubmitted(digitalProductController, value),
                                                                 onChanged: (value) =>
                                                                     _onChangeOptionHeight(
                                                                         value,
@@ -1087,13 +962,7 @@ class AddProductScreenState extends State<AddProductScreen>
                                                       digitalProductController
                                                           .selectedPublishingHouse!
                                                           .isNotEmpty)
-                                                    Padding(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                          horizontal: Dimensions
-                                                              .paddingSizeMedium),
-                                                      child: _buildListViewSizedBox2(resProvider, digitalProductController),
-                                                    ),
+                                                    _buildResProviderPadding3(resProvider, digitalProductController),
                                                   //End Author Publishing
 
                                                   const SizedBox(
@@ -1307,6 +1176,167 @@ class AddProductScreenState extends State<AddProductScreen>
           },
         );
       }),
+    );
+  }
+
+  Padding _buildPadding(BuildContext context) {
+    return Padding(
+      padding:
+          const EdgeInsets.symmetric(
+              horizontal: Dimensions
+                  .paddingSizeSmall),
+      child: _buildSellerProductMainImageColumn(context),
+    );
+  }
+
+  Padding _buildProductPadding2() {
+    return Padding(
+      padding:
+          const EdgeInsets.symmetric(
+              horizontal: Dimensions
+                  .paddingSizeMedium),
+      child: SelectCategoryWidget(
+          product: widget.product),
+    );
+  }
+
+  Padding _buildBrandIndexPadding() {
+    return Padding(
+      padding: const EdgeInsets
+          .symmetric(
+          horizontal: Dimensions
+              .paddingSizeMedium),
+      child: Column(
+        children: [
+          Consumer<
+                  ProductController>(
+              builder: (context,
+                  productController,
+                  _) => _handleProductAction(productController, context)),
+          // «أخرى» is the last entry: after "select" (-1), "no brand" (0) and the brands.
+          Consumer<ProductController>(builder: (context, brandState, _) =>
+              brandState.brandIndex == (brandState.brandList?.length ?? 0) + 2
+                  ? _buildEnterBrandNameIfNotListedColumn(context)
+                  : const SizedBox.shrink()),
+          const SizedBox(
+              height: Dimensions
+                  .paddingSizeMedium),
+        ],
+      ),
+    );
+  }
+
+  DropdownDecoratorWidget _handleProductAction(ProductController productController, BuildContext context) {
+    brandIds = [];
+    brandIds.add(-1);
+    brandIds.add(0);
+    if (productController
+            .brandList !=
+        null) {
+      for (int index = 0;
+          index <
+              productController
+                  .brandList!
+                  .length;
+          index++) {
+        brandIds.add(
+            productController
+                .brandList![
+                    index]
+                .id);
+      }
+      // «أخرى»: the vendor types the brand name.
+      brandIds.add(-3);
+      if (_update &&
+          widget.product!
+                  .brandId !=
+              null) {
+        if (brand == 0) {
+          productController.setBrandIndex(
+              brandIds.indexOf(widget
+                  .product!
+                  .brandId),
+              false);
+          brand++;
+        }
+      }
+    }
+
+    return _buildProductControllerDropdownDecoratorWidget(productController, context);
+  }
+
+  Iterable<String> _handleTextAction(TextEditingValue value) {
+    if (value.text
+        .isEmpty) {
+      return const Iterable<
+          String>.empty();
+    } else {
+      return authors.where((author) => author
+          .toLowerCase()
+          .contains(value
+              .text
+              .toLowerCase()));
+    }
+  }
+
+  void _handleTextSubmitted(DigitalProductController digitalProductController, String value) {
+    if (digitalProductController
+        .selectedAuthors!
+        .isEmpty) {
+      _scrollController.jumpTo(
+          _scrollController.offset +
+              20);
+    }
+    digitalProductController
+        .addAuthor(
+            value);
+    // controller.text = '';
+  }
+
+  Padding _buildResProviderPadding2(AddProductController resProvider, DigitalProductController digitalProductController) {
+    return Padding(
+      padding: const EdgeInsets
+          .symmetric(
+          horizontal: Dimensions
+              .paddingSizeMedium),
+      child: _buildListViewSizedBox(resProvider, digitalProductController),
+    );
+  }
+
+  Iterable<String> _handleTextAction2(TextEditingValue value) {
+    if (value.text
+        .isEmpty) {
+      return const Iterable<
+          String>.empty();
+    } else {
+      return publishingHouses.where((author) => author
+          .toLowerCase()
+          .contains(value
+              .text
+              .toLowerCase()));
+    }
+  }
+
+  void _handleDigitalProductControllerSubmitted(DigitalProductController digitalProductController, String value) {
+    if (digitalProductController
+        .selectedPublishingHouse!
+        .isEmpty) {
+      _scrollController.jumpTo(
+          _scrollController.offset +
+              20);
+    }
+    digitalProductController
+        .addPublishingHouse(
+            value);
+  }
+
+  Padding _buildResProviderPadding3(AddProductController resProvider, DigitalProductController digitalProductController) {
+    return Padding(
+      padding: const EdgeInsets
+          .symmetric(
+          horizontal: Dimensions
+              .paddingSizeMedium),
+      child: _buildListViewSizedBox2(resProvider, digitalProductController),
     );
   }
 

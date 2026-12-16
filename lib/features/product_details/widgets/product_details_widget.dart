@@ -130,20 +130,8 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
 
                           if ((widget.productModel?.discount ?? 0) > 0 || (widget.productModel?.clearanceSale?.discountAmount ?? 0) > 0)
                           isClearanceSaleActive ?
-                          _InformationElementWidget(
-                            labelText: getTranslated('discount', context)!,
-                            infoText: widget.productModel!.clearanceSale!.discountType == 'percentage'? widget.productModel!.clearanceSale!.discountAmount.toString() : '0',
-                            showDivider: false,
-                            isPercentage: widget.productModel!.clearanceSale!.discountType == 'percentage',
-                            valueWithSign: widget.productModel!.clearanceSale!.discountType == 'flat',
-                          ) :
-                          _InformationElementWidget(
-                            labelText: getTranslated('discount', context)!,
-                            infoText: widget.productModel!.discountType == 'percent'? widget.productModel!.discount.toString() : widget.productModel!.discount.toString(),
-                            valueWithSign : widget.productModel!.discountType == 'flat',
-                            isPercentage: widget.productModel!.discountType == 'percent',
-                            showDivider: false,
-                          ),
+                          _buildDiscountInformationElementWidget(context) :
+                          _buildDiscountInformationElementWidget2(context),
                         ]),
                       ),
                       const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -249,6 +237,26 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                 ]),
               );
       }
+    );
+  }
+
+  _InformationElementWidget _buildDiscountInformationElementWidget(BuildContext context) {
+    return _InformationElementWidget(
+      labelText: getTranslated('discount', context)!,
+      infoText: widget.productModel!.clearanceSale!.discountType == 'percentage'? widget.productModel!.clearanceSale!.discountAmount.toString() : '0',
+      showDivider: false,
+      isPercentage: widget.productModel!.clearanceSale!.discountType == 'percentage',
+      valueWithSign: widget.productModel!.clearanceSale!.discountType == 'flat',
+    );
+  }
+
+  _InformationElementWidget _buildDiscountInformationElementWidget2(BuildContext context) {
+    return _InformationElementWidget(
+      labelText: getTranslated('discount', context)!,
+      infoText: widget.productModel!.discountType == 'percent'? widget.productModel!.discount.toString() : widget.productModel!.discount.toString(),
+      valueWithSign : widget.productModel!.discountType == 'flat',
+      isPercentage: widget.productModel!.discountType == 'percent',
+      showDivider: false,
     );
   }
 
@@ -1171,13 +1179,7 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> w
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          getTranslated('title_text', context) ?? 'Title',
-          style: robotoBold.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: Theme.of(context).textTheme.bodyLarge?.color
-          )
-        ),
+        _buildTitleText(),
         const SizedBox(height: Dimensions.paddingSizeSmall),
 
         Container(
@@ -1205,19 +1207,33 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> w
         ),
         const SizedBox(height: Dimensions.paddingSizeDefault),
 
-        Text(
-          getTranslated('description', context) ?? 'Description',
-          style: robotoBold.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: Theme.of(context).textTheme.bodyLarge?.color
-          )
-        ),
+        _buildDescriptionText(),
         const SizedBox(height: Dimensions.paddingSizeSmall),
 
         ExpandableHtmlText(
           htmlData: description.isNotEmpty ? description : "<p>${getTranslated('no_description', context) ?? 'No Description'}</p>",
         ),
       ],
+    );
+  }
+
+  Text _buildTitleText() {
+    return Text(
+      getTranslated('title_text', context) ?? 'Title',
+      style: robotoBold.copyWith(
+        fontSize: Dimensions.fontSizeSmall,
+        color: Theme.of(context).textTheme.bodyLarge?.color
+      )
+    );
+  }
+
+  Text _buildDescriptionText() {
+    return Text(
+      getTranslated('description', context) ?? 'Description',
+      style: robotoBold.copyWith(
+        fontSize: Dimensions.fontSizeSmall,
+        color: Theme.of(context).textTheme.bodyLarge?.color
+      )
     );
   }
 }

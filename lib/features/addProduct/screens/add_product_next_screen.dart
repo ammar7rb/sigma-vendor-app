@@ -342,205 +342,7 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
                                         children: [
-                                            Consumer<AiController>(builder:
-                                                (context, aiController, child) {
-                                              return AddProductSectionWidget(
-                                                isAiGenerating:
-                                                    aiController.pricingLoading,
-                                                title: getTranslated(
-                                                    'pricing_and_others',
-                                                    context)!,
-                                                subTitle: getTranslated(
-                                                    'here_you_can_setup_the_price',
-                                                    context)!,
-                                                aiWidget:
-                                                    Consumer<AiController>(
-                                                        builder: (context,
-                                                            aiController,
-                                                            child) {
-                                                  return Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment.end,
-                                                    children: [
-                                                      InkWell(
-                                                        onTap: () {
-                                                          if (widget.title ==
-                                                              null) {
-                                                            showCustomSnackBarWidget(
-                                                                '${getTranslated('product_name_required', context)}',
-                                                                context);
-                                                          } else if (widget
-                                                                  .description ==
-                                                              null) {
-                                                            showCustomSnackBarWidget(
-                                                                '${getTranslated('product_description_required', context)}',
-                                                                context);
-                                                          } else {
-                                                            aiController.generatePricing(
-                                                                isActive: () => mounted,
-                                                                title: widget
-                                                                        .title ??
-                                                                    '',
-                                                                langCode: widget
-                                                                        .description ??
-                                                                    '',
-                                                                uniPriceController:
-                                                                    resProvider
-                                                                        .unitPriceController,
-                                                                discountController:
-                                                                    _discountController,
-                                                                stockQuantityController:
-                                                                    variationController
-                                                                        .totalQuantityController,
-                                                                minQuantityController:
-                                                                    resProvider
-                                                                        .minimumOrderQuantityController,
-                                                                shippingCostController:
-                                                                    resProvider
-                                                                        .shippingCostController);
-                                                          }
-                                                        },
-                                                        child: !aiController
-                                                                .pricingLoading
-                                                            ? Icon(
-                                                                Icons
-                                                                    .auto_awesome,
-                                                                color:
-                                                                    Colors.blue)
-                                                            : _buildGeneratingShimmer2(context),
-                                                      ),
-                                                    ],
-                                                  );
-                                                }),
-                                                childrens: [
-                                                  Padding(
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                        horizontal: Dimensions
-                                                            .paddingSizeMedium),
-                                                    child: Column(
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .start,
-                                                      children: [
-                                                        const SizedBox(
-                                                            height: Dimensions
-                                                                .paddingSizeLarge),
-                                                        _buildResProviderCustomTextFieldWidget(resProvider, context),
-                                                        const SizedBox(
-                                                            height: Dimensions
-                                                                .paddingSizeLarge),
-
-                                                        if (configModel
-                                                                    ?.systemTaxType ==
-                                                                'product_wise' &&
-                                                            configModel
-                                                                    ?.systemTaxIncludeStatus ==
-                                                                0)
-                                                          Consumer<
-                                                                  AddProductTaxController>(
-                                                              builder: (context,
-                                                                  addProductTaxController,
-                                                                  child) {
-                                                            return Column(
-                                                              crossAxisAlignment:
-                                                                  CrossAxisAlignment
-                                                                      .start,
-                                                              children: [
-                                                                DropdownDecoratorWidget(
-                                                                  child: DropdownButton<
-                                                                      TaxVatModel>(
-                                                                    icon: const Icon(
-                                                                        Icons
-                                                                            .keyboard_arrow_down_outlined),
-                                                                    borderRadius:
-                                                                        const BorderRadius
-                                                                            .all(
-                                                                            Radius.circular(Dimensions.paddingEye)),
-                                                                    hint: _buildSelectTaxRateText(context, themeProvider),
-                                                                    items: addProductTaxController
-                                                                        .taxVatList
-                                                                        .map((TaxVatModel?
-                                                                            value) {
-                                                                      bool
-                                                                          isSelected =
-                                                                          addProductTaxController
-                                                                              .isSelected(value!);
-                                                                      return _buildCheckDropdownMenuItem(isSelected, value, context);
-                                                                    }).toList(),
-                                                                    onChanged:
-                                                                        (TaxVatModel?
-                                                                            value) {
-                                                                      if (value
-                                                                              ?.id ==
-                                                                          0) {
-                                                                        for (TaxVatModel taxVatModel
-                                                                            in addProductTaxController.taxVatList) {
-                                                                          if (taxVatModel.id != 0 &&
-                                                                              !addProductTaxController.isSelected(taxVatModel)) {
-                                                                            addProductTaxController.addToSelectedTaxList(taxVatModel);
-                                                                          }
-                                                                        }
-                                                                        return;
-                                                                      } else {
-                                                                        addProductTaxController
-                                                                            .addToSelectedTaxList(value!);
-                                                                      }
-                                                                    },
-                                                                    isExpanded:
-                                                                        true,
-                                                                    underline:
-                                                                        const SizedBox(),
-                                                                  ),
-                                                                ),
-                                                                !addProductTaxController
-                                                                        .selectedTaxList
-                                                                        .isNotEmpty
-                                                                    ? const SizedBox(
-                                                                        height: Dimensions
-                                                                            .paddingSizeSmall)
-                                                                    : const SizedBox
-                                                                        .shrink(),
-                                                                addProductTaxController
-                                                                        .selectedTaxList
-                                                                        .isNotEmpty
-                                                                    ? SizedBox(
-                                                                        height: addProductTaxController.selectedTaxList.isNotEmpty
-                                                                            ? 40
-                                                                            : 0,
-                                                                        child: _buildCloseListView(addProductTaxController),
-                                                                      )
-                                                                    : const SizedBox(),
-                                                                addProductTaxController
-                                                                        .selectedTaxList
-                                                                        .isNotEmpty
-                                                                    ? const SizedBox(
-                                                                        height:
-                                                                            Dimensions.paddingSizeSmall)
-                                                                    : const SizedBox(),
-                                                              ],
-                                                            );
-                                                          }),
-
-                                                        ///Stock Quantity
-                                                        Consumer<
-                                                                VariationController>(
-                                                            builder: (context,
-                                                                variationController,
-                                                                child) {
-                                                          return _buildSellerProductSaleUnitTypeColumn(resProvider, variationController, context);
-                                                        }),
-
-                                                        ///Min order quantity
-                                                        _buildMinimumOrderQuantityCustomTextFieldWidget(resProvider, context),
-
-                                                        // Shipping price and quantity rules are configured by admin at checkout.
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ],
-                                              );
-                                            }),
+                                            _buildPricingAndOthersConsumer(resProvider, variationController, configModel, themeProvider),
                                             SizedBox(
                                                 height: Dimensions
                                                     .paddingSizeDefault),
@@ -618,23 +420,7 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                                                                   }
                                                                                 }
                                                                                 return Autocomplete<int>(
-                                                                                  optionsBuilder: (TextEditingValue value) {
-                                                                                    if (value.text.isEmpty) {
-                                                                                      return _getColorSuggestionsIndexList(
-                                                                                        colors: colors,
-                                                                                        colorList: colorProvider.colorList,
-                                                                                        savedColorVariationList: variationController.attributeList?.first.variants ?? [],
-                                                                                        pattern: '',
-                                                                                      );
-                                                                                    } else {
-                                                                                      return _getColorSuggestionsIndexList(
-                                                                                        colors: colors,
-                                                                                        colorList: colorProvider.colorList,
-                                                                                        savedColorVariationList: variationController.attributeList?.first.variants ?? [],
-                                                                                        pattern: value.text,
-                                                                                      );
-                                                                                    }
-                                                                                  },
+                                                                                  optionsBuilder: (TextEditingValue value) => _renderColorsOptionsBuilder(value, colors, colorProvider, variationController),
                                                                                   optionsViewBuilder: (context, Function(int) onSelected, Iterable<int> options) {
                                                                                     return Align(
                                                                                       alignment: Alignment.topLeft,
@@ -735,102 +521,18 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                                           const SizedBox(
                                                               height: Dimensions
                                                                   .paddingSizeDefault),
-                                                          Padding(
-                                                            padding: const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal:
-                                                                    Dimensions
-                                                                        .paddingSizeMedium),
-                                                            child: _buildAttributeViewWidgetContainer(context, variationController),
-                                                          ),
+                                                          _buildVariationControllerPadding2(context, variationController),
                                                           const SizedBox(
                                                               height: Dimensions
                                                                   .paddingSizeDefault),
                                                         ])
                                                       : const SizedBox(),
-                                                  SizedBox(
-                                                      height: resProvider
-                                                                  .productTypeIndex ==
-                                                              0
-                                                          ? 0
-                                                          : Dimensions
-                                                              .paddingSizeDefault),
+                                                  _buildResProviderSizedBox(resProvider),
                                                   resProvider.productTypeIndex ==
                                                               1 &&
                                                           resProvider
                                                               .isAttributeActive
-                                                      ? Consumer<
-                                                              DigitalProductController>(
-                                                          builder: (context,
-                                                              digitalProductController,
-                                                              _) {
-                                                          return Padding(
-                                                            padding: EdgeInsets
-                                                                .all(Dimensions
-                                                                    .paddingSizeSmall),
-                                                            child: Container(
-                                                              decoration: BoxDecoration(
-                                                                  borderRadius:
-                                                                      BorderRadius.circular(
-                                                                          Dimensions
-                                                                              .radiusDefault),
-                                                                  color: Theme.of(
-                                                                          context)
-                                                                      .primaryColor
-                                                                      .withValues(
-                                                                          alpha:
-                                                                              0.05)),
-                                                              padding: EdgeInsets
-                                                                  .all(Dimensions
-                                                                      .paddingSizeSmall),
-                                                              child: Padding(
-                                                                padding: const EdgeInsets
-                                                                    .symmetric(
-                                                                    horizontal:
-                                                                        0),
-                                                                child: Column(
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .start,
-                                                                    children: [
-                                                                      _buildSelectFileTypeText(context),
-
-                                                                      _buildSelectAtLeastOneFileTypeToWorkText(context),
-                                                                      const SizedBox(
-                                                                          height:
-                                                                              Dimensions.paddingSizeSmall),
-
-                                                                      _buildSelectFileTypeDropdownDecoratorWidget(context, themeProvider, digitalVariation, digitalProductController),
-
-                                                                      !digitalProductController
-                                                                              .selectedDigitalVariation
-                                                                              .isNotEmpty
-                                                                          ? const SizedBox(
-                                                                              height: Dimensions.paddingSizeSmall)
-                                                                          : const SizedBox.shrink(),
-
-                                                                      digitalProductController
-                                                                              .selectedDigitalVariation
-                                                                              .isNotEmpty
-                                                                          ? SizedBox(
-                                                                              height: digitalProductController.selectedDigitalVariation.isNotEmpty ? 30 : 0,
-                                                                              child: _buildCloseListView3(digitalProductController),
-                                                                            )
-                                                                          : const SizedBox(),
-                                                                      digitalProductController
-                                                                              .selectedDigitalVariation
-                                                                              .isNotEmpty
-                                                                          ? const SizedBox(
-                                                                              height: Dimensions.paddingSizeSmall)
-                                                                          : const SizedBox(),
-
-                                                                      ///Digital variation
-                                                                      _buildListViewConsumer(),
-                                                                    ]),
-                                                              ),
-                                                            ),
-                                                          );
-                                                        })
+                                                      ? _buildThemeProviderConsumer(themeProvider, digitalVariation)
                                                       : SizedBox(),
                                                 ],
                                               );
@@ -943,12 +645,7 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                         return Consumer<AddProductController>(
                                             builder: (context, resProvider, _) {
                                           return resProvider.isLoading
-                                              ? const Center(
-                                                  child: SizedBox(
-                                                      height: 35,
-                                                      width: 35,
-                                                      child:
-                                                          CircularProgressIndicator()))
+                                              ? _buildCircularProgressIndicatorCenter()
                                               : CustomButtonWidget(
                                                   btnTxt: getTranslated(
                                                       'next', context),
@@ -1185,6 +882,353 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
         ),
       ),
     );
+  }
+
+  Consumer<AiController> _buildPricingAndOthersConsumer(AddProductController resProvider, VariationController variationController, ConfigModel? configModel, ThemeController themeProvider) {
+    return Consumer<AiController>(builder:
+        (context, aiController, child) {
+      return AddProductSectionWidget(
+        isAiGenerating:
+            aiController.pricingLoading,
+        title: getTranslated(
+            'pricing_and_others',
+            context)!,
+        subTitle: getTranslated(
+            'here_you_can_setup_the_price',
+            context)!,
+        aiWidget:
+            _buildResProviderConsumer(resProvider, variationController),
+        childrens: [
+          Padding(
+            padding: const EdgeInsets
+                .symmetric(
+                horizontal: Dimensions
+                    .paddingSizeMedium),
+            child: Column(
+              crossAxisAlignment:
+                  CrossAxisAlignment
+                      .start,
+              children: _buildResProviderChildren(resProvider, context, configModel, themeProvider),
+            ),
+          ),
+        ],
+      );
+    });
+  }
+
+  Consumer<AiController> _buildResProviderConsumer(AddProductController resProvider, VariationController variationController) {
+    return Consumer<AiController>(
+            builder: (context,
+                aiController,
+                child) {
+      return Row(
+        mainAxisAlignment:
+            MainAxisAlignment.end,
+        children: [
+          InkWell(
+            onTap: () => _handleProductNameRequiredTap(context, aiController, resProvider, variationController),
+            child: !aiController
+                    .pricingLoading
+                ? Icon(
+                    Icons
+                        .auto_awesome,
+                    color:
+                        Colors.blue)
+                : _buildGeneratingShimmer2(context),
+          ),
+        ],
+      );
+    });
+  }
+
+  void _handleProductNameRequiredTap(BuildContext context, AiController aiController, AddProductController resProvider, VariationController variationController) {
+    if (widget.title ==
+        null) {
+      showCustomSnackBarWidget(
+          '${getTranslated('product_name_required', context)}',
+          context);
+    } else if (widget
+            .description ==
+        null) {
+      showCustomSnackBarWidget(
+          '${getTranslated('product_description_required', context)}',
+          context);
+    } else {
+      aiController.generatePricing(
+          isActive: () => mounted,
+          title: widget
+                  .title ??
+              '',
+          langCode: widget
+                  .description ??
+              '',
+          uniPriceController:
+              resProvider
+                  .unitPriceController,
+          discountController:
+              _discountController,
+          stockQuantityController:
+              variationController
+                  .totalQuantityController,
+          minQuantityController:
+              resProvider
+                  .minimumOrderQuantityController,
+          shippingCostController:
+              resProvider
+                  .shippingCostController);
+    }
+  }
+
+  List<Widget> _buildResProviderChildren(AddProductController resProvider, BuildContext context, ConfigModel? configModel, ThemeController themeProvider) {
+    return [
+      const SizedBox(
+          height: Dimensions
+              .paddingSizeLarge),
+      _buildResProviderCustomTextFieldWidget(resProvider, context),
+      const SizedBox(
+          height: Dimensions
+              .paddingSizeLarge),
+
+      if (configModel
+                  ?.systemTaxType ==
+              'product_wise' &&
+          configModel
+                  ?.systemTaxIncludeStatus ==
+              0)
+        Consumer<
+                AddProductTaxController>(
+            builder: (context,
+                addProductTaxController,
+                child) => _handleThemeProviderAction(context, themeProvider, addProductTaxController)),
+
+      ///Stock Quantity
+      Consumer<
+              VariationController>(
+          builder: (context,
+              variationController,
+              child) {
+        return _buildSellerProductSaleUnitTypeColumn(resProvider, variationController, context);
+      }),
+
+      ///Min order quantity
+      _buildMinimumOrderQuantityCustomTextFieldWidget(resProvider, context),
+
+      // Shipping price and quantity rules are configured by admin at checkout.
+    ];
+  }
+
+  Column _handleThemeProviderAction(BuildContext context, ThemeController themeProvider, AddProductTaxController addProductTaxController) {
+    return Column(
+      crossAxisAlignment:
+          CrossAxisAlignment
+              .start,
+      children: [
+        _buildThemeProviderDropdownDecoratorWidget(context, themeProvider, addProductTaxController),
+        !addProductTaxController
+                .selectedTaxList
+                .isNotEmpty
+            ? const SizedBox(
+                height: Dimensions
+                    .paddingSizeSmall)
+            : const SizedBox
+                .shrink(),
+        addProductTaxController
+                .selectedTaxList
+                .isNotEmpty
+            ? SizedBox(
+                height: addProductTaxController.selectedTaxList.isNotEmpty
+                    ? 40
+                    : 0,
+                child: _buildCloseListView(addProductTaxController),
+              )
+            : const SizedBox(),
+        addProductTaxController
+                .selectedTaxList
+                .isNotEmpty
+            ? const SizedBox(
+                height:
+                    Dimensions.paddingSizeSmall)
+            : const SizedBox(),
+      ],
+    );
+  }
+
+  DropdownDecoratorWidget _buildThemeProviderDropdownDecoratorWidget(BuildContext context, ThemeController themeProvider, AddProductTaxController addProductTaxController) {
+    return DropdownDecoratorWidget(
+      child: DropdownButton<
+          TaxVatModel>(
+        icon: const Icon(
+            Icons
+                .keyboard_arrow_down_outlined),
+        borderRadius:
+            const BorderRadius
+                .all(
+                Radius.circular(Dimensions.paddingEye)),
+        hint: _buildSelectTaxRateText(context, themeProvider),
+        items: addProductTaxController
+            .taxVatList
+            .map((TaxVatModel?
+                value) {
+          bool
+              isSelected =
+              addProductTaxController
+                  .isSelected(value!);
+          return _buildCheckDropdownMenuItem(isSelected, value, context);
+        }).toList(),
+        onChanged:
+            (TaxVatModel?
+                value) => _handleAddProductTaxControllerAction(value, addProductTaxController),
+        isExpanded:
+            true,
+        underline:
+            const SizedBox(),
+      ),
+    );
+  }
+
+  void _handleAddProductTaxControllerAction(TaxVatModel? value, AddProductTaxController addProductTaxController) {
+    if (value
+            ?.id ==
+        0) {
+      for (TaxVatModel taxVatModel
+          in addProductTaxController.taxVatList) {
+        if (taxVatModel.id != 0 &&
+            !addProductTaxController.isSelected(taxVatModel)) {
+          addProductTaxController.addToSelectedTaxList(taxVatModel);
+        }
+      }
+      return;
+    } else {
+      addProductTaxController
+          .addToSelectedTaxList(value!);
+    }
+  }
+
+  Iterable<int> _renderColorsOptionsBuilder(TextEditingValue value, List<int> colors, SplashController colorProvider, VariationController variationController) {
+    if (value.text.isEmpty) {
+      return _getColorSuggestionsIndexList(
+        colors: colors,
+        colorList: colorProvider.colorList,
+        savedColorVariationList: variationController.attributeList?.first.variants ?? [],
+        pattern: '',
+      );
+    } else {
+      return _getColorSuggestionsIndexList(
+        colors: colors,
+        colorList: colorProvider.colorList,
+        savedColorVariationList: variationController.attributeList?.first.variants ?? [],
+        pattern: value.text,
+      );
+    }
+  }
+
+  Padding _buildVariationControllerPadding2(BuildContext context, VariationController variationController) {
+    return Padding(
+      padding: const EdgeInsets
+          .symmetric(
+          horizontal:
+              Dimensions
+                  .paddingSizeMedium),
+      child: _buildAttributeViewWidgetContainer(context, variationController),
+    );
+  }
+
+  SizedBox _buildResProviderSizedBox(AddProductController resProvider) {
+    return SizedBox(
+    height: resProvider
+                .productTypeIndex ==
+            0
+        ? 0
+        : Dimensions
+            .paddingSizeDefault);
+  }
+
+  Consumer<DigitalProductController> _buildThemeProviderConsumer(ThemeController themeProvider, List<String> digitalVariation) {
+    return Consumer<
+          DigitalProductController>(
+      builder: (context,
+          digitalProductController,
+          _) {
+      return Padding(
+        padding: EdgeInsets
+            .all(Dimensions
+                .paddingSizeSmall),
+        child: Container(
+          decoration: BoxDecoration(
+              borderRadius:
+                  BorderRadius.circular(
+                      Dimensions
+                          .radiusDefault),
+              color: Theme.of(
+                      context)
+                  .primaryColor
+                  .withValues(
+                      alpha:
+                          0.05)),
+          padding: EdgeInsets
+              .all(Dimensions
+                  .paddingSizeSmall),
+          child: Padding(
+            padding: const EdgeInsets
+                .symmetric(
+                horizontal:
+                    0),
+            child: Column(
+                crossAxisAlignment:
+                    CrossAxisAlignment
+                        .start,
+                children: _buildThemeProviderChildren(context, themeProvider, digitalVariation, digitalProductController)),
+          ),
+        ),
+      );
+    });
+  }
+
+  List<Widget> _buildThemeProviderChildren(BuildContext context, ThemeController themeProvider, List<String> digitalVariation, DigitalProductController digitalProductController) {
+    return [
+      _buildSelectFileTypeText(context),
+
+      _buildSelectAtLeastOneFileTypeToWorkText(context),
+      const SizedBox(
+          height:
+              Dimensions.paddingSizeSmall),
+
+      _buildSelectFileTypeDropdownDecoratorWidget(context, themeProvider, digitalVariation, digitalProductController),
+
+      !digitalProductController
+              .selectedDigitalVariation
+              .isNotEmpty
+          ? const SizedBox(
+              height: Dimensions.paddingSizeSmall)
+          : const SizedBox.shrink(),
+
+      digitalProductController
+              .selectedDigitalVariation
+              .isNotEmpty
+          ? SizedBox(
+              height: digitalProductController.selectedDigitalVariation.isNotEmpty ? 30 : 0,
+              child: _buildCloseListView3(digitalProductController),
+            )
+          : const SizedBox(),
+      digitalProductController
+              .selectedDigitalVariation
+              .isNotEmpty
+          ? const SizedBox(
+              height: Dimensions.paddingSizeSmall)
+          : const SizedBox(),
+
+      ///Digital variation
+      _buildListViewConsumer(),
+    ];
+  }
+
+  Center _buildCircularProgressIndicatorCenter() {
+    return const Center(
+    child: SizedBox(
+        height: 35,
+        width: 35,
+        child:
+            CircularProgressIndicator()));
   }
 
   Shimmer _buildGeneratingShimmer2(BuildContext context) {

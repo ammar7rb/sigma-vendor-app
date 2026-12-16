@@ -64,78 +64,7 @@ class _ClearanceAddListItemState extends State<ClearanceAddListItem> {
 
 
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(widget.product.name ?? '',
-                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                            ),
-                            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                            _buildProductRow(context),
-                            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                            Wrap(
-                              children: [
-                                Text('${getTranslated('category', context)!} : ',
-                                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
-                                ),
-
-                                Text(widget.product.category?.name ?? '',
-                                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                                ),
-
-                                Text(' | ',
-                                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
-                                ),
-
-                                if(widget.product.productType == 'physical')
-
-                                  ...[
-                                    Text('${getTranslated('brand', context)!} : ',
-                                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
-                                    ),
-
-                                    Text(widget.product.brand?.name ?? '',
-                                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                                    ),
-
-                                    Text(' | ',
-                                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
-                                    ),
-                                  ],
-
-
-                                if(widget.product.productType == 'physical')...[
-                                  Text('${getTranslated('stock', context)!} : ',
-                                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
-                                  ),
-
-                                  Text(widget.product.currentStock.toString(),
-                                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                                  ),
-                                ]
-
-                              ],
-                            ),
-                            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                            if (clearanceSaleController.clearanceConfigModel?.discountType == 'product_wise')...[
-                              const SizedBox(height: Dimensions.paddingSizeSmall),
-                              _buildDiscountAmountClearanceProductDiscountTextFieldWidget(clearanceSaleController, context),
-                            ],
-
-
-                            if(isWrongAmount! && clearanceSaleController.clearanceConfigModel?.discountType ==  'product_wise')...[
-                              const SizedBox(height: Dimensions.paddingSizeSmall),
-                              Text(errorText ?? '',
-                                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).colorScheme.error), maxLines: 2,
-                              ),
-                            ]
-
-
-                          ],
-                        ),
+                        child: _buildProductColumn(context, clearanceSaleController),
                       ),
 
                     ],
@@ -151,6 +80,89 @@ class _ClearanceAddListItemState extends State<ClearanceAddListItem> {
         );
       }
     );
+  }
+
+  Column _buildProductColumn(BuildContext context, ClearanceSaleController clearanceSaleController) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(widget.product.name ?? '',
+          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+        ),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        _buildProductRow(context),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        _buildCategoryWrap(context),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        if (clearanceSaleController.clearanceConfigModel?.discountType == 'product_wise')...[
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          _buildDiscountAmountClearanceProductDiscountTextFieldWidget(clearanceSaleController, context),
+        ],
+
+
+        if(isWrongAmount! && clearanceSaleController.clearanceConfigModel?.discountType ==  'product_wise')...[
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Text(errorText ?? '',
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).colorScheme.error), maxLines: 2,
+          ),
+        ]
+
+
+      ],
+    );
+  }
+
+  Wrap _buildCategoryWrap(BuildContext context) {
+    return Wrap(
+      children: [
+        Text('${getTranslated('category', context)!} : ',
+          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
+        ),
+
+        Text(widget.product.category?.name ?? '',
+          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+        ),
+
+        Text(' | ',
+          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
+        ),
+
+        if(widget.product.productType == 'physical')
+
+          ..._buildBrandChildren(context),
+
+
+        if(widget.product.productType == 'physical')...[
+          Text('${getTranslated('stock', context)!} : ',
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
+          ),
+
+          Text(widget.product.currentStock.toString(),
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+          ),
+        ]
+
+      ],
+    );
+  }
+
+  List<Widget> _buildBrandChildren(BuildContext context) {
+    return [
+      Text('${getTranslated('brand', context)!} : ',
+        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
+      ),
+
+      Text(widget.product.brand?.name ?? '',
+        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+      ),
+
+      Text(' | ',
+        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
+      ),
+    ];
   }
 
   Container _buildProductContainer(BuildContext context) {

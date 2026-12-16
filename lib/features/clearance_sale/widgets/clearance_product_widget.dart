@@ -101,14 +101,7 @@ class _ClearanceProductWidgetState extends State<ClearanceProductWidget> {
                         return PopupMenuButton<int>(
                           icon:  _buildMoreVertContainer(context),
                           offset: const Offset(0, 40),
-                          onSelected: (value) {
-
-                            if(value == 2) {
-                              showDialog(context: context, builder: (_)=> ClearanceProductUpdateWidget(widget.products));
-                            } else if (value == 3) {
-                              showDialog(context: context, builder: (_)=> DeleteConfirmationDialogWidget(widget.products.productId, widget.index));
-                            }
-                          },
+                          onSelected: (value) => _handleProductsSelected(value, context),
                           itemBuilder: (context) => [
                             PopupMenuItem(
                               value: 1,
@@ -193,51 +186,7 @@ class _ClearanceProductWidgetState extends State<ClearanceProductWidget> {
                                 ) : const SizedBox(),
                               ]),
 
-                            Wrap(
-                              children: [
-                                Text('${getTranslated('category', context)!} : ',
-                                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context).hintColor
-                                  ), maxLines: 2,
-                                ),
-
-                                Text(widget.products.product!.category?.name ?? '',
-                                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                                ),
-
-
-                                if(widget.products.product?.productType == 'physical')
-                                  ...[
-                                    Text(' | ',
-                                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
-                                    ),
-
-                                    Text('${getTranslated('brand', context)!} : ',
-                                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
-                                    ),
-
-                                    Text(widget.products.product?.brand?.name ?? '',
-                                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                                    ),
-                                  ],
-
-
-                                if(widget.products.product?.productType == 'physical')
-                                  ...[
-                                    Text(' | ',
-                                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
-                                    ),
-
-                                    Text('${getTranslated('stock', context)!} : ',
-                                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
-                                    ),
-
-                                    Text(widget.products.product?.currentStock.toString() ?? '0',
-                                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                                    ),
-                                  ],
-                              ],
-                            ),
+                            _buildCategoryWrap(context),
                           ],
                         )
                     ),
@@ -254,6 +203,67 @@ class _ClearanceProductWidgetState extends State<ClearanceProductWidget> {
         ),
       ),
     );
+  }
+
+  void _handleProductsSelected(int value, BuildContext context) {
+
+    if(value == 2) {
+      showDialog(context: context, builder: (_)=> ClearanceProductUpdateWidget(widget.products));
+    } else if (value == 3) {
+      showDialog(context: context, builder: (_)=> DeleteConfirmationDialogWidget(widget.products.productId, widget.index));
+    }
+  }
+
+  Wrap _buildCategoryWrap(BuildContext context) {
+    return Wrap(
+      children: [
+        Text('${getTranslated('category', context)!} : ',
+          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
+            color: Theme.of(context).hintColor
+          ), maxLines: 2,
+        ),
+
+        Text(widget.products.product!.category?.name ?? '',
+          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+        ),
+
+
+        if(widget.products.product?.productType == 'physical')
+          ..._buildBrandChildren(context),
+
+
+        if(widget.products.product?.productType == 'physical')
+          ...[
+            Text(' | ',
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
+            ),
+
+            Text('${getTranslated('stock', context)!} : ',
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
+            ),
+
+            Text(widget.products.product?.currentStock.toString() ?? '0',
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+            ),
+          ],
+      ],
+    );
+  }
+
+  List<Widget> _buildBrandChildren(BuildContext context) {
+    return [
+      Text(' | ',
+        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
+      ),
+
+      Text('${getTranslated('brand', context)!} : ',
+        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor), maxLines: 2,
+      ),
+
+      Text(widget.products.product?.brand?.name ?? '',
+        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+      ),
+    ];
   }
 
   ActionPane _buildDeleteActionPane(BuildContext context) {

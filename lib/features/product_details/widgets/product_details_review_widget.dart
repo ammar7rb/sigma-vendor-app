@@ -110,16 +110,7 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
             }
 
             return review.productReviewModel == null  ? const Center(child: CircularProgressIndicator()) : NotificationListener<ScrollNotification>(
-              onNotification: (scrollNotification) {
-                if (scrollNotification is ScrollStartNotification) {
-                  _onStartScroll(scrollNotification.metrics);
-                } else if (scrollNotification is ScrollUpdateNotification) {
-                  _onUpdateScroll(scrollNotification.metrics);
-                } else if (scrollNotification is ScrollEndNotification) {
-                  _onEndScroll(scrollNotification.metrics);
-                }
-                return false;
-              },
+              onNotification: (scrollNotification) => _handleScrollNotification(scrollNotification),
               child: SingleChildScrollView(
                 controller: scrollController,
                 child: Padding(
@@ -166,18 +157,7 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
                       ),
                       const SizedBox(height: Dimensions.paddingSizeDefault),
 
-                      if(review.productReviewModel != null && (review.productReviewModel?.totalSize ?? 0) > 0)...[
-                        Text(
-                          getTranslated('review_list', context)!,
-                          style: robotoBold.copyWith(
-                              fontSize: Dimensions.fontSizeLarge,
-                              color: Theme.of(context).textTheme.bodyLarge?.color
-                          ),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        _buildProductModelPaginatedListViewWidget(review, context),
-                      ],
+                      if(review.productReviewModel != null && (review.productReviewModel?.totalSize ?? 0) > 0)..._buildReviewListChildren(context, review),
 
                       if(review.productReviewModel == null || (review.productReviewModel?.totalSize ?? 0) == 0)
                       NoDataScreen(
@@ -191,6 +171,32 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
           }
       ),
     );
+  }
+
+  bool _handleScrollNotification(ScrollNotification scrollNotification) {
+    if (scrollNotification is ScrollStartNotification) {
+      _onStartScroll(scrollNotification.metrics);
+    } else if (scrollNotification is ScrollUpdateNotification) {
+      _onUpdateScroll(scrollNotification.metrics);
+    } else if (scrollNotification is ScrollEndNotification) {
+      _onEndScroll(scrollNotification.metrics);
+    }
+    return false;
+  }
+
+  List<Widget> _buildReviewListChildren(BuildContext context, ProductReviewController review) {
+    return [
+      Text(
+        getTranslated('review_list', context)!,
+        style: robotoBold.copyWith(
+            fontSize: Dimensions.fontSizeLarge,
+            color: Theme.of(context).textTheme.bodyLarge?.color
+        ),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildProductModelPaginatedListViewWidget(review, context),
+    ];
   }
 
   Container _buildReviewsContainer(BuildContext context, ProductReviewController review) {

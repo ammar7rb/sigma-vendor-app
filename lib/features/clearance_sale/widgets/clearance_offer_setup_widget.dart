@@ -22,62 +22,78 @@ class ClearanceOfferSetupWidget extends StatelessWidget {
         builder: (context, clearanceController, child) {
           return AbsorbPointer(
             absorbing: false,
-            child: ClearanceSaleSectionWidget(
-              title: getTranslated('setup_offer_logic', context)!,
-              childrens: [
-
-                Container(
-                  margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-                  child: _buildStartDateRow(context, clearanceController),
-                ),
-
-                Padding(
-                  padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
-                  child: Text(getTranslated('discount_type', context,)!, style: robotoMedium.copyWith(
-                    fontSize: Dimensions.fontSizeDefault,
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                  )),
-                ),
-
-                _buildClearanceControllerContainer(context, clearanceController),
-
-
-                if(clearanceController.selectedDiscountType == 1)...[
-                  Padding(
-                    padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
-                    child: Text(getTranslated('discount_amount', context)!, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault,  color: Theme.of(context).textTheme.bodyLarge?.color))
-                  )
-                ],
-
-                clearanceController.selectedDiscountType == 1 ?
-                _buildDiscountAmountContainer(context, clearanceController) : const SizedBox(),
-
-
-
-                Padding(
-                  padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
-                  child: Text(getTranslated('offer_active_time', context)!, style: robotoMedium.copyWith(
-                    fontSize: Dimensions.fontSizeDefault,
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                  )),
-                ),
-
-                _buildClearanceControllerContainer2(context, clearanceController),
-
-
-                clearanceController.selectedOfferActiveType == 2 ?
-                _buildFromContainer(context, clearanceController) : const SizedBox(),
-
-
-
-                _buildResetRow(context, clearanceController)
-
-
-
-              ],
-            ),
+            child: _buildSetupOfferLogicClearanceSaleSectionWidget(context, clearanceController),
           );
         }
+    );
+  }
+
+  ClearanceSaleSectionWidget _buildSetupOfferLogicClearanceSaleSectionWidget(BuildContext context, ClearanceSaleController clearanceController) {
+    return ClearanceSaleSectionWidget(
+      title: getTranslated('setup_offer_logic', context)!,
+      childrens: [
+
+        Container(
+          margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
+          child: _buildStartDateRow(context, clearanceController),
+        ),
+
+        _buildDiscountTypePadding(context),
+
+        _buildClearanceControllerContainer(context, clearanceController),
+
+
+        if(clearanceController.selectedDiscountType == 1)..._buildDiscountAmountChildren(context),
+
+        clearanceController.selectedDiscountType == 1 ?
+        _buildDiscountAmountContainer(context, clearanceController) : const SizedBox(),
+
+
+
+        _buildOfferActiveTimePadding(context),
+
+        _buildClearanceControllerContainer2(context, clearanceController),
+
+
+        clearanceController.selectedOfferActiveType == 2 ?
+        _buildFromContainer(context, clearanceController) : const SizedBox(),
+
+
+
+        _buildResetRow(context, clearanceController)
+
+
+
+      ],
+    );
+  }
+
+  Padding _buildDiscountTypePadding(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
+      child: Text(getTranslated('discount_type', context,)!, style: robotoMedium.copyWith(
+        fontSize: Dimensions.fontSizeDefault,
+        color: Theme.of(context).textTheme.bodyLarge?.color,
+      )),
+    );
+  }
+
+  List<Widget> _buildDiscountAmountChildren(BuildContext context) {
+    return [
+      Padding(
+        padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
+        child: Text(getTranslated('discount_amount', context)!, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault,  color: Theme.of(context).textTheme.bodyLarge?.color))
+      )
+    ];
+  }
+
+  Padding _buildOfferActiveTimePadding(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
+      child: Text(getTranslated('offer_active_time', context)!, style: robotoMedium.copyWith(
+        fontSize: Dimensions.fontSizeDefault,
+        color: Theme.of(context).textTheme.bodyLarge?.color,
+      )),
     );
   }
 
