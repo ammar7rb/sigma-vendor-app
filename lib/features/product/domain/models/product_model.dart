@@ -34,6 +34,12 @@ class ProductModel {
 
   ProductModel.fromJson(Map<String, dynamic> json,
       {bool fromGetProducts = false}) {
+    _readPagingAndFilterIds(json);
+    _readProductRows(json, fromGetProducts);
+    _readSubcategoryFilters(json);
+  }
+
+  void _readPagingAndFilterIds(Map<String, dynamic> json) {
     totalSize = int.tryParse('${json['total_size']}');
     limit = int.parse(json['limit'].toString());
     offset = int.parse(json['offset'].toString());
@@ -67,7 +73,9 @@ class ProductModel {
       authorIds = Set<int>.from(
           json['author_ids'].map((id) => int.parse(id.toString())));
     }
+  }
 
+  void _readProductRows(Map<String, dynamic> json, bool fromGetProducts) {
     if (json['products'] != null) {
       _products = [];
       json['products'].forEach((v) {
@@ -95,7 +103,9 @@ class ProductModel {
     }
 
     offerType = json['offer_type'];
+  }
 
+  void _readSubcategoryFilters(Map<String, dynamic> json) {
     if (json['filter_sub_category_ids'] != null) {
       var subCatData = json['filter_sub_category_ids'];
       if (subCatData is String) subCatData = jsonDecode(subCatData);

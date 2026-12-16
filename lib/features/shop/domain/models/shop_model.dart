@@ -66,6 +66,11 @@ class ShopModel {
       });
 
   ShopModel.fromJson(Map<String, dynamic> json) {
+    _readStoreAndVacation(json);
+    _readBrandingAndDocuments(json);
+  }
+
+  void _readStoreAndVacation(Map<String, dynamic> json) {
     id = json['id'];
     name = json['name'];
     address = json['address'];
@@ -92,6 +97,9 @@ class ShopModel {
     vacationEndDate = json['vacation_end_date'];
     vacationStartDate = json['vacation_start_date'];
     vacationStatus = json['vacation_status']??false;
+  }
+
+  void _readBrandingAndDocuments(Map<String, dynamic> json) {
     offerBannerFullUrl = json['offer_banner_full_url'] != null
       ? ImageFullUrl.fromJson(json['offer_banner_full_url'])
       : null;

@@ -223,6 +223,14 @@ class ConfigModel {
 
 
   ConfigModel.fromJson(Map<String, dynamic> json) {
+    _readStoreAndPolicies(json);
+    _readCurrencyAndAccount(json);
+    _readThemeAndDelivery(json);
+    _readMaintenanceAndFees(json);
+    _readTaxAndPermissions(json);
+  }
+
+  void _readStoreAndPolicies(Map<String, dynamic> json) {
     _systemDefaultCurrency = json['system_default_currency'];
     _baseUrls = json['base_urls'] != null ? BaseUrls.fromJson(json['base_urls']) : null;
     _staticUrls = json['static_urls'] != null ? StaticUrls.fromJson(json['static_urls']) : null;
@@ -250,6 +258,9 @@ class ConfigModel {
     _refundPolicy = json['refund_policy'] != null ? RefundPolicy.fromJson(json['refund_policy']) : null;
     _returnPolicy = json['return_policy'] != null ? RefundPolicy.fromJson(json['return_policy']) : null;
     _cancellationPolicy = json['cancellation_policy'] != null ? RefundPolicy.fromJson(json['cancellation_policy']) : null;
+  }
+
+  void _readCurrencyAndAccount(Map<String, dynamic> json) {
     _currencyModel = json['currency_model'];
     _shippingMethod = json['shipping_method'];
     if(json['software_version'] != null){
@@ -281,7 +292,9 @@ class ConfigModel {
     }else{
       _posActive = 0;
     }
+  }
 
+  void _readThemeAndDelivery(Map<String, dynamic> json) {
     activeTheme = json['active_theme'];
     if(json['minimum_order_amount_status'] != null){
       try{
@@ -309,7 +322,9 @@ class ConfigModel {
     freeDeliveryResponsibility = json['free_delivery_responsibility'];
 
      _mapApiStatus = json['map_api_status'] != null ? int.parse(json['map_api_status'].toString()) : null;
+  }
 
+  void _readMaintenanceAndFees(Map<String, dynamic> json) {
     if(json['minimum_order_amount_by_seller'] != null){
       try{
         minimumOrderAmountStatusBySeller = json['minimum_order_amount_by_seller'];
@@ -342,7 +357,9 @@ class ConfigModel {
     if(json['seller_app_version_control'] != null){
       _sellerAppVersionControl = SellerAppVersionControl.fromJson(json['seller_app_version_control']);
     }
+  }
 
+  void _readTaxAndPermissions(Map<String, dynamic> json) {
     systemTaxType = json['system_tax_type'];
     systemTaxIncludeStatus = json['system_tax_include_status'];
     isAiFeatureActive = json['is_ai_features_enabled'];
@@ -365,7 +382,6 @@ class ConfigModel {
     auctionEntryFeeAmount = double.tryParse(json['auction_entry_fee_amount_value'].toString());
     isAuctionFeatureEnabled = json['auction_feature_status'] == '1' || json['auction_feature_status'] == 1 || json['auction_feature_status'] == true;
     activeAuctionForVendor = json['active_auction_for_vendor'] == '1' || json['active_auction_for_vendor'] == 1 || json['active_auction_for_vendor'] == true;
-
   }
 }
 
@@ -899,6 +915,11 @@ class En {
   String? get paytm => _paytm;
 
   En.fromJson(Map<String, dynamic> json) {
+    _readHomeAndBanners(json);
+    _readCatalogAndPayments(json);
+  }
+
+  void _readHomeAndBanners(Map<String, dynamic> json) {
     _home = json['Home'];
     _signIn = json['sign_in'];
     _myCart = json['my_cart'];
@@ -922,6 +943,9 @@ class En {
     _brands = json['brands'];
     _brandUpdate = json['brand_update'];
     _viewAll = json['view_all'];
+  }
+
+  void _readCatalogAndPayments(Map<String, dynamic> json) {
     _brand = json['brand'];
     _brandForm = json['brand_form'];
     _name = json['name'];
@@ -950,6 +974,12 @@ class En {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
+    _writeHomeAndBanners(data);
+    _writeCatalogAndPayments(data);
+    return data;
+  }
+
+  void _writeHomeAndBanners(Map<String, dynamic> data) {
     data['Home'] = _home;
     data['sign_in'] = _signIn;
     data['my_cart'] = _myCart;
@@ -973,6 +1003,9 @@ class En {
     data['brands'] = _brands;
     data['brand_update'] = _brandUpdate;
     data['view_all'] = _viewAll;
+  }
+
+  void _writeCatalogAndPayments(Map<String, dynamic> data) {
     data['brand'] = _brand;
     data['brand_form'] = _brandForm;
     data['name'] = _name;
@@ -997,7 +1030,6 @@ class En {
     data['paypal'] = _paypal;
     data['stripe'] = _stripe;
     data['paytm'] = _paytm;
-    return data;
   }
 }
 

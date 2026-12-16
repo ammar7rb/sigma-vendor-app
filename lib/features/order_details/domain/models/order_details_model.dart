@@ -67,6 +67,11 @@ class OrderDetailsModel {
       this.editOrderPaymentHistory});
 
   OrderDetailsModel.fromJson(Map<String, dynamic> json) {
+    _readLineAndAmount(json);
+    _readRefundAndEditDetails(json);
+  }
+
+  void _readLineAndAmount(Map<String, dynamic> json) {
     id = json['id'];
     orderId = json['order_id'];
     productId = json['product_id'];
@@ -93,7 +98,9 @@ class OrderDetailsModel {
         variation!.add(ModifiedVariation.fromJson(v));
       });
     }
+  }
 
+  void _readRefundAndEditDetails(Map<String, dynamic> json) {
     if (json['order_edit_history'] != null) {
       orderEditHistory = <OrderEditHistory>[];
       json['order_edit_history'].forEach((v) {
@@ -281,6 +288,12 @@ class ProductDetails {
   int? get minimumOrderQty => _minimumOrderQty;
 
   ProductDetails.fromJson(Map<String, dynamic> json) {
+    _readProductAndImages(json);
+    _readOptionsAndPrices(json);
+    _readMetadataAndReviews(json);
+  }
+
+  void _readProductAndImages(Map<String, dynamic> json) {
     _id = json['id'];
     _addedBy = json['added_by'];
     _userId = json['user_id'];
@@ -305,6 +318,9 @@ class ProductDetails {
         _colors!.add(Colores.fromJson(v));
       });
     }
+  }
+
+  void _readOptionsAndPrices(Map<String, dynamic> json) {
     if (json['choice_options'] != null) {
       _choiceOptions = [];
       json['choice_options'].forEach((v) {
@@ -336,6 +352,9 @@ class ProductDetails {
     if (json['digital_product_type'] != null) {
       _digitalProductType = json['digital_product_type'];
     }
+  }
+
+  void _readMetadataAndReviews(Map<String, dynamic> json) {
     if (json['digital_file_ready'] != null) {
       _digitalFileReady = json['digital_file_ready'];
     }
@@ -361,6 +380,12 @@ class ProductDetails {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
+    _writeIdentityAndOptions(data);
+    _writePricesAndSales(data);
+    return data;
+  }
+
+  void _writeIdentityAndOptions(Map<String, dynamic> data) {
     data['id'] = _id;
     data['added_by'] = _addedBy;
     data['user_id'] = _userId;
@@ -383,6 +408,9 @@ class ProductDetails {
     if (_variation != null) {
       data['variation'] = _variation!.map((v) => v.toJson()).toList();
     }
+  }
+
+  void _writePricesAndSales(Map<String, dynamic> data) {
     data['unit_price'] = _unitPrice;
     data['purchase_price'] = _purchasePrice;
     data['tax'] = _tax;
@@ -400,7 +428,6 @@ class ProductDetails {
     data['clearance_sale'] = clearanceSale?.toJson();
     data['clearance_sale'] = clearanceSale?.toJson();
     data['minimum_order_qty'] = _minimumOrderQty;
-    return data;
   }
 }
 

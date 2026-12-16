@@ -78,6 +78,12 @@ class ProfileInfoModel {
       });
 
   ProfileInfoModel.fromJson(Map<String, dynamic> json) {
+    _readAccountAndBank(json);
+    _readStoreAndDelivery(json);
+    _readAuctionSummary(json);
+  }
+
+  void _readAccountAndBank(Map<String, dynamic> json) {
     id = json['id'];
     fName = json['f_name'];
     lName = json['l_name'];
@@ -107,6 +113,9 @@ class ProfileInfoModel {
       gst = json['gst'];
     }
     posActive = int.parse(json['pos_status'].toString());
+  }
+
+  void _readStoreAndDelivery(Map<String, dynamic> json) {
     productCount = json['product_count'];
     ordersCount = json['orders_count'];
     wallet =
@@ -139,7 +148,9 @@ class ProfileInfoModel {
     }else{
       freeOverDeliveryAmountStatus = 0;
     }
+  }
 
+  void _readAuctionSummary(Map<String, dynamic> json) {
     auctionTotalEarning = json['auction_total_earning'] != null
         ? (json['auction_total_earning']).toDouble() : null;
     auctionTotalVat = json['auction_total_vat'] != null

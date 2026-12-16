@@ -10,6 +10,12 @@ class ProductImagesModel {
   ProductImagesModel({this.images, this.colorImage, this.colorImagesStorage, this.imagesStorage});
 
   ProductImagesModel.fromJson(Map<String, dynamic> json) {
+    _readImageUrls(json);
+    _readStoredImages(json);
+    _readStoredColorImages(json);
+  }
+
+  void _readImageUrls(Map<String, dynamic> json) {
     if (json['images_full_url'] != null) {
       images = <ImageFullUrl>[];
       json['images_full_url'].forEach((v) {
@@ -23,7 +29,9 @@ class ProductImagesModel {
         colorImage!.add(ColorImage.fromJson(v));
       });
     }
+  }
 
+  void _readStoredImages(Map<String, dynamic> json) {
     if (json['images'] != null) {
       imagesStorage = <ImagesStorage>[];
       json['images'].forEach((v) {
@@ -41,7 +49,9 @@ class ProductImagesModel {
         }
       });
     }
+  }
 
+  void _readStoredColorImages(Map<String, dynamic> json) {
     if (json['color_image'] != null) {
       colorImagesStorage = <ImagesStorage>[];
       json['color_image'].forEach((v) {
@@ -59,7 +69,6 @@ class ProductImagesModel {
         }
       });
     }
-
   }
 
   Map<String, dynamic> toJson() {

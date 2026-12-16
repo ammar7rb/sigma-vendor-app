@@ -584,6 +584,11 @@ class Order {
       });
 
   Order.fromJson(Map<String, dynamic> json) {
+    _readCustomerAndAmount(json);
+    _readShippingAndSeller(json);
+  }
+
+  void _readCustomerAndAmount(Map<String, dynamic> json) {
     id = json['id'];
     customerId = json['customer_id'];
     isGuest = json['is_guest'];
@@ -606,6 +611,9 @@ class Order {
     discountAmount = json['discount_amount'];
     couponCode = json['coupon_code'];
     couponDiscountBearer = json['coupon_discount_bearer'];
+  }
+
+  void _readShippingAndSeller(Map<String, dynamic> json) {
     shippingResponsibility = json['shipping_responsibility'];
     shippingMethodId = json['shipping_method_id'];
     shippingCost = json['shipping_cost'];
@@ -633,6 +641,12 @@ class Order {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
+    _writeCustomerAndAmount(data);
+    _writeShippingAndSeller(data);
+    return data;
+  }
+
+  void _writeCustomerAndAmount(Map<String, dynamic> data) {
     data['id'] = id;
     data['customer_id'] = customerId;
     data['is_guest'] = isGuest;
@@ -655,6 +669,9 @@ class Order {
     data['discount_amount'] = discountAmount;
     data['coupon_code'] = couponCode;
     data['coupon_discount_bearer'] = couponDiscountBearer;
+  }
+
+  void _writeShippingAndSeller(Map<String, dynamic> data) {
     data['shipping_responsibility'] = shippingResponsibility;
     data['shipping_method_id'] = shippingMethodId;
     data['shipping_cost'] = shippingCost;
@@ -678,7 +695,6 @@ class Order {
     data['checked'] = checked;
     data['shipping_type'] = shippingType;
     data['tax_model'] = taxModel;
-    return data;
   }
 }
 

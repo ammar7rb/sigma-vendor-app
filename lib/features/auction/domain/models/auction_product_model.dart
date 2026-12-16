@@ -159,6 +159,12 @@ class AuctionProduct {
       });
 
   AuctionProduct.fromJson(Map<String, dynamic> json) {
+    _readListingAndMedia(json);
+    _readAuctionActivity(json);
+    _readBidAndClaimDetails(json);
+  }
+
+  void _readListingAndMedia(Map<String, dynamic> json) {
     id = json['id'];
     ownerType = json['owner_type'];
     ownerId = json['owner_id'];
@@ -186,6 +192,9 @@ class AuctionProduct {
         ? ImageFullUrl.fromJson(json['custom_video_url_full_url'])
         : null;
     previewFile = json['preview_file'];
+  }
+
+  void _readAuctionActivity(Map<String, dynamic> json) {
     startTime = json['start_time'];
     endTime = json['end_time'];
     status = json['status'].toString();
@@ -214,6 +223,9 @@ class AuctionProduct {
     category = json['category'] != null
       ? Category.fromJson(json['category'])
       : null;
+  }
+
+  void _readBidAndClaimDetails(Map<String, dynamic> json) {
     highestBid = json['highest_bid'] != null ? HighestBid.fromJson(json['highest_bid']) : null;
     winningBid = json['winning_bid'] != null ? WinningBid.fromJson(json['winning_bid']) : null;
     winner = json['winner'] != null ? Winner.fromJson(json['winner']) : null;
@@ -252,6 +264,13 @@ class AuctionProduct {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
+    _writeListingAndMedia(data);
+    _writeAuctionActivity(data);
+    _writeBidAndClaimDetails(data);
+    return data;
+  }
+
+  void _writeListingAndMedia(Map<String, dynamic> data) {
     data['id'] = id;
     data['owner_type'] = ownerType;
     data['owner_id'] = ownerId;
@@ -279,6 +298,9 @@ class AuctionProduct {
       data['custom_video_url_full_url'] = customVideoUrlFullUrl!.toJson();
     }
     data['preview_file'] = previewFile;
+  }
+
+  void _writeAuctionActivity(Map<String, dynamic> data) {
     data['start_time'] = startTime;
     data['end_time'] = endTime;
     data['status'] = status;
@@ -309,6 +331,9 @@ class AuctionProduct {
     if (category != null) {
       data['category'] = category!.toJson();
     }
+  }
+
+  void _writeBidAndClaimDetails(Map<String, dynamic> data) {
     data['highest_bid'] = highestBid;
     data['winning_bid'] = winningBid;
     data['winner'] = winner;
@@ -332,8 +357,6 @@ class AuctionProduct {
     data['admin_commission_given'] = adminCommissionGiven;
     data['claim_remaining_duration'] = claimRemainingDuration;
     data['is_relaunched'] = isRelaunched;
-
-    return data;
   }
 }
 
