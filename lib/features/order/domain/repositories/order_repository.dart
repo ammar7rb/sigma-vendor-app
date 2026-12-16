@@ -21,45 +21,53 @@ class OrderRepository implements OrderRepositoryInterface {
         ...?filter?.toQueryParams(),
       };
 
-      if (status == 'all' &&
-          filter?.orderStatus != null &&
-          filter!.orderStatus.isNotEmpty) {
-        queryParameters.remove('order_status');
-        queryParameters.remove('status');
-        queryParameters
-            .addAll({'order_current_status': jsonEncode(filter.orderStatus)});
-      } else if (status == 'all') {
-        queryParameters.remove('order_status');
-        queryParameters.remove('order_current_status');
-        queryParameters['status'] = 'all';
-      } else if (status == 'active') {
-        queryParameters.addAll({
-          'order_current_status': jsonEncode(
-              ['pending', 'confirmed', 'processing', 'out_for_delivery'])
-        });
-      } else if (status == 'pending_vendor') {
-        queryParameters.remove('order_status');
-        queryParameters.remove('order_current_status');
-      } else if (status == 'pending') {
-        // "New": released orders arrive as confirmed.
-        queryParameters.addAll({
-          'order_current_status': jsonEncode(['pending', 'confirmed'])
-        });
-      } else if (status == 'disputed') {
-        queryParameters.remove('order_status');
-        queryParameters.remove('order_current_status');
-        queryParameters['seller_disputed_only'] = 1;
-      } else {
-        queryParameters.addAll({
-          'order_current_status': jsonEncode([status])
-        });
-      }
+      _applyOrderStatus(queryParameters, status, filter);
 
       final response = await dioClient!
           .post(AppConstants.orderListUri, data: queryParameters);
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
+  void _applyOrderStatus(
+    Map<String, dynamic> queryParameters,
+    String status,
+    OrderListFilterModel? filter,
+  ) {
+    if (status == 'all' &&
+        filter?.orderStatus != null &&
+        filter!.orderStatus.isNotEmpty) {
+      queryParameters.remove('order_status');
+      queryParameters.remove('status');
+      queryParameters
+          .addAll({'order_current_status': jsonEncode(filter.orderStatus)});
+    } else if (status == 'all') {
+      queryParameters.remove('order_status');
+      queryParameters.remove('order_current_status');
+      queryParameters['status'] = 'all';
+    } else if (status == 'active') {
+      queryParameters.addAll({
+        'order_current_status': jsonEncode(
+            ['pending', 'confirmed', 'processing', 'out_for_delivery'])
+      });
+    } else if (status == 'pending_vendor') {
+      queryParameters.remove('order_status');
+      queryParameters.remove('order_current_status');
+    } else if (status == 'pending') {
+      // "New": released orders arrive as confirmed.
+      queryParameters.addAll({
+        'order_current_status': jsonEncode(['pending', 'confirmed'])
+      });
+    } else if (status == 'disputed') {
+      queryParameters.remove('order_status');
+      queryParameters.remove('order_current_status');
+      queryParameters['seller_disputed_only'] = 1;
+    } else {
+      queryParameters.addAll({
+        'order_current_status': jsonEncode([status])
+      });
     }
   }
 
