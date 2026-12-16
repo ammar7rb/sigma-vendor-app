@@ -40,96 +40,9 @@ class OrderDetailsShimmer extends StatelessWidget {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            child: Container(
-                                height: 30,
-                                padding: const EdgeInsets.all(
-                                    Dimensions.paddingSizeLarge),
-                                decoration: BoxDecoration(
-                                    color: Provider.of<ThemeController>(context)
-                                            .darkTheme
-                                        ? Theme.of(context)
-                                            .primaryColor
-                                            .withValues(alpha: .05)
-                                        : Theme.of(context).cardColor))),
-                        Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: Container(
-                            height: 300,
-                            padding: const EdgeInsets.all(
-                                Dimensions.paddingSizeLarge),
-                            decoration: BoxDecoration(
-                                color: Provider.of<ThemeController>(context)
-                                        .darkTheme
-                                    ? Theme.of(context)
-                                        .primaryColor
-                                        .withValues(alpha: .05)
-                                    : Theme.of(context).cardColor,
-                                borderRadius: BorderRadius.circular(10)),
-                          ),
-                        ),
-                        Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: Dimensions.paddingSizeSmall),
-                                  child: Container(
-                                    height: 100,
-                                    width: 100,
-                                    decoration: BoxDecoration(
-                                        color: Theme.of(context).cardColor,
-                                        borderRadius:
-                                            BorderRadius.circular(10)),
-                                  )),
-                              SizedBox(width: Dimensions.paddingEye),
-                              Expanded(
-                                  child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10),
-                                      child: Container(
-                                          height: 10,
-                                          width: MediaQuery.of(context)
-                                                  .size
-                                                  .width -
-                                              20,
-                                          color: Theme.of(context).cardColor),
-                                    ),
-                                    const SizedBox(
-                                        width: Dimensions.paddingEye),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 10),
-                                      child: Container(
-                                          height: 10,
-                                          width: MediaQuery.of(context)
-                                                  .size
-                                                  .width -
-                                              20,
-                                          color: Theme.of(context).cardColor),
-                                    ),
-                                    const SizedBox(
-                                        width: Dimensions.paddingEye),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 50),
-                                      child: Container(
-                                          height: 10,
-                                          width: MediaQuery.of(context)
-                                                  .size
-                                                  .width -
-                                              20,
-                                          color: Theme.of(context).cardColor),
-                                    ),
-                                    const SizedBox(width: Dimensions.paddingEye)
-                                  ]))
-                            ]),
+                        _buildPadding2(context),
+                        _buildPadding(context),
+                        _buildRow(context),
                         const SizedBox(height: 50),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -177,6 +90,117 @@ class OrderDetailsShimmer extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Padding _buildPadding2(BuildContext context) {
+    return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    child: Container(
+        height: 30,
+        padding: const EdgeInsets.all(
+            Dimensions.paddingSizeLarge),
+        decoration: BoxDecoration(
+            color: Provider.of<ThemeController>(context)
+                    .darkTheme
+                ? Theme.of(context)
+                    .primaryColor
+                    .withValues(alpha: .05)
+                : Theme.of(context).cardColor)));
+  }
+
+  Padding _buildPadding(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(10),
+      child: Container(
+        height: 300,
+        padding: const EdgeInsets.all(
+            Dimensions.paddingSizeLarge),
+        decoration: BoxDecoration(
+            color: Provider.of<ThemeController>(context)
+                    .darkTheme
+                ? Theme.of(context)
+                    .primaryColor
+                    .withValues(alpha: .05)
+                : Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
+
+  Row _buildRow(BuildContext context) {
+    return Row(
+    mainAxisAlignment: MainAxisAlignment.start,
+    crossAxisAlignment: CrossAxisAlignment.center,
+    children: [
+      _buildPadding3(context),
+      SizedBox(width: Dimensions.paddingEye),
+      Expanded(
+          child: _buildColumn(context))
+    ]);
+  }
+
+  Padding _buildPadding3(BuildContext context) {
+    return Padding(
+    padding: const EdgeInsets.symmetric(
+        horizontal: Dimensions.paddingSizeSmall),
+    child: Container(
+      height: 100,
+      width: 100,
+      decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius:
+              BorderRadius.circular(10)),
+    ));
+  }
+
+  Column _buildColumn(BuildContext context) {
+    return Column(
+        crossAxisAlignment:
+            CrossAxisAlignment.start,
+        children: [
+      _buildPadding4(context),
+      const SizedBox(
+          width: Dimensions.paddingEye),
+      Padding(
+        padding: const EdgeInsets.symmetric(
+            vertical: 10),
+        child: Container(
+            height: 10,
+            width: MediaQuery.of(context)
+                    .size
+                    .width -
+                20,
+            color: Theme.of(context).cardColor),
+      ),
+      const SizedBox(
+          width: Dimensions.paddingEye),
+      Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: 50),
+        child: Container(
+            height: 10,
+            width: MediaQuery.of(context)
+                    .size
+                    .width -
+                20,
+            color: Theme.of(context).cardColor),
+      ),
+      const SizedBox(width: Dimensions.paddingEye)
+    ]);
+  }
+
+  Padding _buildPadding4(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          horizontal: 10),
+      child: Container(
+          height: 10,
+          width: MediaQuery.of(context)
+                  .size
+                  .width -
+              20,
+          color: Theme.of(context).cardColor),
     );
   }
 }

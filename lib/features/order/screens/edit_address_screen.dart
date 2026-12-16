@@ -92,43 +92,7 @@ class EditAddressScreenState extends State<EditAddressScreen> {
                     Provider.of<SplashController>(context, listen: false).configModel!.mapApiStatus == 1 ?
                     SizedBox(height: MediaQuery.of(context).size.width/2, width: MediaQuery.of(context).size.width,
                       child: ClipRRect(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                        child: Stack(clipBehavior: Clip.none, children: [
-                          GoogleMap(mapType: MapType.normal,
-                            cameraTargetBounds: CameraTargetBounds(EgyptLocationHelper.bounds),
-                            initialCameraPosition: CameraPosition(target: _initialPosition, zoom: 16),
-                            onTap: (latLng) {
-                             Navigator.of(context).push(MaterialPageRoute(builder: (BuildContext context) => SelectLocationScreen(googleMapController: _controller)));
-                            },
-                            zoomControlsEnabled: false,
-                            compassEnabled: false,
-                            indoorViewEnabled: true,
-                            mapToolbarEnabled: false,
-                            onCameraMove: ((position) => _cameraPosition = position),
-                            onMapCreated: (GoogleMapController controller) {
-                              _controller = controller;
-                            },
-                            onCameraIdle: () {
-                              if(_updateAddress) {
-                                locationProvider.updatePosition(_cameraPosition, false, null, context);
-                              }else {
-                                _updateAddress = true;
-                              }
-                            },
-                          ),
-
-                          Container(width: MediaQuery.of(context).size.width, alignment: Alignment.center,
-                              height: MediaQuery.of(context).size.height,
-                              child: Icon(Icons.location_on, size: 40, color: Theme.of(context).primaryColor,)),
-                          Align(alignment: Alignment.topRight,
-                            child: InkWell(onTap: (){
-                              Navigator.of(context).push(MaterialPageRoute(builder: (BuildContext context) => SelectLocationScreen(googleMapController: _controller)));
-                            },
-                              child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSize),
-                                child: Container(width: 40, alignment: Alignment.center,
-                                    height: 40,
-                                    decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
-                                    child: Icon(Icons.fullscreen, size: 30, color: Theme.of(context).primaryColor,)),
-                              )))])
+                        child: _buildLocationOnStack(context, locationProvider)
                       ),
                     ) : const SizedBox(),
 
@@ -178,16 +142,7 @@ class EditAddressScreenState extends State<EditAddressScreen> {
                         style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
                       const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                    CustomTextFieldWidget(
-                      border: true,
-                        hintText: getTranslated('enter_contact_person_name', context),
-                        textInputType: TextInputType.name,
-                        controller: _contactPersonNameController,
-                        focusNode: _nameNode,
-                        nextNode: _emailNode,
-                        textInputAction: TextInputAction.next,
-                        capitalization: TextCapitalization.words,
-                      ),
+                    _buildEnterContactPersonNameCustomTextFieldWidget(context),
                     const SizedBox(height: Dimensions.paddingSizeDefault),
 
 
@@ -199,70 +154,14 @@ class EditAddressScreenState extends State<EditAddressScreen> {
 
 
 
-                    Row(
-                      children: [
-                        Container(
-                          height: 48,
-                          alignment: Alignment.center,
-                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: .35)),
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                          ),
-                          child: Text(_countryDialCode, style: TextStyle(
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                            fontWeight: FontWeight.w600,
-                          )),
-                        ),
-
-                        Expanded(
-                          child: CustomTextFieldWidget(
-                            border: true,
-                            hintText: getTranslated('enter_contact_person_number', context),
-                            textInputType: TextInputType.phone,
-                            textInputAction: TextInputAction.done,
-                            focusNode: _numberNode,
-                            controller: _contactPersonNumberController,
-                          ),
-                        ),
-
-                      ],
-                    ),
+                    _buildEnterContactPersonNumberRow(context),
 
 
                       const SizedBox(height: Dimensions.paddingSizeDefault),
 
                       Container(height: 50.0,
                         margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                        child: orderProvider.isAddressLoading ? const Center(child: CircularProgressIndicator()) : CustomButtonWidget(
-                          btnTxt: getTranslated('update_address', context),
-                          onTap: () {
-                            final selectedLocation = LatLng(
-                              locationProvider.pickPosition.latitude,
-                              locationProvider.pickPosition.longitude,
-                            );
-                            if (!EgyptLocationHelper.contains(selectedLocation)) {
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                content: Text(getTranslated('select_address_inside_egypt', context) ?? ''),
-                              ));
-                              return;
-                            }
-                            String contactPersonName = _contactPersonNameController.text.trim();
-                            var localPhone = _contactPersonNumberController.text.replaceAll(RegExp(r'\D'), '');
-                            if (localPhone.startsWith('20')) localPhone = localPhone.substring(2);
-                            if (localPhone.startsWith('0')) localPhone = localPhone.substring(1);
-                            String phone = '$_countryDialCode$localPhone';
-                            String email = _contactPersonEmailController.text.trim();
-                            String city = _cityController.text.trim();
-                            String zip = _zipCodeController.text.trim();
-                            String addressType = widget.isBilling! ? 'billing':'shipping';
-                            String address =  locationProvider.locationTextEditingController.text.trim();
-                            orderProvider.editShippingAndBillingAddress(orderID: widget.orderId, addressType: addressType, contactPersonName: contactPersonName,
-                            phone: phone, city: city, zip: zip, address:address, email: email,
-                            latitude: locationProvider.pickPosition.latitude.toString(),
-                            longitude: locationProvider.pickPosition.longitude.toString());
-                          },
-                        )
+                        child: orderProvider.isAddressLoading ? const Center(child: CircularProgressIndicator()) : _buildUpdateAddressCustomButtonWidget(context, locationProvider, orderProvider)
                       )
                     ],
                   ),
@@ -272,6 +171,123 @@ class EditAddressScreenState extends State<EditAddressScreen> {
           }
         ),
       ),
+    );
+  }
+
+  Stack _buildLocationOnStack(BuildContext context, LocationController locationProvider) {
+    return Stack(clipBehavior: Clip.none, children: [
+    GoogleMap(mapType: MapType.normal,
+      cameraTargetBounds: CameraTargetBounds(EgyptLocationHelper.bounds),
+      initialCameraPosition: CameraPosition(target: _initialPosition, zoom: 16),
+      onTap: (latLng) {
+       Navigator.of(context).push(MaterialPageRoute(builder: (BuildContext context) => SelectLocationScreen(googleMapController: _controller)));
+      },
+      zoomControlsEnabled: false,
+      compassEnabled: false,
+      indoorViewEnabled: true,
+      mapToolbarEnabled: false,
+      onCameraMove: ((position) => _cameraPosition = position),
+      onMapCreated: (GoogleMapController controller) {
+        _controller = controller;
+      },
+      onCameraIdle: () {
+        if(_updateAddress) {
+          locationProvider.updatePosition(_cameraPosition, false, null, context);
+        }else {
+          _updateAddress = true;
+        }
+      },
+    ),
+
+    Container(width: MediaQuery.of(context).size.width, alignment: Alignment.center,
+        height: MediaQuery.of(context).size.height,
+        child: Icon(Icons.location_on, size: 40, color: Theme.of(context).primaryColor,)),
+    Align(alignment: Alignment.topRight,
+      child: InkWell(onTap: (){
+        Navigator.of(context).push(MaterialPageRoute(builder: (BuildContext context) => SelectLocationScreen(googleMapController: _controller)));
+      },
+        child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSize),
+          child: Container(width: 40, alignment: Alignment.center,
+              height: 40,
+              decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
+              child: Icon(Icons.fullscreen, size: 30, color: Theme.of(context).primaryColor,)),
+        )))]);
+  }
+
+  CustomTextFieldWidget _buildEnterContactPersonNameCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+    border: true,
+      hintText: getTranslated('enter_contact_person_name', context),
+      textInputType: TextInputType.name,
+      controller: _contactPersonNameController,
+      focusNode: _nameNode,
+      nextNode: _emailNode,
+      textInputAction: TextInputAction.next,
+      capitalization: TextCapitalization.words,
+    );
+  }
+
+  Row _buildEnterContactPersonNumberRow(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          height: 48,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+          decoration: BoxDecoration(
+            border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: .35)),
+            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+          ),
+          child: Text(_countryDialCode, style: TextStyle(
+            color: Theme.of(context).textTheme.bodyLarge?.color,
+            fontWeight: FontWeight.w600,
+          )),
+        ),
+
+        Expanded(
+          child: CustomTextFieldWidget(
+            border: true,
+            hintText: getTranslated('enter_contact_person_number', context),
+            textInputType: TextInputType.phone,
+            textInputAction: TextInputAction.done,
+            focusNode: _numberNode,
+            controller: _contactPersonNumberController,
+          ),
+        ),
+
+      ],
+    );
+  }
+
+  CustomButtonWidget _buildUpdateAddressCustomButtonWidget(BuildContext context, LocationController locationProvider, OrderController orderProvider) {
+    return CustomButtonWidget(
+      btnTxt: getTranslated('update_address', context),
+      onTap: () {
+        final selectedLocation = LatLng(
+          locationProvider.pickPosition.latitude,
+          locationProvider.pickPosition.longitude,
+        );
+        if (!EgyptLocationHelper.contains(selectedLocation)) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(getTranslated('select_address_inside_egypt', context) ?? ''),
+          ));
+          return;
+        }
+        String contactPersonName = _contactPersonNameController.text.trim();
+        var localPhone = _contactPersonNumberController.text.replaceAll(RegExp(r'\D'), '');
+        if (localPhone.startsWith('20')) localPhone = localPhone.substring(2);
+        if (localPhone.startsWith('0')) localPhone = localPhone.substring(1);
+        String phone = '$_countryDialCode$localPhone';
+        String email = _contactPersonEmailController.text.trim();
+        String city = _cityController.text.trim();
+        String zip = _zipCodeController.text.trim();
+        String addressType = widget.isBilling! ? 'billing':'shipping';
+        String address =  locationProvider.locationTextEditingController.text.trim();
+        orderProvider.editShippingAndBillingAddress(orderID: widget.orderId, addressType: addressType, contactPersonName: contactPersonName,
+        phone: phone, city: city, zip: zip, address:address, email: email,
+        latitude: locationProvider.pickPosition.latitude.toString(),
+        longitude: locationProvider.pickPosition.longitude.toString());
+      },
     );
   }
 

@@ -65,235 +65,20 @@ class InvoiceDialogWidget extends StatelessWidget {
                   ),
                   //Divider(color: Theme.of(context).textTheme.bodyLarge!.color, thickness: 1),
                   const SizedBox(height: 15),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 6,
-                        child: Text(
-                          '${getTranslated('invoice', context)!.toUpperCase()}#$orderId',
-                          style: robotoRegular.copyWith(fontSize: fontSize, decoration: TextDecoration.underline),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 6,
-                        child: Text(
-                            getTranslated('payment_method', context)!,
-                            textAlign: TextAlign.right,
-                            style: robotoRegular.copyWith(fontSize: fontSize)
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 6,
-                        child: Text(
-                            DateConverter.dateTimeStringToMonthAndTime(invoice!.createdAt!),
-                            style: robotoRegular.copyWith(fontSize: fontSize)
-                        ),
-                      ),
-                      Expanded(
-                        flex: 6,
-                        child: Text(
-                            'Cash',
-                            textAlign: TextAlign.right,
-                            style: robotoRegular.copyWith(fontSize: fontSize)
-                        ),
-                      ),
-                    ],
-                  ),
+                  _buildInvoiceRow(context, fontSize),
+                  _buildFontSizeRow(fontSize),
                   Divider(color: Theme.of(context).textTheme.bodyLarge!.color, thickness: 1),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 2,
-                        child: Text(
-                            getTranslated('sl', context)!.toUpperCase(),
-                            style: robotoRegular.copyWith(fontSize: fontSize)
-                        ),
-                      ),
-                      Expanded(
-                        flex: 6,
-                        child: Text(
-                            getTranslated('product_info', context)!,
-                            style: robotoRegular.copyWith(fontSize: fontSize)
-                        ),
-                      ),
-                      Expanded(
-                        flex: 1,
-                        child: Text(
-                          getTranslated('qty', context)!,
-                          style: robotoRegular.copyWith(fontSize: fontSize),
-                          textAlign: TextAlign.right,
-                        ),
-                      ),
-                      Expanded(
-                        flex: 3,
-                        child: Text(
-                          getTranslated('price', context)!,
-                          style: robotoRegular.copyWith(fontSize: fontSize),
-                          textAlign: TextAlign.right,
-                        ),
-                      ),
-                    ],
-                  ),
+                  _buildProductInfoRow(context, fontSize),
                   Divider(color: Theme.of(context).textTheme.bodyLarge!.color, thickness: 1),
-                  Column(
-                    children: invoice!.details!.map((detail) {
-                      return Row(
-                        children: [
-                          Expanded(
-                            flex: 1,
-                            child: Text(
-                                '${invoice!.details!.indexOf(detail) + 1}',
-                                style: robotoRegular.copyWith(fontSize: fontSize)
-                            ),
-                          ),
-                          Expanded(
-                            flex: 7,
-                            child: Text(
-                                detail.productDetails?.name ?? getTranslated('no_data_found', context)!,
-                                style: robotoRegular.copyWith(fontSize: fontSize)
-                            ),
-                          ),
-                          Expanded(
-                            flex: 1,
-                            child: Text(
-                              detail.qty.toString(),
-                              style: robotoRegular.copyWith(fontSize: fontSize),
-                              textAlign: TextAlign.right,
-                            ),
-                          ),
-                          Expanded(
-                            flex: 3,
-                            child: Text(
-                              '${detail.price}',
-                              style: robotoRegular.copyWith(fontSize: fontSize),
-                              textAlign: TextAlign.right,
-                            ),
-                          ),
-                        ],
-                      );
-                    }).toList(),
-                  ),
+                  _buildNoDataFoundColumn(fontSize, context),
                   Divider(color: Theme.of(context).textTheme.bodyLarge!.color, thickness: 1),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 14,
-                        child: Text(
-                          getTranslated('subtotal', context)!,
-                          style: robotoRegular.copyWith(fontSize: fontSize),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 4,
-                        child: Text(
-                          subTotal!.toStringAsFixed(splashProvider.configModel!.decimalPointSettings!),
-                          style: robotoRegular.copyWith(fontSize: fontSize),
-                          textAlign: TextAlign.right,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 14,
-                        child: Text(
-                            getTranslated('product_discount', context)!,
-                            style: robotoRegular.copyWith(fontSize: fontSize)
-                        ),
-                      ),
-                      Expanded(
-                        flex: 4,
-                        child: Text(
-                          '$discountProduct',
-                          style: robotoRegular.copyWith(fontSize: fontSize),
-                          textAlign: TextAlign.right,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 14,
-                        child: Text(
-                            getTranslated('coupon_discount', context)!,
-                            style: robotoRegular.copyWith(fontSize: fontSize)
-                        ),
-                      ),
-
-                      Expanded(
-                        flex: 4,
-                        child: Text(
-                          '$couponDiscountProduct',
-                          style: robotoRegular.copyWith(fontSize: fontSize),
-                          textAlign: TextAlign.right,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 14,
-                        child: Text(
-                          getTranslated('extra_discount', context)!,
-                          style: robotoRegular.copyWith(fontSize: fontSize)
-                        ),
-                      ),
-                      Expanded(
-                        flex: 4,
-                        child: Text(
-                          '$extraDiscountAmount',
-                          style: robotoRegular.copyWith(fontSize: fontSize),
-                          textAlign: TextAlign.right,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 14,
-                        child: Text(
-                            getTranslated('tax', context)!,
-                            style: robotoRegular.copyWith(fontSize: fontSize)
-                        ),
-                      ),
-                      Expanded(
-                        flex: 4,
-                        child: Text(
-                          '$tax',
-                          style: robotoRegular.copyWith(fontSize: fontSize),
-                          textAlign: TextAlign.right,
-                        ),
-                      ),
-                    ],
-                  ),
+                  _buildSubtotalRow(context, fontSize, splashProvider),
+                  _buildProductDiscountRow(context, fontSize),
+                  _buildCouponDiscountRow(context, fontSize),
+                  _buildExtraDiscountRow(context, fontSize),
+                  _buildTaxRow(context, fontSize),
                   Divider(color: Theme.of(context).textTheme.bodyLarge!.color, thickness: 1),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 14,
-                        child: Text(
-                            getTranslated('total', context)!,
-                            style: robotoRegular.copyWith(fontSize: fontSize)
-                        ),
-                      ),
-                      Expanded(
-                        flex: 4,
-                        child: Text(
-                          '$total',
-                          style: robotoRegular.copyWith(fontSize: fontSize),
-                          textAlign: TextAlign.right,
-                        ),
-                      ),
-                    ],
-                  ),
+                  _buildTotalRow(context, fontSize),
                   // Row(
                   //   children: [
                   //     Expanded(
@@ -329,6 +114,261 @@ class InvoiceDialogWidget extends StatelessWidget {
           )
         ],
       ),
+    );
+  }
+
+  Row _buildInvoiceRow(BuildContext context, double fontSize) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 6,
+          child: Text(
+            '${getTranslated('invoice', context)!.toUpperCase()}#$orderId',
+            style: robotoRegular.copyWith(fontSize: fontSize, decoration: TextDecoration.underline),
+          ),
+        ),
+        Expanded(
+          flex: 6,
+          child: Text(
+              getTranslated('payment_method', context)!,
+              textAlign: TextAlign.right,
+              style: robotoRegular.copyWith(fontSize: fontSize)
+          ),
+        ),
+      ],
+    );
+  }
+
+  Row _buildFontSizeRow(double fontSize) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 6,
+          child: Text(
+              DateConverter.dateTimeStringToMonthAndTime(invoice!.createdAt!),
+              style: robotoRegular.copyWith(fontSize: fontSize)
+          ),
+        ),
+        Expanded(
+          flex: 6,
+          child: Text(
+              'Cash',
+              textAlign: TextAlign.right,
+              style: robotoRegular.copyWith(fontSize: fontSize)
+          ),
+        ),
+      ],
+    );
+  }
+
+  Row _buildProductInfoRow(BuildContext context, double fontSize) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 2,
+          child: Text(
+              getTranslated('sl', context)!.toUpperCase(),
+              style: robotoRegular.copyWith(fontSize: fontSize)
+          ),
+        ),
+        Expanded(
+          flex: 6,
+          child: Text(
+              getTranslated('product_info', context)!,
+              style: robotoRegular.copyWith(fontSize: fontSize)
+          ),
+        ),
+        Expanded(
+          flex: 1,
+          child: Text(
+            getTranslated('qty', context)!,
+            style: robotoRegular.copyWith(fontSize: fontSize),
+            textAlign: TextAlign.right,
+          ),
+        ),
+        Expanded(
+          flex: 3,
+          child: Text(
+            getTranslated('price', context)!,
+            style: robotoRegular.copyWith(fontSize: fontSize),
+            textAlign: TextAlign.right,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Column _buildNoDataFoundColumn(double fontSize, BuildContext context) {
+    return Column(
+      children: invoice!.details!.map((detail) {
+        return Row(
+          children: [
+            Expanded(
+              flex: 1,
+              child: Text(
+                  '${invoice!.details!.indexOf(detail) + 1}',
+                  style: robotoRegular.copyWith(fontSize: fontSize)
+              ),
+            ),
+            Expanded(
+              flex: 7,
+              child: Text(
+                  detail.productDetails?.name ?? getTranslated('no_data_found', context)!,
+                  style: robotoRegular.copyWith(fontSize: fontSize)
+              ),
+            ),
+            Expanded(
+              flex: 1,
+              child: Text(
+                detail.qty.toString(),
+                style: robotoRegular.copyWith(fontSize: fontSize),
+                textAlign: TextAlign.right,
+              ),
+            ),
+            Expanded(
+              flex: 3,
+              child: Text(
+                '${detail.price}',
+                style: robotoRegular.copyWith(fontSize: fontSize),
+                textAlign: TextAlign.right,
+              ),
+            ),
+          ],
+        );
+      }).toList(),
+    );
+  }
+
+  Row _buildSubtotalRow(BuildContext context, double fontSize, SplashController splashProvider) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 14,
+          child: Text(
+            getTranslated('subtotal', context)!,
+            style: robotoRegular.copyWith(fontSize: fontSize),
+          ),
+        ),
+        Expanded(
+          flex: 4,
+          child: Text(
+            subTotal!.toStringAsFixed(splashProvider.configModel!.decimalPointSettings!),
+            style: robotoRegular.copyWith(fontSize: fontSize),
+            textAlign: TextAlign.right,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Row _buildProductDiscountRow(BuildContext context, double fontSize) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 14,
+          child: Text(
+              getTranslated('product_discount', context)!,
+              style: robotoRegular.copyWith(fontSize: fontSize)
+          ),
+        ),
+        Expanded(
+          flex: 4,
+          child: Text(
+            '$discountProduct',
+            style: robotoRegular.copyWith(fontSize: fontSize),
+            textAlign: TextAlign.right,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Row _buildCouponDiscountRow(BuildContext context, double fontSize) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 14,
+          child: Text(
+              getTranslated('coupon_discount', context)!,
+              style: robotoRegular.copyWith(fontSize: fontSize)
+          ),
+        ),
+
+        Expanded(
+          flex: 4,
+          child: Text(
+            '$couponDiscountProduct',
+            style: robotoRegular.copyWith(fontSize: fontSize),
+            textAlign: TextAlign.right,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Row _buildExtraDiscountRow(BuildContext context, double fontSize) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 14,
+          child: Text(
+            getTranslated('extra_discount', context)!,
+            style: robotoRegular.copyWith(fontSize: fontSize)
+          ),
+        ),
+        Expanded(
+          flex: 4,
+          child: Text(
+            '$extraDiscountAmount',
+            style: robotoRegular.copyWith(fontSize: fontSize),
+            textAlign: TextAlign.right,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Row _buildTaxRow(BuildContext context, double fontSize) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 14,
+          child: Text(
+              getTranslated('tax', context)!,
+              style: robotoRegular.copyWith(fontSize: fontSize)
+          ),
+        ),
+        Expanded(
+          flex: 4,
+          child: Text(
+            '$tax',
+            style: robotoRegular.copyWith(fontSize: fontSize),
+            textAlign: TextAlign.right,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Row _buildTotalRow(BuildContext context, double fontSize) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 14,
+          child: Text(
+              getTranslated('total', context)!,
+              style: robotoRegular.copyWith(fontSize: fontSize)
+          ),
+        ),
+        Expanded(
+          flex: 4,
+          child: Text(
+            '$total',
+            style: robotoRegular.copyWith(fontSize: fontSize),
+            textAlign: TextAlign.right,
+          ),
+        ),
+      ],
     );
   }
 }

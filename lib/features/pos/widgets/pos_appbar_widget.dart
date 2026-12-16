@@ -14,6 +14,10 @@ class PosAppbarWidget extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
 
+    return _buildBillingSectionPreferredSize(context);
+  }
+
+  PreferredSize _buildBillingSectionPreferredSize(BuildContext context) {
     return PreferredSize(
         preferredSize: const Size.fromHeight(50.0),
         child: AppBar(
@@ -25,42 +29,7 @@ class PosAppbarWidget extends StatelessWidget implements PreferredSizeWidget {
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        right: 0,top: 5,
-                         child: Consumer<CartController>(
-                           builder: (context, cartController, _ ){
-                             return Container(
-                                height: 18, width: 18,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.red
-                                ),
-                                child:  Center(
-                                  child: Text((cartController.customerCartList.length).toString(),
-                                  style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).cardColor)
-                                  )
-                                ),
-                            );
-                           }
-                         )),
-
-                      Padding(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                        child: Container(
-                          height: 25, width: 25,
-                          decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Theme.of(context).hintColor.withValues(alpha:0.25)
-                          ),
-                          child: const Center(
-                            child: Icon(Icons.pause, size: 20),
-                          ),
-                        ),
-                      )
-                    ],
-                  ),
+                  child: _buildPauseStack(context),
                 ),
               )
             ],
@@ -86,6 +55,45 @@ class PosAppbarWidget extends StatelessWidget implements PreferredSizeWidget {
               child: Image.asset(Images.billingSection, height: 30)),
 
       )
+    );
+  }
+
+  Stack _buildPauseStack(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned(
+          right: 0,top: 5,
+           child: Consumer<CartController>(
+             builder: (context, cartController, _ ){
+               return Container(
+                  height: 18, width: 18,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.red
+                  ),
+                  child:  Center(
+                    child: Text((cartController.customerCartList.length).toString(),
+                    style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).cardColor)
+                    )
+                  ),
+              );
+             }
+           )),
+
+        Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          child: Container(
+            height: 25, width: 25,
+            decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Theme.of(context).hintColor.withValues(alpha:0.25)
+            ),
+            child: const Center(
+              child: Icon(Icons.pause, size: 20),
+            ),
+          ),
+        )
+      ],
     );
   }
 

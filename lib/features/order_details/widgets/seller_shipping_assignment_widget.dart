@@ -71,28 +71,7 @@ class _SellerShippingAssignmentWidgetState
             padding: const EdgeInsets.all(16),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .primaryColor
-                            .withValues(alpha: .1),
-                        borderRadius: BorderRadius.circular(14)),
-                    child: Icon(
-                        completed
-                            ? Icons.task_alt
-                            : Icons.local_shipping_outlined,
-                        color: completed ? Colors.green.shade700 : Theme.of(context).colorScheme.primary)),
-                const SizedBox(width: 11),
-                Expanded(
-                    child: Text(tr('shipping_assignment'),
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w800)))
-              ]),
+              _buildTaskAltRow(context, completed),
               const SizedBox(height: 12),
               line('shipping_party',
                   tr(company ? 'company_shipping' : 'seller_shipping')),
@@ -114,27 +93,7 @@ class _SellerShippingAssignmentWidgetState
                     child: Text('${data['instructions']}')),
               Text(tr('vendor_fulfillment_cta'), style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(children: [
-                  for (final status in ['confirmed', 'processing', 'out_for_delivery', 'delivered'])
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: OutlinedButton.icon(
-                        onPressed: controller.actionInProgress || controller.isLoading || (needsResponse && status != 'confirmed') || (!needsResponse && !nextStatuses.contains(status))
-                            ? null
-                            : needsResponse && status == 'confirmed'
-                                ? () => respond(controller, 'accept')
-                            : status == 'delivered'
-                                ? () { final target = deliveryProofKey.currentContext; if (target != null) Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 250)); }
-                                : () => controller.setUpOrder(orderSetupModel: OrderSetupModel(orderId: widget.order.id, orderStatus: status, paymentStatus: widget.order.paymentStatus)),
-                        icon: Icon(widget.order.orderStatus == status ? Icons.check_circle : Icons.circle_outlined,
-                          color: completed && status == 'delivered' ? Colors.green.shade700 : null),
-                        label: Text(tr(status)),
-                      ),
-                    ),
-                ]),
-              ),
+              _buildActionInProgressSingleChildScrollView(controller, needsResponse, nextStatuses, completed),
               if (needsResponse && !terminal) ...[
                 const Divider(),
                 Text(tr('seller_journey_accept_terms')),
@@ -177,19 +136,7 @@ class _SellerShippingAssignmentWidgetState
                 const SizedBox(height: 8),
                 SizedBox(
                     width: double.infinity,
-                    child: FilledButton.icon(
-                        onPressed:
-                            proof?.path == null || controller.actionInProgress
-                                ? null
-                                : () => submit(controller),
-                        icon: controller.actionInProgress
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2))
-                            : const Icon(Icons.task_alt),
-                        label: Text(tr('delivered')))),
+                    child: _buildActionInProgressFilledButton(controller)),
               ],
               if (company)
                 Padding(
@@ -252,6 +199,71 @@ class _SellerShippingAssignmentWidgetState
                 ),
               ),
             ])));
+  }
+
+  Row _buildTaskAltRow(BuildContext context, bool completed) {
+    return Row(children: [
+      Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+              color: Theme.of(context)
+                  .primaryColor
+                  .withValues(alpha: .1),
+              borderRadius: BorderRadius.circular(14)),
+          child: Icon(
+              completed
+                  ? Icons.task_alt
+                  : Icons.local_shipping_outlined,
+              color: completed ? Colors.green.shade700 : Theme.of(context).colorScheme.primary)),
+      const SizedBox(width: 11),
+      Expanded(
+          child: Text(tr('shipping_assignment'),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800)))
+    ]);
+  }
+
+  SingleChildScrollView _buildActionInProgressSingleChildScrollView(OrderDetailsController controller, bool needsResponse, List<String> nextStatuses, bool completed) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: [
+        for (final status in ['confirmed', 'processing', 'out_for_delivery', 'delivered'])
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: OutlinedButton.icon(
+              onPressed: controller.actionInProgress || controller.isLoading || (needsResponse && status != 'confirmed') || (!needsResponse && !nextStatuses.contains(status))
+                  ? null
+                  : needsResponse && status == 'confirmed'
+                      ? () => respond(controller, 'accept')
+                  : status == 'delivered'
+                      ? () { final target = deliveryProofKey.currentContext; if (target != null) Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 250)); }
+                      : () => controller.setUpOrder(orderSetupModel: OrderSetupModel(orderId: widget.order.id, orderStatus: status, paymentStatus: widget.order.paymentStatus)),
+              icon: Icon(widget.order.orderStatus == status ? Icons.check_circle : Icons.circle_outlined,
+                color: completed && status == 'delivered' ? Colors.green.shade700 : null),
+              label: Text(tr(status)),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  FilledButton _buildActionInProgressFilledButton(OrderDetailsController controller) {
+    return FilledButton.icon(
+    onPressed:
+        proof?.path == null || controller.actionInProgress
+            ? null
+            : () => submit(controller),
+    icon: controller.actionInProgress
+        ? const SizedBox(
+            width: 18,
+            height: 18,
+            child:
+                CircularProgressIndicator(strokeWidth: 2))
+        : const Icon(Icons.task_alt),
+    label: Text(tr('delivered')));
   }
 
   Widget line(String key, String value) => Padding(

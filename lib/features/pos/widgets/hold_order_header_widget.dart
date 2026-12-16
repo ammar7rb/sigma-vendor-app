@@ -15,30 +15,7 @@ class HoldOrderHeaderWidget extends StatelessWidget {
         return Row(
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(
-                  children: [
-                    Text(getTranslated('hold_orders', context)!,
-                        style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                    Container(
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                      decoration: (BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Theme.of(context).colorScheme.error,
-                      )),
-                      child: Text((cartController.customerCartList.length).toString(),
-                          style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).cardColor)),
-                    )
-                  ],
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                Text(getTranslated('your_hold_orders', context)!,
-                    style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeLarge)),
-              ]),
+              child: _buildHoldOrdersColumn(context, cartController),
             ),
 
             InkWell(
@@ -56,5 +33,32 @@ class HoldOrderHeaderWidget extends StatelessWidget {
         );
       }
     );
+  }
+
+  Column _buildHoldOrdersColumn(BuildContext context, CartController cartController) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(
+        children: [
+          Text(getTranslated('hold_orders', context)!,
+              style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+
+          Container(
+            padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+            decoration: (BoxDecoration(
+              shape: BoxShape.circle,
+              color: Theme.of(context).colorScheme.error,
+            )),
+            child: Text((cartController.customerCartList.length).toString(),
+                style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).cardColor)),
+          )
+        ],
+      ),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+      Text(getTranslated('your_hold_orders', context)!,
+          style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeLarge)),
+    ]);
   }
 }

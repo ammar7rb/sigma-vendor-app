@@ -73,429 +73,497 @@ class RefundDetailWidgetState extends State<RefundDetailWidget> {
     return Column(
       children: [
         Expanded(
-          child: SingleChildScrollView(
-            controller: _scrollController,
-            child: Consumer<RefundController>(builder: (context, refundReq, _) {
-              if (refundReq.refundDetailsModel != null) {
-                List<RefundStatus>? status = [];
-
-                if (refundReq.refundDetailsModel?.refundRequest != null &&
-                    refundReq.refundDetailsModel!.refundRequest!.isNotEmpty) {
-                  status = refundReq
-                      .refundDetailsModel?.refundRequest![0].refundStatus;
-                  widget.refundModel?.status =
-                      refundReq.refundDetailsModel?.refundRequest![0].status;
-                }
-
-                String changeBy = '';
-                for (RefundStatus action in status!) {
-                  if (kDebugMode) {
-                    print('=====>${action.changeBy}');
-                  }
-                  if (action.changeBy == 'admin') {
-                    changeBy = 'admin';
-                    showButton = false;
-                  }
-                }
-
-                if (changeBy != 'admin') {
-                  showButton = true;
-                }
-              }
-
-              return Consumer<RefundController>(builder: (context, refund, _) {
-                return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(height: Dimensions.paddingSizeSmall),
-                      RefundDataWidget(refundModel: widget.refundModel),
-
-                      if (widget.refundModel?.product != null)
-                        SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      widget.refundModel?.product != null
-                          ? Container(
-                              color: Theme.of(context).cardColor,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  SizedBox(height: Dimensions.paddingSizeSmall),
-                                  Row(
-                                    children: [
-                                      SizedBox(
-                                          width: Dimensions.paddingSizeDefault),
-                                      Image.asset(Images.productListIcon,
-                                          height: 20, width: 20),
-                                      SizedBox(
-                                          width: Dimensions.paddingSizeSmall),
-                                      Text(
-                                        getTranslated('product_list', context)!,
-                                        style: robotoMedium.copyWith(
-                                            fontSize:
-                                                Dimensions.fontSizeDefault,
-                                            color: Theme.of(context)
-                                                .textTheme
-                                                .bodyLarge
-                                                ?.color),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(height: Dimensions.paddingSizeSmall),
-                                  SizedBox(
-                                      height: 1,
-                                      child: Divider(
-                                          thickness: .200,
-                                          color: Theme.of(context)
-                                              .hintColor
-                                              .withValues(alpha: 0.45))),
-                                  SizedBox(height: Dimensions.paddingSizeSmall),
-                                  Padding(
-                                    padding: EdgeInsetsGeometry.symmetric(
-                                        vertical: Dimensions.paddingSizeSmall,
-                                        horizontal:
-                                            Dimensions.paddingSizeDefault),
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom:
-                                            Dimensions.paddingSizeExtraSmall,
-                                      ),
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                            color: Theme.of(context).cardColor,
-                                            borderRadius: BorderRadius.circular(
-                                                Dimensions
-                                                    .paddingSizeExtraSmall),
-                                            border: Border.all(
-                                                width: .5,
-                                                color: Theme.of(context)
-                                                    .primaryColor
-                                                    .withValues(alpha: .125))),
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal:
-                                                Dimensions.paddingSizeSmall,
-                                            vertical:
-                                                Dimensions.paddingSizeSmall),
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.start,
-                                                children: [
-                                                  Stack(children: [
-                                                    Container(
-                                                      decoration: BoxDecoration(
-                                                        borderRadius: BorderRadius
-                                                            .circular(Dimensions
-                                                                .paddingSizeExtraSmall),
-                                                        border: Border.all(
-                                                            width: .5,
-                                                            color: Theme.of(
-                                                                    context)
-                                                                .primaryColor
-                                                                .withValues(
-                                                                    alpha:
-                                                                        .125)),
-                                                      ),
-                                                      height:
-                                                          Dimensions.imageSize,
-                                                      width:
-                                                          Dimensions.imageSize,
-                                                      child: ClipRRect(
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(10),
-                                                          child: CustomImageWidget(
-                                                              height: Dimensions
-                                                                  .imageSize,
-                                                              width: Dimensions
-                                                                  .imageSize,
-                                                              image:
-                                                                  '${widget.refundModel?.product?.thumbnailFullUrl?.path}')),
-                                                    ),
-                                                    if ((widget
-                                                                .refundModel
-                                                                ?.product
-                                                                ?.discount ??
-                                                            0) >
-                                                        0)
-                                                      Positioned(
-                                                          top: 10,
-                                                          left: 0,
-                                                          child: Container(
-                                                            height: 20,
-                                                            padding: const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal:
-                                                                    Dimensions
-                                                                        .paddingSizeExtraSmall),
-                                                            decoration:
-                                                                BoxDecoration(
-                                                              color: Theme.of(
-                                                                      context)
-                                                                  .primaryColor,
-                                                              borderRadius: const BorderRadius
-                                                                  .only(
-                                                                  topRight: Radius
-                                                                      .circular(
-                                                                          Dimensions
-                                                                              .paddingSizeExtraSmall),
-                                                                  bottomRight: Radius
-                                                                      .circular(
-                                                                          Dimensions
-                                                                              .paddingSizeExtraSmall)),
-                                                            ),
-                                                            child: Center(
-                                                              child: Text(
-                                                                  PriceConverter
-                                                                      .percentageCalculation(
-                                                                    context,
-                                                                    widget
-                                                                        .refundModel
-                                                                        ?.product
-                                                                        ?.unitPrice,
-                                                                    widget
-                                                                        .refundModel
-                                                                        ?.product
-                                                                        ?.discount,
-                                                                    widget
-                                                                        .refundModel
-                                                                        ?.product
-                                                                        ?.discountType,
-                                                                  ),
-                                                                  style: titilliumRegular
-                                                                      .copyWith(
-                                                                    color: Theme.of(
-                                                                            context)
-                                                                        .cardColor,
-                                                                    fontSize:
-                                                                        Dimensions
-                                                                            .fontSizeSmall,
-                                                                  )),
-                                                            ),
-                                                          )),
-                                                  ]),
-                                                  const SizedBox(
-                                                      width: Dimensions
-                                                          .paddingSizeDefault),
-                                                  Expanded(
-                                                    child: Column(
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .start,
-                                                        children: [
-                                                          Text(
-                                                              widget
-                                                                      .refundModel
-                                                                      ?.product
-                                                                      ?.name ??
-                                                                  '',
-                                                              style: robotoRegular.copyWith(
-                                                                  fontSize:
-                                                                      Dimensions
-                                                                          .fontSizeDefault,
-                                                                  color: Theme.of(
-                                                                          context)
-                                                                      .textTheme
-                                                                      .bodyLarge
-                                                                      ?.color),
-                                                              maxLines: 1,
-                                                              overflow:
-                                                                  TextOverflow
-                                                                      .ellipsis),
-                                                          Row(
-                                                            children: [
-                                                              Text(
-                                                                PriceConverter.convertPrice(
-                                                                    context,
-                                                                    refund
-                                                                        .refundDetailsModel!
-                                                                        .productPrice!,
-                                                                    discount: refund
-                                                                        .refundDetailsModel!
-                                                                        .productTotalDiscount,
-                                                                    discountType: widget
-                                                                        .refundModel
-                                                                        ?.product
-                                                                        ?.discountType),
-                                                                style: titilliumSemiBold.copyWith(
-                                                                    color: Theme.of(
-                                                                            context)
-                                                                        .primaryColor),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                          (widget.refundModel?.orderDetails
-                                                                          ?.variant !=
-                                                                      null &&
-                                                                  widget
-                                                                      .refundModel!
-                                                                      .orderDetails!
-                                                                      .variant!
-                                                                      .isNotEmpty)
-                                                              ? Padding(
-                                                                  padding:
-                                                                      const EdgeInsets
-                                                                          .only(
-                                                                          top:
-                                                                              0.0),
-                                                                  child: Text(
-                                                                      widget
-                                                                          .refundModel!
-                                                                          .orderDetails!
-                                                                          .variant!,
-                                                                      style: robotoRegular.copyWith(
-                                                                          fontSize: Dimensions
-                                                                              .fontSizeSmall,
-                                                                          color: Theme.of(context)
-                                                                              .textTheme
-                                                                              .titleLarge
-                                                                              ?.color)),
-                                                                )
-                                                              : const SizedBox(),
-                                                          if (widget
-                                                                      .refundModel
-                                                                      ?.orderDetails
-                                                                      ?.variant !=
-                                                                  null &&
-                                                              widget
-                                                                  .refundModel!
-                                                                  .orderDetails!
-                                                                  .variant!
-                                                                  .isNotEmpty)
-                                                            const SizedBox(
-                                                                height: Dimensions
-                                                                    .paddingSizeExtraSmall),
-                                                          Row(children: [
-                                                            Text(
-                                                                getTranslated(
-                                                                    'qty',
-                                                                    context)!,
-                                                                style: titilliumRegular.copyWith(
-                                                                    color: Theme.of(
-                                                                            context)
-                                                                        .textTheme
-                                                                        .headlineLarge
-                                                                        ?.color)),
-                                                            Text(
-                                                                ': ${refund.refundDetailsModel?.quntity}',
-                                                                style: titilliumRegular.copyWith(
-                                                                    color: Theme.of(
-                                                                            context)
-                                                                        .textTheme
-                                                                        .headlineLarge
-                                                                        ?.color))
-                                                          ]),
-                                                        ]),
-                                                  ),
-                                                ]),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                ],
-                              ),
-                            )
-                          : const SizedBox(),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      Container(
-                        color: Theme.of(context).cardColor,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(height: Dimensions.paddingSizeSmall),
-                            Row(
-                              children: [
-                                SizedBox(width: Dimensions.paddingSizeDefault),
-                                Image.asset(Images.refundResonIcon,
-                                    height: 20, width: 20),
-                                SizedBox(width: Dimensions.paddingSizeSmall),
-                                Text(
-                                  getTranslated('refund_reason', context)!,
-                                  style: robotoMedium.copyWith(
-                                      fontSize: Dimensions.fontSizeDefault,
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.color),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: Dimensions.paddingSizeSmall),
-                            SizedBox(
-                                height: 1,
-                                child: Divider(
-                                    thickness: .200,
-                                    color: Theme.of(context)
-                                        .hintColor
-                                        .withValues(alpha: 0.45))),
-                            Padding(
-                              padding: EdgeInsetsGeometry.symmetric(
-                                  vertical: Dimensions.paddingSizeSmall,
-                                  horizontal: Dimensions.paddingSizeDefault),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    widget.refundModel!.refundReason ?? '',
-                                    style: robotoRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeSmall,
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .headlineLarge
-                                          ?.color,
-                                    ),
-                                  ),
-                                  SizedBox(height: Dimensions.paddingSizeSmall),
-                                  if (widget.refundModel?.images != null &&
-                                      widget.refundModel!.images!.isNotEmpty)
-                                    RefundAttachmentListWidget(
-                                        refundModel: widget.refundModel),
-                                ],
-                              ),
-                            )
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      RefundPricingWidget(refundModel: widget.refundModel),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      // _hasReachedMaxScroll ?
-                      // ApprovedAndRejectWidget(refundModel: widget.refundModel, orderDetailsId: widget.orderDetailsId) : SizedBox(),
-                    ]);
-              });
-            }),
-          ),
+          child: _buildRefundModelSingleChildScrollView(),
         ),
-        Consumer<RefundController>(builder: (context, refundReq, _) {
-          return refundReq.refundDetailsModel?.refundRequest != null &&
-                  refundReq.refundDetailsModel!.refundRequest!.isNotEmpty &&
-                  refundReq
-                          .refundDetailsModel!.refundRequest?[0].refundStatus !=
-                      null &&
-                  refundReq.refundDetailsModel!.refundRequest![0].refundStatus!
-                      .isNotEmpty &&
-                  refundReq
-                          .refundDetailsModel!
-                          .refundRequest![0]
-                          .refundStatus![(refundReq.refundDetailsModel!
-                                      .refundRequest![0].refundStatus?.length ??
-                                  0) -
-                              1]
-                          .changeBy !=
-                      'admin'
-              ? ApprovedAndRejectWidget(
-                  refundModel: widget.refundModel,
-                  orderDetailsId: widget.orderDetailsId)
-              : const SizedBox();
-        }),
+        _buildRefundModelConsumer(),
       ],
     );
+  }
+
+  SingleChildScrollView _buildRefundModelSingleChildScrollView() {
+    return SingleChildScrollView(
+      controller: _scrollController,
+      child: Consumer<RefundController>(builder: (context, refundReq, _) {
+        if (refundReq.refundDetailsModel != null) {
+          List<RefundStatus>? status = [];
+
+          if (refundReq.refundDetailsModel?.refundRequest != null &&
+              refundReq.refundDetailsModel!.refundRequest!.isNotEmpty) {
+            status = refundReq
+                .refundDetailsModel?.refundRequest![0].refundStatus;
+            widget.refundModel?.status =
+                refundReq.refundDetailsModel?.refundRequest![0].status;
+          }
+
+          String changeBy = '';
+          for (RefundStatus action in status!) {
+            if (kDebugMode) {
+              print('=====>${action.changeBy}');
+            }
+            if (action.changeBy == 'admin') {
+              changeBy = 'admin';
+              showButton = false;
+            }
+          }
+
+          if (changeBy != 'admin') {
+            showButton = true;
+          }
+        }
+
+        return _buildRefundModelConsumer2();
+      }),
+    );
+  }
+
+  Consumer<RefundController> _buildRefundModelConsumer2() {
+    return Consumer<RefundController>(builder: (context, refund, _) {
+      return Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: Dimensions.paddingSizeSmall),
+            RefundDataWidget(refundModel: widget.refundModel),
+
+            if (widget.refundModel?.product != null)
+              SizedBox(height: Dimensions.paddingSizeSmall),
+
+            widget.refundModel?.product != null
+                ? Container(
+                    color: Theme.of(context).cardColor,
+                    child: _buildRefundColumn2(context, refund),
+                  )
+                : const SizedBox(),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            Container(
+              color: Theme.of(context).cardColor,
+              child: _buildRefundReasonColumn(context),
+            ),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            RefundPricingWidget(refundModel: widget.refundModel),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            // _hasReachedMaxScroll ?
+            // ApprovedAndRejectWidget(refundModel: widget.refundModel, orderDetailsId: widget.orderDetailsId) : SizedBox(),
+          ]);
+    });
+  }
+
+  Column _buildRefundColumn2(BuildContext context, RefundController refund) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: Dimensions.paddingSizeSmall),
+        _buildProductListRow(context),
+        SizedBox(height: Dimensions.paddingSizeSmall),
+        SizedBox(
+            height: 1,
+            child: Divider(
+                thickness: .200,
+                color: Theme.of(context)
+                    .hintColor
+                    .withValues(alpha: 0.45))),
+        SizedBox(height: Dimensions.paddingSizeSmall),
+        _buildRefundPadding(context, refund)
+      ],
+    );
+  }
+
+  Row _buildProductListRow(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+            width: Dimensions.paddingSizeDefault),
+        Image.asset(Images.productListIcon,
+            height: 20, width: 20),
+        SizedBox(
+            width: Dimensions.paddingSizeSmall),
+        Text(
+          getTranslated('product_list', context)!,
+          style: robotoMedium.copyWith(
+              fontSize:
+                  Dimensions.fontSizeDefault,
+              color: Theme.of(context)
+                  .textTheme
+                  .bodyLarge
+                  ?.color),
+        ),
+      ],
+    );
+  }
+
+  Padding _buildRefundPadding(BuildContext context, RefundController refund) {
+    return Padding(
+      padding: EdgeInsetsGeometry.symmetric(
+          vertical: Dimensions.paddingSizeSmall,
+          horizontal:
+              Dimensions.paddingSizeDefault),
+      child: Padding(
+        padding: const EdgeInsets.only(
+          bottom:
+              Dimensions.paddingSizeExtraSmall,
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(
+                  Dimensions
+                      .paddingSizeExtraSmall),
+              border: Border.all(
+                  width: .5,
+                  color: Theme.of(context)
+                      .primaryColor
+                      .withValues(alpha: .125))),
+          padding: const EdgeInsets.symmetric(
+              horizontal:
+                  Dimensions.paddingSizeSmall,
+              vertical:
+                  Dimensions.paddingSizeSmall),
+          child: _buildRefundColumn(context, refund),
+        ),
+      ),
+    );
+  }
+
+  Column _buildRefundColumn(BuildContext context, RefundController refund) {
+    return Column(
+      children: [
+        Row(
+            mainAxisAlignment:
+                MainAxisAlignment.start,
+            children: [
+              Stack(children: [
+                _buildRefundModelContainer(context),
+                if ((widget
+                            .refundModel
+                            ?.product
+                            ?.discount ??
+                        0) >
+                    0)
+                  _buildPositioned(context),
+              ]),
+              const SizedBox(
+                  width: Dimensions
+                      .paddingSizeDefault),
+              Expanded(
+                child: _buildRefundModelColumn(context, refund),
+              ),
+            ]),
+      ],
+    );
+  }
+
+  Container _buildRefundModelContainer(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius
+            .circular(Dimensions
+                .paddingSizeExtraSmall),
+        border: Border.all(
+            width: .5,
+            color: Theme.of(
+                    context)
+                .primaryColor
+                .withValues(
+                    alpha:
+                        .125)),
+      ),
+      height:
+          Dimensions.imageSize,
+      width:
+          Dimensions.imageSize,
+      child: ClipRRect(
+          borderRadius:
+              BorderRadius
+                  .circular(10),
+          child: CustomImageWidget(
+              height: Dimensions
+                  .imageSize,
+              width: Dimensions
+                  .imageSize,
+              image:
+                  '${widget.refundModel?.product?.thumbnailFullUrl?.path}')),
+    );
+  }
+
+  Positioned _buildPositioned(BuildContext context) {
+    return Positioned(
+    top: 10,
+    left: 0,
+    child: Container(
+      height: 20,
+      padding: const EdgeInsets
+          .symmetric(
+          horizontal:
+              Dimensions
+                  .paddingSizeExtraSmall),
+      decoration:
+          BoxDecoration(
+        color: Theme.of(
+                context)
+            .primaryColor,
+        borderRadius: const BorderRadius
+            .only(
+            topRight: Radius
+                .circular(
+                    Dimensions
+                        .paddingSizeExtraSmall),
+            bottomRight: Radius
+                .circular(
+                    Dimensions
+                        .paddingSizeExtraSmall)),
+      ),
+      child: Center(
+        child: _buildText(context),
+      ),
+    ));
+  }
+
+  Text _buildText(BuildContext context) {
+    return Text(
+    PriceConverter
+        .percentageCalculation(
+      context,
+      widget
+          .refundModel
+          ?.product
+          ?.unitPrice,
+      widget
+          .refundModel
+          ?.product
+          ?.discount,
+      widget
+          .refundModel
+          ?.product
+          ?.discountType,
+    ),
+    style: titilliumRegular
+        .copyWith(
+      color: Theme.of(
+              context)
+          .cardColor,
+      fontSize:
+          Dimensions
+              .fontSizeSmall,
+    ));
+  }
+
+  Column _buildRefundModelColumn(BuildContext context, RefundController refund) {
+    return Column(
+    crossAxisAlignment:
+        CrossAxisAlignment
+            .start,
+    children: [
+      _buildText2(context),
+      _buildRefundRow(context, refund),
+      (widget.refundModel?.orderDetails
+                      ?.variant !=
+                  null &&
+              widget
+                  .refundModel!
+                  .orderDetails!
+                  .variant!
+                  .isNotEmpty)
+          ? _buildPadding(context)
+          : const SizedBox(),
+      if (widget
+                  .refundModel
+                  ?.orderDetails
+                  ?.variant !=
+              null &&
+          widget
+              .refundModel!
+              .orderDetails!
+              .variant!
+              .isNotEmpty)
+        const SizedBox(
+            height: Dimensions
+                .paddingSizeExtraSmall),
+      _buildQtyRow(context, refund),
+    ]);
+  }
+
+  Text _buildText2(BuildContext context) {
+    return Text(
+    widget
+            .refundModel
+            ?.product
+            ?.name ??
+        '',
+    style: robotoRegular.copyWith(
+        fontSize:
+            Dimensions
+                .fontSizeDefault,
+        color: Theme.of(
+                context)
+            .textTheme
+            .bodyLarge
+            ?.color),
+    maxLines: 1,
+    overflow:
+        TextOverflow
+            .ellipsis);
+  }
+
+  Row _buildRefundRow(BuildContext context, RefundController refund) {
+    return Row(
+      children: [
+        Text(
+          PriceConverter.convertPrice(
+              context,
+              refund
+                  .refundDetailsModel!
+                  .productPrice!,
+              discount: refund
+                  .refundDetailsModel!
+                  .productTotalDiscount,
+              discountType: widget
+                  .refundModel
+                  ?.product
+                  ?.discountType),
+          style: titilliumSemiBold.copyWith(
+              color: Theme.of(
+                      context)
+                  .primaryColor),
+        ),
+      ],
+    );
+  }
+
+  Padding _buildPadding(BuildContext context) {
+    return Padding(
+      padding:
+          const EdgeInsets
+              .only(
+              top:
+                  0.0),
+      child: Text(
+          widget
+              .refundModel!
+              .orderDetails!
+              .variant!,
+          style: robotoRegular.copyWith(
+              fontSize: Dimensions
+                  .fontSizeSmall,
+              color: Theme.of(context)
+                  .textTheme
+                  .titleLarge
+                  ?.color)),
+    );
+  }
+
+  Row _buildQtyRow(BuildContext context, RefundController refund) {
+    return Row(children: [
+      Text(
+          getTranslated(
+              'qty',
+              context)!,
+          style: titilliumRegular.copyWith(
+              color: Theme.of(
+                      context)
+                  .textTheme
+                  .headlineLarge
+                  ?.color)),
+      Text(
+          ': ${refund.refundDetailsModel?.quntity}',
+          style: titilliumRegular.copyWith(
+              color: Theme.of(
+                      context)
+                  .textTheme
+                  .headlineLarge
+                  ?.color))
+    ]);
+  }
+
+  Column _buildRefundReasonColumn(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: Dimensions.paddingSizeSmall),
+        Row(
+          children: [
+            SizedBox(width: Dimensions.paddingSizeDefault),
+            Image.asset(Images.refundResonIcon,
+                height: 20, width: 20),
+            SizedBox(width: Dimensions.paddingSizeSmall),
+            Text(
+              getTranslated('refund_reason', context)!,
+              style: robotoMedium.copyWith(
+                  fontSize: Dimensions.fontSizeDefault,
+                  color: Theme.of(context)
+                      .textTheme
+                      .bodyLarge
+                      ?.color),
+            ),
+          ],
+        ),
+        SizedBox(height: Dimensions.paddingSizeSmall),
+        SizedBox(
+            height: 1,
+            child: Divider(
+                thickness: .200,
+                color: Theme.of(context)
+                    .hintColor
+                    .withValues(alpha: 0.45))),
+        _buildRefundModelPadding(context)
+      ],
+    );
+  }
+
+  Padding _buildRefundModelPadding(BuildContext context) {
+    return Padding(
+      padding: EdgeInsetsGeometry.symmetric(
+          vertical: Dimensions.paddingSizeSmall,
+          horizontal: Dimensions.paddingSizeDefault),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.refundModel!.refundReason ?? '',
+            style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: Theme.of(context)
+                  .textTheme
+                  .headlineLarge
+                  ?.color,
+            ),
+          ),
+          SizedBox(height: Dimensions.paddingSizeSmall),
+          if (widget.refundModel?.images != null &&
+              widget.refundModel!.images!.isNotEmpty)
+            RefundAttachmentListWidget(
+                refundModel: widget.refundModel),
+        ],
+      ),
+    );
+  }
+
+  Consumer<RefundController> _buildRefundModelConsumer() {
+    return Consumer<RefundController>(builder: (context, refundReq, _) {
+      return refundReq.refundDetailsModel?.refundRequest != null &&
+              refundReq.refundDetailsModel!.refundRequest!.isNotEmpty &&
+              refundReq
+                      .refundDetailsModel!.refundRequest?[0].refundStatus !=
+                  null &&
+              refundReq.refundDetailsModel!.refundRequest![0].refundStatus!
+                  .isNotEmpty &&
+              refundReq
+                      .refundDetailsModel!
+                      .refundRequest![0]
+                      .refundStatus![(refundReq.refundDetailsModel!
+                                  .refundRequest![0].refundStatus?.length ??
+                              0) -
+                          1]
+                      .changeBy !=
+                  'admin'
+          ? ApprovedAndRejectWidget(
+              refundModel: widget.refundModel,
+              orderDetailsId: widget.orderDetailsId)
+          : const SizedBox();
+    });
   }
 }
 

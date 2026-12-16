@@ -22,44 +22,48 @@ class PosProductShimmerWidget extends StatelessWidget {
             color: Theme.of(context).highlightColor,
             boxShadow: [BoxShadow(color: Colors.grey.withValues(alpha:0.3), spreadRadius: 1, blurRadius: 5)],
           ),
-          child: Shimmer.fromColors(
-            baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
-            highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
-            enabled: true,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              // Product Image
-              Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10)),
-                ),
-              ),
-
-              // Product Details
-              Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(height: 20, color: Colors.white),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                    Row(children: [
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Container(height: 20, width: 50, color: Colors.white),
-                        ]),
-                      ),
-                      Container(height: 10, width: 50, color: Colors.white),
-                      const Icon(Icons.star, color: Colors.orange, size: 15),
-                    ]),
-                  ],
-                ),
-              ),
-            ]),
-          ),
+          child: _buildStarShimmer(context),
         );
       },
+    );
+  }
+
+  Shimmer _buildStarShimmer(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
+      highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
+      enabled: true,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // Product Image
+        Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10)),
+          ),
+        ),
+
+        // Product Details
+        Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(height: 20, color: Colors.white),
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Container(height: 20, width: 50, color: Colors.white),
+                  ]),
+                ),
+                Container(height: 10, width: 50, color: Colors.white),
+                const Icon(Icons.star, color: Colors.orange, size: 15),
+              ]),
+            ],
+          ),
+        ),
+      ]),
     );
   }
 }

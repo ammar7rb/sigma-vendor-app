@@ -66,61 +66,7 @@ class _RefundDetailsScreenState extends State<RefundDetailsScreen> with TickerPr
         }
       },
       child: Scaffold(
-        appBar: PreferredSize(
-          preferredSize: const Size(double.maxFinite, 60),
-          child: Container(
-            decoration: BoxDecoration(
-              boxShadow: [
-                BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
-                Theme.of(context).primaryColor.withValues(alpha:.10),
-                  offset: const Offset(0, 2.0), blurRadius: 4.0,
-                )
-              ]
-            ),
-            child: AppBar(
-              backgroundColor: Theme.of(context).highlightColor,
-              centerTitle: true,
-              elevation: 0,
-              leading: InkWell(
-                onTap: () {
-                  if(widget.fromNotification == true) {
-                    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()), (route)=> false);
-                  } else {
-                    Navigator.of(context).pop();
-                  }
-                },
-                child: Icon(CupertinoIcons.back, color: Theme.of(context).textTheme.bodyLarge?.color),
-              ),
-              title:  Consumer<RefundController>(
-                  builder: (context,refundReq,_) {
-                  return Column(children: [
-                    Text(getTranslated('refund_details', context)!, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                  ]);
-                }
-              ),
-              actions: [
-                Consumer<RefundController>(
-                  builder: (context,refundReq,_) {
-                    return InkWell(onTap: refundModel?.order?.paymentMethod  == null ? null : () {
-                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => ChangeLogWidget(paidBy: refundModel!.order!.paymentMethod ?? '')));
-                      },
-                      child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-                        child: Container(
-                          width: 35,
-                          height: 35,
-                          decoration: BoxDecoration(
-                              color: Theme.of(context).primaryColor,
-                              borderRadius: BorderRadius.circular(100)
-                          ),
-                          child: const Center(child: Icon(Icons.history, color: Colors.white, size: Dimensions.iconSizeMedium)),
-                        ),
-                      ),
-                    );
-                  }
-                )],
-            ),
-          ),
-        ),
+        appBar: _buildRefundDetailsPreferredSize(context),
 
         body: Consumer<RefundController>(
           builder: (context,refundController,_) {
@@ -133,6 +79,68 @@ class _RefundDetailsScreenState extends State<RefundDetailsScreen> with TickerPr
           }
         )
       ),
+    );
+  }
+
+  PreferredSize _buildRefundDetailsPreferredSize(BuildContext context) {
+    return PreferredSize(
+      preferredSize: const Size(double.maxFinite, 60),
+      child: Container(
+        decoration: BoxDecoration(
+          boxShadow: [
+            BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
+            Theme.of(context).primaryColor.withValues(alpha:.10),
+              offset: const Offset(0, 2.0), blurRadius: 4.0,
+            )
+          ]
+        ),
+        child: AppBar(
+          backgroundColor: Theme.of(context).highlightColor,
+          centerTitle: true,
+          elevation: 0,
+          leading: InkWell(
+            onTap: () {
+              if(widget.fromNotification == true) {
+                Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()), (route)=> false);
+              } else {
+                Navigator.of(context).pop();
+              }
+            },
+            child: Icon(CupertinoIcons.back, color: Theme.of(context).textTheme.bodyLarge?.color),
+          ),
+          title:  Consumer<RefundController>(
+              builder: (context,refundReq,_) {
+              return Column(children: [
+                Text(getTranslated('refund_details', context)!, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+              ]);
+            }
+          ),
+          actions: [
+            _buildHistoryConsumer()],
+        ),
+      ),
+    );
+  }
+
+  Consumer<RefundController> _buildHistoryConsumer() {
+    return Consumer<RefundController>(
+      builder: (context,refundReq,_) {
+        return InkWell(onTap: refundModel?.order?.paymentMethod  == null ? null : () {
+            Navigator.of(context).push(MaterialPageRoute(builder: (_) => ChangeLogWidget(paidBy: refundModel!.order!.paymentMethod ?? '')));
+          },
+          child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
+            child: Container(
+              width: 35,
+              height: 35,
+              decoration: BoxDecoration(
+                  color: Theme.of(context).primaryColor,
+                  borderRadius: BorderRadius.circular(100)
+              ),
+              child: const Center(child: Icon(Icons.history, color: Colors.white, size: Dimensions.iconSizeMedium)),
+            ),
+          ),
+        );
+      }
     );
   }
 }

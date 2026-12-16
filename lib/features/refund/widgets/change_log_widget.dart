@@ -36,74 +36,82 @@ class ChangeLogWidget extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-              child: Column( children: [
-                if(refundReq.refundDetailsModel != null && refundReq.refundDetailsModel!.refundRequest != null && refundReq.refundDetailsModel!.refundRequest!.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                    child: ItemWidget(
-                      lestValue: 'refund_request',
-                      rightValue: DateConverter.localDateToIsoStringDate(DateTime.parse(refundReq.refundDetailsModel!.refundRequest![0].createdAt!)),
-                    ),
-                  ),
-                ItemWidget(lestValue: 'paid_by', rightValue: payment.capitalize(), isPayment: true,),
-                const SizedBox(height: Dimensions.paddingSizeButton),
-
-                refundReq.refundDetailsModel != null? (refundReq.refundDetailsModel!.refundRequest != null && refundReq.refundDetailsModel!.refundRequest!.isNotEmpty) ?
-                Expanded(
-                  child: ListView.builder(
-                      shrinkWrap: true,
-                      physics: const BouncingScrollPhysics(),
-                      itemCount: refundReq.refundDetailsModel!.refundRequest![0].refundStatus!.length,
-                      itemBuilder: (context,index) {
-                        return IntrinsicHeight(
-                          child: Row(mainAxisAlignment: MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Expanded(flex: 1, child:Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.start, children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(borderRadius: BorderRadius.circular(Dimensions.paddingSizeLarge),
-                                  color: Theme.of(context).primaryColor,),
-                                child: Icon(Icons.info_outline,color: Theme.of(context).cardColor),
-                              ),
-                          
-                              index == refundReq.refundDetailsModel!.refundRequest![0].refundStatus!.length - 1 ?
-                              const SizedBox() : Expanded(child: Container(width: 2, color: Theme.of(context).primaryColor)),
-                          
-                            ])),
-                          
-                          
-                            Expanded(flex:6,
-                              child: Container(
-                                margin: const EdgeInsets.only(left: Dimensions.paddingSizeExtraSmall, right: Dimensions.paddingSizeExtraSmall),
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          
-                                  ItemWidget(lestValue: 'status',rightValue: refundReq.refundDetailsModel!.refundRequest![0].refundStatus![index].status!.capitalize()),
-                          
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                                    child: ItemWidget(lestValue: 'updated_by',rightValue: refundReq.refundDetailsModel!.refundRequest![0].refundStatus![index].changeBy ?? ''),
-                                  ),
-                          
-                                  ItemWidget(lestValue: 'reason', rightValue: refundReq.refundDetailsModel!.refundRequest![0].refundStatus![index].message ?? ''),
-
-                                  const SizedBox(height: Dimensions.paddingSizeSmall)
-                          
-                                ]),
-                              ),
-                            ),
-
-                          ],
-                          ),
-                        );
-                      }
-                  ),
-                ) : const NoDataScreen(): const Expanded(child: Center(child: CircularProgressIndicator())),
-              ],
-              ),
+              child: _buildItemWidgetColumn(refundReq, payment),
             ),
           );
         }
       ),
+    );
+  }
+
+  Column _buildItemWidgetColumn(RefundController refundReq, String payment) {
+    return Column( children: [
+      if(refundReq.refundDetailsModel != null && refundReq.refundDetailsModel!.refundRequest != null && refundReq.refundDetailsModel!.refundRequest!.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+          child: ItemWidget(
+            lestValue: 'refund_request',
+            rightValue: DateConverter.localDateToIsoStringDate(DateTime.parse(refundReq.refundDetailsModel!.refundRequest![0].createdAt!)),
+          ),
+        ),
+      ItemWidget(lestValue: 'paid_by', rightValue: payment.capitalize(), isPayment: true,),
+      const SizedBox(height: Dimensions.paddingSizeButton),
+
+      refundReq.refundDetailsModel != null? (refundReq.refundDetailsModel!.refundRequest != null && refundReq.refundDetailsModel!.refundRequest!.isNotEmpty) ?
+      Expanded(
+        child: ListView.builder(
+            shrinkWrap: true,
+            physics: const BouncingScrollPhysics(),
+            itemCount: refundReq.refundDetailsModel!.refundRequest![0].refundStatus!.length,
+            itemBuilder: (context,index) {
+              return IntrinsicHeight(
+                child: _buildInfoOutlineRow(context, index, refundReq),
+              );
+            }
+        ),
+      ) : const NoDataScreen(): const Expanded(child: Center(child: CircularProgressIndicator())),
+    ],
+    );
+  }
+
+  Row _buildInfoOutlineRow(BuildContext context, int index, RefundController refundReq) {
+    return Row(mainAxisAlignment: MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(flex: 1, child:Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.start, children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(Dimensions.paddingSizeLarge),
+            color: Theme.of(context).primaryColor,),
+          child: Icon(Icons.info_outline,color: Theme.of(context).cardColor),
+        ),
+
+        index == refundReq.refundDetailsModel!.refundRequest![0].refundStatus!.length - 1 ?
+        const SizedBox() : Expanded(child: Container(width: 2, color: Theme.of(context).primaryColor)),
+
+      ])),
+
+
+      Expanded(flex:6,
+        child: Container(
+          margin: const EdgeInsets.only(left: Dimensions.paddingSizeExtraSmall, right: Dimensions.paddingSizeExtraSmall),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+
+            ItemWidget(lestValue: 'status',rightValue: refundReq.refundDetailsModel!.refundRequest![0].refundStatus![index].status!.capitalize()),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+              child: ItemWidget(lestValue: 'updated_by',rightValue: refundReq.refundDetailsModel!.refundRequest![0].refundStatus![index].changeBy ?? ''),
+            ),
+
+            ItemWidget(lestValue: 'reason', rightValue: refundReq.refundDetailsModel!.refundRequest![0].refundStatus![index].message ?? ''),
+
+            const SizedBox(height: Dimensions.paddingSizeSmall)
+
+          ]),
+        ),
+      ),
+
+    ],
     );
   }
 }

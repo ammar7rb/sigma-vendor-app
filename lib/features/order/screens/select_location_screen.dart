@@ -51,24 +51,7 @@ class SelectLocationScreenState extends State<SelectLocationScreen> {
         builder: (context, locationProvider, child) {
           return Stack(
             clipBehavior: Clip.none, children: [
-            GoogleMap(mapType: MapType.normal,
-              cameraTargetBounds: CameraTargetBounds(EgyptLocationHelper.bounds),
-              initialCameraPosition: CameraPosition(
-                target: EgyptLocationHelper.normalize(LatLng(
-                  locationProvider.position.latitude, locationProvider.position.longitude)),
-                zoom: 16),
-              zoomControlsEnabled: false,
-              compassEnabled: false,
-              indoorViewEnabled: true,
-              mapToolbarEnabled: true,
-              onCameraIdle: () {
-                locationProvider.updatePosition(_cameraPosition, true, null, context);
-              },
-              onCameraMove: ((position) => _cameraPosition = position),
-              onMapCreated: (GoogleMapController controller) {
-                _controller = controller;
-              },
-            ),
+            _buildUpdatePositionGoogleMap(locationProvider, context),
 
             InkWell(onTap: () => _openSearchDialog(context, _controller),
               child: Container(width: MediaQuery.of(context).size.width, height: 55,
@@ -82,36 +65,7 @@ class SelectLocationScreenState extends State<SelectLocationScreen> {
               ),
             ),
 
-            Positioned(bottom: 0, right: 0, left: 0,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-
-                SizedBox(width: double.infinity,
-                  child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                    child: CustomButtonWidget(btnTxt: getTranslated('select_location', context),
-                      onTap: () {
-                        final selected = LatLng(
-                          locationProvider.pickPosition.latitude,
-                          locationProvider.pickPosition.longitude,
-                        );
-                        if (!EgyptLocationHelper.contains(selected)) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text(getTranslated('select_address_inside_egypt', context) ?? ''),
-                          ));
-                          return;
-                        }
-                        if(widget.googleMapController != null) {
-                          widget.googleMapController!.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(target: LatLng(
-                            locationProvider.pickPosition.latitude, locationProvider.pickPosition.longitude,
-                          ), zoom: 16)));
-                          locationProvider.setAddAddressData();
-                        }
-                        Navigator.of(context).pop();},
-                    ),
-                  ),
-                ),
-              ],
-              ),
-            ),
+            _buildSelectLocationPositioned(context, locationProvider),
             Center(child: Icon(Icons.location_on, color: Theme.of(context).primaryColor, size: 50,)),
             locationProvider.loading ?
             Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))) : const SizedBox(),
@@ -119,6 +73,60 @@ class SelectLocationScreenState extends State<SelectLocationScreen> {
           ],
           );
         }
+      ),
+    );
+  }
+
+  GoogleMap _buildUpdatePositionGoogleMap(LocationController locationProvider, BuildContext context) {
+    return GoogleMap(mapType: MapType.normal,
+      cameraTargetBounds: CameraTargetBounds(EgyptLocationHelper.bounds),
+      initialCameraPosition: CameraPosition(
+        target: EgyptLocationHelper.normalize(LatLng(
+          locationProvider.position.latitude, locationProvider.position.longitude)),
+        zoom: 16),
+      zoomControlsEnabled: false,
+      compassEnabled: false,
+      indoorViewEnabled: true,
+      mapToolbarEnabled: true,
+      onCameraIdle: () {
+        locationProvider.updatePosition(_cameraPosition, true, null, context);
+      },
+      onCameraMove: ((position) => _cameraPosition = position),
+      onMapCreated: (GoogleMapController controller) {
+        _controller = controller;
+      },
+    );
+  }
+
+  Positioned _buildSelectLocationPositioned(BuildContext context, LocationController locationProvider) {
+    return Positioned(bottom: 0, right: 0, left: 0,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+
+        SizedBox(width: double.infinity,
+          child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+            child: CustomButtonWidget(btnTxt: getTranslated('select_location', context),
+              onTap: () {
+                final selected = LatLng(
+                  locationProvider.pickPosition.latitude,
+                  locationProvider.pickPosition.longitude,
+                );
+                if (!EgyptLocationHelper.contains(selected)) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(getTranslated('select_address_inside_egypt', context) ?? ''),
+                  ));
+                  return;
+                }
+                if(widget.googleMapController != null) {
+                  widget.googleMapController!.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(target: LatLng(
+                    locationProvider.pickPosition.latitude, locationProvider.pickPosition.longitude,
+                  ), zoom: 16)));
+                  locationProvider.setAddAddressData();
+                }
+                Navigator.of(context).pop();},
+            ),
+          ),
+        ),
+      ],
       ),
     );
   }

@@ -37,56 +37,64 @@ class DeliveryManInfoWidget extends StatelessWidget {
               height: 50,width: 50, fit: BoxFit.cover),),
           const SizedBox(width: Dimensions.paddingSizeLarge),
 
-          Expanded(child: Column( crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-            Text(
-              '${refundReq!.refundDetailsModel!.deliverymanDetails!.fName ?? ''} '
-                  '${refundReq!.refundDetailsModel!.deliverymanDetails!.lName ?? ''}',
-              style: robotoMedium.copyWith(
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-                fontSize: Dimensions.fontSizeDefault,
-              ),
-            ),
-
-            InkWell(
-              onTap: () => _launchUrl(Platform.isIOS? 'tel://${refundReq!.refundDetailsModel!.deliverymanDetails!.phone!}' : 'tel:${refundReq!.refundDetailsModel!.deliverymanDetails!.phone!}'),
-              child: Row(
-                children: [
-                  SizedBox(width: 20, child: Image.asset(Images.phone),),
-                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                  Text('${refundReq!.refundDetailsModel!.deliverymanDetails!.phone}', style: robotoRegular.copyWith(
-                    color: Theme.of(context).hintColor,
-                    fontSize: Dimensions.fontSizeDefault,
-                  )),
-                ],
-              ),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeExtraSmall,),
-
-            InkWell(
-              onTap: () async {
-                final Uri email =  Uri(
-                  scheme: 'mailto',
-                  path: refundReq!.refundDetailsModel!.deliverymanDetails!.email ?? '',
-                );
-
-                await launchUrl(email, mode: LaunchMode.externalApplication);
-              },
-              child: Row(children: [
-                SizedBox(width: 20, child: Image.asset(Images.email),),
-                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                Text(refundReq!.refundDetailsModel!.deliverymanDetails!.email ?? '', style: robotoRegular.copyWith(
-                  color: Theme.of(context).hintColor,
-                  fontSize: Dimensions.fontSizeDefault,
-                )),
-              ]),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-          ])),
+          Expanded(child: _buildPhoneColumn(context)),
         ]),
+      ]),
+    );
+  }
+
+  Column _buildPhoneColumn(BuildContext context) {
+    return Column( crossAxisAlignment: CrossAxisAlignment.start, children: [
+
+      Text(
+        '${refundReq!.refundDetailsModel!.deliverymanDetails!.fName ?? ''} '
+            '${refundReq!.refundDetailsModel!.deliverymanDetails!.lName ?? ''}',
+        style: robotoMedium.copyWith(
+          color: Theme.of(context).textTheme.bodyLarge?.color,
+          fontSize: Dimensions.fontSizeDefault,
+        ),
+      ),
+
+      InkWell(
+        onTap: () => _launchUrl(Platform.isIOS? 'tel://${refundReq!.refundDetailsModel!.deliverymanDetails!.phone!}' : 'tel:${refundReq!.refundDetailsModel!.deliverymanDetails!.phone!}'),
+        child: Row(
+          children: [
+            SizedBox(width: 20, child: Image.asset(Images.phone),),
+            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+            Text('${refundReq!.refundDetailsModel!.deliverymanDetails!.phone}', style: robotoRegular.copyWith(
+              color: Theme.of(context).hintColor,
+              fontSize: Dimensions.fontSizeDefault,
+            )),
+          ],
+        ),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall,),
+
+      _buildEmailInkWell(context),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+    ]);
+  }
+
+  InkWell _buildEmailInkWell(BuildContext context) {
+    return InkWell(
+      onTap: () async {
+        final Uri email =  Uri(
+          scheme: 'mailto',
+          path: refundReq!.refundDetailsModel!.deliverymanDetails!.email ?? '',
+        );
+
+        await launchUrl(email, mode: LaunchMode.externalApplication);
+      },
+      child: Row(children: [
+        SizedBox(width: 20, child: Image.asset(Images.email),),
+        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+        Text(refundReq!.refundDetailsModel!.deliverymanDetails!.email ?? '', style: robotoRegular.copyWith(
+          color: Theme.of(context).hintColor,
+          fontSize: Dimensions.fontSizeDefault,
+        )),
       ]),
     );
   }

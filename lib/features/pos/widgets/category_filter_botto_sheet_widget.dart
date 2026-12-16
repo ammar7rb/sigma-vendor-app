@@ -32,48 +32,7 @@ class CategoryFilterBottomSheetWidget extends StatelessWidget {
           child: (categoryList != null && categoryList.isNotEmpty && categoryProvider.selectedCategory.isNotEmpty) ? Column( mainAxisSize: MainAxisSize.min,
             children: [
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: SizedBox()),
-
-                  Expanded(
-                    flex: 2,
-                    child: Text(getTranslated('category_wise_filter', context)!, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color))
-                  ),
-
-
-                  Expanded(
-                    flex: 1,
-                    child: Consumer<ProductController>(
-                      builder: (context, productProvider, _) {
-                        return Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            if(productProvider.isFilterApplied)
-                            InkWell(
-                              onTap: () {
-                                Navigator.pop(context);
-                                productProvider.isFilterReset(false);
-                                productProvider.getPosProductList(1, context, []);
-                                Provider.of<CategoryController>(context,listen: false).getCategoryList(context, null, 'en');
-                              },
-                              child: Row(children: [
-                                SizedBox(width: 20, child: Image.asset(Images.reset)),
-                                Text('${getTranslated('reset', context)}', style: robotoRegular.copyWith(color: Theme.of(context).primaryColor)),
-                                const SizedBox(width: Dimensions.paddingSizeDefault,)
-                              ]),
-                            ),
-
-                          ],
-                        );
-                      }
-                    )
-                  ),
-                ],
-              ),
+              _buildCategoryWiseFilterRow(context),
 
 
 
@@ -125,6 +84,55 @@ class CategoryFilterBottomSheetWidget extends StatelessWidget {
 
             ],
           ) : const Center(child: CircularProgressIndicator()),
+        );
+      }
+    );
+  }
+
+  Row _buildCategoryWiseFilterRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          flex: 1,
+          child: SizedBox()),
+
+        Expanded(
+          flex: 2,
+          child: Text(getTranslated('category_wise_filter', context)!, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color))
+        ),
+
+
+        Expanded(
+          flex: 1,
+          child: _buildResetConsumer()
+        ),
+      ],
+    );
+  }
+
+  Consumer<ProductController> _buildResetConsumer() {
+    return Consumer<ProductController>(
+      builder: (context, productProvider, _) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            if(productProvider.isFilterApplied)
+            InkWell(
+              onTap: () {
+                Navigator.pop(context);
+                productProvider.isFilterReset(false);
+                productProvider.getPosProductList(1, context, []);
+                Provider.of<CategoryController>(context,listen: false).getCategoryList(context, null, 'en');
+              },
+              child: Row(children: [
+                SizedBox(width: 20, child: Image.asset(Images.reset)),
+                Text('${getTranslated('reset', context)}', style: robotoRegular.copyWith(color: Theme.of(context).primaryColor)),
+                const SizedBox(width: Dimensions.paddingSizeDefault,)
+              ]),
+            ),
+
+          ],
         );
       }
     );

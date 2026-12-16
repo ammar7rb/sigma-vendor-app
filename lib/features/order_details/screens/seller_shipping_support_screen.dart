@@ -154,51 +154,7 @@ class _SellerShippingSupportScreenState
                   : ListView(
                       padding: const EdgeInsets.all(16),
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            borderRadius:
-                                BorderRadius.circular(AppDesign.radiusLarge),
-                            border: Border.all(
-                                color: Theme.of(context).dividerColor),
-                            boxShadow: AppDesign.softShadow(
-                                Theme.of(context).brightness),
-                          ),
-                          child: Row(children: [
-                            Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .primaryColor
-                                    .withValues(alpha: .1),
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              child: Icon(Icons.support_agent_rounded,
-                                  color: Theme.of(context).primaryColor),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('${tr('order')} #${widget.orderId}',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium
-                                          ?.copyWith(
-                                              fontWeight: FontWeight.w800)),
-                                  Text(
-                                    '${tr('finance_shipping_due')}: ${PriceConverter.convertPrice(context, widget.shippingEntitlement)}',
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ]),
-                        ),
+                        _buildContainer2(context),
                         const SizedBox(height: 12),
                         Text(tr('shipping_support_intro'),
                             style: const TextStyle(height: 1.6)),
@@ -237,69 +193,129 @@ class _SellerShippingSupportScreenState
                       ],
                     ),
             ),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                border: Border(
-                    top: BorderSide(color: Theme.of(context).dividerColor)),
-              ),
-              child: Column(children: [
-                if (_files.isNotEmpty)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Wrap(
-                      spacing: 6,
-                      children: _files
-                          .map((file) => InputChip(
-                              label: Text(file.name),
-                              onDeleted: _busy
-                                  ? null
-                                  : () => setState(() => _files.remove(file))))
-                          .toList(),
-                    ),
-                  ),
-                TextField(
-                  controller: _message,
-                  minLines: 1,
-                  maxLines: 4,
-                  maxLength: 5000,
-                  enabled: !_busy,
-                  decoration: InputDecoration(
-                    counterText: '',
-                    hintText: tr('shipping_support_message_hint'),
-                    filled: true,
-                    fillColor: Theme.of(context).scaffoldBackgroundColor,
-                    contentPadding:
-                        const EdgeInsetsDirectional.fromSTEB(8, 14, 8, 14),
-                    prefixIcon: IconButton(
-                      tooltip: tr('attachment'),
-                      onPressed: _busy ? null : _pickFiles,
-                      icon: const Icon(Icons.add_circle_outline_rounded),
-                    ),
-                    suffixIcon: IconButton.filled(
-                      tooltip: tr('send'),
-                      onPressed: _busy ? null : _send,
-                      icon: _busy
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: Colors.white))
-                          : const Icon(Icons.send_rounded),
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
-              ]),
-            ),
+            _buildContainer(context),
           ]),
         ),
       );
+
+  Container _buildContainer2(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius:
+            BorderRadius.circular(AppDesign.radiusLarge),
+        border: Border.all(
+            color: Theme.of(context).dividerColor),
+        boxShadow: AppDesign.softShadow(
+            Theme.of(context).brightness),
+      ),
+      child: _buildOrderIdRow(context),
+    );
+  }
+
+  Row _buildOrderIdRow(BuildContext context) {
+    return Row(children: [
+      Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          color: Theme.of(context)
+              .primaryColor
+              .withValues(alpha: .1),
+          borderRadius: BorderRadius.circular(15),
+        ),
+        child: Icon(Icons.support_agent_rounded,
+            color: Theme.of(context).primaryColor),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${tr('order')} #${widget.orderId}',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(
+                        fontWeight: FontWeight.w800)),
+            Text(
+              '${tr('finance_shipping_due')}: ${PriceConverter.convertPrice(context, widget.shippingEntitlement)}',
+              style:
+                  Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    ]);
+  }
+
+  Container _buildContainer(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        border: Border(
+            top: BorderSide(color: Theme.of(context).dividerColor)),
+      ),
+      child: Column(children: [
+        if (_files.isNotEmpty)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Wrap(
+              spacing: 6,
+              children: _files
+                  .map((file) => InputChip(
+                      label: Text(file.name),
+                      onDeleted: _busy
+                          ? null
+                          : () => setState(() => _files.remove(file))))
+                  .toList(),
+            ),
+          ),
+        _buildAddCircleOutlineRoundedTextField(context),
+      ]),
+    );
+  }
+
+  TextField _buildAddCircleOutlineRoundedTextField(BuildContext context) {
+    return TextField(
+      controller: _message,
+      minLines: 1,
+      maxLines: 4,
+      maxLength: 5000,
+      enabled: !_busy,
+      decoration: InputDecoration(
+        counterText: '',
+        hintText: tr('shipping_support_message_hint'),
+        filled: true,
+        fillColor: Theme.of(context).scaffoldBackgroundColor,
+        contentPadding:
+            const EdgeInsetsDirectional.fromSTEB(8, 14, 8, 14),
+        prefixIcon: IconButton(
+          tooltip: tr('attachment'),
+          onPressed: _busy ? null : _pickFiles,
+          icon: const Icon(Icons.add_circle_outline_rounded),
+        ),
+        suffixIcon: IconButton.filled(
+          tooltip: tr('send'),
+          onPressed: _busy ? null : _send,
+          icon: _busy
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white))
+              : const Icon(Icons.send_rounded),
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(20),
+          borderSide: BorderSide.none,
+        ),
+      ),
+    );
+  }
 
   Widget _bubble(String body, bool mine) {
     if (body.trim().isEmpty) return const SizedBox.shrink();

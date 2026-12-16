@@ -66,177 +66,197 @@ class _DeliveryManAssignWidgetState extends State<DeliveryManAssignWidget> {
           Text(getTranslated('delivery_type', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
-          SizedBox(
-            height: 45,
-            child: Container(padding: const EdgeInsets.symmetric(horizontal:Dimensions.fontSizeExtraSmall),
-                decoration: BoxDecoration(color: Theme.of(context).highlightColor,
-                    border: Border.all(width: .5,color: Theme.of(context).hintColor.withValues(alpha:.5)),
-                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
-                child: DropdownButton<String>(
-                  value: deliverymanController.selectedDeliveryTypeIndex == 0
-                      ? 'select_delivery_type'
-                      : deliverymanController.selectedDeliveryTypeIndex == 1
-                      ? 'by_self_delivery_man'
-                      : 'by_third_party_delivery_service',
-                  isExpanded: true,
-                  underline: const SizedBox(),
-                  onChanged: widget.orderModel?.orderStatus == 'delivered' ? null : (String? newValue) {
-                    deliverymanController.setDeliveryTypeIndex(newValue == 'select_delivery_type' ? 0 : newValue == 'by_self_delivery_man' ? 1 : 2, true);
-                  },
-                  items: deliverymanController.deliveryTypeList.map<DropdownMenuItem<String>>((String value) {
-                    return DropdownMenuItem<String>(
-                      value: value,
-                      child: Text(getTranslated(value, context)!),
-                    );
-                  }).toList(),
-                )
-            ),
-          ),
+          _buildOrderModelSizedBox(context, deliverymanController),
           const SizedBox(height: Dimensions.paddingSizeDefault),
 
           deliverymanController.selectedDeliveryTypeIndex == 1 ?
           Padding(padding: const EdgeInsets.only(bottom: 20.0),
-            child: widget.orderType == 'POS' ? const SizedBox() : Consumer<DeliveryManController>(builder: (context, deliveryMan, child) {
-              return Column(crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-
-                  Text(getTranslated('deliveryman', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  Row(children: [Expanded(child: Container(
-                    padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall,),
-                    decoration: BoxDecoration(color: Theme.of(context).highlightColor,
-                      border: Border.all(width: .5, color: Theme.of(context).hintColor.withValues(alpha:.5)),
-                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),),
-                    alignment: Alignment.center,
-                    child: DropdownButtonFormField<int>(
-                      initialValue: deliveryMan.deliveryManIndex,
-                      isExpanded: true,
-                      decoration: const InputDecoration(border: InputBorder.none),
-                      iconSize: 24, elevation: 16, style: titilliumRegular,
-                      items: deliveryMan.deliveryManIds.map((int? value) {
-                        return DropdownMenuItem<int>(
-                          value: deliveryMan.deliveryManIds.indexOf(value),
-                          child: Text(value != 0 ?
-                          '${deliveryMan.deliveryManList![(deliveryMan.deliveryManIds.indexOf(value) - 1)].fName} '
-                              '${deliveryMan.deliveryManList![(deliveryMan.deliveryManIds.indexOf(value) - 1)].lName}' :
-                          getTranslated('select_delivery_man', context)!,
-                            style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: widget.orderModel?.orderStatus == 'delivered' ? null : (int? value) {
-                        if(widget.orderModel?.orderStatus == 'delivered'){
-                          showCustomSnackBarWidget(getTranslated('order_is_delivered_you_cant_change_delivery_man', context)!, context, sanckBarType: SnackBarType.warning );
-                        }else{
-                          deliveryMan.setDeliverymanIndex(value, true);
-                        }
-                      },
-                    ),
-                  ))]),
-
-
-
-
-                  if(deliveryMan.deliveryManIndex != 0)...[
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-                    Text(getTranslated('additional_delivery_man_fee', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                      child: CustomTextFieldWidget(
-                        hintText: getTranslated('delivery_man_charge', context),
-                        idDate: widget.orderModel?.orderStatus == 'delivered' || deliveryMan.deliveryManIndex == 0,
-                        border: true,
-                        controller: deliveryMan.deliveryManChargeTextEditingController,
-                        isAmount: true,
-                      ),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    Text(getTranslated('expected_delivery_date', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color) ),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    Consumer<OrderController>(
-                      builder: (context, orderProvider, _) {
-                        return GestureDetector(
-                          onTap : deliveryMan.deliveryManIndex == 0 ? null : () {
-                            DateTime ? parsedDate;
-
-                            if(deliveryMan.expectedDeliveryDateTextEditingController.text != '') {
-                              parsedDate = DateTime.parse(deliveryMan.expectedDeliveryDateTextEditingController.text);
-                            }
-
-                            orderProvider.selectDate(context, dateTime: parsedDate).then((value) async {
-                              Future.delayed(const Duration(seconds: 1));
-                              String expectedDate = orderProvider.startDate != null  ?
-                              orderProvider.dateFormat.format(orderProvider.startDate!) : widget.orderModel!.expectedDeliveryDate != null ?
-                              widget.orderModel!.expectedDeliveryDate! : '';
-
-                              deliveryMan.expectedDeliveryDateTextEditingController.text = expectedDate;
-                            });
-                          },
-                          child: AbsorbPointer(
-                            child: CustomTextFieldWidget(
-                              hintText: widget.orderModel!.expectedDeliveryDate ?? getTranslated('expected_delivery_date', context),
-                              border: true,
-                              controller: deliveryMan.expectedDeliveryDateTextEditingController,
-                              idDate: false,
-                              suffixIconImage: Images.calenderIcon,
-                              readOnly: true,
-                            ),
-                          ),
-                        );
-                      }
-                    ),
-
-                  ],
-
-                ],
-              );
-            }),
+            child: widget.orderType == 'POS' ? const SizedBox() : _buildDeliverymanConsumer(),
           ) :
           deliverymanController.selectedDeliveryTypeIndex == 2 ?
           Padding(padding: const EdgeInsets.only(bottom: 20.0),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-              Text(getTranslated('third_party_delivery_service', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-              CustomTextFieldWidget(
-                border: true,
-                hintText: '${getTranslated('example', context)}: XYZ',
-                idDate : widget.orderModel?.orderStatus == 'delivered',
-                controller: deliverymanController.thirdPartyShippingNameTextEditingController,
-                focusNode: _thirdPartyShippingNameNode,
-                nextNode: _thirdPartyShippingIdNode,
-                textInputAction: TextInputAction.next,
-                textInputType: TextInputType.name,
-                isAmount: false,
-              ),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-              Text(getTranslated('third_party_delivery_tracking_id', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-              CustomTextFieldWidget(
-                hintText: '${getTranslated('example', context)}: XYZ-12345678',
-                border: true,
-                idDate : widget.orderModel?.orderStatus == 'delivered',
-                controller: deliverymanController.thirdPartyShippingTrackingIdTextEditingController,
-                focusNode: _thirdPartyShippingIdNode,
-                textInputAction: TextInputAction.done,
-                textInputType: TextInputType.text,
-                isAmount: false,
-              ),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-            ]),
+            child: _buildThirdPartyDeliveryServiceColumn(context, deliverymanController),
           ) : const SizedBox(),
         ]);
       }
     );
+  }
+
+  SizedBox _buildOrderModelSizedBox(BuildContext context, DeliveryManController deliverymanController) {
+    return SizedBox(
+      height: 45,
+      child: Container(padding: const EdgeInsets.symmetric(horizontal:Dimensions.fontSizeExtraSmall),
+          decoration: BoxDecoration(color: Theme.of(context).highlightColor,
+              border: Border.all(width: .5,color: Theme.of(context).hintColor.withValues(alpha:.5)),
+              borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
+          child: DropdownButton<String>(
+            value: deliverymanController.selectedDeliveryTypeIndex == 0
+                ? 'select_delivery_type'
+                : deliverymanController.selectedDeliveryTypeIndex == 1
+                ? 'by_self_delivery_man'
+                : 'by_third_party_delivery_service',
+            isExpanded: true,
+            underline: const SizedBox(),
+            onChanged: widget.orderModel?.orderStatus == 'delivered' ? null : (String? newValue) {
+              deliverymanController.setDeliveryTypeIndex(newValue == 'select_delivery_type' ? 0 : newValue == 'by_self_delivery_man' ? 1 : 2, true);
+            },
+            items: deliverymanController.deliveryTypeList.map<DropdownMenuItem<String>>((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Text(getTranslated(value, context)!),
+              );
+            }).toList(),
+          )
+      ),
+    );
+  }
+
+  Consumer<DeliveryManController> _buildDeliverymanConsumer() {
+    return Consumer<DeliveryManController>(builder: (context, deliveryMan, child) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          Text(getTranslated('deliveryman', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+
+          _buildSelectDeliveryManRow(context, deliveryMan),
+
+
+
+
+          if(deliveryMan.deliveryManIndex != 0)...[
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+            Text(getTranslated('additional_delivery_man_fee', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+              child: CustomTextFieldWidget(
+                hintText: getTranslated('delivery_man_charge', context),
+                idDate: widget.orderModel?.orderStatus == 'delivered' || deliveryMan.deliveryManIndex == 0,
+                border: true,
+                controller: deliveryMan.deliveryManChargeTextEditingController,
+                isAmount: true,
+              ),
+            ),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            Text(getTranslated('expected_delivery_date', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color) ),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            _buildExpectedDeliveryDateConsumer(deliveryMan),
+
+          ],
+
+        ],
+      );
+    });
+  }
+
+  Row _buildSelectDeliveryManRow(BuildContext context, DeliveryManController deliveryMan) {
+    return Row(children: [Expanded(child: Container(
+      padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall,),
+      decoration: BoxDecoration(color: Theme.of(context).highlightColor,
+        border: Border.all(width: .5, color: Theme.of(context).hintColor.withValues(alpha:.5)),
+        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),),
+      alignment: Alignment.center,
+      child: DropdownButtonFormField<int>(
+        initialValue: deliveryMan.deliveryManIndex,
+        isExpanded: true,
+        decoration: const InputDecoration(border: InputBorder.none),
+        iconSize: 24, elevation: 16, style: titilliumRegular,
+        items: deliveryMan.deliveryManIds.map((int? value) {
+          return DropdownMenuItem<int>(
+            value: deliveryMan.deliveryManIds.indexOf(value),
+            child: Text(value != 0 ?
+            '${deliveryMan.deliveryManList![(deliveryMan.deliveryManIds.indexOf(value) - 1)].fName} '
+                '${deliveryMan.deliveryManList![(deliveryMan.deliveryManIds.indexOf(value) - 1)].lName}' :
+            getTranslated('select_delivery_man', context)!,
+              style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
+            ),
+          );
+        }).toList(),
+        onChanged: widget.orderModel?.orderStatus == 'delivered' ? null : (int? value) {
+          if(widget.orderModel?.orderStatus == 'delivered'){
+            showCustomSnackBarWidget(getTranslated('order_is_delivered_you_cant_change_delivery_man', context)!, context, sanckBarType: SnackBarType.warning );
+          }else{
+            deliveryMan.setDeliverymanIndex(value, true);
+          }
+        },
+      ),
+    ))]);
+  }
+
+  Consumer<OrderController> _buildExpectedDeliveryDateConsumer(DeliveryManController deliveryMan) {
+    return Consumer<OrderController>(
+      builder: (context, orderProvider, _) {
+        return GestureDetector(
+          onTap : deliveryMan.deliveryManIndex == 0 ? null : () {
+            DateTime ? parsedDate;
+
+            if(deliveryMan.expectedDeliveryDateTextEditingController.text != '') {
+              parsedDate = DateTime.parse(deliveryMan.expectedDeliveryDateTextEditingController.text);
+            }
+
+            orderProvider.selectDate(context, dateTime: parsedDate).then((value) async {
+              Future.delayed(const Duration(seconds: 1));
+              String expectedDate = orderProvider.startDate != null  ?
+              orderProvider.dateFormat.format(orderProvider.startDate!) : widget.orderModel!.expectedDeliveryDate != null ?
+              widget.orderModel!.expectedDeliveryDate! : '';
+
+              deliveryMan.expectedDeliveryDateTextEditingController.text = expectedDate;
+            });
+          },
+          child: AbsorbPointer(
+            child: CustomTextFieldWidget(
+              hintText: widget.orderModel!.expectedDeliveryDate ?? getTranslated('expected_delivery_date', context),
+              border: true,
+              controller: deliveryMan.expectedDeliveryDateTextEditingController,
+              idDate: false,
+              suffixIconImage: Images.calenderIcon,
+              readOnly: true,
+            ),
+          ),
+        );
+      }
+    );
+  }
+
+  Column _buildThirdPartyDeliveryServiceColumn(BuildContext context, DeliveryManController deliverymanController) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+
+      Text(getTranslated('third_party_delivery_service', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      CustomTextFieldWidget(
+        border: true,
+        hintText: '${getTranslated('example', context)}: XYZ',
+        idDate : widget.orderModel?.orderStatus == 'delivered',
+        controller: deliverymanController.thirdPartyShippingNameTextEditingController,
+        focusNode: _thirdPartyShippingNameNode,
+        nextNode: _thirdPartyShippingIdNode,
+        textInputAction: TextInputAction.next,
+        textInputType: TextInputType.name,
+        isAmount: false,
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+
+      Text(getTranslated('third_party_delivery_tracking_id', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      CustomTextFieldWidget(
+        hintText: '${getTranslated('example', context)}: XYZ-12345678',
+        border: true,
+        idDate : widget.orderModel?.orderStatus == 'delivered',
+        controller: deliverymanController.thirdPartyShippingTrackingIdTextEditingController,
+        focusNode: _thirdPartyShippingIdNode,
+        textInputAction: TextInputAction.done,
+        textInputType: TextInputType.text,
+        isAmount: false,
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+
+    ]);
   }
 }

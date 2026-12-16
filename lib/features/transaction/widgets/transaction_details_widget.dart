@@ -41,67 +41,7 @@ class TransactionDetailsWidget extends StatelessWidget {
                 ),
 
                 const SizedBox(height: Dimensions.paddingSizeExtraLarge,),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-
-                        Text.rich(TextSpan(
-                            text: "${getTranslated("withdraw_amount", context)} : ",
-                            style: robotoRegular.copyWith(
-                              fontSize: Dimensions.fontSizeDefault,
-                              color: Theme.of(context).textTheme.headlineLarge?.color,
-                            ),
-                            children: [
-                              TextSpan(
-                                text: "\$${transactionModel.amount}",
-                                style: robotoMedium.copyWith(
-                                  fontSize: Dimensions.fontSizeDefault,
-                                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                                ),
-                              )
-                            ]
-                        )),
-
-
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeVeryTiny),
-                            color: transactionModel.approved == 1
-                                ? Colors.green.withAlpha(50) : transactionModel.approved == 2
-                                ? Colors.red.withAlpha(50) : Theme.of(context).primaryColor.withAlpha(50),
-                          ),
-                          child: Text(getTranslated(transactionModel.approved == 2 ? 'denied' : transactionModel.approved == 1 ? 'approved' : 'pending', context)!,
-                            style: robotoMedium.copyWith(
-                                color: transactionModel.approved == 1 ? Colors.green : transactionModel.approved == 2 ?
-                            Colors.red : Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeDefault),
-                          ),
-                        ),
-
-                      ],
-                    ),
-
-                    Text.rich(TextSpan(
-                        text: "${getTranslated("request_time", context) ??""} : ",
-                        style: robotoRegular.copyWith(
-                          fontSize: Dimensions.fontSizeDefault,
-                          color: Theme.of(context).textTheme.headlineLarge?.color,
-                        ),
-                        children: [
-                          TextSpan(
-                            text: transactionModel.createdAt != null? DateConverter.toLocalFormattedDateTime(transactionModel.createdAt??"") : "null",
-                            style: robotoRegular.copyWith(
-                              fontSize: Dimensions.fontSizeDefault,
-                              color: Theme.of(context).textTheme.bodyLarge?.color,
-                            ),
-                          )
-                        ]
-                    )),
-                  ],
-                ),
+                _buildRequestTimeColumn(context),
 
                 // need payment method and other fields
                 // const SizedBox(height: Dimensions.paddingSizeExtraLarge,),
@@ -150,68 +90,148 @@ class TransactionDetailsWidget extends StatelessWidget {
 
                 if(transactionModel.approved == 0)...[
                   const SizedBox( height: Dimensions.paddingSizeExtraLarge,),
-                  Consumer<WalletController>(
-                      builder: (context, withdraw,_) {
-                        return Row(
-                          children: [
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () {
-                                  Navigator.pop(context);
-                                  cancelTransaction(context, transactionModel);
-                                },
-                                child: Card(
-                                  color: Theme.of(context).colorScheme.error.withAlpha(30),
-                                  shadowColor: Colors.transparent,
-                                  margin: EdgeInsets.zero,
-                                  child: SizedBox(
-                                    height: 40,
-                                    child: Center(
-                                      child: Text(getTranslated('delete_request', context)!,
-                                          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, fontWeight: FontWeight.w600,color: Theme.of(context).colorScheme.error)),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            const SizedBox(width: Dimensions.paddingSizeDefault,),
-
-                            Expanded(
-                              child: InkWell(
-                                splashColor: Colors.transparent,
-                                onTap: () {
-                                  Navigator.pop(context);
-                                    showModalBottomSheet(
-                                      backgroundColor: Colors.transparent,
-                                      isScrollControlled: true,
-                                      context: context, builder: (_) => CustomEditDialogWidget(totalEarning: transactionModel.amount ?? 0.0, existingTransaction: transactionModel)
-                                    );
-                                },
-                                child: Card(
-                                  color: Theme.of(context).primaryColor,
-                                  margin: EdgeInsets.zero,
-                                  child: SizedBox(
-                                    height: 40,
-                                    child: Center(
-                                      child: Text(getTranslated('edit_info_bt', context)!,
-                                        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, fontWeight: FontWeight.w600,color: Colors.white)),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
-
-                      }
-                  ),
+                  _buildDeleteRequestConsumer(),
                 ]
 
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Column _buildRequestTimeColumn(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildApprovedRow(context),
+
+        Text.rich(TextSpan(
+            text: "${getTranslated("request_time", context) ??""} : ",
+            style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeDefault,
+              color: Theme.of(context).textTheme.headlineLarge?.color,
+            ),
+            children: [
+              TextSpan(
+                text: transactionModel.createdAt != null? DateConverter.toLocalFormattedDateTime(transactionModel.createdAt??"") : "null",
+                style: robotoRegular.copyWith(
+                  fontSize: Dimensions.fontSizeDefault,
+                  color: Theme.of(context).textTheme.bodyLarge?.color,
+                ),
+              )
+            ]
+        )),
+      ],
+    );
+  }
+
+  Row _buildApprovedRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+
+        _buildWithdrawAmountText(context),
+
+
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Dimensions.paddingSizeVeryTiny),
+            color: transactionModel.approved == 1
+                ? Colors.green.withAlpha(50) : transactionModel.approved == 2
+                ? Colors.red.withAlpha(50) : Theme.of(context).primaryColor.withAlpha(50),
+          ),
+          child: Text(getTranslated(transactionModel.approved == 2 ? 'denied' : transactionModel.approved == 1 ? 'approved' : 'pending', context)!,
+            style: robotoMedium.copyWith(
+                color: transactionModel.approved == 1 ? Colors.green : transactionModel.approved == 2 ?
+            Colors.red : Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeDefault),
+          ),
+        ),
+
+      ],
+    );
+  }
+
+  Text _buildWithdrawAmountText(BuildContext context) {
+    return Text.rich(TextSpan(
+        text: "${getTranslated("withdraw_amount", context)} : ",
+        style: robotoRegular.copyWith(
+          fontSize: Dimensions.fontSizeDefault,
+          color: Theme.of(context).textTheme.headlineLarge?.color,
+        ),
+        children: [
+          TextSpan(
+            text: "\$${transactionModel.amount}",
+            style: robotoMedium.copyWith(
+              fontSize: Dimensions.fontSizeDefault,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+            ),
+          )
+        ]
+    ));
+  }
+
+  Consumer<WalletController> _buildDeleteRequestConsumer() {
+    return Consumer<WalletController>(
+        builder: (context, withdraw,_) {
+          return Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                    cancelTransaction(context, transactionModel);
+                  },
+                  child: Card(
+                    color: Theme.of(context).colorScheme.error.withAlpha(30),
+                    shadowColor: Colors.transparent,
+                    margin: EdgeInsets.zero,
+                    child: SizedBox(
+                      height: 40,
+                      child: Center(
+                        child: Text(getTranslated('delete_request', context)!,
+                            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, fontWeight: FontWeight.w600,color: Theme.of(context).colorScheme.error)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: Dimensions.paddingSizeDefault,),
+
+              Expanded(
+                child: _buildEditInfoBtInkWell(context),
+              ),
+            ],
+          );
+
+        }
+    );
+  }
+
+  InkWell _buildEditInfoBtInkWell(BuildContext context) {
+    return InkWell(
+      splashColor: Colors.transparent,
+      onTap: () {
+        Navigator.pop(context);
+          showModalBottomSheet(
+            backgroundColor: Colors.transparent,
+            isScrollControlled: true,
+            context: context, builder: (_) => CustomEditDialogWidget(totalEarning: transactionModel.amount ?? 0.0, existingTransaction: transactionModel)
+          );
+      },
+      child: Card(
+        color: Theme.of(context).primaryColor,
+        margin: EdgeInsets.zero,
+        child: SizedBox(
+          height: 40,
+          child: Center(
+            child: Text(getTranslated('edit_info_bt', context)!,
+              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, fontWeight: FontWeight.w600,color: Colors.white)),
+          ),
+        ),
       ),
     );
   }

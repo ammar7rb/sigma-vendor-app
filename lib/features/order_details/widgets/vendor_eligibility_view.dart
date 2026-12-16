@@ -60,21 +60,7 @@ class VendorEligibilityLockCard extends StatelessWidget {
                             color: Colors.white, size: 20),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                    summary['details_locked'] == true
-                                        ? 'مستحقاتك من الطلب'
-                                        : 'الجزء المقيد',
-                                    style: const TextStyle(
-                                        color: Colors.white70, fontSize: 12)),
-                                Text('${total.toStringAsFixed(2)} ج.م',
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w800)),
-                              ]),
+                          child: _buildTotalColumn(total),
                         ),
                         if (!subscribed)
                           FilledButton(
@@ -101,6 +87,24 @@ class VendorEligibilityLockCard extends StatelessWidget {
           ),
         ));
   }
+
+  Column _buildTotalColumn(double total) {
+    return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+          summary['details_locked'] == true
+              ? 'مستحقاتك من الطلب'
+              : 'الجزء المقيد',
+          style: const TextStyle(
+              color: Colors.white70, fontSize: 12)),
+      Text('${total.toStringAsFixed(2)} ج.م',
+          style: const TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.w800)),
+    ]);
+  }
 }
 
 class VendorEligibilityView extends StatelessWidget {
@@ -126,22 +130,7 @@ class VendorEligibilityView extends StatelessWidget {
                 if (summary['partially_locked'] == true) ...[
                   Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Wrap(spacing: 12, runSpacing: 8, children: [
-                        for (final stage in const {
-                          'confirmed': 'استلام الطلب',
-                          'processing': 'قبول وتجهيز',
-                          'out_for_delivery': 'قيد الشحن',
-                          'delivered': 'تم التسليم'
-                        }.entries)
-                          Chip(
-                              visualDensity: VisualDensity.compact,
-                              avatar: Icon(
-                                  order['order_status'] == stage.key
-                                      ? Icons.radio_button_checked
-                                      : Icons.radio_button_unchecked,
-                                  size: 18),
-                              label: Text(stage.value)),
-                      ])),
+                      child: _buildRadioButtonCheckedWrap()),
                   Padding(
                       padding: const EdgeInsets.all(12),
                       child: Text(
@@ -158,25 +147,48 @@ class VendorEligibilityView extends StatelessWidget {
                             subtitle: Text(
                                 'الكمية: ${line['qty']} — سعر التوريد: ${line['price']} ج.م'))),
                   if (order['shipping_address_data'] is Map)
-                    Card(
-                        margin: const EdgeInsets.all(16),
-                        child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  const Text('بيانات تسليم الجزء المتاح',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold)),
-                                  Text(
-                                      '${order['shipping_address_data']['contact_person_name'] ?? ''}'),
-                                  Text(
-                                      '${order['shipping_address_data']['phone'] ?? ''}'),
-                                  Text(
-                                      '${order['shipping_address_data']['address'] ?? ''}'),
-                                ]))),
+                    _buildCard(),
                 ],
               ]),
         ));
+  }
+
+  Wrap _buildRadioButtonCheckedWrap() {
+    return Wrap(spacing: 12, runSpacing: 8, children: [
+      for (final stage in const {
+        'confirmed': 'استلام الطلب',
+        'processing': 'قبول وتجهيز',
+        'out_for_delivery': 'قيد الشحن',
+        'delivered': 'تم التسليم'
+      }.entries)
+        Chip(
+            visualDensity: VisualDensity.compact,
+            avatar: Icon(
+                order['order_status'] == stage.key
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
+                size: 18),
+            label: Text(stage.value)),
+    ]);
+  }
+
+  Card _buildCard() {
+    return Card(
+    margin: const EdgeInsets.all(16),
+    child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('بيانات تسليم الجزء المتاح',
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold)),
+              Text(
+                  '${order['shipping_address_data']['contact_person_name'] ?? ''}'),
+              Text(
+                  '${order['shipping_address_data']['phone'] ?? ''}'),
+              Text(
+                  '${order['shipping_address_data']['address'] ?? ''}'),
+            ])));
   }
 }

@@ -20,22 +20,7 @@ class HoldOrderProductListPopup extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
 
-        Container(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          decoration: BoxDecoration(
-            color: Theme.of(context).hintColor.withValues(alpha:0.15),
-            borderRadius: const BorderRadius.only(
-              topRight: Radius.circular(Dimensions.radiusDefault),
-              topLeft: Radius.circular(Dimensions.radiusDefault),
-            ),
-          ),
-          child: Row(mainAxisAlignment : MainAxisAlignment.center, children: [
-            Text('${getTranslated('product_list', context)}',
-              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
-            ),
-            ],
-          )
-        ),
+        _buildProductListContainer(context),
 
 
         Padding(
@@ -121,6 +106,25 @@ class HoldOrderProductListPopup extends StatelessWidget {
 
         ],
       ),
+    );
+  }
+
+  Container _buildProductListContainer(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+        color: Theme.of(context).hintColor.withValues(alpha:0.15),
+        borderRadius: const BorderRadius.only(
+          topRight: Radius.circular(Dimensions.radiusDefault),
+          topLeft: Radius.circular(Dimensions.radiusDefault),
+        ),
+      ),
+      child: Row(mainAxisAlignment : MainAxisAlignment.center, children: [
+        Text('${getTranslated('product_list', context)}',
+          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
+        ),
+        ],
+      )
     );
   }
 }

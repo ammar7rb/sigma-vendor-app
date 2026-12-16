@@ -251,20 +251,7 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
         if (!mounted) return;
         final confirmed = await showDialog<bool>(
           context: context,
-          builder: (dialogContext) => AlertDialog(
-            title: const Text('تأكيد التسليم'),
-            content: Text(file.name),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('رجوع'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('إرفاق الإثبات وتأكيد التسليم'),
-              ),
-            ],
-          ),
+          builder: (dialogContext) => _buildFileAlertDialog(file, dialogContext),
         );
         if (confirmed != true || !mounted) return;
         final upload = file.readStream != null
@@ -285,6 +272,23 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
         );
         await widget.onRefresh();
       });
+
+  AlertDialog _buildFileAlertDialog(PlatformFile file, BuildContext dialogContext) {
+    return AlertDialog(
+      title: const Text('تأكيد التسليم'),
+      content: Text(file.name),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('رجوع'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: const Text('إرفاق الإثبات وتأكيد التسليم'),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -429,15 +433,7 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
     ].join('، ');
     Widget row(IconData icon, String text, {bool bold = false}) => Padding(
           padding: const EdgeInsets.only(bottom: 6),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(icon, size: 18, color: theme.hintColor),
-            const SizedBox(width: 8),
-            Expanded(
-                child: Text(text,
-                    style: bold
-                        ? const TextStyle(fontWeight: FontWeight.w700)
-                        : null)),
-          ]),
+          child: _buildIconRow(icon, theme, text, bold),
         );
     return _Block(
       children: [
@@ -452,6 +448,18 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
         if (extra.isNotEmpty) row(Icons.map_outlined, extra),
       ],
     );
+  }
+
+  Row _buildIconRow(IconData icon, ThemeData theme, String text, bool bold) {
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, size: 18, color: theme.hintColor),
+      const SizedBox(width: 8),
+      Expanded(
+          child: Text(text,
+              style: bold
+                  ? const TextStyle(fontWeight: FontWeight.w700)
+                  : null)),
+    ]);
   }
 
   Widget _actions(Map portion) {
@@ -590,6 +598,10 @@ class _FulfillmentSteps extends StatelessWidget {
     if (current < 0) return Text(statusLabel ?? status);
     final theme = Theme.of(context);
     final active = AppDesign.foregroundAccent(theme.brightness);
+    return _buildCheckCircleRow(current, active, theme);
+  }
+
+  Row _buildCheckCircleRow(int current, Color active, ThemeData theme) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

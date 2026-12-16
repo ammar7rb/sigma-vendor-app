@@ -65,21 +65,7 @@ class _ItemCartWidgetState extends State<ItemCartWidget> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                height: 40, width: 40,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.1)),
-                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                  child: CustomImageWidget(
-                    image: '${widget.cartModel!.product!.thumbnailFullUrl?.path}',
-                    placeholder: Images.placeholderImage,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ),
+              _buildCartModelContainer(context),
               const SizedBox(width: Dimensions.paddingSizeSmall),
 
               Expanded(
@@ -87,30 +73,7 @@ class _ItemCartWidgetState extends State<ItemCartWidget> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${widget.cartModel!.product!.name}',
-                            maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: robotoRegular.copyWith(
-                                fontSize: Dimensions.fontSizeDefault,
-                                color: Theme.of(context).textTheme.bodyLarge?.color
-                            ),
-                          ),
-                        ),
-                        InkWell(
-                          onTap: () {
-                            Provider.of<CartController>(context, listen: false).removeFromCart(widget.index!);
-                            widget.onChanged();
-                            Provider.of<CartController>(context, listen: false).getTaxAmount();
-                          },
-                          child: Icon(Icons.close, size: 20, color: Theme.of(context).hintColor),
-                        )
-                      ],
-                    ),
+                    _buildCartModelRow(context),
                     const SizedBox(height: 4),
 
 
@@ -124,79 +87,136 @@ class _ItemCartWidgetState extends State<ItemCartWidget> {
 
                     const SizedBox(height: 4),
 
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        SizedBox(),
-                        // Text(
-                        //   getTranslated('tax_included', context) ?? 'Tax Included',
-                        //   style: robotoRegular.copyWith(
-                        //       fontSize: Dimensions.fontSizeSmall,
-                        //       color: Theme.of(context).hintColor
-                        //   ),
-                        // ),
-
-                        Consumer<CartController>(
-                          builder: (context, cartController, _) {
-                            return Row(
-                              children: [
-                                InkWell(
-                                  onTap: () {
-                                    cartController.setQuantity(context, false, widget.index, showToaster: true);
-                                    widget.onChanged();
-                                    _debounce.run(() => cartController.getTaxAmount());
-                                  },
-                                  child: Container(
-                                    width: 28, height: 28,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Theme.of(context).cardColor,
-                                      border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.2)),
-                                    ),
-                                    child: Icon(Icons.remove, size: 16, color: Theme.of(context).textTheme.bodyLarge?.color),
-                                  ),
-                                ),
-
-                                SizedBox(
-                                  width: 30,
-                                  child: Center(
-                                    child: Text(
-                                        widget.cartModel!.quantity.toString(),
-                                        style: robotoBold.copyWith(
-                                            fontSize: Dimensions.fontSizeLarge,
-                                            color: Theme.of(context).textTheme.bodyLarge?.color
-                                        )
-                                    ),
-                                  ),
-                                ),
-
-                                InkWell(
-                                  onTap: () {
-                                    cartController.setQuantity(context, true, widget.index, showToaster: true);
-                                    widget.onChanged();
-                                    _debounce.run(() => cartController.getTaxAmount());
-                                  },
-                                  child: Container(
-                                    width: 28, height: 28,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Theme.of(context).primaryColor,
-                                    ),
-                                    child: const Icon(Icons.add, size: 16, color: Colors.white),
-                                  ),
-                                ),
-                              ],
-                            );
-                          }
-                        ),
-                      ],
-                    ),
+                    _buildTaxIncludedRow(),
                   ],
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Container _buildCartModelContainer(BuildContext context) {
+    return Container(
+      height: 40, width: 40,
+      decoration: BoxDecoration(
+        border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.1)),
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+        child: CustomImageWidget(
+          image: '${widget.cartModel!.product!.thumbnailFullUrl?.path}',
+          placeholder: Images.placeholderImage,
+          fit: BoxFit.cover,
+        ),
+      ),
+    );
+  }
+
+  Row _buildCartModelRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Text(
+            '${widget.cartModel!.product!.name}',
+            maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                color: Theme.of(context).textTheme.bodyLarge?.color
+            ),
+          ),
+        ),
+        InkWell(
+          onTap: () {
+            Provider.of<CartController>(context, listen: false).removeFromCart(widget.index!);
+            widget.onChanged();
+            Provider.of<CartController>(context, listen: false).getTaxAmount();
+          },
+          child: Icon(Icons.close, size: 20, color: Theme.of(context).hintColor),
+        )
+      ],
+    );
+  }
+
+  Row _buildTaxIncludedRow() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        SizedBox(),
+        // Text(
+        //   getTranslated('tax_included', context) ?? 'Tax Included',
+        //   style: robotoRegular.copyWith(
+        //       fontSize: Dimensions.fontSizeSmall,
+        //       color: Theme.of(context).hintColor
+        //   ),
+        // ),
+
+        _buildCartModelConsumer(),
+      ],
+    );
+  }
+
+  Consumer<CartController> _buildCartModelConsumer() {
+    return Consumer<CartController>(
+      builder: (context, cartController, _) {
+        return Row(
+          children: [
+            _buildIndexInkWell(cartController, context),
+
+            SizedBox(
+              width: 30,
+              child: Center(
+                child: Text(
+                    widget.cartModel!.quantity.toString(),
+                    style: robotoBold.copyWith(
+                        fontSize: Dimensions.fontSizeLarge,
+                        color: Theme.of(context).textTheme.bodyLarge?.color
+                    )
+                ),
+              ),
+            ),
+
+            InkWell(
+              onTap: () {
+                cartController.setQuantity(context, true, widget.index, showToaster: true);
+                widget.onChanged();
+                _debounce.run(() => cartController.getTaxAmount());
+              },
+              child: Container(
+                width: 28, height: 28,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Theme.of(context).primaryColor,
+                ),
+                child: const Icon(Icons.add, size: 16, color: Colors.white),
+              ),
+            ),
+          ],
+        );
+      }
+    );
+  }
+
+  InkWell _buildIndexInkWell(CartController cartController, BuildContext context) {
+    return InkWell(
+      onTap: () {
+        cartController.setQuantity(context, false, widget.index, showToaster: true);
+        widget.onChanged();
+        _debounce.run(() => cartController.getTaxAmount());
+      },
+      child: Container(
+        width: 28, height: 28,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Theme.of(context).cardColor,
+          border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.2)),
+        ),
+        child: Icon(Icons.remove, size: 16, color: Theme.of(context).textTheme.bodyLarge?.color),
       ),
     );
   }

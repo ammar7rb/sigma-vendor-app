@@ -37,38 +37,42 @@ class CouponDialogWidget extends StatelessWidget {
 
                 Padding(
                   padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                  child: Row(children: [
-                    Expanded(child: CustomButtonWidget(
-                      btnTxt: getTranslated('cancel', context),
-                      backgroundColor: Theme.of(context).hintColor,
-                      onTap: ()=> Navigator.pop(context))),
-                    const SizedBox(width: Dimensions.paddingSizeDefault),
-
-                    Expanded(child: CustomButtonWidget(btnTxt: getTranslated('apply', context),
-                      onTap: (){
-                      CustomerController customerController = Provider.of<CustomerController>(context, listen: false);
-
-                      if(couponDiscountController.couponController.text.trim().isNotEmpty){
-                        if (kDebugMode) {
-                          print('${couponDiscountController.couponController.text.trim()}/'
-                            '${customerController.customerId}/'
-                            '${cartController.amount}');
-                        }
-                        couponDiscountController.getCouponDiscount(
-                          context,
-                          couponDiscountController.couponController.text.trim(),
-                          customerController.customerId,
-                          cartController.amount - productDiscountAmount,
-                          extraDiscountAmount
-                        );
-                      }
-                      Navigator.pop(context);
-                    },)),
-                  ],),
+                  child: _buildCancelRow(context, couponDiscountController, cartController),
                 )
               ],),);
           }
       ),
     );
+  }
+
+  Row _buildCancelRow(BuildContext context, CouponDiscountController couponDiscountController, CartController cartController) {
+    return Row(children: [
+      Expanded(child: CustomButtonWidget(
+        btnTxt: getTranslated('cancel', context),
+        backgroundColor: Theme.of(context).hintColor,
+        onTap: ()=> Navigator.pop(context))),
+      const SizedBox(width: Dimensions.paddingSizeDefault),
+
+      Expanded(child: CustomButtonWidget(btnTxt: getTranslated('apply', context),
+        onTap: (){
+        CustomerController customerController = Provider.of<CustomerController>(context, listen: false);
+
+        if(couponDiscountController.couponController.text.trim().isNotEmpty){
+          if (kDebugMode) {
+            print('${couponDiscountController.couponController.text.trim()}/'
+              '${customerController.customerId}/'
+              '${cartController.amount}');
+          }
+          couponDiscountController.getCouponDiscount(
+            context,
+            couponDiscountController.couponController.text.trim(),
+            customerController.customerId,
+            cartController.amount - productDiscountAmount,
+            extraDiscountAmount
+          );
+        }
+        Navigator.pop(context);
+      },)),
+    ],);
   }
 }

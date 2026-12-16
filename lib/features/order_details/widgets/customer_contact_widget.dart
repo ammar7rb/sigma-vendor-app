@@ -39,109 +39,121 @@ class _CustomerContactWidgetState extends State<CustomerContactWidget> {
               blurRadius: 3)
         ],
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(
-              horizontal: Dimensions.paddingSizeDefault,
-              vertical: Dimensions.paddingSizeSmall),
-          child: Row(
-            children: [
-              widget.orderModel!.isGuest!
-                  ? Text(
-                      '${getTranslated('customer_info', context)} (${getTranslated('guest_customer', context)})',
-                      style: robotoBold.copyWith(
-                          fontSize: Dimensions.fontSizeLarge,
-                          color: Theme.of(context).textTheme.bodyLarge?.color))
-                  : Text('${getTranslated('customer_info', context)}',
-                      style: robotoBold.copyWith(
-                          fontSize: Dimensions.fontSizeLarge,
-                          color: Theme.of(context).textTheme.bodyLarge?.color)),
-            ],
-          ),
+      child: _buildCustomerInfoColumn(context, email, phone),
+    );
+  }
+
+  Column _buildCustomerInfoColumn(BuildContext context, String email, String phone) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: Dimensions.paddingSizeDefault,
+            vertical: Dimensions.paddingSizeSmall),
+        child: Row(
+          children: [
+            widget.orderModel!.isGuest!
+                ? Text(
+                    '${getTranslated('customer_info', context)} (${getTranslated('guest_customer', context)})',
+                    style: robotoBold.copyWith(
+                        fontSize: Dimensions.fontSizeLarge,
+                        color: Theme.of(context).textTheme.bodyLarge?.color))
+                : Text('${getTranslated('customer_info', context)}',
+                    style: robotoBold.copyWith(
+                        fontSize: Dimensions.fontSizeLarge,
+                        color: Theme.of(context).textTheme.bodyLarge?.color)),
+          ],
         ),
-        Divider(
-            thickness: 0.2,
-            height: 1,
-            color: Theme.of(context).hintColor.withValues(alpha: .65)),
-        Padding(
-          padding: const EdgeInsets.symmetric(
-              horizontal: Dimensions.paddingSizeDefault,
-              vertical: Dimensions.paddingSizeSmall),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              ClipRRect(
-                  borderRadius: BorderRadius.circular(50),
-                  child: CustomImageWidget(
-                      height: 50,
-                      width: 50,
-                      fit: BoxFit.cover,
-                      image:
-                          '${widget.orderModel?.customer?.imageFullPath?.path}')),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                        widget.orderModel!.isGuest!
-                            ? '${widget.orderModel!.shippingAddressData != null ? widget.orderModel!.shippingAddressData?.contactPersonName : '${widget.orderModel?.billingAddressData?.contactPersonName}'}'
-                            : '${widget.orderModel!.customer?.fName ?? ''} '
-                                '${widget.orderModel!.customer?.lName ?? ''}',
-                        style: robotoMedium.copyWith(
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                            fontSize: Dimensions.fontSizeDefault)),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                    if (widget.orderModel?.customerId != 0)
-                      Flexible(
-                        child: Text(
-                            widget.orderModel!.isGuest!
-                                ? widget.orderModel!.shippingAddressData != null
-                                    ? '${widget.orderModel!.shippingAddressData?.city}, ${widget.orderModel!.shippingAddressData?.country}'
-                                    : '${widget.orderModel?.billingAddressData?.city}, ${widget.orderModel?.billingAddressData?.country}'
-                                : '',
-                            style: titilliumRegular.copyWith(
-                                color: ColorHelper.blendColors(
-                                    Colors.white,
-                                    Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge!
-                                        .color!,
-                                    0.7),
-                                fontSize: Dimensions.fontSizeDefault),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: Dimensions.paddingSizeLarge),
-              if (widget.orderModel?.customerId != 0)
-                InkWell(
-                    onTap: () {
-                      if (email.isNotEmpty) {
-                        sendEmail(email);
-                      }
-                    },
-                    child: CustomAssetImageWidget(Images.email,
-                        height: 30, width: 30)),
-              if (widget.orderModel?.customerId != 0)
-                const SizedBox(width: Dimensions.paddingSizeLarge),
-              if (widget.orderModel?.customerId != 0)
-                InkWell(
-                    onTap: () {
-                      if (phone.isNotEmpty) {
-                        callPhone(phone);
-                      }
-                    },
-                    child: CustomAssetImageWidget(Images.customerCallIcon,
-                        height: 30, width: 30)),
-            ],
-          ),
+      ),
+      Divider(
+          thickness: 0.2,
+          height: 1,
+          color: Theme.of(context).hintColor.withValues(alpha: .65)),
+      Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: Dimensions.paddingSizeDefault,
+            vertical: Dimensions.paddingSizeSmall),
+        child: _buildOrderModelRow(context, email, phone),
+      ),
+    ]);
+  }
+
+  Row _buildOrderModelRow(BuildContext context, String email, String phone) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        ClipRRect(
+            borderRadius: BorderRadius.circular(50),
+            child: CustomImageWidget(
+                height: 50,
+                width: 50,
+                fit: BoxFit.cover,
+                image:
+                    '${widget.orderModel?.customer?.imageFullPath?.path}')),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        Expanded(
+          child: _buildOrderModelColumn(context),
         ),
-      ]),
+        const SizedBox(width: Dimensions.paddingSizeLarge),
+        if (widget.orderModel?.customerId != 0)
+          InkWell(
+              onTap: () {
+                if (email.isNotEmpty) {
+                  sendEmail(email);
+                }
+              },
+              child: CustomAssetImageWidget(Images.email,
+                  height: 30, width: 30)),
+        if (widget.orderModel?.customerId != 0)
+          const SizedBox(width: Dimensions.paddingSizeLarge),
+        if (widget.orderModel?.customerId != 0)
+          InkWell(
+              onTap: () {
+                if (phone.isNotEmpty) {
+                  callPhone(phone);
+                }
+              },
+              child: CustomAssetImageWidget(Images.customerCallIcon,
+                  height: 30, width: 30)),
+      ],
+    );
+  }
+
+  Column _buildOrderModelColumn(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+            widget.orderModel!.isGuest!
+                ? '${widget.orderModel!.shippingAddressData != null ? widget.orderModel!.shippingAddressData?.contactPersonName : '${widget.orderModel?.billingAddressData?.contactPersonName}'}'
+                : '${widget.orderModel!.customer?.fName ?? ''} '
+                    '${widget.orderModel!.customer?.lName ?? ''}',
+            style: robotoMedium.copyWith(
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+                fontSize: Dimensions.fontSizeDefault)),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        if (widget.orderModel?.customerId != 0)
+          Flexible(
+            child: Text(
+                widget.orderModel!.isGuest!
+                    ? widget.orderModel!.shippingAddressData != null
+                        ? '${widget.orderModel!.shippingAddressData?.city}, ${widget.orderModel!.shippingAddressData?.country}'
+                        : '${widget.orderModel?.billingAddressData?.city}, ${widget.orderModel?.billingAddressData?.country}'
+                    : '',
+                style: titilliumRegular.copyWith(
+                    color: ColorHelper.blendColors(
+                        Colors.white,
+                        Theme.of(context)
+                            .textTheme
+                            .bodyLarge!
+                            .color!,
+                        0.7),
+                    fontSize: Dimensions.fontSizeDefault),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis),
+          ),
+      ],
     );
   }
 

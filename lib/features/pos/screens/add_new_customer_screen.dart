@@ -61,138 +61,43 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                     Container(
                         margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
                             bottom: Dimensions.paddingSizeSmall),
-                        child: CustomTextFieldWidget(
-                          border: true,
-                          hintText: getTranslated('first_name', context),
-                          focusNode: _fNameNode,
-                          nextNode: _lNameNode,
-                          textInputType: TextInputType.name,
-                          controller: _fName,
-                          textInputAction: TextInputAction.next,
-                          formProduct: true,
-                        )),
+                        child: _buildFirstNameCustomTextFieldWidget(context)),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
 
                     Container(
                         margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
                             bottom: Dimensions.paddingSizeSmall),
-                        child: CustomTextFieldWidget(
-                          border: true,
-                          hintText: getTranslated('last_name', context),
-                          focusNode: _lNameNode,
-                          nextNode: _emailNode,
-                          textInputType: TextInputType.name,
-                          controller: _lName,
-                          textInputAction: TextInputAction.next,
-                          formProduct: true,
-                        )),
+                        child: _buildLastNameCustomTextFieldWidget(context)),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
 
 
                     Container(
                         margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
                             bottom: Dimensions.paddingSizeSmall),
-                        child: CustomTextFieldWidget(
-                          border: true,
-                          hintText: getTranslated('email_address', context),
-                          focusNode: _emailNode,
-                          nextNode: _phoneNode,
-                          textInputType: TextInputType.name,
-                          controller: _email,
-                          textInputAction: TextInputAction.next,
-                          formProduct: true,
-                        )),
+                        child: _buildEmailAddressCustomTextFieldWidget(context)),
 
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault,
-                          vertical: Dimensions.paddingSizeSmall),
-                      child: Row(children: [
-                        CodePickerWidget(
-                          onChanged: (CountryCode countryCode) {
-                            _countryDialCode = countryCode.dialCode;
-                          },
-                          initialSelection: _countryDialCode,
-                          favorite: [_countryDialCode!],
-                          showDropDownButton: true,
-                          padding: EdgeInsets.zero,
-                          showFlagMain: true,
-                          textStyle: TextStyle(color: Theme.of(context).textTheme.displayLarge!.color),
-                        ),
-
-
-                        Expanded(child: CustomTextFieldWidget(
-                          hintText: getTranslated('ENTER_MOBILE_NUMBER', context),
-                          controller: _phone,
-                          focusNode: _phoneNode,
-                          nextNode: _countryNode,
-                          isPhoneNumber: true,
-                          border: true,
-                          textInputAction: TextInputAction.next,
-                          textInputType: TextInputType.phone,
-                          formProduct: true,
-                        )),
-                      ]),
-                    ),
+                    _buildENTERMOBILENUMBERContainer(context),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                    Container(
-                      margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                          bottom: Dimensions.paddingSizeSmall),
-                      child: CustomTextFieldWidget(
-                        border: true,
-                        hintText: getTranslated('country', context),
-                        focusNode: _countryNode,
-                        nextNode: _cityNode,
-                        textInputType: TextInputType.name,
-                        controller: _country,
-                        textInputAction: TextInputAction.next,
-                        formProduct: true,
-                      )
-                    ),
+                    _buildCountryContainer(context),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
 
                     Container(
                         margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
                             bottom: Dimensions.paddingSizeSmall),
-                        child: CustomTextFieldWidget(
-                          border: true,
-                          hintText: getTranslated('city', context),
-                          focusNode: _cityNode,
-                          nextNode: _zipCodeNode,
-                          textInputType: TextInputType.name,
-                          controller: _city,
-                          textInputAction: TextInputAction.next,
-                          formProduct: true,
-                        )),
+                        child: _buildCityCustomTextFieldWidget(context)),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
 
                     Container(
                         margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
                             bottom: Dimensions.paddingSizeSmall),
-                        child: CustomTextFieldWidget(
-                          border: true,
-                          hintText: getTranslated('zip_code', context),
-                          focusNode: _zipCodeNode,
-                          nextNode: _addressNode,
-                          textInputType: TextInputType.name,
-                          controller: _zipCode,
-                          textInputAction: TextInputAction.next,
-                          formProduct: true,
-                        )),
+                        child: _buildZipCodeCustomTextFieldWidget(context)),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
 
                     Container(
                         margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
                             bottom: Dimensions.paddingSizeSmall),
-                        child: CustomTextFieldWidget(
-                          border: true,
-                          hintText: getTranslated('address', context),
-                          focusNode: _addressNode,
-                          textInputType: TextInputType.name,
-                          controller: _address,
-                          textInputAction: TextInputAction.done,
-                          formProduct: true,
-                        )),
+                        child: _buildAddressCustomTextFieldWidget(context)),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
                   ],
                 ),
@@ -252,6 +157,133 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
           ]);
         }
       ),
+    );
+  }
+
+  CustomTextFieldWidget _buildFirstNameCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('first_name', context),
+      focusNode: _fNameNode,
+      nextNode: _lNameNode,
+      textInputType: TextInputType.name,
+      controller: _fName,
+      textInputAction: TextInputAction.next,
+      formProduct: true,
+    );
+  }
+
+  CustomTextFieldWidget _buildLastNameCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('last_name', context),
+      focusNode: _lNameNode,
+      nextNode: _emailNode,
+      textInputType: TextInputType.name,
+      controller: _lName,
+      textInputAction: TextInputAction.next,
+      formProduct: true,
+    );
+  }
+
+  CustomTextFieldWidget _buildEmailAddressCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('email_address', context),
+      focusNode: _emailNode,
+      nextNode: _phoneNode,
+      textInputType: TextInputType.name,
+      controller: _email,
+      textInputAction: TextInputAction.next,
+      formProduct: true,
+    );
+  }
+
+  Container _buildENTERMOBILENUMBERContainer(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault,
+          vertical: Dimensions.paddingSizeSmall),
+      child: Row(children: [
+        CodePickerWidget(
+          onChanged: (CountryCode countryCode) {
+            _countryDialCode = countryCode.dialCode;
+          },
+          initialSelection: _countryDialCode,
+          favorite: [_countryDialCode!],
+          showDropDownButton: true,
+          padding: EdgeInsets.zero,
+          showFlagMain: true,
+          textStyle: TextStyle(color: Theme.of(context).textTheme.displayLarge!.color),
+        ),
+
+
+        Expanded(child: CustomTextFieldWidget(
+          hintText: getTranslated('ENTER_MOBILE_NUMBER', context),
+          controller: _phone,
+          focusNode: _phoneNode,
+          nextNode: _countryNode,
+          isPhoneNumber: true,
+          border: true,
+          textInputAction: TextInputAction.next,
+          textInputType: TextInputType.phone,
+          formProduct: true,
+        )),
+      ]),
+    );
+  }
+
+  Container _buildCountryContainer(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
+          bottom: Dimensions.paddingSizeSmall),
+      child: CustomTextFieldWidget(
+        border: true,
+        hintText: getTranslated('country', context),
+        focusNode: _countryNode,
+        nextNode: _cityNode,
+        textInputType: TextInputType.name,
+        controller: _country,
+        textInputAction: TextInputAction.next,
+        formProduct: true,
+      )
+    );
+  }
+
+  CustomTextFieldWidget _buildCityCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('city', context),
+      focusNode: _cityNode,
+      nextNode: _zipCodeNode,
+      textInputType: TextInputType.name,
+      controller: _city,
+      textInputAction: TextInputAction.next,
+      formProduct: true,
+    );
+  }
+
+  CustomTextFieldWidget _buildZipCodeCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('zip_code', context),
+      focusNode: _zipCodeNode,
+      nextNode: _addressNode,
+      textInputType: TextInputType.name,
+      controller: _zipCode,
+      textInputAction: TextInputAction.next,
+      formProduct: true,
+    );
+  }
+
+  CustomTextFieldWidget _buildAddressCustomTextFieldWidget(BuildContext context) {
+    return CustomTextFieldWidget(
+      border: true,
+      hintText: getTranslated('address', context),
+      focusNode: _addressNode,
+      textInputType: TextInputType.name,
+      controller: _address,
+      textInputAction: TextInputAction.done,
+      formProduct: true,
     );
   }
 }

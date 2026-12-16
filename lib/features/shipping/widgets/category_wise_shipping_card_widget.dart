@@ -48,69 +48,77 @@ class CategoryWiseShippingCardWidget extends StatelessWidget {
           ),
         ),
 
-        IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).hintColor.withValues(alpha:.05),
-                borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(Dimensions.paddingSizeExtraSmall))
-              ),
-
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Dimensions.iconSizeMedium),
-                      child: Text('${getTranslated('cost_per_product', context)} (${Provider.of<SplashController>(context, listen: false).myCurrency!.symbol})',
-                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                    ),
-
-                    CustomTextFieldWidget(
-                      border: true,
-                      controller: shipProv!.shippingCostController[index!],
-                      focusNode: shipProv!.shippingCostNode[index!],
-                      textInputAction: TextInputAction.next,
-                      textInputType: TextInputType.number,
-                      isAmount: true,
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeMedium,)
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius: const BorderRadius.only(bottomRight: Radius.circular(Dimensions.paddingSizeExtraSmall))
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(getTranslated('multiply_with_qty', context)!,
-                    style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  FlutterSwitch(width: 40, height: 20, toggleSize: 16, padding: 2,
-                    value: shipProv!.isMultiply[index!],
-                    onToggle: (value) {
-                      shipProv!.toggleMultiply(context, value, index!);
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ])),
+        _buildMultiplyWithQtyIntrinsicHeight(context),
       ]),
+    );
+  }
+
+  IntrinsicHeight _buildMultiplyWithQtyIntrinsicHeight(BuildContext context) {
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _buildCostPerProductExpanded(context),
+
+
+      Expanded(
+        child: Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: const BorderRadius.only(bottomRight: Radius.circular(Dimensions.paddingSizeExtraSmall))
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(getTranslated('multiply_with_qty', context)!,
+                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              FlutterSwitch(width: 40, height: 20, toggleSize: 16, padding: 2,
+                value: shipProv!.isMultiply[index!],
+                onToggle: (value) {
+                  shipProv!.toggleMultiply(context, value, index!);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    ]));
+  }
+
+  Expanded _buildCostPerProductExpanded(BuildContext context) {
+    return Expanded(
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).hintColor.withValues(alpha:.05),
+          borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(Dimensions.paddingSizeExtraSmall))
+        ),
+
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Dimensions.iconSizeMedium),
+                child: Text('${getTranslated('cost_per_product', context)} (${Provider.of<SplashController>(context, listen: false).myCurrency!.symbol})',
+                    style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+              ),
+
+              CustomTextFieldWidget(
+                border: true,
+                controller: shipProv!.shippingCostController[index!],
+                focusNode: shipProv!.shippingCostNode[index!],
+                textInputAction: TextInputAction.next,
+                textInputType: TextInputType.number,
+                isAmount: true,
+              ),
+              const SizedBox(height: Dimensions.paddingSizeMedium,)
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

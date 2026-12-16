@@ -33,25 +33,7 @@ class OrderTopSectionWidget extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    RichText(
-                      text: TextSpan(
-                        text: '${getTranslated('order', context)}# ',
-                        style: robotoRegular.copyWith(
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
-                          fontSize: Dimensions.fontSizeDefault,
-                        ),
-                        children: [
-                          TextSpan(
-                            text: orderModel?.id.toString(),
-                            style: robotoBold.copyWith(
-                              color:
-                                  Theme.of(context).textTheme.bodyLarge?.color,
-                              fontSize: Dimensions.fontSizeLarge,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    _buildOrderRichText(context),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
                     RichText(
                       text: TextSpan(
@@ -100,147 +82,193 @@ class OrderTopSectionWidget extends StatelessWidget {
                 ),
               ],
             ),
-            InkWell(
-              onTap: () {
-                if (fromNotification == true) {
-                  Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(
-                          builder: (BuildContext context) =>
-                              const DashboardScreen()),
-                      (route) => false);
-                } else {
-                  Navigator.of(context).pop();
-                }
-                Provider.of<OrderDetailsController>(context, listen: false)
-                    .emptyOrderDetails();
-              },
-              child: const Padding(
-                padding: EdgeInsets.symmetric(
-                    vertical: Dimensions.paddingSizeDefault, horizontal: 0),
-                child: Icon(CupertinoIcons.back),
-              ),
-            ),
-            Positioned(
-              right: 0,
-              child: Consumer<OrderDetailsController>(
-                builder: (context, orderProvider, _) {
-                  bool canEdit = (Provider.of<SplashController>(Get.context!,
-                                  listen: false)
-                              .configModel
-                              ?.canVendorEditOrder ==
-                          1 &&
-                      (orderModel?.orderStatus!.toLowerCase() == 'pending' ||
-                          orderModel?.orderStatus!.toLowerCase() ==
-                              'confirmed'));
-
-                  bool onlyDigitalProduct =
-                      (orderProvider.orderDetails != null &&
-                          orderProvider.orderDetails?.length == 1 &&
-                          orderProvider.orderDetails?[0].productDetails
-                                  ?.productType ==
-                              'digital');
-
-                  bool isPaymentVerified =
-                      (orderModel?.paymentStatus != 'paid' &&
-                          orderModel?.paymentMethod == 'offline_payment');
-
-                  return Row(
-                    children: [
-                      InkWell(
-                          onTap: () {
-                            if (isPaymentVerified) {
-                              showCustomSnackBarWidget(
-                                  getTranslated(
-                                          'please_confirm_offline_payment',
-                                          context) ??
-                                      '',
-                                  context,
-                                  sanckBarType: SnackBarType.warning);
-                            } else if (onlyDigitalProduct) {
-                              showCustomSnackBarWidget(
-                                  getTranslated('order_containing_only_digital',
-                                          context) ??
-                                      '',
-                                  context,
-                                  sanckBarType: SnackBarType.warning);
-                            } else if (canEdit) {
-                              showAnimatedDialogWidget(
-                                  context,
-                                  CustomConfirmationDialogWidget(
-                                    icon: Images.editOrderWarningIcon,
-                                    title: getTranslated(
-                                            'edit_this_order', context) ??
-                                        '',
-                                    description: getTranslated(
-                                            'make_sure_you_have_saved_all_changes',
-                                            context) ??
-                                        '',
-                                    onYesPressed: () {
-                                      Navigator.of(context).pop();
-                                      Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                              builder: (_) => EditProductScreen(
-                                                  orderDetails: orderProvider
-                                                          .orderDetails ??
-                                                      [])));
-                                    },
-                                  ));
-                            } else {
-                              showCustomSnackBarWidget(
-                                  getTranslated(
-                                          'vendors_are_not_allowed_to_edit',
-                                          context) ??
-                                      '',
-                                  context,
-                                  sanckBarType: SnackBarType.warning);
-                            }
-                          },
-                          child: CustomAssetImageWidget(Images.editOrderIcon,
-                              height: 20,
-                              width: 20,
-                              color: (canEdit &&
-                                      !onlyDigitalProduct &&
-                                      !isPaymentVerified)
-                                  ? Theme.of(context).primaryColor
-                                  : Theme.of(context)
-                                      .primaryColor
-                                      .withValues(alpha: 0.4))),
-                      InkWell(
-                        onTap: () {
-                          orderProvider.getOrderInvoice(
-                              orderModel!.id.toString(), context);
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius:
-                                BorderRadius.circular(Dimensions.radiusDefault),
-                          ),
-                          child: orderProvider.isInvoiceLoading
-                              ? Padding(
-                                  padding: EdgeInsets.all(
-                                      Dimensions.paddingSizeSmall),
-                                  child: const SizedBox(
-                                      height: 30,
-                                      width: 30,
-                                      child: CircularProgressIndicator(
-                                          strokeWidth: 1)))
-                              : const Padding(
-                                  padding: EdgeInsets.all(
-                                      Dimensions.paddingSizeSmall),
-                                  child: CustomAssetImageWidget(
-                                      Images.downloadInvoice,
-                                      height: 30,
-                                      width: 30),
-                                ),
-                        ),
-                      )
-                    ],
-                  );
-                },
-              ),
-            ),
+            _buildDashboardScreenInkWell(context),
+            _buildOrderDetailsPositioned(),
           ])
         : const SizedBox();
+  }
+
+  RichText _buildOrderRichText(BuildContext context) {
+    return RichText(
+      text: TextSpan(
+        text: '${getTranslated('order', context)}# ',
+        style: robotoRegular.copyWith(
+          color: Theme.of(context).textTheme.bodyLarge?.color,
+          fontSize: Dimensions.fontSizeDefault,
+        ),
+        children: [
+          TextSpan(
+            text: orderModel?.id.toString(),
+            style: robotoBold.copyWith(
+              color:
+                  Theme.of(context).textTheme.bodyLarge?.color,
+              fontSize: Dimensions.fontSizeLarge,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  InkWell _buildDashboardScreenInkWell(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        if (fromNotification == true) {
+          Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                  builder: (BuildContext context) =>
+                      const DashboardScreen()),
+              (route) => false);
+        } else {
+          Navigator.of(context).pop();
+        }
+        Provider.of<OrderDetailsController>(context, listen: false)
+            .emptyOrderDetails();
+      },
+      child: const Padding(
+        padding: EdgeInsets.symmetric(
+            vertical: Dimensions.paddingSizeDefault, horizontal: 0),
+        child: Icon(CupertinoIcons.back),
+      ),
+    );
+  }
+
+  Positioned _buildOrderDetailsPositioned() {
+    return Positioned(
+      right: 0,
+      child: Consumer<OrderDetailsController>(
+        builder: (context, orderProvider, _) {
+          bool canEdit = (Provider.of<SplashController>(Get.context!,
+                          listen: false)
+                      .configModel
+                      ?.canVendorEditOrder ==
+                  1 &&
+              (orderModel?.orderStatus!.toLowerCase() == 'pending' ||
+                  orderModel?.orderStatus!.toLowerCase() ==
+                      'confirmed'));
+
+          bool onlyDigitalProduct =
+              (orderProvider.orderDetails != null &&
+                  orderProvider.orderDetails?.length == 1 &&
+                  orderProvider.orderDetails?[0].productDetails
+                          ?.productType ==
+                      'digital');
+
+          bool isPaymentVerified =
+              (orderModel?.paymentStatus != 'paid' &&
+                  orderModel?.paymentMethod == 'offline_payment');
+
+          return _buildPleaseConfirmOfflinePaymentRow(isPaymentVerified, context, onlyDigitalProduct, canEdit, orderProvider);
+        },
+      ),
+    );
+  }
+
+  Row _buildPleaseConfirmOfflinePaymentRow(bool isPaymentVerified, BuildContext context, bool onlyDigitalProduct, bool canEdit, OrderDetailsController orderProvider) {
+    return Row(
+      children: [
+        InkWell(
+            onTap: () {
+              if (isPaymentVerified) {
+                showCustomSnackBarWidget(
+                    getTranslated(
+                            'please_confirm_offline_payment',
+                            context) ??
+                        '',
+                    context,
+                    sanckBarType: SnackBarType.warning);
+              } else if (onlyDigitalProduct) {
+                showCustomSnackBarWidget(
+                    getTranslated('order_containing_only_digital',
+                            context) ??
+                        '',
+                    context,
+                    sanckBarType: SnackBarType.warning);
+              } else if (canEdit) {
+                showAnimatedDialogWidget(
+                    context,
+                    _buildEditThisOrderCustomConfirmationDialogWidget(context, orderProvider));
+              } else {
+                showCustomSnackBarWidget(
+                    getTranslated(
+                            'vendors_are_not_allowed_to_edit',
+                            context) ??
+                        '',
+                    context,
+                    sanckBarType: SnackBarType.warning);
+              }
+            },
+            child: _buildEditOrderIconCustomAssetImageWidget(canEdit, onlyDigitalProduct, isPaymentVerified, context)),
+        _buildDownloadInvoiceInkWell(orderProvider, context)
+      ],
+    );
+  }
+
+  CustomConfirmationDialogWidget _buildEditThisOrderCustomConfirmationDialogWidget(BuildContext context, OrderDetailsController orderProvider) {
+    return CustomConfirmationDialogWidget(
+      icon: Images.editOrderWarningIcon,
+      title: getTranslated(
+              'edit_this_order', context) ??
+          '',
+      description: getTranslated(
+              'make_sure_you_have_saved_all_changes',
+              context) ??
+          '',
+      onYesPressed: () {
+        Navigator.of(context).pop();
+        Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (_) => EditProductScreen(
+                    orderDetails: orderProvider
+                            .orderDetails ??
+                        [])));
+      },
+    );
+  }
+
+  CustomAssetImageWidget _buildEditOrderIconCustomAssetImageWidget(bool canEdit, bool onlyDigitalProduct, bool isPaymentVerified, BuildContext context) {
+    return CustomAssetImageWidget(Images.editOrderIcon,
+    height: 20,
+    width: 20,
+    color: (canEdit &&
+            !onlyDigitalProduct &&
+            !isPaymentVerified)
+        ? Theme.of(context).primaryColor
+        : Theme.of(context)
+            .primaryColor
+            .withValues(alpha: 0.4));
+  }
+
+  InkWell _buildDownloadInvoiceInkWell(OrderDetailsController orderProvider, BuildContext context) {
+    return InkWell(
+      onTap: () {
+        orderProvider.getOrderInvoice(
+            orderModel!.id.toString(), context);
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius:
+              BorderRadius.circular(Dimensions.radiusDefault),
+        ),
+        child: orderProvider.isInvoiceLoading
+            ? Padding(
+                padding: EdgeInsets.all(
+                    Dimensions.paddingSizeSmall),
+                child: const SizedBox(
+                    height: 30,
+                    width: 30,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 1)))
+            : const Padding(
+                padding: EdgeInsets.all(
+                    Dimensions.paddingSizeSmall),
+                child: CustomAssetImageWidget(
+                    Images.downloadInvoice,
+                    height: 30,
+                    width: 30),
+              ),
+      ),
+    );
   }
 }

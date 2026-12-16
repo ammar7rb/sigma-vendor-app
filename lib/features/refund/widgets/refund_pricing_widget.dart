@@ -33,65 +33,77 @@ class RefundPricingWidget extends StatelessWidget {
         builder: (context, refund,_) {
             return Padding(padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeDefault),
               child: refund.refundDetailsModel != null ?
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-                Container(
-                  color: Theme.of(context).cardColor,
-                  padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CustomAssetImageWidget(Images.billingSummeryIcon, height: 20, width: 20),
-                      SizedBox(width: Dimensions.paddingSizeSmall),
-
-                      Text(getTranslated('billing_summery', context)!,
-                        style: titilliumBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                      ),
-                    ]
-                  )
-                ),
-
-                SizedBox(height: 1, child:  Divider(color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.10), height: 1, thickness: 1)),
-                const SizedBox(height: Dimensions.paddingSizeSmall,),
-
-                ProductCalculationItem(title: 'product_price', qty: refund.refundDetailsModel?.quntity,
-                  price: (refund.refundDetailsModel!.productPrice! * (refund.refundDetailsModel?.quntity??1)), isQ: true, isPositive: true),
-
-                const SizedBox(height: Dimensions.paddingSizeSmall,),
-
-                ProductCalculationItem(title: 'product_discount',price: refund.refundDetailsModel!.productTotalDiscount, isNegative: true),
-
-                const SizedBox(height: Dimensions.paddingSizeSmall,),
-                ProductCalculationItem(title: 'coupon_discount',price: refund.refundDetailsModel!.couponDiscount, isNegative: true),
-
-                const SizedBox(height: Dimensions.paddingSizeSmall,),
-                ProductCalculationItem(title: 'product_tax',price: refund.refundDetailsModel!.productTotalTax, isPositive: true),
-
-                const SizedBox(height: Dimensions.paddingSizeSmall,),
-                ProductCalculationItem(title: 'subtotal',price: refund.refundDetailsModel!.subtotal),
-
-                if(refund.refundDetailsModel?.referralDiscount != null && refund.refundDetailsModel!.referralDiscount! > 0) ...[
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  ProductCalculationItem(title: 'referral_discount',price: refund.refundDetailsModel?.referralDiscount, isNegative: true),
-                ],
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                Divider(color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.10), height: 1, thickness: 1),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                Row(children: [
-                  Text('${getTranslated('total_refund_amount', context)}',
-                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
-                  const Spacer(),
-
-                  Text(PriceConverter.convertPrice(context, refund.refundDetailsModel!.refundAmount),
-                    style: robotoBold.copyWith(color: Theme.of(context).primaryColor,fontSize: Dimensions.fontSizeLarge, fontWeight: FontWeight.w700),
-                  ),
-                ]),
-              ]) : const SizedBox(),
+              _buildProductCalculationItemColumn(context, refund) : const SizedBox(),
             );
           }
       ),
     );
+  }
+
+  Column _buildProductCalculationItemColumn(BuildContext context, RefundController refund) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+
+      _buildBillingSummeryContainer(context),
+
+      SizedBox(height: 1, child:  Divider(color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.10), height: 1, thickness: 1)),
+      const SizedBox(height: Dimensions.paddingSizeSmall,),
+
+      ProductCalculationItem(title: 'product_price', qty: refund.refundDetailsModel?.quntity,
+        price: (refund.refundDetailsModel!.productPrice! * (refund.refundDetailsModel?.quntity??1)), isQ: true, isPositive: true),
+
+      const SizedBox(height: Dimensions.paddingSizeSmall,),
+
+      ProductCalculationItem(title: 'product_discount',price: refund.refundDetailsModel!.productTotalDiscount, isNegative: true),
+
+      const SizedBox(height: Dimensions.paddingSizeSmall,),
+      ProductCalculationItem(title: 'coupon_discount',price: refund.refundDetailsModel!.couponDiscount, isNegative: true),
+
+      const SizedBox(height: Dimensions.paddingSizeSmall,),
+      ProductCalculationItem(title: 'product_tax',price: refund.refundDetailsModel!.productTotalTax, isPositive: true),
+
+      const SizedBox(height: Dimensions.paddingSizeSmall,),
+      ProductCalculationItem(title: 'subtotal',price: refund.refundDetailsModel!.subtotal),
+
+      if(refund.refundDetailsModel?.referralDiscount != null && refund.refundDetailsModel!.referralDiscount! > 0) ...[
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        ProductCalculationItem(title: 'referral_discount',price: refund.refundDetailsModel?.referralDiscount, isNegative: true),
+      ],
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      Divider(color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.10), height: 1, thickness: 1),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildTotalRefundAmountRow(context, refund),
+    ]);
+  }
+
+  Container _buildBillingSummeryContainer(BuildContext context) {
+    return Container(
+      color: Theme.of(context).cardColor,
+      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CustomAssetImageWidget(Images.billingSummeryIcon, height: 20, width: 20),
+          SizedBox(width: Dimensions.paddingSizeSmall),
+
+          Text(getTranslated('billing_summery', context)!,
+            style: titilliumBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
+          ),
+        ]
+      )
+    );
+  }
+
+  Row _buildTotalRefundAmountRow(BuildContext context, RefundController refund) {
+    return Row(children: [
+      Text('${getTranslated('total_refund_amount', context)}',
+        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
+      const Spacer(),
+
+      Text(PriceConverter.convertPrice(context, refund.refundDetailsModel!.refundAmount),
+        style: robotoBold.copyWith(color: Theme.of(context).primaryColor,fontSize: Dimensions.fontSizeLarge, fontWeight: FontWeight.w700),
+      ),
+    ]);
   }
 }
 
@@ -115,130 +127,158 @@ class RefundDataWidget extends StatelessWidget {
             blurRadius: 7,
           )]
       ),
-      child: Consumer<RefundController>(
-          builder: (context, refund,_) {
-            return Padding(padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeDefault),
-              child: refund.refundDetailsModel != null ?
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                        getTranslated('order_date_details', context) ?? '',
-                        style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color)
-                    ),
+      child: _buildRefundDetailsModelConsumer(),
+    );
+  }
 
-                    Text(
-                        DateConverter.localDateToIsoStringAMPMOrder(DateTime.parse(refund.refundDetailsModel!.refundRequest!.first.createdAt!)),
-                        style: robotoMedium.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeDefault)
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+  Consumer<RefundController> _buildRefundDetailsModelConsumer() {
+    return Consumer<RefundController>(
+    builder: (context, refund,_) {
+      return Padding(padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeDefault),
+        child: refund.refundDetailsModel != null ?
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _buildOrderDateDetailsRow(context, refund),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-                Container(
-                  color: Theme.of(context).cardColor,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                          getTranslated('refund_id', context) ?? '',
-                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color)
-                      ),
+          Container(
+            color: Theme.of(context).cardColor,
+            child: _buildRefundIdRow(context),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-                      Text(
-                          '#${refundModel!.id}',
-                          style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          Container(
+            color: Theme.of(context).cardColor,
+            child: _buildOrderIdSmallRow(context),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-                Container(
-                  color: Theme.of(context).cardColor,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                          getTranslated('order_id_small', context) ?? '',
-                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color)
-                      ),
+          _buildOrderTypeRow(context),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-                      Text(
-                          '#${refundModel!.orderId}' ,
-                          style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          if(refundModel?.order?.paymentStatus != null)
+            _buildPaymentStatusTitleRow(context),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                        getTranslated('order_type', context) ?? '',
-                        style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color)
-                    ),
+          if(refundModel?.order?.paymentMethod != null)
+            _buildPaymentMethodRow(context),
 
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                        color: Theme.of(context).primaryColor.withValues(alpha: 0.10),
-                      ),
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                      child: Text(
-                          refundModel?.order?.orderType == 'POS' ?
-                          getTranslated('pos_order_small', context) ?? '' :
-                          getTranslated('regular', context) ?? ' ',
-                          style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeSmall)
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        ]) : const SizedBox(),
+      );
+    });
+  }
 
-                if(refundModel?.order?.paymentStatus != null)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                          getTranslated('payment_status_title', context) ?? '',
-                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color)
-                      ),
+  Row _buildOrderDateDetailsRow(BuildContext context, RefundController refund) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+            getTranslated('order_date_details', context) ?? '',
+            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color)
+        ),
 
-                      Text((refundModel?.order?.paymentStatus != null && refundModel!.order!.paymentStatus!.isNotEmpty) ?
-                      getTranslated(refundModel?.order?.paymentStatus, context) ?? refundModel!.order!.paymentStatus!
-                          : 'Digital Payment',
-                          style: titilliumSemiBold.copyWith(
-                              fontSize: Dimensions.fontSizeDefault,
-                              color: refundModel?.order?.paymentStatus == 'paid' ?
-                              Theme.of(context).colorScheme.onTertiaryContainer : Theme.of(context).colorScheme.error
-                          )
-                      )
-                    ],
-                  ),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        Text(
+            DateConverter.localDateToIsoStringAMPMOrder(DateTime.parse(refund.refundDetailsModel!.refundRequest!.first.createdAt!)),
+            style: robotoMedium.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeDefault)
+        ),
+      ],
+    );
+  }
 
-                if(refundModel?.order?.paymentMethod != null)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                          getTranslated('payment_method', context) ?? '',
-                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color)
-                      ),
+  Row _buildRefundIdRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+            getTranslated('refund_id', context) ?? '',
+            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color)
+        ),
 
-                      Text(refundModel!.order!.paymentMethod!.replaceAll('_', ' ').capitalize(),
-                          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).primaryColor)
-                      )
-                    ],
-                  ),
+        Text(
+            '#${refundModel!.id}',
+            style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
+        ),
+      ],
+    );
+  }
 
-              ]) : const SizedBox(),
-            );
-          }),
+  Row _buildOrderIdSmallRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+            getTranslated('order_id_small', context) ?? '',
+            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color)
+        ),
+
+        Text(
+            '#${refundModel!.orderId}' ,
+            style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
+        ),
+      ],
+    );
+  }
+
+  Row _buildOrderTypeRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+            getTranslated('order_type', context) ?? '',
+            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color)
+        ),
+
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+            color: Theme.of(context).primaryColor.withValues(alpha: 0.10),
+          ),
+          padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+          child: Text(
+              refundModel?.order?.orderType == 'POS' ?
+              getTranslated('pos_order_small', context) ?? '' :
+              getTranslated('regular', context) ?? ' ',
+              style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeSmall)
+          ),
+        ),
+      ],
+    );
+  }
+
+  Row _buildPaymentStatusTitleRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+            getTranslated('payment_status_title', context) ?? '',
+            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color)
+        ),
+
+        Text((refundModel?.order?.paymentStatus != null && refundModel!.order!.paymentStatus!.isNotEmpty) ?
+        getTranslated(refundModel?.order?.paymentStatus, context) ?? refundModel!.order!.paymentStatus!
+            : 'Digital Payment',
+            style: titilliumSemiBold.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                color: refundModel?.order?.paymentStatus == 'paid' ?
+                Theme.of(context).colorScheme.onTertiaryContainer : Theme.of(context).colorScheme.error
+            )
+        )
+      ],
+    );
+  }
+
+  Row _buildPaymentMethodRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+            getTranslated('payment_method', context) ?? '',
+            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color)
+        ),
+
+        Text(refundModel!.order!.paymentMethod!.replaceAll('_', ' ').capitalize(),
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).primaryColor)
+        )
+      ],
     );
   }
 }

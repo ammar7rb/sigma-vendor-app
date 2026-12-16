@@ -122,27 +122,7 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
                     ],),
                   ),
 
-                  Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
-
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                      child: Text(shopController.shopModel?.name??'',
-                        style: robotoBold.copyWith(
-                          fontSize: Dimensions.fontSizeExtraLargeTwenty,
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
-                        ),
-                        maxLines: 2, overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                    Text('${getTranslated('phone', context)} : ${shopController.shopModel?.contact??''}',
-                      style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                  ],),
+                  _buildPhoneColumn(shopController, context),
 
 
                   Consumer<CartController>(
@@ -187,42 +167,7 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
 
                           ListView.builder(
                             itemBuilder: (con, index){
-                              return SizedBox(height: 55,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Row(children: [
-                                    Expanded(flex: 5,
-                                      child:  Row(mainAxisAlignment: MainAxisAlignment.start,children: [
-                                        Text((index+1).toString()),
-                                        const SizedBox(width: Dimensions.paddingSizeDefault),
-
-                                        cartController.invoice!.details![index].variant != null ?
-                                        Expanded(
-                                          child: Text('${cartController.invoice!.details![index].productDetails?.name ?? getTranslated('no_data_found', context)} (${cartController.invoice!.details![index].variant??''})',
-                                            maxLines: 2,overflow: TextOverflow.ellipsis, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))) :
-                                        Expanded(
-                                          child: Text('${cartController.invoice!.details![index].productDetails?.name ?? getTranslated('no_data_found', context)}',
-                                            maxLines: 2,overflow: TextOverflow.ellipsis, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)))
-
-                                      ],)
-                                    ),
-                                    const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                    Expanded(flex: 3,
-                                      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                                        Text(cartController.invoice!.details![index].qty.toString(), style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-                                        const SizedBox(width: Dimensions.paddingSizeDefault),
-                                        Text(PriceConverter.convertPrice(context,
-                                          cartController.calculateInvoiceProductPrice(cartController.invoice!.details![index])),
-                                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                                        ),
-                                      ],),
-                                    ),
-                                  ])
-                                ),
-                              );
+                              return _buildNoDataFoundSizedBox(index, cartController, context);
                             },
                             itemCount: cartController.invoice!.details!.length,
                             physics: const NeverScrollableScrollPhysics(),
@@ -323,6 +268,69 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
             ),
           );
         }
+      ),
+    );
+  }
+
+  Column _buildPhoneColumn(ShopController shopController, BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        child: Text(shopController.shopModel?.name??'',
+          style: robotoBold.copyWith(
+            fontSize: Dimensions.fontSizeExtraLargeTwenty,
+            color: Theme.of(context).textTheme.bodyLarge?.color,
+          ),
+          maxLines: 2, overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+        ),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+
+      Text('${getTranslated('phone', context)} : ${shopController.shopModel?.contact??''}',
+        style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+    ],);
+  }
+
+  SizedBox _buildNoDataFoundSizedBox(int index, CartController cartController, BuildContext context) {
+    return SizedBox(height: 55,
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Row(children: [
+          Expanded(flex: 5,
+            child:  Row(mainAxisAlignment: MainAxisAlignment.start,children: [
+              Text((index+1).toString()),
+              const SizedBox(width: Dimensions.paddingSizeDefault),
+
+              cartController.invoice!.details![index].variant != null ?
+              Expanded(
+                child: Text('${cartController.invoice!.details![index].productDetails?.name ?? getTranslated('no_data_found', context)} (${cartController.invoice!.details![index].variant??''})',
+                  maxLines: 2,overflow: TextOverflow.ellipsis, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))) :
+              Expanded(
+                child: Text('${cartController.invoice!.details![index].productDetails?.name ?? getTranslated('no_data_found', context)}',
+                  maxLines: 2,overflow: TextOverflow.ellipsis, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)))
+
+            ],)
+          ),
+          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+          Expanded(flex: 3,
+            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+              Text(cartController.invoice!.details![index].qty.toString(), style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+
+              const SizedBox(width: Dimensions.paddingSizeDefault),
+              Text(PriceConverter.convertPrice(context,
+                cartController.calculateInvoiceProductPrice(cartController.invoice!.details![index])),
+                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
+              ),
+            ],),
+          ),
+        ])
       ),
     );
   }

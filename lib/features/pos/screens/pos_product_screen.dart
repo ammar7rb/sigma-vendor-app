@@ -46,80 +46,88 @@ class _POSProductScreenState extends State<POSProductScreen> {
           child: CustomScrollView(
             controller: _scrollController,
             slivers: [
-              SliverPersistentHeader(
-                pinned: true,
-                  delegate: SliverDelegateWidget(
-                  height: 85,
-                  child : Consumer<ProductController>(
-                    builder: (context, searchProductController, _) {
-                      return Container(
-                        color: Theme.of(context).cardColor,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault),
-                          child: CustomSearchFieldWidget(
-                            controller: searchController,
-                            hint: getTranslated('search', context),
-                            prefix: Images.iconsSearch,
-                            iconPressed: () => (){},
-                            onSubmit: (text) => (){},
-                            onChanged: (value){
-                              if(value.toString().isNotEmpty){
-                                searchProductController.getSearchedPosProductList(context, value, []);
-                              }else{
-                                searchProductController.shoHideDialog(false);
-                              }
-                            },
-                            isFilter: true,
-                            filterAction: () async {
-                              await Future.delayed(const Duration(milliseconds: 150));
-                              showModalBottomSheet(
-                                backgroundColor: Colors.transparent,
-                                isScrollControlled: true,
-                                context: Get.context!, builder: (_) => const CategoryFilterBottomSheetWidget()
-                              );
-                            },
-                          ),
-                        ),
-                      );
-                    }
-                  )
-              )),
+              _buildSearchSliverPersistentHeader(searchController),
 
-              SliverToBoxAdapter(
-                child: Consumer<ProductController>(
-                  builder: (context, prodProvider, child) {
-                    List<Product>? productList =[];
-                    productList = prodProvider.posProductModel?.products;
-                    return Stack(
-                      children: [
-                        Column(children: [
-                          const SizedBox(height: Dimensions.paddingSizeExtraSmall,),
-
-                          productList != null ? productList.isNotEmpty ?
-                          PosProductListWidget(productList : productList, scrollController: _scrollController,productProvider: prodProvider) : Padding(
-                            padding: EdgeInsets.symmetric(vertical: MediaQuery.of(context).size.height/4),
-                            child: const NoDataScreen(),
-                          ) : const PosProductShimmerWidget(),
-
-                          prodProvider.isLoading ? Center(child: Padding(
-                            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                            child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
-                          )) : const SizedBox.shrink(),
-                          const SizedBox(height: Dimensions.paddingSizeButton),
-
-
-                        ]),
-                        prodProvider.showDialog?
-                        const ProductSearchDialogWidget():const SizedBox(),
-                      ],
-                    );
-                  }
-                ),
-              )
+              _buildPosProductListWidgetSliverToBoxAdapter()
 
 
             ],
           ),),
+    );
+  }
+
+  SliverPersistentHeader _buildSearchSliverPersistentHeader(TextEditingController searchController) {
+    return SliverPersistentHeader(
+      pinned: true,
+        delegate: SliverDelegateWidget(
+        height: 85,
+        child : Consumer<ProductController>(
+          builder: (context, searchProductController, _) {
+            return Container(
+              color: Theme.of(context).cardColor,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault),
+                child: CustomSearchFieldWidget(
+                  controller: searchController,
+                  hint: getTranslated('search', context),
+                  prefix: Images.iconsSearch,
+                  iconPressed: () => (){},
+                  onSubmit: (text) => (){},
+                  onChanged: (value){
+                    if(value.toString().isNotEmpty){
+                      searchProductController.getSearchedPosProductList(context, value, []);
+                    }else{
+                      searchProductController.shoHideDialog(false);
+                    }
+                  },
+                  isFilter: true,
+                  filterAction: () async {
+                    await Future.delayed(const Duration(milliseconds: 150));
+                    showModalBottomSheet(
+                      backgroundColor: Colors.transparent,
+                      isScrollControlled: true,
+                      context: Get.context!, builder: (_) => const CategoryFilterBottomSheetWidget()
+                    );
+                  },
+                ),
+              ),
+            );
+          }
+        )
+    ));
+  }
+
+  SliverToBoxAdapter _buildPosProductListWidgetSliverToBoxAdapter() {
+    return SliverToBoxAdapter(
+      child: Consumer<ProductController>(
+        builder: (context, prodProvider, child) {
+          List<Product>? productList =[];
+          productList = prodProvider.posProductModel?.products;
+          return Stack(
+            children: [
+              Column(children: [
+                const SizedBox(height: Dimensions.paddingSizeExtraSmall,),
+
+                productList != null ? productList.isNotEmpty ?
+                PosProductListWidget(productList : productList, scrollController: _scrollController,productProvider: prodProvider) : Padding(
+                  padding: EdgeInsets.symmetric(vertical: MediaQuery.of(context).size.height/4),
+                  child: const NoDataScreen(),
+                ) : const PosProductShimmerWidget(),
+
+                prodProvider.isLoading ? Center(child: Padding(
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                  child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
+                )) : const SizedBox.shrink(),
+                const SizedBox(height: Dimensions.paddingSizeButton),
+
+
+              ]),
+              prodProvider.showDialog?
+              const ProductSearchDialogWidget():const SizedBox(),
+            ],
+          );
+        }
+      ),
     );
   }
 }

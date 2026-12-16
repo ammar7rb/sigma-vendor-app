@@ -297,16 +297,7 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text(
-                                              getTranslated(
-                                                  'shipping_address', context)!,
-                                              style: titilliumSemiBold.copyWith(
-                                                  fontSize:
-                                                      Dimensions.fontSizeSmall,
-                                                  color: Theme.of(context)
-                                                      .textTheme
-                                                      .bodyLarge
-                                                      ?.color)),
+                                          _buildShippingAddressText(context),
                                           !showEditButton
                                               ? InkWell(
                                                   onTap: () {
@@ -368,54 +359,10 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
                                         ]),
                                     SizedBox(
                                         height: Dimensions.paddingSizeSmall),
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: IconWithTextRowWidget(
-                                            isBold: true,
-                                            icon: Icons.person,
-                                            text:
-                                                '${widget.orderModel?.shippingAddressData != null ? widget.orderModel?.shippingAddressData!.contactPersonName : ''}',
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: IconWithTextRowWidget(
-                                            icon: Icons.call,
-                                            text:
-                                                '${widget.orderModel?.shippingAddressData != null ? widget.orderModel?.shippingAddressData!.phone : ''}',
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                    _buildOrderModelRow3(),
                                     const SizedBox(
                                         height: Dimensions.paddingSizeSmall),
-                                    Row(children: [
-                                      Expanded(
-                                          child: IconWithTextRowWidget(
-                                        imageIcon: Images.homeIconAddress,
-                                        text:
-                                            '${widget.orderModel?.shippingAddressData?.addressType != null ? widget.orderModel?.shippingAddressData!.addressType : ''}',
-                                        icon: null,
-                                      )),
-                                      Expanded(
-                                          child: IconWithTextRowWidget(
-                                        imageIcon: Images.countryIconAddress,
-                                        text: widget
-                                                    .orderModel
-                                                    ?.shippingAddressData
-                                                    ?.country
-                                                    .toString()
-                                                    .trim() ==
-                                                'null'
-                                            ? ''
-                                            : widget
-                                                    .orderModel
-                                                    ?.shippingAddressData
-                                                    ?.country ??
-                                                '',
-                                        icon: null,
-                                      ))
-                                    ]),
+                                    _buildOrderModelRow(),
                                     if (widget.orderModel?.shippingAddressData
                                                 ?.country !=
                                             null ||
@@ -424,23 +371,7 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
                                             null)
                                       const SizedBox(
                                           height: Dimensions.paddingSizeSmall),
-                                    Row(children: [
-                                      Expanded(
-                                          child: IconWithTextRowWidget(
-                                              imageIcon: Images.cityIconAddress,
-                                              icon: Icons.location_city,
-                                              text:
-                                                  '${widget.orderModel?.shippingAddressData?.city != null ? widget.orderModel?.shippingAddressData!.city : ''}')),
-                                      Expanded(
-                                          child: IconWithTextRowWidget(
-                                              imageIcon: Images.zipIconAddress,
-                                              icon: Icons.location_city,
-                                              text: widget
-                                                      .orderModel
-                                                      ?.shippingAddressData
-                                                      ?.zip ??
-                                                  ''))
-                                    ]),
+                                    _buildOrderModelRow4(),
                                     if (widget.orderModel?.shippingAddressData
                                                 ?.city !=
                                             null ||
@@ -449,46 +380,7 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
                                             null)
                                       const SizedBox(
                                           height: Dimensions.paddingSizeSmall),
-                                    Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.start,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Icon(Icons.location_on,
-                                              color:
-                                                  Provider.of<ThemeController>(
-                                                              context,
-                                                              listen: false)
-                                                          .darkTheme
-                                                      ? Colors.white
-                                                      : Theme.of(context)
-                                                          .hintColor
-                                                          .withValues(
-                                                              alpha: 0.5),
-                                              size: 25),
-                                          const SizedBox(
-                                              width:
-                                                  Dimensions.paddingSizeSmall),
-                                          Expanded(
-                                              child: Padding(
-                                                  padding: const EdgeInsets
-                                                      .symmetric(vertical: 1),
-                                                  child: Text(
-                                                      widget.orderModel?.shippingAddressData?.fullAddress ?? '',
-                                                      maxLines: 6,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: titilliumRegular
-                                                          .copyWith(
-                                                              fontSize: Dimensions
-                                                                  .fontSizeDefault,
-                                                              color: Theme.of(
-                                                                      context)
-                                                                  .textTheme
-                                                                  .bodyLarge
-                                                                  ?.color))))
-                                        ]),
+                                    _buildLocationOnRow2(context),
                                   ])
                             : const SizedBox(),
                         if (widget.orderModel?.billingAddressData != null &&
@@ -516,16 +408,7 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text(
-                                              getTranslated(
-                                                  'billing_address', context)!,
-                                              style: titilliumSemiBold.copyWith(
-                                                  fontSize: Dimensions
-                                                      .fontSizeDefault,
-                                                  color: Theme.of(context)
-                                                      .textTheme
-                                                      .bodyLarge
-                                                      ?.color)),
+                                          _buildBillingAddressText(context),
                                           (widget.orderModel!
                                                           .billingAddressData !=
                                                       null &&
@@ -602,83 +485,17 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
                                               ?.id ==
                                           widget.orderModel?.billingAddressData
                                               ?.id) ...[
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: Dimensions
-                                                  .paddingSizeExtraSmall),
-                                          decoration: BoxDecoration(
-                                              color: Theme.of(context)
-                                                  .hintColor
-                                                  .withValues(alpha: 0.10),
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                      Dimensions.radiusSmall)),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.start,
-                                            children: [
-                                              const SizedBox(
-                                                  width: Dimensions
-                                                      .paddingSizeSmall),
-                                              Text(
-                                                  getTranslated(
-                                                      'same_as_shipping_address',
-                                                      context)!,
-                                                  style: robotoMedium.copyWith(
-                                                      fontSize: Dimensions
-                                                          .fontSizeDefault,
-                                                      color: Theme.of(context)
-                                                          .textTheme
-                                                          .bodyLarge
-                                                          ?.color))
-                                            ],
-                                          ),
-                                        )
+                                        _buildSameAsShippingAddressContainer(context)
                                       ],
                                       if (widget.orderModel?.shippingAddressData
                                               ?.id !=
                                           widget.orderModel?.billingAddressData
                                               ?.id) ...[
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: IconWithTextRowWidget(
-                                                  isBold: true,
-                                                  icon: Icons.person,
-                                                  text:
-                                                      '${widget.orderModel?.billingAddressData != null ? widget.orderModel?.billingAddressData!.contactPersonName : ''}'),
-                                            ),
-                                            Expanded(
-                                              child: IconWithTextRowWidget(
-                                                  icon: Icons.call,
-                                                  text:
-                                                      '${widget.orderModel?.billingAddressData != null ? widget.orderModel?.billingAddressData!.phone : ''}'),
-                                            )
-                                          ],
-                                        ),
+                                        _buildOrderModelRow5(),
                                         const SizedBox(
                                             height:
                                                 Dimensions.paddingSizeSmall),
-                                        Row(children: [
-                                          Expanded(
-                                              child: IconWithTextRowWidget(
-                                            imageIcon: Images.homeIconAddress,
-                                            text:
-                                                '${widget.orderModel?.billingAddressData?.addressType != null ? widget.orderModel?.billingAddressData!.addressType : ''}',
-                                            icon: null,
-                                          )),
-                                          Expanded(
-                                              child: IconWithTextRowWidget(
-                                            imageIcon:
-                                                Images.countryIconAddress,
-                                            text: widget
-                                                    .orderModel!
-                                                    .billingAddressData!
-                                                    .country ??
-                                                '',
-                                            icon: null,
-                                          ))
-                                        ]),
+                                        _buildOrderModelRow2(),
                                         if (widget
                                                     .orderModel
                                                     ?.billingAddressData
@@ -692,23 +509,7 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
                                           const SizedBox(
                                               height:
                                                   Dimensions.paddingSizeSmall),
-                                        Row(children: [
-                                          Expanded(
-                                              child: IconWithTextRowWidget(
-                                                  imageIcon:
-                                                      Images.cityIconAddress,
-                                                  icon: Icons.location_city,
-                                                  text:
-                                                      '${widget.orderModel?.billingAddressData?.city != null ? widget.orderModel?.billingAddressData!.city : ''}')),
-                                          Expanded(
-                                              child: IconWithTextRowWidget(
-                                            imageIcon: Images.zipIconAddress,
-                                            icon: Icons.location_city,
-                                            text: widget.orderModel
-                                                    ?.billingAddressData?.zip ??
-                                                '',
-                                          ))
-                                        ]),
+                                        _buildOrderModelRow6(),
                                         if (widget
                                                     .orderModel
                                                     ?.billingAddressData
@@ -720,48 +521,7 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
                                           const SizedBox(
                                               height:
                                                   Dimensions.paddingSizeSmall),
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.start,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Icon(Icons.location_on,
-                                                color:
-                                                    Provider.of<ThemeController>(
-                                                                context,
-                                                                listen: false)
-                                                            .darkTheme
-                                                        ? Colors.white
-                                                        : Theme.of(context)
-                                                            .hintColor
-                                                            .withValues(
-                                                                alpha: 0.5)),
-                                            const SizedBox(
-                                                width: Dimensions
-                                                    .paddingSizeSmall),
-                                            Expanded(
-                                                child: Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      vertical: 1),
-                                              child: Text(
-                                                  ' ${widget.orderModel?.billingAddressData != null ? widget.orderModel?.billingAddressData!.address : ''}',
-                                                  maxLines: 3,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style:
-                                                      titilliumRegular.copyWith(
-                                                          fontSize: Dimensions
-                                                              .fontSizeDefault,
-                                                          color:
-                                                              Theme.of(context)
-                                                                  .textTheme
-                                                                  .bodyLarge
-                                                                  ?.color)),
-                                            )),
-                                          ],
-                                        ),
+                                        _buildLocationOnRow(context),
                                         const SizedBox(
                                             height:
                                                 Dimensions.paddingSizeSmall),
@@ -774,6 +534,298 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
               ],
             ),
           );
+  }
+
+  Text _buildShippingAddressText(BuildContext context) {
+    return Text(
+    getTranslated(
+        'shipping_address', context)!,
+    style: titilliumSemiBold.copyWith(
+        fontSize:
+            Dimensions.fontSizeSmall,
+        color: Theme.of(context)
+            .textTheme
+            .bodyLarge
+            ?.color));
+  }
+
+  Row _buildOrderModelRow3() {
+    return Row(
+      children: [
+        Expanded(
+          child: IconWithTextRowWidget(
+            isBold: true,
+            icon: Icons.person,
+            text:
+                '${widget.orderModel?.shippingAddressData != null ? widget.orderModel?.shippingAddressData!.contactPersonName : ''}',
+          ),
+        ),
+        Expanded(
+          child: IconWithTextRowWidget(
+            icon: Icons.call,
+            text:
+                '${widget.orderModel?.shippingAddressData != null ? widget.orderModel?.shippingAddressData!.phone : ''}',
+          ),
+        ),
+      ],
+    );
+  }
+
+  Row _buildOrderModelRow() {
+    return Row(children: [
+      Expanded(
+          child: IconWithTextRowWidget(
+        imageIcon: Images.homeIconAddress,
+        text:
+            '${widget.orderModel?.shippingAddressData?.addressType != null ? widget.orderModel?.shippingAddressData!.addressType : ''}',
+        icon: null,
+      )),
+      Expanded(
+          child: IconWithTextRowWidget(
+        imageIcon: Images.countryIconAddress,
+        text: widget
+                    .orderModel
+                    ?.shippingAddressData
+                    ?.country
+                    .toString()
+                    .trim() ==
+                'null'
+            ? ''
+            : widget
+                    .orderModel
+                    ?.shippingAddressData
+                    ?.country ??
+                '',
+        icon: null,
+      ))
+    ]);
+  }
+
+  Row _buildOrderModelRow4() {
+    return Row(children: [
+      Expanded(
+          child: IconWithTextRowWidget(
+              imageIcon: Images.cityIconAddress,
+              icon: Icons.location_city,
+              text:
+                  '${widget.orderModel?.shippingAddressData?.city != null ? widget.orderModel?.shippingAddressData!.city : ''}')),
+      Expanded(
+          child: IconWithTextRowWidget(
+              imageIcon: Images.zipIconAddress,
+              icon: Icons.location_city,
+              text: widget
+                      .orderModel
+                      ?.shippingAddressData
+                      ?.zip ??
+                  ''))
+    ]);
+  }
+
+  Row _buildLocationOnRow2(BuildContext context) {
+    return Row(
+    mainAxisAlignment:
+        MainAxisAlignment.start,
+    crossAxisAlignment:
+        CrossAxisAlignment.start,
+    children: [
+      Icon(Icons.location_on,
+          color:
+              Provider.of<ThemeController>(
+                          context,
+                          listen: false)
+                      .darkTheme
+                  ? Colors.white
+                  : Theme.of(context)
+                      .hintColor
+                      .withValues(
+                          alpha: 0.5),
+          size: 25),
+      const SizedBox(
+          width:
+              Dimensions.paddingSizeSmall),
+      _buildOrderModelExpanded2(context)
+    ]);
+  }
+
+  Expanded _buildOrderModelExpanded2(BuildContext context) {
+    return Expanded(
+    child: Padding(
+        padding: const EdgeInsets
+            .symmetric(vertical: 1),
+        child: Text(
+            widget.orderModel?.shippingAddressData?.fullAddress ?? '',
+            maxLines: 6,
+            overflow:
+                TextOverflow.ellipsis,
+            style: titilliumRegular
+                .copyWith(
+                    fontSize: Dimensions
+                        .fontSizeDefault,
+                    color: Theme.of(
+                            context)
+                        .textTheme
+                        .bodyLarge
+                        ?.color))));
+  }
+
+  Text _buildBillingAddressText(BuildContext context) {
+    return Text(
+    getTranslated(
+        'billing_address', context)!,
+    style: titilliumSemiBold.copyWith(
+        fontSize: Dimensions
+            .fontSizeDefault,
+        color: Theme.of(context)
+            .textTheme
+            .bodyLarge
+            ?.color));
+  }
+
+  Container _buildSameAsShippingAddressContainer(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+          vertical: Dimensions
+              .paddingSizeExtraSmall),
+      decoration: BoxDecoration(
+          color: Theme.of(context)
+              .hintColor
+              .withValues(alpha: 0.10),
+          borderRadius:
+              BorderRadius.circular(
+                  Dimensions.radiusSmall)),
+      child: Row(
+        mainAxisAlignment:
+            MainAxisAlignment.start,
+        children: [
+          const SizedBox(
+              width: Dimensions
+                  .paddingSizeSmall),
+          Text(
+              getTranslated(
+                  'same_as_shipping_address',
+                  context)!,
+              style: robotoMedium.copyWith(
+                  fontSize: Dimensions
+                      .fontSizeDefault,
+                  color: Theme.of(context)
+                      .textTheme
+                      .bodyLarge
+                      ?.color))
+        ],
+      ),
+    );
+  }
+
+  Row _buildOrderModelRow5() {
+    return Row(
+      children: [
+        Expanded(
+          child: IconWithTextRowWidget(
+              isBold: true,
+              icon: Icons.person,
+              text:
+                  '${widget.orderModel?.billingAddressData != null ? widget.orderModel?.billingAddressData!.contactPersonName : ''}'),
+        ),
+        Expanded(
+          child: IconWithTextRowWidget(
+              icon: Icons.call,
+              text:
+                  '${widget.orderModel?.billingAddressData != null ? widget.orderModel?.billingAddressData!.phone : ''}'),
+        )
+      ],
+    );
+  }
+
+  Row _buildOrderModelRow2() {
+    return Row(children: [
+      Expanded(
+          child: IconWithTextRowWidget(
+        imageIcon: Images.homeIconAddress,
+        text:
+            '${widget.orderModel?.billingAddressData?.addressType != null ? widget.orderModel?.billingAddressData!.addressType : ''}',
+        icon: null,
+      )),
+      Expanded(
+          child: IconWithTextRowWidget(
+        imageIcon:
+            Images.countryIconAddress,
+        text: widget
+                .orderModel!
+                .billingAddressData!
+                .country ??
+            '',
+        icon: null,
+      ))
+    ]);
+  }
+
+  Row _buildOrderModelRow6() {
+    return Row(children: [
+      Expanded(
+          child: IconWithTextRowWidget(
+              imageIcon:
+                  Images.cityIconAddress,
+              icon: Icons.location_city,
+              text:
+                  '${widget.orderModel?.billingAddressData?.city != null ? widget.orderModel?.billingAddressData!.city : ''}')),
+      Expanded(
+          child: IconWithTextRowWidget(
+        imageIcon: Images.zipIconAddress,
+        icon: Icons.location_city,
+        text: widget.orderModel
+                ?.billingAddressData?.zip ??
+            '',
+      ))
+    ]);
+  }
+
+  Row _buildLocationOnRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment:
+          MainAxisAlignment.start,
+      crossAxisAlignment:
+          CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.location_on,
+            color:
+                Provider.of<ThemeController>(
+                            context,
+                            listen: false)
+                        .darkTheme
+                    ? Colors.white
+                    : Theme.of(context)
+                        .hintColor
+                        .withValues(
+                            alpha: 0.5)),
+        const SizedBox(
+            width: Dimensions
+                .paddingSizeSmall),
+        _buildOrderModelExpanded(context),
+      ],
+    );
+  }
+
+  Expanded _buildOrderModelExpanded(BuildContext context) {
+    return Expanded(
+        child: Padding(
+      padding:
+          const EdgeInsets.symmetric(
+              vertical: 1),
+      child: Text(
+          ' ${widget.orderModel?.billingAddressData != null ? widget.orderModel?.billingAddressData!.address : ''}',
+          maxLines: 3,
+          overflow:
+              TextOverflow.ellipsis,
+          style:
+              titilliumRegular.copyWith(
+                  fontSize: Dimensions
+                      .fontSizeDefault,
+                  color:
+                      Theme.of(context)
+                          .textTheme
+                          .bodyLarge
+                          ?.color)),
+    ));
   }
 }
 
@@ -810,111 +862,123 @@ class _CollapsibleAddressSectionState extends State<CollapsibleAddressSection>
         ],
         color: Theme.of(context).cardColor,
       ),
-      child: Column(
-        children: [
-          Container(
-            color: Theme.of(context).cardColor,
-            padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeDefault,
-                vertical: Dimensions.paddingSizeExtraSmall),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Address',
-                  style: robotoBold.copyWith(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      color: Theme.of(context).textTheme.bodyLarge?.color),
-                ),
-
-                widget.orderType != 'POS' || !widget.onlyDigital!
-                    ? Provider.of<SplashController>(context, listen: false)
-                                .configModel!
-                                .mapApiStatus ==
-                            1
-                        ? Consumer<OrderDetailsController>(
-                            builder: (context, resProvider, child) {
-                            return GestureDetector(
-                              onTap: () {
-                                showDialog(
-                                    context: context,
-                                    builder: (_) {
-                                      BillingAddressData billingAddressData =
-                                          resProvider.getAddressForMap(
-                                              widget.orderModel!
-                                                  .shippingAddressData!,
-                                              widget.orderModel!
-                                                  .billingAddressData);
-                                      Provider.of<OrderDetailsController>(
-                                              context,
-                                              listen: false)
-                                          .setMarker(billingAddressData);
-                                      return ShowOnMapDialogWidget(
-                                          billingAddressData:
-                                              billingAddressData);
-                                    });
-                              },
-                              child: Row(children: [
-                                Text('${getTranslated('show_on_map', context)}',
-                                    style: robotoRegular.copyWith(
-                                        color: Theme.of(context).primaryColor,
-                                        fontSize: Dimensions.fontSizeSmall)),
-                                const SizedBox(
-                                    width: Dimensions.paddingSizeExtraSmall),
-                                Padding(
-                                    padding: const EdgeInsets.all(
-                                        Dimensions.paddingSizeExtraSmall),
-                                    child: Image.asset(Images.showOnMap,
-                                        width: Dimensions.iconSizeDefault)),
-                              ]),
-                            );
-                          })
-                        : const SizedBox()
-                    : const SizedBox(),
-
-                // InkWell(
-                //   onTap: () {
-                //     setState(() {
-                //       isExpand = !isExpand;
-                //     });
-                //   },
-                //   child: AnimatedRotation(
-                //     turns: isExpand ? 0 : 0.5,
-                //     duration: const Duration(milliseconds: 200),
-                //     child: const Icon(Icons.keyboard_arrow_down),
-                //   ),
-                // ),
-              ],
-            ),
-          ),
-
-          Divider(
-            thickness: 0.2,
-            height: 1,
-            color: Theme.of(context).hintColor.withValues(alpha: 0.65),
-          ),
-
-          // Smooth transition for expanded content
-          AnimatedSize(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-            alignment: Alignment.topCenter,
-            child: isExpand
-                ? Container(
-                    color: Theme.of(context).cardColor,
-                    padding: const EdgeInsets.only(
-                      top: Dimensions.paddingSizeSmall,
-                      left: Dimensions.paddingSizeDefault,
-                      right: Dimensions.paddingSizeDefault,
-                      bottom: Dimensions.paddingSizeDefault,
-                    ),
-                    child: widget.addressContent,
-                  )
-                : const SizedBox(),
-          ),
-        ],
-      ),
+      child: _buildAddressContentColumn(context),
     );
+  }
+
+  Column _buildAddressContentColumn(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          color: Theme.of(context).cardColor,
+          padding: const EdgeInsets.symmetric(
+              horizontal: Dimensions.paddingSizeDefault,
+              vertical: Dimensions.paddingSizeExtraSmall),
+          child: _buildOrderTypeRow(context),
+        ),
+
+        Divider(
+          thickness: 0.2,
+          height: 1,
+          color: Theme.of(context).hintColor.withValues(alpha: 0.65),
+        ),
+
+        // Smooth transition for expanded content
+        AnimatedSize(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+          alignment: Alignment.topCenter,
+          child: isExpand
+              ? Container(
+                  color: Theme.of(context).cardColor,
+                  padding: const EdgeInsets.only(
+                    top: Dimensions.paddingSizeSmall,
+                    left: Dimensions.paddingSizeDefault,
+                    right: Dimensions.paddingSizeDefault,
+                    bottom: Dimensions.paddingSizeDefault,
+                  ),
+                  child: widget.addressContent,
+                )
+              : const SizedBox(),
+        ),
+      ],
+    );
+  }
+
+  Row _buildOrderTypeRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          'Address',
+          style: robotoBold.copyWith(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: Theme.of(context).textTheme.bodyLarge?.color),
+        ),
+
+        widget.orderType != 'POS' || !widget.onlyDigital!
+            ? Provider.of<SplashController>(context, listen: false)
+                        .configModel!
+                        .mapApiStatus ==
+                    1
+                ? _buildShowOnMapConsumer()
+                : const SizedBox()
+            : const SizedBox(),
+
+        // InkWell(
+        //   onTap: () {
+        //     setState(() {
+        //       isExpand = !isExpand;
+        //     });
+        //   },
+        //   child: AnimatedRotation(
+        //     turns: isExpand ? 0 : 0.5,
+        //     duration: const Duration(milliseconds: 200),
+        //     child: const Icon(Icons.keyboard_arrow_down),
+        //   ),
+        // ),
+      ],
+    );
+  }
+
+  Consumer<OrderDetailsController> _buildShowOnMapConsumer() {
+    return Consumer<OrderDetailsController>(
+      builder: (context, resProvider, child) {
+      return GestureDetector(
+        onTap: () {
+          showDialog(
+              context: context,
+              builder: (_) {
+                BillingAddressData billingAddressData =
+                    resProvider.getAddressForMap(
+                        widget.orderModel!
+                            .shippingAddressData!,
+                        widget.orderModel!
+                            .billingAddressData);
+                Provider.of<OrderDetailsController>(
+                        context,
+                        listen: false)
+                    .setMarker(billingAddressData);
+                return ShowOnMapDialogWidget(
+                    billingAddressData:
+                        billingAddressData);
+              });
+        },
+        child: Row(children: [
+          Text('${getTranslated('show_on_map', context)}',
+              style: robotoRegular.copyWith(
+                  color: Theme.of(context).primaryColor,
+                  fontSize: Dimensions.fontSizeSmall)),
+          const SizedBox(
+              width: Dimensions.paddingSizeExtraSmall),
+          Padding(
+              padding: const EdgeInsets.all(
+                  Dimensions.paddingSizeExtraSmall),
+              child: Image.asset(Images.showOnMap,
+                  width: Dimensions.iconSizeDefault)),
+        ]),
+      );
+    });
   }
 }

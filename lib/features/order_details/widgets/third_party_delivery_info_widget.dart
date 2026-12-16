@@ -34,64 +34,72 @@ class ThirdPartyDeliveryInfoWidget extends StatelessWidget {
             // const SizedBox(width: Dimensions.paddingSizeSmall),
 
             Expanded(
-                child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                        '${getTranslated('third_party_delivery_service', context)!} : ',
-                        style: titilliumSemiBold.copyWith(
-                            color:
-                                Theme.of(context).textTheme.bodyLarge!.color!,
-                            fontSize: Dimensions.fontSizeDefault)),
-                    Expanded(
-                      child: Text(
-                        orderModel?.thirdPartyServiceName ?? '',
-                        style: titilliumRegular.copyWith(
-                            color: ColorHelper.blendColors(
-                              Colors.white,
-                              Theme.of(context).textTheme.bodyLarge!.color!,
-                              0.7,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                            fontSize: Dimensions.fontSizeDefault),
-                        maxLines: 1,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(
-                  height: Dimensions.paddingSizeExtraSmall,
-                ),
-                Row(
-                  children: [
-                    Text(
-                        '${getTranslated('third_party_delivery_tracking_id', context)!} : ',
-                        style: titilliumSemiBold.copyWith(
-                            color:
-                                Theme.of(context).textTheme.bodyLarge!.color!,
-                            fontSize: Dimensions.fontSizeDefault)),
-                    Expanded(
-                      child: Text(
-                        orderModel?.thirdPartyTrackingId ?? '',
-                        style: titilliumRegular.copyWith(
-                            color: ColorHelper.blendColors(
-                                Colors.white,
-                                Theme.of(context).textTheme.bodyLarge!.color!,
-                                0.7),
-                            overflow: TextOverflow.ellipsis,
-                            fontSize: Dimensions.fontSizeDefault),
-                        maxLines: 2,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ))
+                child: _buildThirdPartyDeliveryTrackingIdColumn(context))
           ],
         )
       ]),
+    );
+  }
+
+  Column _buildThirdPartyDeliveryTrackingIdColumn(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildThirdPartyDeliveryServiceRow(context),
+        const SizedBox(
+          height: Dimensions.paddingSizeExtraSmall,
+        ),
+        Row(
+          children: [
+            Text(
+                '${getTranslated('third_party_delivery_tracking_id', context)!} : ',
+                style: titilliumSemiBold.copyWith(
+                    color:
+                        Theme.of(context).textTheme.bodyLarge!.color!,
+                    fontSize: Dimensions.fontSizeDefault)),
+            Expanded(
+              child: Text(
+                orderModel?.thirdPartyTrackingId ?? '',
+                style: titilliumRegular.copyWith(
+                    color: ColorHelper.blendColors(
+                        Colors.white,
+                        Theme.of(context).textTheme.bodyLarge!.color!,
+                        0.7),
+                    overflow: TextOverflow.ellipsis,
+                    fontSize: Dimensions.fontSizeDefault),
+                maxLines: 2,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Row _buildThirdPartyDeliveryServiceRow(BuildContext context) {
+    return Row(
+      children: [
+        Text(
+            '${getTranslated('third_party_delivery_service', context)!} : ',
+            style: titilliumSemiBold.copyWith(
+                color:
+                    Theme.of(context).textTheme.bodyLarge!.color!,
+                fontSize: Dimensions.fontSizeDefault)),
+        Expanded(
+          child: Text(
+            orderModel?.thirdPartyServiceName ?? '',
+            style: titilliumRegular.copyWith(
+                color: ColorHelper.blendColors(
+                  Colors.white,
+                  Theme.of(context).textTheme.bodyLarge!.color!,
+                  0.7,
+                ),
+                overflow: TextOverflow.ellipsis,
+                fontSize: Dimensions.fontSizeDefault),
+            maxLines: 1,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -117,101 +117,13 @@ class _OrderedProductListItemWidgetState
               child: Column(
                 children: [
                   Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                    Stack(children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(
-                              Dimensions.paddingSizeExtraSmall),
-                          border: Border.all(
-                              width: .5,
-                              color: Theme.of(context)
-                                  .primaryColor
-                                  .withValues(alpha: .125)),
-                        ),
-                        height: Dimensions.imageSize,
-                        width: Dimensions.imageSize,
-                        child: ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: CustomImageWidget(
-                                height: Dimensions.imageSize,
-                                width: Dimensions.imageSize,
-                                image:
-                                    '${widget.orderDetailsModel!.productDetails?.thumbnailFullUrl?.path}')),
-                      ),
-                      if ((widget.orderDetailsModel?.productDetails?.discount ??
-                                  0) >
-                              0 ||
-                          widget.orderDetailsModel?.productDetails
-                                  ?.clearanceSale !=
-                              null)
-                        Positioned(
-                            top: 10,
-                            left: 0,
-                            child: Container(
-                              height: 20,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: Dimensions.paddingSizeExtraSmall),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).primaryColor,
-                                borderRadius: const BorderRadius.only(
-                                    topRight: Radius.circular(
-                                        Dimensions.paddingSizeExtraSmall),
-                                    bottomRight: Radius.circular(
-                                        Dimensions.paddingSizeExtraSmall)),
-                              ),
-                              child: Center(
-                                child: Text(
-                                    widget.orderDetailsModel?.productDetails
-                                                ?.clearanceSale !=
-                                            null
-                                        ? PriceConverter.percentageCalculation(
-                                            context,
-                                            widget.orderDetailsModel
-                                                ?.productDetails?.unitPrice,
-                                            widget
-                                                .orderDetailsModel
-                                                ?.productDetails
-                                                ?.clearanceSale
-                                                ?.discountAmount,
-                                            widget
-                                                .orderDetailsModel
-                                                ?.productDetails
-                                                ?.clearanceSale
-                                                ?.discountType,
-                                          )
-                                        : PriceConverter.percentageCalculation(
-                                            context,
-                                            widget.orderDetailsModel
-                                                ?.productDetails?.unitPrice,
-                                            widget.orderDetailsModel
-                                                ?.productDetails?.discount,
-                                            widget.orderDetailsModel
-                                                ?.productDetails?.discountType,
-                                          ),
-                                    style: titilliumRegular.copyWith(
-                                      color: Theme.of(context).cardColor,
-                                      fontSize: Dimensions.fontSizeSmall,
-                                    )),
-                              ),
-                            )),
-                    ]),
+                    _buildOrderDetailsModelStack(context),
                     const SizedBox(width: Dimensions.paddingSizeDefault),
                     Expanded(
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                                widget.orderDetailsModel!.productDetails
-                                        ?.name ??
-                                    '',
-                                style: titilliumSemiBold.copyWith(
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.color),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis),
+                            _buildOrderDetailsModelText3(context),
 
                             Row(
                               children: [
@@ -274,42 +186,7 @@ class _OrderedProductListItemWidgetState
                                             0
                                         ? Dimensions.paddingSizeDefault
                                         : 0),
-                                Text(
-                                  PriceConverter.convertPrice(
-                                      context,
-                                      (widget.orderDetailsModel!.variant != null &&
-                                              widget.orderDetailsModel!.variant!
-                                                  .isNotEmpty &&
-                                              widget
-                                                      .orderDetailsModel!
-                                                      .productDetails
-                                                      ?.productType ==
-                                                  'digital' &&
-                                              digitalVariation != null)
-                                          ? double.parse(digitalVariation!.price!
-                                              .toString())
-                                          : (widget.orderDetailsModel!.productDetails?.productType == 'physical' &&
-                                                  widget
-                                                          .orderDetailsModel!
-                                                          .productDetails
-                                                          ?.variation !=
-                                                      null &&
-                                                  widget
-                                                      .orderDetailsModel!
-                                                      .productDetails!
-                                                      .variation!
-                                                      .isNotEmpty)
-                                              ? variation?.price ?? 0
-                                              : widget.orderDetailsModel!
-                                                  .productDetails!.unitPrice!
-                                                  .toDouble(),
-                                      discount: widget.orderDetailsModel!
-                                          .productDetails!.discount,
-                                      discountType: widget.orderDetailsModel!
-                                          .productDetails!.discountType),
-                                  style: titilliumSemiBold.copyWith(
-                                      color: Theme.of(context).primaryColor),
-                                ),
+                                _buildOrderDetailsModelText(context),
                               ],
                             ),
 
@@ -325,30 +202,11 @@ class _OrderedProductListItemWidgetState
                             (widget.orderDetailsModel!.variant != null &&
                                     widget
                                         .orderDetailsModel!.variant!.isNotEmpty)
-                                ? Padding(
-                                    padding: const EdgeInsets.only(top: 0.0),
-                                    child: Text(
-                                        widget.orderDetailsModel!.variant!,
-                                        style: robotoRegular.copyWith(
-                                          fontSize: Dimensions.fontSizeSmall,
-                                          color:
-                                              Theme.of(context).disabledColor,
-                                        )),
-                                  )
+                                ? _buildOrderDetailsModelPadding(context)
                                 : const SizedBox(),
                             // const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-                            Row(children: [
-                              Text(getTranslated('qty', context)!,
-                                  style: titilliumRegular.copyWith(
-                                      color: Theme.of(context).hintColor)),
-                              Text(': ${widget.orderDetailsModel!.qty}',
-                                  style: titilliumRegular.copyWith(
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.color))
-                            ]),
+                            _buildQtyRow(context),
                           ]),
                     ),
                   ]),
@@ -366,68 +224,7 @@ class _OrderedProductListItemWidgetState
                               mainAxisAlignment: MainAxisAlignment.end,
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                InkWell(
-                                  onTap: () async {
-                                    if (widget
-                                                .orderDetailsModel!
-                                                .productDetails!
-                                                .digitalProductType ==
-                                            'ready_after_sell' &&
-                                        widget.orderDetailsModel!
-                                                .digitalFileAfterSell ==
-                                            null) {
-                                      showCustomSnackBarWidget(
-                                          getTranslated(
-                                              'product_not_uploaded_yet',
-                                              context),
-                                          context,
-                                          isToaster: true);
-                                    } else {
-                                      _downloadProduct(widget.index!);
-                                    }
-                                  },
-                                  child: Container(
-                                    height: 38,
-                                    width: 120,
-                                    decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(
-                                            Dimensions.paddingSizeExtraSmall),
-                                        color: Theme.of(context).primaryColor),
-                                    alignment: Alignment.center,
-                                    child: (orderDetailsController
-                                                .isDownloadLoading &&
-                                            orderDetailsController
-                                                    .downloadIndex ==
-                                                widget.index)
-                                        ? const SizedBox(
-                                            height: 25,
-                                            width: 25,
-                                            child: CircularProgressIndicator(
-                                                color: Colors.white))
-                                        : Center(
-                                            child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Text(
-                                                  '${getTranslated('download', context)}',
-                                                  style: robotoRegular.copyWith(
-                                                      fontSize: Dimensions
-                                                          .fontSizeSmall,
-                                                      color: Colors.white)),
-                                              const SizedBox(
-                                                  width: Dimensions
-                                                      .paddingSizeSmall),
-                                              SizedBox(
-                                                  width: Dimensions
-                                                      .iconSizeDefault,
-                                                  child: Image.asset(
-                                                      Images.download,
-                                                      color: Colors.white))
-                                            ],
-                                          )),
-                                  ),
-                                ),
+                                _buildProductNotUploadedYetInkWell(context, orderDetailsController),
                                 const SizedBox(
                                     width: Dimensions.paddingSizeDefault),
                                 widget.orderDetailsModel!.productDetails!
@@ -513,168 +310,10 @@ class _OrderedProductListItemWidgetState
                                                 }
                                               } else {}
                                             },
-                                            child: Builder(builder: (context) {
-                                              return Column(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.center,
-                                                  children: [
-                                                    widget.orderDetailsModel!
-                                                                    .digitalFileAfterSell !=
-                                                                null &&
-                                                            fileNamed == null
-                                                        ? Text(
-                                                            widget
-                                                                .orderDetailsModel!
-                                                                .digitalFileAfterSell!,
-                                                            maxLines: 2,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            style: robotoRegular
-                                                                .copyWith())
-                                                        : Text(
-                                                            fileNamed != null
-                                                                ? fileNamed
-                                                                        ?.name ??
-                                                                    ''
-                                                                : '',
-                                                            maxLines: 2,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            style: robotoRegular
-                                                                .copyWith()),
-                                                    fileNamed == null
-                                                        ? Container(
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .only(
-                                                                    left: 5),
-                                                            height: 38,
-                                                            decoration: BoxDecoration(
-                                                                borderRadius:
-                                                                    BorderRadius.circular(
-                                                                        Dimensions
-                                                                            .paddingSizeExtraSmall),
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .colorScheme
-                                                                    .onTertiaryContainer),
-                                                            alignment: Alignment
-                                                                .center,
-                                                            child: Center(
-                                                                child: Row(
-                                                              mainAxisAlignment:
-                                                                  MainAxisAlignment
-                                                                      .center,
-                                                              children: [
-                                                                Text(
-                                                                  '${getTranslated('choose_file', context)}',
-                                                                  style: robotoRegular.copyWith(
-                                                                      fontSize:
-                                                                          Dimensions
-                                                                              .fontSizeSmall,
-                                                                      color: Colors
-                                                                          .white),
-                                                                ),
-                                                                const SizedBox(
-                                                                    width: Dimensions
-                                                                        .paddingSizeSmall),
-                                                                RotatedBox(
-                                                                  quarterTurns:
-                                                                      2,
-                                                                  child: SizedBox(
-                                                                      width: Dimensions
-                                                                          .iconSizeDefault,
-                                                                      child: Image.asset(
-                                                                          Images
-                                                                              .download,
-                                                                          color:
-                                                                              Colors.white)),
-                                                                )
-                                                              ],
-                                                            )),
-                                                          )
-                                                        : const SizedBox(),
-                                                  ]);
-                                            }),
+                                            child: _buildOrderDetailsModelBuilder(),
                                           ),
                                           fileNamed != null
-                                              ? InkWell(
-                                                  onTap: () {
-                                                    Provider.of<OrderDetailsController>(
-                                                            context,
-                                                            listen: false)
-                                                        .uploadReadyAfterSellDigitalProduct(
-                                                            context,
-                                                            orderDetailsController
-                                                                .selectedFileForImport,
-                                                            Provider.of<AuthController>(
-                                                                    context,
-                                                                    listen:
-                                                                        false)
-                                                                .getUserToken(),
-                                                            widget
-                                                                .orderDetailsModel!
-                                                                .id
-                                                                .toString());
-                                                  },
-                                                  child: Container(
-                                                    height: 38,
-                                                    decoration: BoxDecoration(
-                                                      borderRadius: BorderRadius
-                                                          .circular(Dimensions
-                                                              .paddingSizeExtraSmall),
-                                                      color: Theme.of(context)
-                                                          .colorScheme
-                                                          .onTertiaryContainer,
-                                                    ),
-                                                    alignment: Alignment.center,
-                                                    child: Center(
-                                                        child: orderDetailsController
-                                                                .isUploadLoading
-                                                            ? SizedBox(
-                                                                height: 25,
-                                                                width: 25,
-                                                                child: CircularProgressIndicator(
-                                                                    color: Theme.of(
-                                                                            context)
-                                                                        .cardColor))
-                                                            : Row(
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .center,
-                                                                children: [
-                                                                    Text(
-                                                                      '${getTranslated('upload', context)}',
-                                                                      style: robotoRegular.copyWith(
-                                                                          fontSize: Dimensions
-                                                                              .fontSizeSmall,
-                                                                          color:
-                                                                              Theme.of(context).cardColor),
-                                                                    ),
-                                                                    const SizedBox(
-                                                                        width: Dimensions
-                                                                            .paddingSizeSmall),
-                                                                    RotatedBox(
-                                                                      quarterTurns:
-                                                                          2,
-                                                                      child:
-                                                                          SizedBox(
-                                                                        width: Dimensions
-                                                                            .iconSizeDefault,
-                                                                        child: Image.asset(
-                                                                            Images
-                                                                                .downloadFile,
-                                                                            color:
-                                                                                Theme.of(context).cardColor),
-                                                                      ),
-                                                                    ),
-                                                                  ])),
-                                                  ),
-                                                )
+                                              ? _buildOrderDetailsControllerInkWell(context, orderDetailsController)
                                               : const SizedBox(),
                                         ]),
                                       )
@@ -687,6 +326,431 @@ class _OrderedProductListItemWidgetState
             ),
           )
         : const SizedBox();
+  }
+
+  Stack _buildOrderDetailsModelStack(BuildContext context) {
+    return Stack(children: [
+      Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(
+              Dimensions.paddingSizeExtraSmall),
+          border: Border.all(
+              width: .5,
+              color: Theme.of(context)
+                  .primaryColor
+                  .withValues(alpha: .125)),
+        ),
+        height: Dimensions.imageSize,
+        width: Dimensions.imageSize,
+        child: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: CustomImageWidget(
+                height: Dimensions.imageSize,
+                width: Dimensions.imageSize,
+                image:
+                    '${widget.orderDetailsModel!.productDetails?.thumbnailFullUrl?.path}')),
+      ),
+      if ((widget.orderDetailsModel?.productDetails?.discount ??
+                  0) >
+              0 ||
+          widget.orderDetailsModel?.productDetails
+                  ?.clearanceSale !=
+              null)
+        _buildPositioned(context),
+    ]);
+  }
+
+  Positioned _buildPositioned(BuildContext context) {
+    return Positioned(
+    top: 10,
+    left: 0,
+    child: Container(
+      height: 20,
+      padding: const EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeExtraSmall),
+      decoration: BoxDecoration(
+        color: Theme.of(context).primaryColor,
+        borderRadius: const BorderRadius.only(
+            topRight: Radius.circular(
+                Dimensions.paddingSizeExtraSmall),
+            bottomRight: Radius.circular(
+                Dimensions.paddingSizeExtraSmall)),
+      ),
+      child: Center(
+        child: _buildOrderDetailsModelText2(context),
+      ),
+    ));
+  }
+
+  Text _buildOrderDetailsModelText2(BuildContext context) {
+    return Text(
+    widget.orderDetailsModel?.productDetails
+                ?.clearanceSale !=
+            null
+        ? PriceConverter.percentageCalculation(
+            context,
+            widget.orderDetailsModel
+                ?.productDetails?.unitPrice,
+            widget
+                .orderDetailsModel
+                ?.productDetails
+                ?.clearanceSale
+                ?.discountAmount,
+            widget
+                .orderDetailsModel
+                ?.productDetails
+                ?.clearanceSale
+                ?.discountType,
+          )
+        : PriceConverter.percentageCalculation(
+            context,
+            widget.orderDetailsModel
+                ?.productDetails?.unitPrice,
+            widget.orderDetailsModel
+                ?.productDetails?.discount,
+            widget.orderDetailsModel
+                ?.productDetails?.discountType,
+          ),
+    style: titilliumRegular.copyWith(
+      color: Theme.of(context).cardColor,
+      fontSize: Dimensions.fontSizeSmall,
+    ));
+  }
+
+  Text _buildOrderDetailsModelText3(BuildContext context) {
+    return Text(
+    widget.orderDetailsModel!.productDetails
+            ?.name ??
+        '',
+    style: titilliumSemiBold.copyWith(
+        fontSize: Dimensions.fontSizeDefault,
+        color: Theme.of(context)
+            .textTheme
+            .bodyLarge
+            ?.color),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis);
+  }
+
+  Text _buildOrderDetailsModelText(BuildContext context) {
+    return Text(
+      PriceConverter.convertPrice(
+          context,
+          (widget.orderDetailsModel!.variant != null &&
+                  widget.orderDetailsModel!.variant!
+                      .isNotEmpty &&
+                  widget
+                          .orderDetailsModel!
+                          .productDetails
+                          ?.productType ==
+                      'digital' &&
+                  digitalVariation != null)
+              ? double.parse(digitalVariation!.price!
+                  .toString())
+              : (widget.orderDetailsModel!.productDetails?.productType == 'physical' &&
+                      widget
+                              .orderDetailsModel!
+                              .productDetails
+                              ?.variation !=
+                          null &&
+                      widget
+                          .orderDetailsModel!
+                          .productDetails!
+                          .variation!
+                          .isNotEmpty)
+                  ? variation?.price ?? 0
+                  : widget.orderDetailsModel!
+                      .productDetails!.unitPrice!
+                      .toDouble(),
+          discount: widget.orderDetailsModel!
+              .productDetails!.discount,
+          discountType: widget.orderDetailsModel!
+              .productDetails!.discountType),
+      style: titilliumSemiBold.copyWith(
+          color: Theme.of(context).primaryColor),
+    );
+  }
+
+  Padding _buildOrderDetailsModelPadding(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 0.0),
+      child: Text(
+          widget.orderDetailsModel!.variant!,
+          style: robotoRegular.copyWith(
+            fontSize: Dimensions.fontSizeSmall,
+            color:
+                Theme.of(context).disabledColor,
+          )),
+    );
+  }
+
+  Row _buildQtyRow(BuildContext context) {
+    return Row(children: [
+      Text(getTranslated('qty', context)!,
+          style: titilliumRegular.copyWith(
+              color: Theme.of(context).hintColor)),
+      Text(': ${widget.orderDetailsModel!.qty}',
+          style: titilliumRegular.copyWith(
+              color: Theme.of(context)
+                  .textTheme
+                  .bodyLarge
+                  ?.color))
+    ]);
+  }
+
+  InkWell _buildProductNotUploadedYetInkWell(BuildContext context, OrderDetailsController orderDetailsController) {
+    return InkWell(
+      onTap: () async {
+        if (widget
+                    .orderDetailsModel!
+                    .productDetails!
+                    .digitalProductType ==
+                'ready_after_sell' &&
+            widget.orderDetailsModel!
+                    .digitalFileAfterSell ==
+                null) {
+          showCustomSnackBarWidget(
+              getTranslated(
+                  'product_not_uploaded_yet',
+                  context),
+              context,
+              isToaster: true);
+        } else {
+          _downloadProduct(widget.index!);
+        }
+      },
+      child: _buildIndexContainer(context, orderDetailsController),
+    );
+  }
+
+  Container _buildIndexContainer(BuildContext context, OrderDetailsController orderDetailsController) {
+    return Container(
+      height: 38,
+      width: 120,
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(
+              Dimensions.paddingSizeExtraSmall),
+          color: Theme.of(context).primaryColor),
+      alignment: Alignment.center,
+      child: (orderDetailsController
+                  .isDownloadLoading &&
+              orderDetailsController
+                      .downloadIndex ==
+                  widget.index)
+          ? const SizedBox(
+              height: 25,
+              width: 25,
+              child: CircularProgressIndicator(
+                  color: Colors.white))
+          : Center(
+              child: _buildDownloadRow(context)),
+    );
+  }
+
+  Row _buildDownloadRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment:
+          MainAxisAlignment.center,
+      children: [
+        Text(
+            '${getTranslated('download', context)}',
+            style: robotoRegular.copyWith(
+                fontSize: Dimensions
+                    .fontSizeSmall,
+                color: Colors.white)),
+        const SizedBox(
+            width: Dimensions
+                .paddingSizeSmall),
+        SizedBox(
+            width: Dimensions
+                .iconSizeDefault,
+            child: Image.asset(
+                Images.download,
+                color: Colors.white))
+      ],
+    );
+  }
+
+  Builder _buildOrderDetailsModelBuilder() {
+    return Builder(builder: (context) {
+      return Column(
+          mainAxisAlignment:
+              MainAxisAlignment.center,
+          crossAxisAlignment:
+              CrossAxisAlignment.center,
+          children: [
+            widget.orderDetailsModel!
+                            .digitalFileAfterSell !=
+                        null &&
+                    fileNamed == null
+                ? Text(
+                    widget
+                        .orderDetailsModel!
+                        .digitalFileAfterSell!,
+                    maxLines: 2,
+                    overflow:
+                        TextOverflow
+                            .ellipsis,
+                    style: robotoRegular
+                        .copyWith())
+                : Text(
+                    fileNamed != null
+                        ? fileNamed
+                                ?.name ??
+                            ''
+                        : '',
+                    maxLines: 2,
+                    overflow:
+                        TextOverflow
+                            .ellipsis,
+                    style: robotoRegular
+                        .copyWith()),
+            fileNamed == null
+                ? _buildContainer(context)
+                : const SizedBox(),
+          ]);
+    });
+  }
+
+  Container _buildContainer(BuildContext context) {
+    return Container(
+      padding:
+          const EdgeInsets
+              .only(
+              left: 5),
+      height: 38,
+      decoration: BoxDecoration(
+          borderRadius:
+              BorderRadius.circular(
+                  Dimensions
+                      .paddingSizeExtraSmall),
+          color: Theme.of(
+                  context)
+              .colorScheme
+              .onTertiaryContainer),
+      alignment: Alignment
+          .center,
+      child: Center(
+          child: _buildChooseFileRow(context)),
+    );
+  }
+
+  Row _buildChooseFileRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment:
+          MainAxisAlignment
+              .center,
+      children: [
+        Text(
+          '${getTranslated('choose_file', context)}',
+          style: robotoRegular.copyWith(
+              fontSize:
+                  Dimensions
+                      .fontSizeSmall,
+              color: Colors
+                  .white),
+        ),
+        const SizedBox(
+            width: Dimensions
+                .paddingSizeSmall),
+        RotatedBox(
+          quarterTurns:
+              2,
+          child: SizedBox(
+              width: Dimensions
+                  .iconSizeDefault,
+              child: Image.asset(
+                  Images
+                      .download,
+                  color:
+                      Colors.white)),
+        )
+      ],
+    );
+  }
+
+  InkWell _buildOrderDetailsControllerInkWell(BuildContext context, OrderDetailsController orderDetailsController) {
+    return InkWell(
+      onTap: () {
+        Provider.of<OrderDetailsController>(
+                context,
+                listen: false)
+            .uploadReadyAfterSellDigitalProduct(
+                context,
+                orderDetailsController
+                    .selectedFileForImport,
+                Provider.of<AuthController>(
+                        context,
+                        listen:
+                            false)
+                    .getUserToken(),
+                widget
+                    .orderDetailsModel!
+                    .id
+                    .toString());
+      },
+      child: _buildCircularProgressIndicatorContainer(context, orderDetailsController),
+    );
+  }
+
+  Container _buildCircularProgressIndicatorContainer(BuildContext context, OrderDetailsController orderDetailsController) {
+    return Container(
+      height: 38,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius
+            .circular(Dimensions
+                .paddingSizeExtraSmall),
+        color: Theme.of(context)
+            .colorScheme
+            .onTertiaryContainer,
+      ),
+      alignment: Alignment.center,
+      child: Center(
+          child: orderDetailsController
+                  .isUploadLoading
+              ? SizedBox(
+                  height: 25,
+                  width: 25,
+                  child: CircularProgressIndicator(
+                      color: Theme.of(
+                              context)
+                          .cardColor))
+              : _buildUploadRow(context)),
+    );
+  }
+
+  Row _buildUploadRow(BuildContext context) {
+    return Row(
+    mainAxisAlignment:
+        MainAxisAlignment
+            .center,
+    children: [
+        Text(
+          '${getTranslated('upload', context)}',
+          style: robotoRegular.copyWith(
+              fontSize: Dimensions
+                  .fontSizeSmall,
+              color:
+                  Theme.of(context).cardColor),
+        ),
+        const SizedBox(
+            width: Dimensions
+                .paddingSizeSmall),
+        RotatedBox(
+          quarterTurns:
+              2,
+          child:
+              SizedBox(
+            width: Dimensions
+                .iconSizeDefault,
+            child: Image.asset(
+                Images
+                    .downloadFile,
+                color:
+                    Theme.of(context).cardColor),
+          ),
+        ),
+      ]);
   }
 
   void _downloadProduct(int index) {

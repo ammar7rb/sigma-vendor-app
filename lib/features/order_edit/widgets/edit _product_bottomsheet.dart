@@ -198,69 +198,7 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
                               ]),
                               const SizedBox(width: Dimensions.paddingSizeLarge),
 
-                              Expanded(child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(widget.product!.name ?? '',
-                                      style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
-                                      maxLines: 2, overflow: TextOverflow.ellipsis),
-                                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                                  if((widget.product?.reviewsCount ?? 0) < 0 || double.parse(ratting) > 0 )...[
-                                    Row(mainAxisAlignment: MainAxisAlignment.start,crossAxisAlignment: CrossAxisAlignment.center, children: [
-                                      Icon(Icons.star, color: Provider.of<ThemeController>(context).darkTheme ?
-                                      Colors.white : Colors.orange, size: 15),
-
-                                      Text(double.parse(ratting).toStringAsFixed(1),
-                                          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)
-                                      ),
-
-                                      Text('(${ widget.product?.reviewsCount ?? '0'})', style:
-                                      robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-                                          color: Theme.of(context).hintColor)),
-                                    ]),
-                                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                                  ],
-                                  if((widget.product?.reviewsCount ?? 0) < 0 || double.parse(ratting) > 0 )
-                                    const SizedBox(height:  Dimensions.paddingSizeSmall),
-
-
-                                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    (widget.product?.discount != null && (widget.product?.discount ?? 0) > 0) || (widget.product?.clearanceSale?.discountAmount ?? 0) > 0 ?
-                                    CustomDirectionalityWidget(
-                                      child: Text('${PriceConverter.convertPrice(context, startingPrice)}'
-                                          '${endingPrice!= null ? ' - ${PriceConverter.convertPrice(context, endingPrice)}' : ''}',
-                                          style: titilliumRegular.copyWith(color: Theme.of(context).hintColor,
-                                              decoration: TextDecoration.lineThrough,
-                                              fontSize: Dimensions.fontSizeLarge
-                                          )
-                                      ),
-                                    ) : const SizedBox(),
-                                    SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                    CustomDirectionalityWidget(
-                                      child: Text('${startingPrice != null ? PriceConverter.convertPrice(
-                                        context, startingPrice,
-                                        discount: (widget.product?.clearanceSale?.discountAmount ?? 0) > 0
-                                            ? widget.product?.clearanceSale?.discountAmount
-                                            : widget.product?.discount,
-                                        discountType: (widget.product?.clearanceSale?.discountAmount ?? 0) > 0
-                                            ? widget.product?.clearanceSale?.discountType
-                                            : widget.product?.discountType,
-                                      ):''}' '${endingPrice !=null ? ' - ${PriceConverter.convertPrice(
-                                        context, endingPrice,
-                                        discount: (widget.product?.clearanceSale?.discountAmount ?? 0) > 0
-                                            ? widget.product?.clearanceSale?.discountAmount
-                                            : widget.product?.discount,
-                                        discountType: widget.product?.discountType,
-                                      )}' : ''}', style: titilliumSemiBold.copyWith(
-                                        color: Theme.of(context).primaryColor,
-                                        fontSize: Dimensions.fontSizeExtraLarge,
-                                      )),
-                                    ),
-                                  ]),
-                                ],
-                              )),
+                              Expanded(child: _buildProductColumn2(context, ratting, startingPrice, endingPrice)),
                             ],
                           ),
                         ),
@@ -333,96 +271,7 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
 
 
                     if((widget.product!.colors != null && widget.product!.colors!.isNotEmpty) || (widget.product!.choiceOptions != null && widget.product!.choiceOptions!.isNotEmpty) || (variationFileType.isNotEmpty))
-                      Container(
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                            border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.25))
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.max,
-                          children: [
-                            const SizedBox(height: Dimensions.paddingSizeDefault),
-                            (widget.product!.colors != null && widget.product!.colors!.isNotEmpty) ?
-                            ColorSelectionWidget(product: widget.product!, detailsController: productProvider) : const SizedBox(),
-
-                            (widget.product!.colors != null && widget.product!.colors!.isNotEmpty) ?
-                            const SizedBox(height: Dimensions.paddingSizeSmall) : const SizedBox(),
-
-                            // Variation
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                              child: ListView.builder(
-                                shrinkWrap: true,
-                                itemCount: widget.product!.choiceOptions!.length,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemBuilder: (ctx, index) {
-                                  final choice = widget.product!.choiceOptions![index];
-
-                                  return Column(
-                                    children: [
-                                      Row(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                                '${widget.product!.choiceOptions![index].title?.toCapitalized()} ',
-                                                style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.titleMedium?.color)
-                                            ),
-                                            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                            /// Grid of options
-                                            Expanded(
-                                              child:  Wrap(
-                                                spacing: 8, // horizontal spacing between options
-                                                runSpacing: 8, // vertical spacing between rows
-                                                children: List.generate(choice.options!.length, (i) {
-                                                  final option = choice.options![i].trim();
-                                                  final isSelected = productProvider.variationIndex![index]  == i;
-
-                                                  return InkWell(
-                                                    onTap: () => productProvider.setCartVariationIndex(widget.product!.minimumOrderQty, index, i, context),
-                                                    child: Container(
-                                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                      decoration: BoxDecoration(
-                                                        borderRadius: BorderRadius.circular(50),
-                                                        color: isSelected
-                                                            ? Theme.of(context).primaryColor.withValues(alpha: 0.1)
-                                                            : Theme.of(context).hintColor.withAlpha(30),
-                                                        border: Border.all(
-                                                          width: 1,
-                                                          color: isSelected ? Theme.of(context).primaryColor : Colors.transparent,
-                                                        ),
-                                                      ),
-                                                      child: Text(
-                                                        option,
-                                                        style: robotoRegular.copyWith(
-                                                          fontSize: Dimensions.fontSizeDefault,
-                                                          color: isSelected
-                                                              ? Theme.of(context).primaryColor
-                                                              : Theme.of(context).textTheme.titleMedium?.color,
-                                                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,                                               ),
-                                                      ),
-                                                    ),
-                                                  );
-                                                }),
-                                              ),
-                                            ),
-                                          ]
-                                      ),
-
-                                      if(((widget.product!.choiceOptions?.length ?? 0) - 1) > index)
-                                        SizedBox(height: Dimensions.paddingSizeLarge),
-
-                                    ],
-                                  );
-                                },
-                              ),
-                            ),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                          ],
-                        ),
-                      ),
+                      _buildProductContainer(context, productProvider),
                     SizedBox(height: Dimensions.paddingSizeSmall),
 
 
@@ -516,6 +365,177 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
         ),
       ),
     ],
+    );
+  }
+
+  Column _buildProductColumn2(BuildContext context, String ratting, double? startingPrice, double? endingPrice) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(widget.product!.name ?? '',
+            style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
+            maxLines: 2, overflow: TextOverflow.ellipsis),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        if((widget.product?.reviewsCount ?? 0) < 0 || double.parse(ratting) > 0 )...[
+          Row(mainAxisAlignment: MainAxisAlignment.start,crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Icon(Icons.star, color: Provider.of<ThemeController>(context).darkTheme ?
+            Colors.white : Colors.orange, size: 15),
+
+            Text(double.parse(ratting).toStringAsFixed(1),
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)
+            ),
+
+            Text('(${ widget.product?.reviewsCount ?? '0'})', style:
+            robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
+                color: Theme.of(context).hintColor)),
+          ]),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        ],
+        if((widget.product?.reviewsCount ?? 0) < 0 || double.parse(ratting) > 0 )
+          const SizedBox(height:  Dimensions.paddingSizeSmall),
+
+
+        _buildProductColumn(context, startingPrice, endingPrice),
+      ],
+    );
+  }
+
+  Column _buildProductColumn(BuildContext context, double? startingPrice, double? endingPrice) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      (widget.product?.discount != null && (widget.product?.discount ?? 0) > 0) || (widget.product?.clearanceSale?.discountAmount ?? 0) > 0 ?
+      CustomDirectionalityWidget(
+        child: Text('${PriceConverter.convertPrice(context, startingPrice)}'
+            '${endingPrice!= null ? ' - ${PriceConverter.convertPrice(context, endingPrice)}' : ''}',
+            style: titilliumRegular.copyWith(color: Theme.of(context).hintColor,
+                decoration: TextDecoration.lineThrough,
+                fontSize: Dimensions.fontSizeLarge
+            )
+        ),
+      ) : const SizedBox(),
+      SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+      CustomDirectionalityWidget(
+        child: Text('${startingPrice != null ? PriceConverter.convertPrice(
+          context, startingPrice,
+          discount: (widget.product?.clearanceSale?.discountAmount ?? 0) > 0
+              ? widget.product?.clearanceSale?.discountAmount
+              : widget.product?.discount,
+          discountType: (widget.product?.clearanceSale?.discountAmount ?? 0) > 0
+              ? widget.product?.clearanceSale?.discountType
+              : widget.product?.discountType,
+        ):''}' '${endingPrice !=null ? ' - ${PriceConverter.convertPrice(
+          context, endingPrice,
+          discount: (widget.product?.clearanceSale?.discountAmount ?? 0) > 0
+              ? widget.product?.clearanceSale?.discountAmount
+              : widget.product?.discount,
+          discountType: widget.product?.discountType,
+        )}' : ''}', style: titilliumSemiBold.copyWith(
+          color: Theme.of(context).primaryColor,
+          fontSize: Dimensions.fontSizeExtraLarge,
+        )),
+      ),
+    ]);
+  }
+
+  Container _buildProductContainer(BuildContext context, OrderEditController productProvider) {
+    return Container(
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.25))
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.max,
+        children: [
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+          (widget.product!.colors != null && widget.product!.colors!.isNotEmpty) ?
+          ColorSelectionWidget(product: widget.product!, detailsController: productProvider) : const SizedBox(),
+
+          (widget.product!.colors != null && widget.product!.colors!.isNotEmpty) ?
+          const SizedBox(height: Dimensions.paddingSizeSmall) : const SizedBox(),
+
+          // Variation
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+            child: _buildProductListView(context, productProvider),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        ],
+      ),
+    );
+  }
+
+  ListView _buildProductListView(BuildContext context, OrderEditController productProvider) {
+    return ListView.builder(
+      shrinkWrap: true,
+      itemCount: widget.product!.choiceOptions!.length,
+      physics: const NeverScrollableScrollPhysics(),
+      itemBuilder: (ctx, index) {
+        final choice = widget.product!.choiceOptions![index];
+
+        return Column(
+          children: [
+            Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                      '${widget.product!.choiceOptions![index].title?.toCapitalized()} ',
+                      style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.titleMedium?.color)
+                  ),
+                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+                  /// Grid of options
+                  Expanded(
+                    child:  _buildProductWrap(choice, productProvider, index, context),
+                  ),
+                ]
+            ),
+
+            if(((widget.product!.choiceOptions?.length ?? 0) - 1) > index)
+              SizedBox(height: Dimensions.paddingSizeLarge),
+
+          ],
+        );
+      },
+    );
+  }
+
+  Wrap _buildProductWrap(ChoiceOptions choice, OrderEditController productProvider, int index, BuildContext context) {
+    return Wrap(
+      spacing: 8, // horizontal spacing between options
+      runSpacing: 8, // vertical spacing between rows
+      children: List.generate(choice.options!.length, (i) {
+        final option = choice.options![i].trim();
+        final isSelected = productProvider.variationIndex![index]  == i;
+
+        return InkWell(
+          onTap: () => productProvider.setCartVariationIndex(widget.product!.minimumOrderQty, index, i, context),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(50),
+              color: isSelected
+                  ? Theme.of(context).primaryColor.withValues(alpha: 0.1)
+                  : Theme.of(context).hintColor.withAlpha(30),
+              border: Border.all(
+                width: 1,
+                color: isSelected ? Theme.of(context).primaryColor : Colors.transparent,
+              ),
+            ),
+            child: Text(
+              option,
+              style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                color: isSelected
+                    ? Theme.of(context).primaryColor
+                    : Theme.of(context).textTheme.titleMedium?.color,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,                                               ),
+            ),
+          ),
+        );
+      }),
     );
   }
 
@@ -691,39 +711,43 @@ class _ColorSelectionWidgetState extends State<ColorSelectionWidget> {
               ),
               itemBuilder: (ctx, index) {
                 String colorString = '0xff${widget.product.colors![index].code!.substring(1, 7)}';
-                return InkWell(
-                  onTap: () {
-                    Provider.of<OrderEditController>(context, listen: false).setCartVariantIndex(widget.product.minimumOrderQty, index, context);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(1), // smaller padding
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: widget.detailsController.variantIndex == index
-                      ? Border.all(
-                        width: 2, // smaller border
-                        color: Theme.of(context).primaryColor,
-                      )
-                          : Border.all(
-                        width: 2,
-                        color: Theme.of(context).hintColor.withAlpha(60),
-                      ),
-                    ),
-                    child: Container(
-                      height: 25, // smaller circle
-                      width: 25,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(int.parse(colorString)),
-                      ),
-                    ),
-                  ),
-                );
+                return _buildProductInkWell(context, index, colorString);
               },
             ),
           )
 
         ])
+    );
+  }
+
+  InkWell _buildProductInkWell(BuildContext context, int index, String colorString) {
+    return InkWell(
+      onTap: () {
+        Provider.of<OrderEditController>(context, listen: false).setCartVariantIndex(widget.product.minimumOrderQty, index, context);
+      },
+      child: Container(
+        padding: const EdgeInsets.all(1), // smaller padding
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: widget.detailsController.variantIndex == index
+          ? Border.all(
+            width: 2, // smaller border
+            color: Theme.of(context).primaryColor,
+          )
+              : Border.all(
+            width: 2,
+            color: Theme.of(context).hintColor.withAlpha(60),
+          ),
+        ),
+        child: Container(
+          height: 25, // smaller circle
+          width: 25,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Color(int.parse(colorString)),
+          ),
+        ),
+      ),
     );
   }
 }

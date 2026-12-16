@@ -111,41 +111,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
       },
       child: Scaffold(
         key: _scaffoldKey,
-        appBar: AppBar(
-          elevation: 1,
-          backgroundColor: Theme.of(context).cardColor,
-          toolbarHeight: 60,
-          leadingWidth: 0,
-          automaticallyImplyLeading: false,
-          surfaceTintColor: Theme.of(context).highlightColor,
-          title: Consumer<OrderDetailsController>(
-              builder: (context, orderDetailsController, _) {
-            if (orderDetailsController.orderDetails?.firstOrNull?.order ==
-                null) {
-              return Row(children: [
-                BackButton(onPressed: () {
-                  if (Navigator.canPop(context)) {
-                    Navigator.pop(context);
-                  } else {
-                    Navigator.of(context).pushReplacement(MaterialPageRoute(
-                        builder: (_) => const DashboardScreen()));
-                  }
-                }),
-                Expanded(
-                    child: Text([
-                  getTranslated('order', context) ?? '',
-                  if (orderDetailsController.restrictedFulfillment?['id'] !=
-                      null)
-                    '#${orderDetailsController.restrictedFulfillment!['id']}'
-                ].join(' '))),
-              ]);
-            }
-            return OrderTopSectionWidget(
-                orderModel:
-                    orderDetailsController.orderDetails?.firstOrNull?.order,
-                fromNotification: widget.fromNotification);
-          }),
-        ),
+        appBar: _buildOrderAppBar(context),
         body: RefreshIndicator(
           onRefresh: () async => _loadData(context),
           child: Consumer<OrderController>(
@@ -161,21 +127,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                     onRefresh: () => _loadData(context));
               }
               if (orderDetailsController.loadError != null) {
-                return ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: [
-                      Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                              getTranslated(orderDetailsController.loadError!,
-                                      context) ??
-                                  '',
-                              textAlign: TextAlign.center)),
-                      TextButton.icon(
-                          onPressed: () => _loadData(context),
-                          icon: const Icon(Icons.refresh),
-                          label: Text(getTranslated('refresh', context) ?? '')),
-                    ]);
+                return _buildRefreshListView(orderDetailsController, context);
               }
 
               double itemsPrice = 0;
@@ -364,23 +316,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                       .latestEditHistory!
                                                       .orderReturnPaymentStatus !=
                                                   'returned')
-                                            AmountDueCard(
-                                              showButton: false,
-                                              title: getTranslated(
-                                                  'need_to_return', context)!,
-                                              price:
-                                                  PriceConverter.convertPrice(
-                                                      context,
-                                                      orderDetailsController
-                                                          .orderDetails![0]
-                                                          .latestEditHistory!
-                                                          .orderReturnAmount!),
-                                              description: getTranslated(
-                                                  'the_order_amount_was_reduced_after_editing',
-                                                  context)!,
-                                              buttonText: '',
-                                              onTap: null,
-                                            ),
+                                            _buildNeedToReturnAmountDueCard(context, orderDetailsController),
                                           if (orderDetailsController
                                                       .orderDetails![0]
                                                       .order
@@ -406,17 +342,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                       .orderType ==
                                                   'POS'
                                               ? const SizedBox()
-                                              : ShippingAndBillingWidget(
-                                                  orderModel:
-                                                      orderDetailsController
-                                                          .orderDetails![0]
-                                                          .order!,
-                                                  onlyDigital: _onlyDigital,
-                                                  orderType:
-                                                      orderDetailsController
-                                                          .orderDetails![0]
-                                                          .order!
-                                                          .orderType!),
+                                              : _buildOrderDetailsControllerShippingAndBillingWidget(orderDetailsController),
                                           if (orderDetailsController
                                                   .orderDetails![0]
                                                   .order!
@@ -429,15 +355,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
                                               children: [
-                                                ProductListWidget(
-                                                    orderId:
-                                                        orderDetailsController
-                                                                .orderDetails![
-                                                                    0]
-                                                                .order
-                                                                ?.id ??
-                                                            widget.orderId ??
-                                                            0),
+                                                _buildOrderIdProductListWidget(orderDetailsController),
                                                 const SizedBox(
                                                     height: Dimensions
                                                         .paddingSizeSmall),
@@ -456,26 +374,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                             .order!
                                                             .deliveryMan !=
                                                         null
-                                                    ? Padding(
-                                                        padding: const EdgeInsets
-                                                            .only(
-                                                            bottom: Dimensions
-                                                                .paddingSizeSmall),
-                                                        child: DeliveryManContactInformationWidget(
-                                                            orderModel:
-                                                                orderDetailsController
-                                                                    .orderDetails![
-                                                                        0]
-                                                                    .order,
-                                                            orderType:
-                                                                orderDetailsController
-                                                                    .orderDetails![
-                                                                        0]
-                                                                    .order!
-                                                                    .orderType,
-                                                            onlyDigital:
-                                                                _onlyDigital),
-                                                      )
+                                                    ? _buildDeliveryManContactInformationWidgetPadding(orderDetailsController)
                                                     : const SizedBox(),
 
                                                 // Container(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault,
@@ -529,41 +428,11 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                   ),
                                                   child: Column(
                                                     children: [
-                                                      Padding(
-                                                        padding: EdgeInsets.symmetric(
-                                                            horizontal: Dimensions
-                                                                .paddingSizeDefault),
-                                                        child: Row(
-                                                          children: [
-                                                            Text(
-                                                              getTranslated(
-                                                                  'billing_summery',
-                                                                  context)!,
-                                                              style: robotoBold.copyWith(
-                                                                  fontSize:
-                                                                      Dimensions
-                                                                          .fontSizeLarge,
-                                                                  color: Theme.of(
-                                                                          context)
-                                                                      .textTheme
-                                                                      .bodyLarge
-                                                                      ?.color),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
+                                                      _buildBillingSummeryPadding(context),
                                                       SizedBox(
                                                           height: Dimensions
                                                               .paddingSizeSmall),
-                                                      Divider(
-                                                          thickness: 0.2,
-                                                          height: 1,
-                                                          color:
-                                                              Theme.of(context)
-                                                                  .hintColor
-                                                                  .withValues(
-                                                                      alpha:
-                                                                          .65)),
+                                                      _buildDivider(context),
                                                       SizedBox(
                                                           height: Dimensions
                                                               .paddingSizeSmall),
@@ -579,44 +448,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                                         .order!
                                                                         .editedStatus ==
                                                                     1
-                                                                ? Container(
-                                                                    padding: EdgeInsets.symmetric(
-                                                                        horizontal:
-                                                                            Dimensions
-                                                                                .paddingSizeSmall,
-                                                                        vertical:
-                                                                            Dimensions.paddingSizeExtraSmall),
-                                                                    decoration:
-                                                                        BoxDecoration(
-                                                                      color: Theme.of(
-                                                                              context)
-                                                                          .colorScheme
-                                                                          .tertiary
-                                                                          .withValues(
-                                                                              alpha: 0.1),
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                              Dimensions.radiusSmall),
-                                                                    ),
-                                                                    child: Row(
-                                                                      children: [
-                                                                        Icon(
-                                                                            Icons
-                                                                                .info,
-                                                                            color:
-                                                                                Theme.of(context).colorScheme.tertiary,
-                                                                            size: Dimensions.iconSizeSmall),
-                                                                        SizedBox(
-                                                                            width:
-                                                                                Dimensions.paddingSizeExtraSmall),
-                                                                        Text(
-                                                                            getTranslated('total_bill_has_been_updated_after', context) ??
-                                                                                '',
-                                                                            style:
-                                                                                titilliumRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge!.color, fontSize: Dimensions.fontSizeSmall))
-                                                                      ],
-                                                                    ),
-                                                                  )
+                                                                ? _buildTotalBillHasBeenUpdatedAfterContainer(context)
                                                                 : SizedBox(),
 
                                                             orderDetailsController
@@ -636,15 +468,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                                     MainAxisAlignment
                                                                         .spaceBetween,
                                                                 children: [
-                                                                  Text(
-                                                                      getTranslated(
-                                                                          'sub_total',
-                                                                          context)!,
-                                                                      style: titilliumRegular.copyWith(
-                                                                          color: ColorHelper.blendColors(
-                                                                              Colors.white,
-                                                                              Theme.of(context).textTheme.bodyLarge!.color!,
-                                                                              0.7))),
+                                                                  _buildSubTotalText(context),
                                                                   Text(
                                                                       PriceConverter.convertPrice(
                                                                           context,
@@ -664,15 +488,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                                     MainAxisAlignment
                                                                         .spaceBetween,
                                                                 children: [
-                                                                  Text(
-                                                                      getTranslated(
-                                                                          'tax',
-                                                                          context)!,
-                                                                      style: titilliumRegular.copyWith(
-                                                                          color: ColorHelper.blendColors(
-                                                                              Colors.white,
-                                                                              Theme.of(context).textTheme.bodyLarge!.color!,
-                                                                              0.7))),
+                                                                  _buildTaxText(context),
                                                                   Text(
                                                                       ' + ${PriceConverter.convertPrice(context, tax)}',
                                                                       style: titilliumRegular.copyWith(
@@ -691,15 +507,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                                     MainAxisAlignment
                                                                         .spaceBetween,
                                                                 children: [
-                                                                  Text(
-                                                                      getTranslated(
-                                                                          'discount',
-                                                                          context)!,
-                                                                      style: titilliumRegular.copyWith(
-                                                                          color: ColorHelper.blendColors(
-                                                                              Colors.white,
-                                                                              Theme.of(context).textTheme.bodyLarge!.color!,
-                                                                              0.7))),
+                                                                  _buildDiscountText(context),
                                                                   Text(
                                                                       '- ${PriceConverter.convertPrice(context, discount)}',
                                                                       style: titilliumRegular
@@ -721,15 +529,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                                       MainAxisAlignment
                                                                           .spaceBetween,
                                                                   children: [
-                                                                    Text(
-                                                                        getTranslated(
-                                                                            'referral_discount',
-                                                                            context)!,
-                                                                        style: titilliumRegular.copyWith(
-                                                                            color: ColorHelper.blendColors(
-                                                                                Colors.white,
-                                                                                Theme.of(context).textTheme.bodyLarge!.color!,
-                                                                                0.7))),
+                                                                    _buildReferralDiscountText(context),
                                                                     Text(
                                                                         '- ${PriceConverter.convertPrice(context, referAndEarnDiscount)}',
                                                                         style: titilliumRegular
@@ -770,31 +570,14 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                                                 titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
                                                                       ])
                                                                 : const SizedBox(),
-                                                            SizedBox(
-                                                                height: orderDetailsController
-                                                                            .orderDetails![
-                                                                                0]
-                                                                            .order!
-                                                                            .orderType ==
-                                                                        "POS"
-                                                                    ? Dimensions
-                                                                        .paddingSizeSmall
-                                                                    : 0),
+                                                            _buildOrderDetailsControllerSizedBox(orderDetailsController),
 
                                                             Row(
                                                                 mainAxisAlignment:
                                                                     MainAxisAlignment
                                                                         .spaceBetween,
                                                                 children: [
-                                                                  Text(
-                                                                      getTranslated(
-                                                                          'coupon_discount',
-                                                                          context)!,
-                                                                      style: titilliumRegular.copyWith(
-                                                                          color: ColorHelper.blendColors(
-                                                                              Colors.white,
-                                                                              Theme.of(context).textTheme.bodyLarge!.color!,
-                                                                              0.7))),
+                                                                  _buildCouponDiscountText(context),
                                                                   Text(
                                                                       '- ${PriceConverter.convertPrice(context, coupon)}',
                                                                       style: titilliumRegular.copyWith(
@@ -814,18 +597,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                                       MainAxisAlignment
                                                                           .spaceBetween,
                                                                   children: [
-                                                                    Text(
-                                                                        getTranslated('shipping_fee',
-                                                                                context)! +
-                                                                            _shippingFreeText(orderDetailsController
-                                                                                .orderDetails![
-                                                                                    0]
-                                                                                .order),
-                                                                        style: titilliumRegular.copyWith(
-                                                                            color: ColorHelper.blendColors(
-                                                                                Colors.white,
-                                                                                Theme.of(context).textTheme.bodyLarge!.color!,
-                                                                                0.7))),
+                                                                    _buildShippingFeeText(context, orderDetailsController),
                                                                     Text(
                                                                         '${(isFreeShipping) ? '' : '+'} ${PriceConverter.convertPrice(context, shipping)}',
                                                                         style: titilliumRegular.copyWith(
@@ -844,30 +616,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                                 child:
                                                                     CustomDividerWidget()),
 
-                                                            Row(
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .spaceBetween,
-                                                                children: [
-                                                                  Text(
-                                                                      getTranslated(
-                                                                          'total_amount',
-                                                                          context)!,
-                                                                      style: titilliumSemiBold.copyWith(
-                                                                          fontSize:
-                                                                              Dimensions.fontSizeDefault)),
-                                                                  Text(
-                                                                    PriceConverter.convertPrice(
-                                                                        context,
-                                                                        totalPrice),
-                                                                    style: titilliumSemiBold.copyWith(
-                                                                        fontSize:
-                                                                            Dimensions
-                                                                                .fontSizeExtraLarge,
-                                                                        color: Theme.of(context)
-                                                                            .primaryColor),
-                                                                  ),
-                                                                ]),
+                                                            _buildTotalAmountRow(context, totalPrice),
 
                                                             if (orderDetailsController
                                                                     .orderDetails![
@@ -875,48 +624,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                                     .order!
                                                                     .orderType ==
                                                                 'POS')
-                                                              Column(
-                                                                children: [
-                                                                  const SizedBox(
-                                                                      height: Dimensions
-                                                                          .paddingSizeSmall),
-                                                                  Row(
-                                                                      mainAxisAlignment:
-                                                                          MainAxisAlignment
-                                                                              .spaceBetween,
-                                                                      children: [
-                                                                        Text(
-                                                                            getTranslated('paid_amount',
-                                                                                context)!,
-                                                                            style:
-                                                                                titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
-                                                                        Text(
-                                                                            PriceConverter.convertPrice(context,
-                                                                                orderDetailsController.orderDetails![0].order!.paidAmount),
-                                                                            style: titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
-                                                                      ]),
-                                                                  const SizedBox(
-                                                                      height: Dimensions
-                                                                          .paddingSizeSmall),
-
-                                                                  Row(
-                                                                      mainAxisAlignment:
-                                                                          MainAxisAlignment
-                                                                              .spaceBetween,
-                                                                      children: [
-                                                                        Text(
-                                                                            getTranslated('change_amount',
-                                                                                context)!,
-                                                                            style:
-                                                                                titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
-                                                                        Text(
-                                                                            PriceConverter.convertPrice(context,
-                                                                                orderDetailsController.orderDetails![0].order!.paidAmount! - double.parse(totalPrice.toStringAsFixed(2))),
-                                                                            style: titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
-                                                                      ]),
-                                                                  // const SizedBox(height: Dimensions.paddingSizeSmall),
-                                                                ],
-                                                              ),
+                                                              _buildChangeAmountColumn(context, orderDetailsController, totalPrice),
                                                           ],
                                                         ),
                                                       ),
@@ -939,118 +647,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                             .orderNote!
                                                             .trim()
                                                             .isNotEmpty
-                                                    ? Container(
-                                                        decoration:
-                                                            BoxDecoration(
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .cardColor,
-                                                                boxShadow: [
-                                                                  BoxShadow(
-                                                                      color: Theme.of(
-                                                                              context)
-                                                                          .hintColor
-                                                                          .withValues(
-                                                                              alpha:
-                                                                                  .25),
-                                                                      spreadRadius:
-                                                                          .11,
-                                                                      blurRadius:
-                                                                          .11,
-                                                                      offset:
-                                                                          const Offset(
-                                                                              0,
-                                                                              2))
-                                                                ],
-                                                                borderRadius: const BorderRadius
-                                                                    .only(
-                                                                    bottomLeft: Radius.circular(
-                                                                        Dimensions
-                                                                            .paddingSizeSmall),
-                                                                    bottomRight:
-                                                                        Radius.circular(
-                                                                            Dimensions.paddingSizeSmall))),
-                                                        child: Container(
-                                                          decoration:
-                                                              BoxDecoration(
-                                                            color: Theme.of(
-                                                                    context)
-                                                                .hintColor
-                                                                .withValues(
-                                                                    alpha: .07),
-                                                            borderRadius: const BorderRadius
-                                                                .only(
-                                                                bottomLeft: Radius
-                                                                    .circular(
-                                                                        Dimensions
-                                                                            .paddingSizeSmall),
-                                                                bottomRight: Radius
-                                                                    .circular(
-                                                                        Dimensions
-                                                                            .paddingSizeSmall)),
-                                                          ),
-                                                          padding: const EdgeInsets
-                                                              .fromLTRB(
-                                                              Dimensions
-                                                                  .paddingSizeDefault,
-                                                              Dimensions
-                                                                  .paddingSizeDefault,
-                                                              Dimensions
-                                                                  .paddingSizeDefault,
-                                                              Dimensions
-                                                                  .paddingSizeDefault),
-                                                          child: Column(
-                                                              crossAxisAlignment:
-                                                                  CrossAxisAlignment
-                                                                      .start,
-                                                              children: [
-                                                                Row(children: [
-                                                                  Padding(
-                                                                    padding: const EdgeInsets
-                                                                        .only(
-                                                                        right: Dimensions
-                                                                            .paddingSizeSmall),
-                                                                    child: Image.asset(
-                                                                        Images
-                                                                            .orderNote,
-                                                                        color: Theme.of(context)
-                                                                            .textTheme
-                                                                            .bodyLarge
-                                                                            ?.color,
-                                                                        width: Dimensions
-                                                                            .iconSizeSmall),
-                                                                  ),
-                                                                  Text(
-                                                                      getTranslated(
-                                                                          'order_note',
-                                                                          context)!,
-                                                                      style: titilliumSemiBold
-                                                                          .copyWith(
-                                                                        fontSize:
-                                                                            Dimensions.fontSizeLarge,
-                                                                        color: ColorHelper.blendColors(
-                                                                            Colors.white,
-                                                                            Theme.of(context).textTheme.bodyLarge!.color!,
-                                                                            0.7),
-                                                                      )),
-                                                                ]),
-                                                                const SizedBox(
-                                                                    height: Dimensions
-                                                                        .paddingSizeExtraSmall),
-                                                                Text(
-                                                                    orderDetailsController.orderDetails![0].order!.orderNote !=
-                                                                            null
-                                                                        ? orderDetailsController.orderDetails![0].order!.orderNote ??
-                                                                            ''
-                                                                        : "",
-                                                                    style: titilliumRegular.copyWith(
-                                                                        color: Theme.of(context)
-                                                                            .textTheme
-                                                                            .bodyLarge
-                                                                            ?.color)),
-                                                              ]),
-                                                        ),
-                                                      )
+                                                    ? _buildOrderDetailsControllerContainer2(context, orderDetailsController)
                                                     : const SizedBox(),
                                               ]),
                                           PaymentStatusWidget(
@@ -1071,217 +668,18 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                             SizedBox(
                                                 height: Dimensions
                                                     .paddingSizeSmall),
-                                            Container(
-                                              padding:
-                                                  EdgeInsetsGeometry.symmetric(
-                                                      vertical: Dimensions
-                                                          .paddingSizeSmall),
-                                              decoration: BoxDecoration(
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                      color: Theme.of(context)
-                                                          .hintColor
-                                                          .withValues(
-                                                              alpha: 0.2),
-                                                      spreadRadius: 1.5,
-                                                      blurRadius: 3)
-                                                ],
-                                                color:
-                                                    Theme.of(context).cardColor,
-                                              ),
-                                              child: Column(
-                                                children: [
-                                                  Padding(
-                                                    padding: EdgeInsets.symmetric(
-                                                        horizontal: Dimensions
-                                                            .paddingSizeDefault),
-                                                    child: Row(
-                                                      children: [
-                                                        Text(
-                                                          getTranslated(
-                                                              'edit_log',
-                                                              context)!,
-                                                          style: robotoBold.copyWith(
-                                                              fontSize: Dimensions
-                                                                  .fontSizeLarge,
-                                                              color: Theme.of(
-                                                                      context)
-                                                                  .textTheme
-                                                                  .bodyLarge
-                                                                  ?.color),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                      height: Dimensions
-                                                          .paddingSizeSmall),
-                                                  Divider(
-                                                      thickness: 0.2,
-                                                      height: 1,
-                                                      color: Theme.of(context)
-                                                          .hintColor
-                                                          .withValues(
-                                                              alpha: .65)),
-                                                  SizedBox(
-                                                      height: Dimensions
-                                                          .paddingSizeSmall),
-                                                  ListView.separated(
-                                                    itemCount:
-                                                        orderDetailsController
-                                                            .orderDetails![0]
-                                                            .orderEditHistory!
-                                                            .length,
-                                                    shrinkWrap: true,
-                                                    physics:
-                                                        const NeverScrollableScrollPhysics(),
-                                                    itemBuilder:
-                                                        (context, index) {
-                                                      return Container(
-                                                        padding: EdgeInsets.symmetric(
-                                                            horizontal: Dimensions
-                                                                .paddingSizeDefault),
-                                                        child: Column(
-                                                          children: [
-                                                            Row(
-                                                              mainAxisAlignment:
-                                                                  MainAxisAlignment
-                                                                      .spaceBetween,
-                                                              children: [
-                                                                Text(
-                                                                    getTranslated(
-                                                                        'edit_by',
-                                                                        context)!,
-                                                                    style: robotoRegular
-                                                                        .copyWith(
-                                                                      fontSize:
-                                                                          Dimensions
-                                                                              .fontSizeDefault,
-                                                                      color: ColorHelper.blendColors(
-                                                                          Colors
-                                                                              .white,
-                                                                          Theme.of(context)
-                                                                              .textTheme
-                                                                              .headlineLarge!
-                                                                              .color!,
-                                                                          0.7),
-                                                                    )),
-                                                                Text(
-                                                                  "${orderDetailsController.orderDetails![0].orderEditHistory![index].editBy} (${orderDetailsController.orderDetails![0].orderEditHistory![index].editedUserName})",
-                                                                  style: robotoRegular.copyWith(
-                                                                      fontSize:
-                                                                          Dimensions
-                                                                              .fontSizeDefault,
-                                                                      color: Theme.of(
-                                                                              context)
-                                                                          .textTheme
-                                                                          .bodyLarge
-                                                                          ?.color),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                            SizedBox(
-                                                                height: Dimensions
-                                                                    .paddingSizeExtraSmall),
-                                                            Row(
-                                                              mainAxisAlignment:
-                                                                  MainAxisAlignment
-                                                                      .spaceBetween,
-                                                              children: [
-                                                                Text(
-                                                                    getTranslated(
-                                                                        'date',
-                                                                        context)!,
-                                                                    style: robotoRegular
-                                                                        .copyWith(
-                                                                      fontSize:
-                                                                          Dimensions
-                                                                              .fontSizeDefault,
-                                                                      color: ColorHelper.blendColors(
-                                                                          Colors
-                                                                              .white,
-                                                                          Theme.of(context)
-                                                                              .textTheme
-                                                                              .headlineLarge!
-                                                                              .color!,
-                                                                          0.7),
-                                                                    )),
-                                                                Text(
-                                                                  DateConverter.formatDateWithCommaAnd24Hour(DateTime.parse(orderDetailsController
-                                                                      .orderDetails![
-                                                                          0]
-                                                                      .orderEditHistory![
-                                                                          index]
-                                                                      .createdAt!)),
-                                                                  style: robotoRegular.copyWith(
-                                                                      fontSize:
-                                                                          Dimensions
-                                                                              .fontSizeDefault,
-                                                                      color: Theme.of(
-                                                                              context)
-                                                                          .textTheme
-                                                                          .bodyLarge
-                                                                          ?.color),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      );
-                                                    },
-                                                    separatorBuilder:
-                                                        (BuildContext context,
-                                                            int index) {
-                                                      return Padding(
-                                                        padding: EdgeInsets.symmetric(
-                                                            horizontal: Dimensions
-                                                                .paddingSizeDefault),
-                                                        child: Divider(
-                                                          color:
-                                                              Theme.of(context)
-                                                                  .hintColor
-                                                                  .withValues(
-                                                                      alpha:
-                                                                          0.5),
-                                                        ),
-                                                      );
-                                                    },
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
+                                            _buildOrderDetailsControllerContainer4(context, orderDetailsController),
                                             SizedBox(
                                                 height: Dimensions
                                                     .paddingSizeSmall),
                                           ],
-                                          ChangeAmountWidget(
-                                            amount: orderDetailsController
-                                                    .orderDetails![0]
-                                                    .order
-                                                    ?.bringCashAmount ??
-                                                0,
-                                            currency: orderDetailsController
-                                                    .orderDetails![0]
-                                                    .order
-                                                    ?.bringChangeAmountCurrency ??
-                                                '',
-                                          ),
+                                          _buildOrderDetailsControllerChangeAmountWidget(orderDetailsController),
                                           orderDetailsController
                                                       .orderDetails![0]
                                                       .order!
                                                       .thirdPartyServiceName !=
                                                   null
-                                              ? Padding(
-                                                  padding: const EdgeInsets
-                                                      .only(
-                                                      bottom: Dimensions
-                                                          .paddingSizeSmall),
-                                                  child: ThirdPartyDeliveryInfoWidget(
-                                                      orderModel:
-                                                          orderDetailsController
-                                                              .orderDetails![0]
-                                                              .order),
-                                                )
+                                              ? _buildThirdPartyDeliveryInfoWidgetPadding(orderDetailsController)
                                               : const SizedBox.shrink(),
                                           if (orderDetailsController
                                                       .orderDetails !=
@@ -1294,92 +692,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                                   .orderDetails![0]
                                                   .verificationImages!
                                                   .isNotEmpty)
-                                            Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Padding(
-                                                    padding: const EdgeInsets
-                                                        .fromLTRB(
-                                                        Dimensions
-                                                            .paddingSizeSmall,
-                                                        Dimensions
-                                                            .paddingSizeSmall,
-                                                        Dimensions
-                                                            .paddingSizeSmall,
-                                                        Dimensions
-                                                            .paddingSizeSmall),
-                                                    child: Text(
-                                                      '${getTranslated('completed_service_picture', context)}',
-                                                      style: robotoMedium.copyWith(
-                                                          fontSize: Dimensions
-                                                              .fontSizeDefault,
-                                                          color:
-                                                              Theme.of(context)
-                                                                  .hintColor),
-                                                    )),
-                                                SizedBox(
-                                                  height: 120,
-                                                  child: ListView.builder(
-                                                      itemCount:
-                                                          orderDetailsController
-                                                              .orderDetails![0]
-                                                              .verificationImages
-                                                              ?.length,
-                                                      scrollDirection:
-                                                          Axis.horizontal,
-                                                      itemBuilder:
-                                                          (context, index) {
-                                                        return InkWell(
-                                                          onTap: () => showDialog(
-                                                              context: context,
-                                                              builder: (_) =>
-                                                                  ImageDialogWidget(
-                                                                      imageUrl:
-                                                                          '${orderDetailsController.orderDetails![0].verificationImages?[index].imageFullUrl?.path}')),
-                                                          child: Padding(
-                                                            padding: EdgeInsets.only(
-                                                                left: Dimensions
-                                                                    .paddingSizeSmall,
-                                                                right: orderDetailsController
-                                                                            .orderDetails![
-                                                                                0]
-                                                                            .verificationImages!
-                                                                            .length ==
-                                                                        index +
-                                                                            1
-                                                                    ? Dimensions
-                                                                        .paddingSizeSmall
-                                                                    : 0),
-                                                            child: SizedBox(
-                                                              width: 200,
-                                                              child: ClipRRect(
-                                                                borderRadius:
-                                                                    BorderRadius.circular(
-                                                                        Dimensions
-                                                                            .paddingSizeSmall),
-                                                                child: Container(
-                                                                    decoration: BoxDecoration(
-                                                                        border: Border.all(
-                                                                            color: Theme.of(context).primaryColor.withValues(
-                                                                                alpha:
-                                                                                    .25),
-                                                                            width:
-                                                                                .25),
-                                                                        borderRadius:
-                                                                            BorderRadius.circular(Dimensions
-                                                                                .paddingSizeSmall)),
-                                                                    child: CustomImageWidget(
-                                                                        image:
-                                                                            '${orderDetailsController.orderDetails![0].verificationImages?[index].imageFullUrl?.path}')),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        );
-                                                      }),
-                                                ),
-                                              ],
-                                            ),
+                                            _buildCompletedServicePictureColumn(context, orderDetailsController),
                                         ])),
                                 const SizedBox(
                                     height: Dimensions.paddingSizeSmall),
@@ -1392,55 +705,886 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
             });
           }),
         ),
-        bottomNavigationBar: Consumer<OrderDetailsController>(
-            builder: (_, orderDetailsController, __) {
-          if (orderDetailsController.orderDetails?.isEmpty ?? true)
-            return const SizedBox();
-          return orderDetailsController
-                      .orderDetails?.firstOrNull?.order?.orderType ==
-                  'POS'
-              ? const SizedBox()
-              : Container(
-                  decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      boxShadow: ThemeShadow.getShadow(context)),
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: Dimensions.paddingSizeDefault,
-                      vertical: Dimensions.paddingSizeSmall),
-                  child: CustomButtonWidget(
-                    backgroundColor:
-                        (orderDetailsController.orderDetails == null)
-                            ? Theme.of(context).hintColor
-                            : Theme.of(context).primaryColor,
-                    borderRadius: Dimensions.paddingSizeExtraSmall,
-                    btnTxt: getTranslated('order_setup', context),
-                    onTap: (orderDetailsController.orderDetails == null)
-                        ? null
-                        : () {
-                            showModalBottomSheet(
-                              backgroundColor: Theme.of(context).cardColor,
-                              useSafeArea: true,
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(20),
-                                ),
-                              ),
-                              isScrollControlled: true,
-                              context: context,
-                              builder: (BuildContext context) {
-                                return OrderSetupBottomSheet(
-                                  orderModel: orderDetailsController
-                                      .orderDetails?.firstOrNull?.order,
-                                  onlyDigital: _onlyDigital,
-                                  bottomContext: context,
-                                );
-                              },
-                            );
-                          },
-                  ),
-                );
-        }),
+        bottomNavigationBar: _buildOrderDetailsConsumer(context),
       ),
+    );
+  }
+
+  AppBar _buildOrderAppBar(BuildContext context) {
+    return AppBar(
+      elevation: 1,
+      backgroundColor: Theme.of(context).cardColor,
+      toolbarHeight: 60,
+      leadingWidth: 0,
+      automaticallyImplyLeading: false,
+      surfaceTintColor: Theme.of(context).highlightColor,
+      title: Consumer<OrderDetailsController>(
+          builder: (context, orderDetailsController, _) {
+        if (orderDetailsController.orderDetails?.firstOrNull?.order ==
+            null) {
+          return Row(children: [
+            BackButton(onPressed: () {
+              if (Navigator.canPop(context)) {
+                Navigator.pop(context);
+              } else {
+                Navigator.of(context).pushReplacement(MaterialPageRoute(
+                    builder: (_) => const DashboardScreen()));
+              }
+            }),
+            Expanded(
+                child: Text([
+              getTranslated('order', context) ?? '',
+              if (orderDetailsController.restrictedFulfillment?['id'] !=
+                  null)
+                '#${orderDetailsController.restrictedFulfillment!['id']}'
+            ].join(' '))),
+          ]);
+        }
+        return OrderTopSectionWidget(
+            orderModel:
+                orderDetailsController.orderDetails?.firstOrNull?.order,
+            fromNotification: widget.fromNotification);
+      }),
+    );
+  }
+
+  ListView _buildRefreshListView(OrderDetailsController orderDetailsController, BuildContext context) {
+    return ListView(
+    physics: const AlwaysScrollableScrollPhysics(),
+    children: [
+      Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+              getTranslated(orderDetailsController.loadError!,
+                      context) ??
+                  '',
+              textAlign: TextAlign.center)),
+      TextButton.icon(
+          onPressed: () => _loadData(context),
+          icon: const Icon(Icons.refresh),
+          label: Text(getTranslated('refresh', context) ?? '')),
+    ]);
+  }
+
+  AmountDueCard _buildNeedToReturnAmountDueCard(BuildContext context, OrderDetailsController orderDetailsController) {
+    return AmountDueCard(
+      showButton: false,
+      title: getTranslated(
+          'need_to_return', context)!,
+      price:
+          PriceConverter.convertPrice(
+              context,
+              orderDetailsController
+                  .orderDetails![0]
+                  .latestEditHistory!
+                  .orderReturnAmount!),
+      description: getTranslated(
+          'the_order_amount_was_reduced_after_editing',
+          context)!,
+      buttonText: '',
+      onTap: null,
+    );
+  }
+
+  ShippingAndBillingWidget _buildOrderDetailsControllerShippingAndBillingWidget(OrderDetailsController orderDetailsController) {
+    return ShippingAndBillingWidget(
+    orderModel:
+        orderDetailsController
+            .orderDetails![0]
+            .order!,
+    onlyDigital: _onlyDigital,
+    orderType:
+        orderDetailsController
+            .orderDetails![0]
+            .order!
+            .orderType!);
+  }
+
+  ProductListWidget _buildOrderIdProductListWidget(OrderDetailsController orderDetailsController) {
+    return ProductListWidget(
+    orderId:
+        orderDetailsController
+                .orderDetails![
+                    0]
+                .order
+                ?.id ??
+            widget.orderId ??
+            0);
+  }
+
+  Padding _buildDeliveryManContactInformationWidgetPadding(OrderDetailsController orderDetailsController) {
+    return Padding(
+      padding: const EdgeInsets
+          .only(
+          bottom: Dimensions
+              .paddingSizeSmall),
+      child: DeliveryManContactInformationWidget(
+          orderModel:
+              orderDetailsController
+                  .orderDetails![
+                      0]
+                  .order,
+          orderType:
+              orderDetailsController
+                  .orderDetails![
+                      0]
+                  .order!
+                  .orderType,
+          onlyDigital:
+              _onlyDigital),
+    );
+  }
+
+  Padding _buildBillingSummeryPadding(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+          horizontal: Dimensions
+              .paddingSizeDefault),
+      child: Row(
+        children: [
+          Text(
+            getTranslated(
+                'billing_summery',
+                context)!,
+            style: robotoBold.copyWith(
+                fontSize:
+                    Dimensions
+                        .fontSizeLarge,
+                color: Theme.of(
+                        context)
+                    .textTheme
+                    .bodyLarge
+                    ?.color),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Divider _buildDivider(BuildContext context) {
+    return Divider(
+    thickness: 0.2,
+    height: 1,
+    color:
+        Theme.of(context)
+            .hintColor
+            .withValues(
+                alpha:
+                    .65));
+  }
+
+  Container _buildTotalBillHasBeenUpdatedAfterContainer(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+          horizontal:
+              Dimensions
+                  .paddingSizeSmall,
+          vertical:
+              Dimensions.paddingSizeExtraSmall),
+      decoration:
+          BoxDecoration(
+        color: Theme.of(
+                context)
+            .colorScheme
+            .tertiary
+            .withValues(
+                alpha: 0.1),
+        borderRadius:
+            BorderRadius.circular(
+                Dimensions.radiusSmall),
+      ),
+      child: Row(
+        children: [
+          Icon(
+              Icons
+                  .info,
+              color:
+                  Theme.of(context).colorScheme.tertiary,
+              size: Dimensions.iconSizeSmall),
+          SizedBox(
+              width:
+                  Dimensions.paddingSizeExtraSmall),
+          Text(
+              getTranslated('total_bill_has_been_updated_after', context) ??
+                  '',
+              style:
+                  titilliumRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge!.color, fontSize: Dimensions.fontSizeSmall))
+        ],
+      ),
+    );
+  }
+
+  Text _buildSubTotalText(BuildContext context) {
+    return Text(
+    getTranslated(
+        'sub_total',
+        context)!,
+    style: titilliumRegular.copyWith(
+        color: ColorHelper.blendColors(
+            Colors.white,
+            Theme.of(context).textTheme.bodyLarge!.color!,
+            0.7)));
+  }
+
+  Text _buildTaxText(BuildContext context) {
+    return Text(
+    getTranslated(
+        'tax',
+        context)!,
+    style: titilliumRegular.copyWith(
+        color: ColorHelper.blendColors(
+            Colors.white,
+            Theme.of(context).textTheme.bodyLarge!.color!,
+            0.7)));
+  }
+
+  Text _buildDiscountText(BuildContext context) {
+    return Text(
+    getTranslated(
+        'discount',
+        context)!,
+    style: titilliumRegular.copyWith(
+        color: ColorHelper.blendColors(
+            Colors.white,
+            Theme.of(context).textTheme.bodyLarge!.color!,
+            0.7)));
+  }
+
+  Text _buildReferralDiscountText(BuildContext context) {
+    return Text(
+    getTranslated(
+        'referral_discount',
+        context)!,
+    style: titilliumRegular.copyWith(
+        color: ColorHelper.blendColors(
+            Colors.white,
+            Theme.of(context).textTheme.bodyLarge!.color!,
+            0.7)));
+  }
+
+  SizedBox _buildOrderDetailsControllerSizedBox(OrderDetailsController orderDetailsController) {
+    return SizedBox(
+    height: orderDetailsController
+                .orderDetails![
+                    0]
+                .order!
+                .orderType ==
+            "POS"
+        ? Dimensions
+            .paddingSizeSmall
+        : 0);
+  }
+
+  Text _buildCouponDiscountText(BuildContext context) {
+    return Text(
+    getTranslated(
+        'coupon_discount',
+        context)!,
+    style: titilliumRegular.copyWith(
+        color: ColorHelper.blendColors(
+            Colors.white,
+            Theme.of(context).textTheme.bodyLarge!.color!,
+            0.7)));
+  }
+
+  Text _buildShippingFeeText(BuildContext context, OrderDetailsController orderDetailsController) {
+    return Text(
+    getTranslated('shipping_fee',
+            context)! +
+        _shippingFreeText(orderDetailsController
+            .orderDetails![
+                0]
+            .order),
+    style: titilliumRegular.copyWith(
+        color: ColorHelper.blendColors(
+            Colors.white,
+            Theme.of(context).textTheme.bodyLarge!.color!,
+            0.7)));
+  }
+
+  Row _buildTotalAmountRow(BuildContext context, double totalPrice) {
+    return Row(
+    mainAxisAlignment:
+        MainAxisAlignment
+            .spaceBetween,
+    children: [
+      Text(
+          getTranslated(
+              'total_amount',
+              context)!,
+          style: titilliumSemiBold.copyWith(
+              fontSize:
+                  Dimensions.fontSizeDefault)),
+      Text(
+        PriceConverter.convertPrice(
+            context,
+            totalPrice),
+        style: titilliumSemiBold.copyWith(
+            fontSize:
+                Dimensions
+                    .fontSizeExtraLarge,
+            color: Theme.of(context)
+                .primaryColor),
+      ),
+    ]);
+  }
+
+  Column _buildChangeAmountColumn(BuildContext context, OrderDetailsController orderDetailsController, double totalPrice) {
+    return Column(
+      children: [
+        const SizedBox(
+            height: Dimensions
+                .paddingSizeSmall),
+        _buildPaidAmountRow(context, orderDetailsController),
+        const SizedBox(
+            height: Dimensions
+                .paddingSizeSmall),
+
+        Row(
+            mainAxisAlignment:
+                MainAxisAlignment
+                    .spaceBetween,
+            children: [
+              Text(
+                  getTranslated('change_amount',
+                      context)!,
+                  style:
+                      titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
+              Text(
+                  PriceConverter.convertPrice(context,
+                      orderDetailsController.orderDetails![0].order!.paidAmount! - double.parse(totalPrice.toStringAsFixed(2))),
+                  style: titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
+            ]),
+        // const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+    );
+  }
+
+  Row _buildPaidAmountRow(BuildContext context, OrderDetailsController orderDetailsController) {
+    return Row(
+    mainAxisAlignment:
+        MainAxisAlignment
+            .spaceBetween,
+    children: [
+      Text(
+          getTranslated('paid_amount',
+              context)!,
+          style:
+              titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
+      Text(
+          PriceConverter.convertPrice(context,
+              orderDetailsController.orderDetails![0].order!.paidAmount),
+          style: titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
+    ]);
+  }
+
+  Container _buildOrderDetailsControllerContainer2(BuildContext context, OrderDetailsController orderDetailsController) {
+    return Container(
+      decoration:
+          BoxDecoration(
+              color: Theme.of(
+                      context)
+                  .cardColor,
+              boxShadow: [
+                BoxShadow(
+                    color: Theme.of(
+                            context)
+                        .hintColor
+                        .withValues(
+                            alpha:
+                                .25),
+                    spreadRadius:
+                        .11,
+                    blurRadius:
+                        .11,
+                    offset:
+                        const Offset(
+                            0,
+                            2))
+              ],
+              borderRadius: const BorderRadius
+                  .only(
+                  bottomLeft: Radius.circular(
+                      Dimensions
+                          .paddingSizeSmall),
+                  bottomRight:
+                      Radius.circular(
+                          Dimensions.paddingSizeSmall))),
+      child: _buildOrderDetailsControllerContainer(context, orderDetailsController),
+    );
+  }
+
+  Container _buildOrderDetailsControllerContainer(BuildContext context, OrderDetailsController orderDetailsController) {
+    return Container(
+      decoration:
+          BoxDecoration(
+        color: Theme.of(
+                context)
+            .hintColor
+            .withValues(
+                alpha: .07),
+        borderRadius: const BorderRadius
+            .only(
+            bottomLeft: Radius
+                .circular(
+                    Dimensions
+                        .paddingSizeSmall),
+            bottomRight: Radius
+                .circular(
+                    Dimensions
+                        .paddingSizeSmall)),
+      ),
+      padding: const EdgeInsets
+          .fromLTRB(
+          Dimensions
+              .paddingSizeDefault,
+          Dimensions
+              .paddingSizeDefault,
+          Dimensions
+              .paddingSizeDefault,
+          Dimensions
+              .paddingSizeDefault),
+      child: _buildOrderDetailsControllerColumn(context, orderDetailsController),
+    );
+  }
+
+  Column _buildOrderDetailsControllerColumn(BuildContext context, OrderDetailsController orderDetailsController) {
+    return Column(
+    crossAxisAlignment:
+        CrossAxisAlignment
+            .start,
+    children: [
+      _buildOrderNoteRow(context),
+      const SizedBox(
+          height: Dimensions
+              .paddingSizeExtraSmall),
+      Text(
+          orderDetailsController.orderDetails![0].order!.orderNote !=
+                  null
+              ? orderDetailsController.orderDetails![0].order!.orderNote ??
+                  ''
+              : "",
+          style: titilliumRegular.copyWith(
+              color: Theme.of(context)
+                  .textTheme
+                  .bodyLarge
+                  ?.color)),
+    ]);
+  }
+
+  Row _buildOrderNoteRow(BuildContext context) {
+    return Row(children: [
+      Padding(
+        padding: const EdgeInsets
+            .only(
+            right: Dimensions
+                .paddingSizeSmall),
+        child: Image.asset(
+            Images
+                .orderNote,
+            color: Theme.of(context)
+                .textTheme
+                .bodyLarge
+                ?.color,
+            width: Dimensions
+                .iconSizeSmall),
+      ),
+      Text(
+          getTranslated(
+              'order_note',
+              context)!,
+          style: titilliumSemiBold
+              .copyWith(
+            fontSize:
+                Dimensions.fontSizeLarge,
+            color: ColorHelper.blendColors(
+                Colors.white,
+                Theme.of(context).textTheme.bodyLarge!.color!,
+                0.7),
+          )),
+    ]);
+  }
+
+  Container _buildOrderDetailsControllerContainer4(BuildContext context, OrderDetailsController orderDetailsController) {
+    return Container(
+      padding:
+          EdgeInsetsGeometry.symmetric(
+              vertical: Dimensions
+                  .paddingSizeSmall),
+      decoration: BoxDecoration(
+        boxShadow: [
+          BoxShadow(
+              color: Theme.of(context)
+                  .hintColor
+                  .withValues(
+                      alpha: 0.2),
+              spreadRadius: 1.5,
+              blurRadius: 3)
+        ],
+        color:
+            Theme.of(context).cardColor,
+      ),
+      child: Column(
+        children: [
+          _buildEditLogPadding(context),
+          SizedBox(
+              height: Dimensions
+                  .paddingSizeSmall),
+          Divider(
+              thickness: 0.2,
+              height: 1,
+              color: Theme.of(context)
+                  .hintColor
+                  .withValues(
+                      alpha: .65)),
+          SizedBox(
+              height: Dimensions
+                  .paddingSizeSmall),
+          _buildOrderDetailsControllerListView(orderDetailsController),
+        ],
+      ),
+    );
+  }
+
+  Padding _buildEditLogPadding(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+          horizontal: Dimensions
+              .paddingSizeDefault),
+      child: Row(
+        children: [
+          Text(
+            getTranslated(
+                'edit_log',
+                context)!,
+            style: robotoBold.copyWith(
+                fontSize: Dimensions
+                    .fontSizeLarge,
+                color: Theme.of(
+                        context)
+                    .textTheme
+                    .bodyLarge
+                    ?.color),
+          ),
+        ],
+      ),
+    );
+  }
+
+  ListView _buildOrderDetailsControllerListView(OrderDetailsController orderDetailsController) {
+    return ListView.separated(
+      itemCount:
+          orderDetailsController
+              .orderDetails![0]
+              .orderEditHistory!
+              .length,
+      shrinkWrap: true,
+      physics:
+          const NeverScrollableScrollPhysics(),
+      itemBuilder:
+          (context, index) {
+        return _buildOrderDetailsControllerContainer3(context, orderDetailsController, index);
+      },
+      separatorBuilder:
+          (BuildContext context,
+              int index) {
+        return Padding(
+          padding: EdgeInsets.symmetric(
+              horizontal: Dimensions
+                  .paddingSizeDefault),
+          child: Divider(
+            color:
+                Theme.of(context)
+                    .hintColor
+                    .withValues(
+                        alpha:
+                            0.5),
+          ),
+        );
+      },
+    );
+  }
+
+  Container _buildOrderDetailsControllerContainer3(BuildContext context, OrderDetailsController orderDetailsController, int index) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+          horizontal: Dimensions
+              .paddingSizeDefault),
+      child: Column(
+        children: [
+          _buildEditByRow(context, orderDetailsController, index),
+          SizedBox(
+              height: Dimensions
+                  .paddingSizeExtraSmall),
+          Row(
+            mainAxisAlignment:
+                MainAxisAlignment
+                    .spaceBetween,
+            children: [
+              _buildDateText(context),
+              Text(
+                DateConverter.formatDateWithCommaAnd24Hour(DateTime.parse(orderDetailsController
+                    .orderDetails![
+                        0]
+                    .orderEditHistory![
+                        index]
+                    .createdAt!)),
+                style: robotoRegular.copyWith(
+                    fontSize:
+                        Dimensions
+                            .fontSizeDefault,
+                    color: Theme.of(
+                            context)
+                        .textTheme
+                        .bodyLarge
+                        ?.color),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Row _buildEditByRow(BuildContext context, OrderDetailsController orderDetailsController, int index) {
+    return Row(
+      mainAxisAlignment:
+          MainAxisAlignment
+              .spaceBetween,
+      children: [
+        Text(
+            getTranslated(
+                'edit_by',
+                context)!,
+            style: robotoRegular
+                .copyWith(
+              fontSize:
+                  Dimensions
+                      .fontSizeDefault,
+              color: ColorHelper.blendColors(
+                  Colors
+                      .white,
+                  Theme.of(context)
+                      .textTheme
+                      .headlineLarge!
+                      .color!,
+                  0.7),
+            )),
+        Text(
+          "${orderDetailsController.orderDetails![0].orderEditHistory![index].editBy} (${orderDetailsController.orderDetails![0].orderEditHistory![index].editedUserName})",
+          style: robotoRegular.copyWith(
+              fontSize:
+                  Dimensions
+                      .fontSizeDefault,
+              color: Theme.of(
+                      context)
+                  .textTheme
+                  .bodyLarge
+                  ?.color),
+        ),
+      ],
+    );
+  }
+
+  Text _buildDateText(BuildContext context) {
+    return Text(
+    getTranslated(
+        'date',
+        context)!,
+    style: robotoRegular
+        .copyWith(
+      fontSize:
+          Dimensions
+              .fontSizeDefault,
+      color: ColorHelper.blendColors(
+          Colors
+              .white,
+          Theme.of(context)
+              .textTheme
+              .headlineLarge!
+              .color!,
+          0.7),
+    ));
+  }
+
+  ChangeAmountWidget _buildOrderDetailsControllerChangeAmountWidget(OrderDetailsController orderDetailsController) {
+    return ChangeAmountWidget(
+      amount: orderDetailsController
+              .orderDetails![0]
+              .order
+              ?.bringCashAmount ??
+          0,
+      currency: orderDetailsController
+              .orderDetails![0]
+              .order
+              ?.bringChangeAmountCurrency ??
+          '',
+    );
+  }
+
+  Padding _buildThirdPartyDeliveryInfoWidgetPadding(OrderDetailsController orderDetailsController) {
+    return Padding(
+      padding: const EdgeInsets
+          .only(
+          bottom: Dimensions
+              .paddingSizeSmall),
+      child: ThirdPartyDeliveryInfoWidget(
+          orderModel:
+              orderDetailsController
+                  .orderDetails![0]
+                  .order),
+    );
+  }
+
+  Column _buildCompletedServicePictureColumn(BuildContext context, OrderDetailsController orderDetailsController) {
+    return Column(
+      crossAxisAlignment:
+          CrossAxisAlignment.start,
+      children: [
+        Padding(
+            padding: const EdgeInsets
+                .fromLTRB(
+                Dimensions
+                    .paddingSizeSmall,
+                Dimensions
+                    .paddingSizeSmall,
+                Dimensions
+                    .paddingSizeSmall,
+                Dimensions
+                    .paddingSizeSmall),
+            child: Text(
+              '${getTranslated('completed_service_picture', context)}',
+              style: robotoMedium.copyWith(
+                  fontSize: Dimensions
+                      .fontSizeDefault,
+                  color:
+                      Theme.of(context)
+                          .hintColor),
+            )),
+        SizedBox(
+          height: 120,
+          child: _buildShowDialogListView(orderDetailsController),
+        ),
+      ],
+    );
+  }
+
+  ListView _buildShowDialogListView(OrderDetailsController orderDetailsController) {
+    return ListView.builder(
+    itemCount:
+        orderDetailsController
+            .orderDetails![0]
+            .verificationImages
+            ?.length,
+    scrollDirection:
+        Axis.horizontal,
+    itemBuilder:
+        (context, index) {
+      return InkWell(
+        onTap: () => showDialog(
+            context: context,
+            builder: (_) =>
+                ImageDialogWidget(
+                    imageUrl:
+                        '${orderDetailsController.orderDetails![0].verificationImages?[index].imageFullUrl?.path}')),
+        child: _buildCustomImageWidgetPadding(orderDetailsController, index, context),
+      );
+    });
+  }
+
+  Padding _buildCustomImageWidgetPadding(OrderDetailsController orderDetailsController, int index, BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+          left: Dimensions
+              .paddingSizeSmall,
+          right: orderDetailsController
+                      .orderDetails![
+                          0]
+                      .verificationImages!
+                      .length ==
+                  index +
+                      1
+              ? Dimensions
+                  .paddingSizeSmall
+              : 0),
+      child: SizedBox(
+        width: 200,
+        child: ClipRRect(
+          borderRadius:
+              BorderRadius.circular(
+                  Dimensions
+                      .paddingSizeSmall),
+          child: Container(
+              decoration: BoxDecoration(
+                  border: Border.all(
+                      color: Theme.of(context).primaryColor.withValues(
+                          alpha:
+                              .25),
+                      width:
+                          .25),
+                  borderRadius:
+                      BorderRadius.circular(Dimensions
+                          .paddingSizeSmall)),
+              child: CustomImageWidget(
+                  image:
+                      '${orderDetailsController.orderDetails![0].verificationImages?[index].imageFullUrl?.path}')),
+        ),
+      ),
+    );
+  }
+
+  Consumer<OrderDetailsController> _buildOrderDetailsConsumer(BuildContext context) {
+    return Consumer<OrderDetailsController>(
+        builder: (_, orderDetailsController, __) {
+      if (orderDetailsController.orderDetails?.isEmpty ?? true)
+        return const SizedBox();
+      return orderDetailsController
+                  .orderDetails?.firstOrNull?.order?.orderType ==
+              'POS'
+          ? const SizedBox()
+          : Container(
+              decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor,
+                  boxShadow: ThemeShadow.getShadow(context)),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: Dimensions.paddingSizeDefault,
+                  vertical: Dimensions.paddingSizeSmall),
+              child: _buildOrderSetupCustomButtonWidget(orderDetailsController, context),
+            );
+    });
+  }
+
+  CustomButtonWidget _buildOrderSetupCustomButtonWidget(OrderDetailsController orderDetailsController, BuildContext context) {
+    return CustomButtonWidget(
+      backgroundColor:
+          (orderDetailsController.orderDetails == null)
+              ? Theme.of(context).hintColor
+              : Theme.of(context).primaryColor,
+      borderRadius: Dimensions.paddingSizeExtraSmall,
+      btnTxt: getTranslated('order_setup', context),
+      onTap: (orderDetailsController.orderDetails == null)
+          ? null
+          : () {
+              showModalBottomSheet(
+                backgroundColor: Theme.of(context).cardColor,
+                useSafeArea: true,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(20),
+                  ),
+                ),
+                isScrollControlled: true,
+                context: context,
+                builder: (BuildContext context) {
+                  return OrderSetupBottomSheet(
+                    orderModel: orderDetailsController
+                        .orderDetails?.firstOrNull?.order,
+                    onlyDigital: _onlyDigital,
+                    bottomContext: context,
+                  );
+                },
+              );
+            },
     );
   }
 

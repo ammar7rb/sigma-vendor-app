@@ -57,27 +57,7 @@ class _CategoryWiseShippingScreenState extends State<CategoryWiseShippingScreen>
                             : Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)))
                       ],
                     ),
-                    Positioned(bottom: 10,left: 20,right: 20,
-                        child:shipProv.isLoading?
-                        SizedBox(width:30, height: 40,child: Center(child: CircularProgressIndicator(color: Theme.of(context).primaryColor))) :
-                        CustomButtonWidget(borderRadius: 12,
-                          fontColor: Colors.white,
-                          btnTxt: getTranslated('save_update', context),
-                          onTap: (){
-                          List<int?> ids= [];
-                          List<double> costing= [];
-                          List<int> isMulti= [];
-                          for (var cost in shipProv.shippingCostController) {
-                            costing.add(double.parse(cost.text.trim().toString()));
-                          }
-                          ids = shipProv.ids;
-                          isMulti = shipProv.isMultiplyInt;
-                          shipProv.setCategoryWiseShippingCost(context, ids, costing, isMulti).then((value) {
-                            if(value.response!.statusCode==200){
-                              shipProv.getCategoryWiseShippingMethod();
-                            }
-                          });
-                        },))
+                    _buildSaveUpdatePositioned(shipProv, context)
                   ],
                 );
               }
@@ -87,5 +67,29 @@ class _CategoryWiseShippingScreenState extends State<CategoryWiseShippingScreen>
         ],
       ),
     );
+  }
+
+  Positioned _buildSaveUpdatePositioned(ShippingController shipProv, BuildContext context) {
+    return Positioned(bottom: 10,left: 20,right: 20,
+    child:shipProv.isLoading?
+    SizedBox(width:30, height: 40,child: Center(child: CircularProgressIndicator(color: Theme.of(context).primaryColor))) :
+    CustomButtonWidget(borderRadius: 12,
+      fontColor: Colors.white,
+      btnTxt: getTranslated('save_update', context),
+      onTap: (){
+      List<int?> ids= [];
+      List<double> costing= [];
+      List<int> isMulti= [];
+      for (var cost in shipProv.shippingCostController) {
+        costing.add(double.parse(cost.text.trim().toString()));
+      }
+      ids = shipProv.ids;
+      isMulti = shipProv.isMultiplyInt;
+      shipProv.setCategoryWiseShippingCost(context, ids, costing, isMulti).then((value) {
+        if(value.response!.statusCode==200){
+          shipProv.getCategoryWiseShippingMethod();
+        }
+      });
+    },));
   }
 }

@@ -64,23 +64,7 @@ class _OrderScreenState extends State<OrderScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(children: [
-                    OrderTypeButton(
-                        text: arabic ? 'الكل' : 'All', index: 0),
-                    const SizedBox(width: 8),
-                    OrderTypeButton(
-                        text: arabic ? 'جديد' : 'New', index: 1),
-                    const SizedBox(width: 8),
-                    OrderTypeButton(
-                        text: getTranslated('vendor_orders_delivered', context),
-                        index: 3),
-                    const SizedBox(width: 8),
-                    OrderTypeButton(
-                        text: arabic ? 'طلبات معلقة' : 'Pending', index: 12),
-                  ]),
-                ),
+                child: _buildVendorOrdersDeliveredSingleChildScrollView(arabic, context),
               ),
               order.orderModel != null
                   ? orderList!.isNotEmpty
@@ -133,6 +117,26 @@ class _OrderScreenState extends State<OrderScreen> {
       ),
     );
   }
+
+  SingleChildScrollView _buildVendorOrdersDeliveredSingleChildScrollView(bool arabic, BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: [
+        OrderTypeButton(
+            text: arabic ? 'الكل' : 'All', index: 0),
+        const SizedBox(width: 8),
+        OrderTypeButton(
+            text: arabic ? 'جديد' : 'New', index: 1),
+        const SizedBox(width: 8),
+        OrderTypeButton(
+            text: getTranslated('vendor_orders_delivered', context),
+            index: 3),
+        const SizedBox(width: 8),
+        OrderTypeButton(
+            text: arabic ? 'طلبات معلقة' : 'Pending', index: 12),
+      ]),
+    );
+  }
 }
 
 class OrderShimmer extends StatelessWidget {
@@ -144,69 +148,77 @@ class OrderShimmer extends StatelessWidget {
       itemCount: 10,
       padding: const EdgeInsets.all(0),
       itemBuilder: (context, index) {
-        return Container(
-          margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          color: Theme.of(context).highlightColor,
-          child: Shimmer.fromColors(
-            baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
-            highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        return _buildSecondaryContainer(context);
+      },
+    );
+  }
+
+  Container _buildSecondaryContainer(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      color: Theme.of(context).highlightColor,
+      child: Shimmer.fromColors(
+        baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
+        highlightColor: Theme.of(context).hintColor.withValues(alpha: 0.06),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+                height: 10,
+                width: 150,
+                color: Theme.of(context).colorScheme.secondaryContainer),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                    height: 10,
-                    width: 150,
-                    color: Theme.of(context).colorScheme.secondaryContainer),
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Expanded(
-                        child: Container(
-                            height: 45,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .secondaryContainer)),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      flex: 3,
-                      child: Column(
-                        children: [
-                          Container(
-                              height: 20,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .secondaryContainer),
-                          const SizedBox(height: 10),
-                          Row(
-                            children: [
-                              Container(
-                                  height: 10,
-                                  width: 70,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .secondaryContainer),
-                              const SizedBox(width: 10),
-                              Container(
-                                  height: 10,
-                                  width: 20,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .secondaryContainer),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                Expanded(
+                    child: Container(
+                        height: 45,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .secondaryContainer)),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 3,
+                  child: _buildColumn(context),
                 ),
               ],
             ),
-          ),
-        );
-      },
+          ],
+        ),
+      ),
+    );
+  }
+
+  Column _buildColumn(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+            height: 20,
+            color: Theme.of(context)
+                .colorScheme
+                .secondaryContainer),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Container(
+                height: 10,
+                width: 70,
+                color: Theme.of(context)
+                    .colorScheme
+                    .secondaryContainer),
+            const SizedBox(width: 10),
+            Container(
+                height: 10,
+                width: 20,
+                color: Theme.of(context)
+                    .colorScheme
+                    .secondaryContainer),
+          ],
+        ),
+      ],
     );
   }
 }

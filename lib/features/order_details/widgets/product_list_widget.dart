@@ -36,122 +36,138 @@ class _ProductListWidgetState extends State<ProductListWidget>
                 borderRadius: BorderRadius.circular(AppDesign.radiusLarge),
                 border: Border.all(color: Theme.of(context).dividerColor),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: Dimensions.paddingSizeDefault,
-                        vertical: Dimensions.paddingSizeSmall),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 42,
-                              height: 42,
-                              decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .primaryColor
-                                    .withValues(alpha: .1),
-                                borderRadius: BorderRadius.circular(13),
-                              ),
-                              child: Icon(Icons.inventory_2_outlined,
-                                  color: Theme.of(context).primaryColor),
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              getTranslated('product_list', context)!,
-                              style: robotoBold.copyWith(
-                                  fontSize: Dimensions.fontSizeLarge,
-                                  color: Theme.of(context)
-                                      .textTheme
-                                      .bodyLarge
-                                      ?.color),
-                            ),
-                            SizedBox(width: Dimensions.paddingSizeSmall),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: Dimensions.paddingSizeSmall,
-                                vertical: Dimensions.paddingSizeExtraSmall,
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                color: Theme.of(context)
-                                    .primaryColor
-                                    .withValues(alpha: 0.15),
-                              ),
-                              child: Text(
-                                '$count',
-                                style: robotoBold.copyWith(
-                                    fontSize: Dimensions.fontSizeExtraSmall,
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.color),
-                              ),
-                            ),
-                          ],
-                        ),
-                        IconButton(
-                          onPressed: () {
-                            setState(() => isExpand = !isExpand);
-                          },
-                          icon: AnimatedRotation(
-                            turns: isExpand ? 0 : 0.5,
-                            duration: const Duration(milliseconds: 200),
-                            child:
-                                const Icon(Icons.keyboard_arrow_down_rounded),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Divider(
-                      thickness: 0.2,
-                      height: 1,
-                      color:
-                          Theme.of(context).hintColor.withValues(alpha: .65)),
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                    alignment: Alignment.topCenter,
-                    child: isExpand
-                        ? Container(
-                            padding: const EdgeInsets.fromLTRB(
-                                Dimensions.paddingSizeDefault,
-                                Dimensions.paddingSizeDefault,
-                                Dimensions.paddingSizeDefault,
-                                0),
-                            child: ListView.builder(
-                              padding: EdgeInsets.zero,
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: count,
-                              itemBuilder: (context, index) {
-                                return OrderedProductListItemWidget(
-                                  orderDetailsModel: orderDetailsController
-                                      .orderDetails![index],
-                                  paymentStatus: orderController.paymentStatus,
-                                  orderId: widget.orderId,
-                                  index: index,
-                                  length: count,
-                                );
-                              },
-                            ),
-                          )
-                        : const SizedBox(),
-                  ),
-                  isExpand
-                      ? const SizedBox(height: Dimensions.paddingSizeSmall)
-                      : const SizedBox(),
-                ],
-              ),
+              child: _buildKeyboardArrowDownRoundedColumn(context, count, orderDetailsController, orderController),
             );
           },
         );
       },
+    );
+  }
+
+  Column _buildKeyboardArrowDownRoundedColumn(BuildContext context, int count, OrderDetailsController orderDetailsController, OrderController orderController) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(
+              horizontal: Dimensions.paddingSizeDefault,
+              vertical: Dimensions.paddingSizeSmall),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildProductListRow(context, count),
+              IconButton(
+                onPressed: () {
+                  setState(() => isExpand = !isExpand);
+                },
+                icon: AnimatedRotation(
+                  turns: isExpand ? 0 : 0.5,
+                  duration: const Duration(milliseconds: 200),
+                  child:
+                      const Icon(Icons.keyboard_arrow_down_rounded),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Divider(
+            thickness: 0.2,
+            height: 1,
+            color:
+                Theme.of(context).hintColor.withValues(alpha: .65)),
+        _buildOrderIdAnimatedSize(count, orderDetailsController, orderController),
+        isExpand
+            ? const SizedBox(height: Dimensions.paddingSizeSmall)
+            : const SizedBox(),
+      ],
+    );
+  }
+
+  Row _buildProductListRow(BuildContext context, int count) {
+    return Row(
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: Theme.of(context)
+                .primaryColor
+                .withValues(alpha: .1),
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(Icons.inventory_2_outlined,
+              color: Theme.of(context).primaryColor),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          getTranslated('product_list', context)!,
+          style: robotoBold.copyWith(
+              fontSize: Dimensions.fontSizeLarge,
+              color: Theme.of(context)
+                  .textTheme
+                  .bodyLarge
+                  ?.color),
+        ),
+        SizedBox(width: Dimensions.paddingSizeSmall),
+        _buildCountContainer(context, count),
+      ],
+    );
+  }
+
+  Container _buildCountContainer(BuildContext context, int count) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimensions.paddingSizeSmall,
+        vertical: Dimensions.paddingSizeExtraSmall,
+      ),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        color: Theme.of(context)
+            .primaryColor
+            .withValues(alpha: 0.15),
+      ),
+      child: Text(
+        '$count',
+        style: robotoBold.copyWith(
+            fontSize: Dimensions.fontSizeExtraSmall,
+            color: Theme.of(context)
+                .textTheme
+                .bodyLarge
+                ?.color),
+      ),
+    );
+  }
+
+  AnimatedSize _buildOrderIdAnimatedSize(int count, OrderDetailsController orderDetailsController, OrderController orderController) {
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+      alignment: Alignment.topCenter,
+      child: isExpand
+          ? Container(
+              padding: const EdgeInsets.fromLTRB(
+                  Dimensions.paddingSizeDefault,
+                  Dimensions.paddingSizeDefault,
+                  Dimensions.paddingSizeDefault,
+                  0),
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: count,
+                itemBuilder: (context, index) {
+                  return OrderedProductListItemWidget(
+                    orderDetailsModel: orderDetailsController
+                        .orderDetails![index],
+                    paymentStatus: orderController.paymentStatus,
+                    orderId: widget.orderId,
+                    index: index,
+                    length: count,
+                  );
+                },
+              ),
+            )
+          : const SizedBox(),
     );
   }
 }

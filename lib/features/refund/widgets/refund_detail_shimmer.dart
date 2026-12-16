@@ -27,240 +27,14 @@ class RefundDetailShimmer extends StatelessWidget {
       ],
     );
 
+    return _buildBaseColorColumn(baseColor, highlightColor, boxDecoration, pricingContainerBgColor, context);
+  }
+
+  Column _buildBaseColorColumn(Color baseColor, Color highlightColor, BoxDecoration boxDecoration, Color pricingContainerBgColor, BuildContext context) {
     return Column(
       children: [
         Expanded(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-
-                  // RefundWidget shimmer block
-                  Shimmer.fromColors(
-                    baseColor: baseColor,
-                    highlightColor: highlightColor,
-                    child: Container(
-                      margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      decoration: boxDecoration,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: List.generate(4, (index) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 5),
-                          child: Container(
-                            height: 15,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: baseColor,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                        )),
-                      ),
-                    ),
-                  ),
-
-                  Shimmer.fromColors(
-                    baseColor: baseColor,
-                    highlightColor: highlightColor,
-                    child: Container(
-                      margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      decoration: boxDecoration,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: List.generate(5, (index) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 5),
-                          child: Container(
-                            height: 15,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: baseColor,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                        )),
-                      ),
-                    ),
-                  ),
-
-                  // RefundPricingWidget shimmer with distinct background color
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSize),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Dimensions.paddingSizeOrder,
-                      vertical: Dimensions.paddingSizeSmall,
-                    ),
-                    decoration: BoxDecoration(
-                      color: pricingContainerBgColor, // distinct background color here
-                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.02),
-                          offset: const Offset(0, 1),
-                          blurRadius: 7,
-                        ),
-                      ],
-                    ),
-                    child: Shimmer.fromColors(
-                      baseColor: baseColor,
-                      highlightColor: highlightColor,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-
-                            ...List.generate(6, (_) => Padding(
-                              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    height: 12,
-                                    width: 140,
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(context).hintColor.withValues(alpha: 0.4),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                  ),
-                                  const Spacer(),
-
-                                  Container(
-                                    height: 12,
-                                    width: 70,
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(context).hintColor.withValues(alpha: 0.4),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )),
-
-                            // Divider line
-                            Container(
-                              height: 1,
-                              width: double.infinity,
-                              color: baseColor.withValues(alpha: 0.3),
-                            ),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                            Row(
-                              children: [
-                                Container(
-                                  height: 14,
-                                  width: 150,
-                                  decoration: BoxDecoration(
-                                    color: baseColor,
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                ),
-                                const Spacer(),
-                                Container(
-                                  height: 18,
-                                  width: 90,
-                                  decoration: BoxDecoration(
-                                    color: baseColor,
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  // Customer Info shimmer
-                  Shimmer.fromColors(
-                    baseColor: baseColor,
-                    highlightColor: highlightColor,
-                    child: Container(
-                      margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      decoration: boxDecoration,
-                      child: Row(
-                        children: [
-                          Container(
-                            height: 70,
-                            width: 50,
-                            decoration: BoxDecoration(
-                              color: baseColor,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          const SizedBox(width: Dimensions.paddingSizeSmall),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: List.generate(2, (index) => Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 5),
-                                child: Container(
-                                  height: 10,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: baseColor,
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                ),
-                              )),
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // Delivery Man Info shimmer
-                  Shimmer.fromColors(
-                    baseColor: baseColor,
-                    highlightColor: highlightColor,
-                    child: Container(
-                      margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      decoration: boxDecoration,
-                      child: Row(
-                        children: [
-                          Container(
-                            height: 70,
-                            width: 50,
-                            decoration: BoxDecoration(
-                              color: baseColor,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          const SizedBox(width: Dimensions.paddingSizeSmall),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: List.generate(2, (index) => Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 5),
-                                child: Container(
-                                  height: 10,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: baseColor,
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                ),
-                              )),
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: Dimensions.paddingSizeLarge),
-                ],
-              ),
-            ),
-          ),
+          child: _buildBaseColorSingleChildScrollView(baseColor, highlightColor, boxDecoration, pricingContainerBgColor, context),
 
         ),
 
@@ -282,6 +56,272 @@ class RefundDetailShimmer extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  SingleChildScrollView _buildBaseColorSingleChildScrollView(Color baseColor, Color highlightColor, BoxDecoration boxDecoration, Color pricingContainerBgColor, BuildContext context) {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+
+            // RefundWidget shimmer block
+            _buildBaseColorShimmer4(baseColor, highlightColor, boxDecoration),
+
+            _buildBaseColorShimmer5(baseColor, highlightColor, boxDecoration),
+
+            // RefundPricingWidget shimmer with distinct background color
+            _buildPricingContainerBgColorContainer(pricingContainerBgColor, baseColor, highlightColor, context),
+
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            // Customer Info shimmer
+            _buildBaseColorShimmer(baseColor, highlightColor, boxDecoration),
+
+            // Delivery Man Info shimmer
+            _buildBaseColorShimmer2(baseColor, highlightColor, boxDecoration),
+
+            const SizedBox(height: Dimensions.paddingSizeLarge),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Shimmer _buildBaseColorShimmer4(Color baseColor, Color highlightColor, BoxDecoration boxDecoration) {
+    return Shimmer.fromColors(
+      baseColor: baseColor,
+      highlightColor: highlightColor,
+      child: Container(
+        margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        decoration: boxDecoration,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: List.generate(4, (index) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Container(
+              height: 15,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: baseColor,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          )),
+        ),
+      ),
+    );
+  }
+
+  Shimmer _buildBaseColorShimmer5(Color baseColor, Color highlightColor, BoxDecoration boxDecoration) {
+    return Shimmer.fromColors(
+      baseColor: baseColor,
+      highlightColor: highlightColor,
+      child: Container(
+        margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        decoration: boxDecoration,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: List.generate(5, (index) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Container(
+              height: 15,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: baseColor,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          )),
+        ),
+      ),
+    );
+  }
+
+  Container _buildPricingContainerBgColorContainer(Color pricingContainerBgColor, Color baseColor, Color highlightColor, BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSize),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimensions.paddingSizeOrder,
+        vertical: Dimensions.paddingSizeSmall,
+      ),
+      decoration: BoxDecoration(
+        color: pricingContainerBgColor, // distinct background color here
+        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            offset: const Offset(0, 1),
+            blurRadius: 7,
+          ),
+        ],
+      ),
+      child: _buildBaseColorShimmer3(baseColor, highlightColor, context),
+    );
+  }
+
+  Shimmer _buildBaseColorShimmer3(Color baseColor, Color highlightColor, BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: baseColor,
+      highlightColor: highlightColor,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+
+            ...List.generate(6, (_) => Padding(
+              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+              child: _buildRow(context),
+            )),
+
+            // Divider line
+            Container(
+              height: 1,
+              width: double.infinity,
+              color: baseColor.withValues(alpha: 0.3),
+            ),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            _buildBaseColorRow(baseColor),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Row _buildRow(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          height: 12,
+          width: 140,
+          decoration: BoxDecoration(
+            color: Theme.of(context).hintColor.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const Spacer(),
+
+        Container(
+          height: 12,
+          width: 70,
+          decoration: BoxDecoration(
+            color: Theme.of(context).hintColor.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Row _buildBaseColorRow(Color baseColor) {
+    return Row(
+      children: [
+        Container(
+          height: 14,
+          width: 150,
+          decoration: BoxDecoration(
+            color: baseColor,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const Spacer(),
+        Container(
+          height: 18,
+          width: 90,
+          decoration: BoxDecoration(
+            color: baseColor,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Shimmer _buildBaseColorShimmer(Color baseColor, Color highlightColor, BoxDecoration boxDecoration) {
+    return Shimmer.fromColors(
+      baseColor: baseColor,
+      highlightColor: highlightColor,
+      child: Container(
+        margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        decoration: boxDecoration,
+        child: Row(
+          children: [
+            Container(
+              height: 70,
+              width: 50,
+              decoration: BoxDecoration(
+                color: baseColor,
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: List.generate(2, (index) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: Container(
+                    height: 10,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: baseColor,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                )),
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  Shimmer _buildBaseColorShimmer2(Color baseColor, Color highlightColor, BoxDecoration boxDecoration) {
+    return Shimmer.fromColors(
+      baseColor: baseColor,
+      highlightColor: highlightColor,
+      child: Container(
+        margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        decoration: boxDecoration,
+        child: Row(
+          children: [
+            Container(
+              height: 70,
+              width: 50,
+              decoration: BoxDecoration(
+                color: baseColor,
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: List.generate(2, (index) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: Container(
+                    height: 10,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: baseColor,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                )),
+              ),
+            )
+          ],
+        ),
+      ),
     );
   }
 }

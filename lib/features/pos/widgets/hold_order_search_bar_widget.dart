@@ -36,93 +36,105 @@ class _HoldOrderSearchBarWidgetState extends State<HoldOrderSearchBarWidget> {
       builder: (context, clearanceController, _) {
         return SizedBox(height: 56,
           child: Padding(padding: const EdgeInsets.only(bottom: 8.0),
-            child: Autocomplete<TemporaryCartListModel>(
-              fieldViewBuilder: (context, controller, focusNode, onEditingComplete) {
-                searchController = controller;
-                searchFocusNode = focusNode;
-
-
-                return Material(child:
-
-                Container(
-                  //  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                  decoration: BoxDecoration(
-                      border: Border.all(color: Theme.of(context).hintColor),
-                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
-                  ),
-                  child: Row(
-                    children: [
-                      const Padding(
-                          padding: EdgeInsets.only(left: Dimensions.paddingSizeSmall),
-                          child: Icon(Icons.search, size: 20)
-                      ),
-
-                      Expanded(
-                        child: CustomTextFieldWidget(
-                          border: false,
-                          focusBorder: false,
-                          hintText: getTranslated('search_by_customer_name', context)!,
-                          controller: searchController,
-                          focusNode: searchFocusNode,
-                          textInputAction: TextInputAction.search,
-                          onChanged: (val) {
-                            if(val.isNotEmpty) {
-                            } else {
-                              // clearanceController.emptySearchListAddList();
-                            }
-                            },
-                          ),
-                        )
-                      ],
-                    ),
-                  )
-                );
-              },
-
-              optionsBuilder: (TextEditingValue textEditingValue) async {
-
-                if (textEditingValue.text.isEmpty) {
-                  return const Iterable<TemporaryCartListModel>.empty();
-                } else {
-                  List<TemporaryCartListModel> cartList = clearanceController.customerCartList;
-
-                  Iterable<TemporaryCartListModel> matchingProducts = cartList.where(
-                     (product) => product.customerName!.toLowerCase().contains(textEditingValue.text.toLowerCase())
-                  );
-
-                  return matchingProducts;
-                }
-              },
-              optionsViewOpenDirection: OptionsViewOpenDirection.down,
-
-              optionsViewBuilder: (context, Function(TemporaryCartListModel) onSelected, options) {
-                return Material(elevation: 0,
-                  child: ListView.separated(
-                    padding: EdgeInsets.zero,
-                    itemBuilder: (context, index) {
-                      final cart = options.elementAt(index);
-
-                      return Padding(
-                        padding: const EdgeInsets.only(right: Dimensions.paddingSizeLarge),
-                        child: HoldOrderItemWidget(customerCard: cart, index: clearanceController.getCartIndexByUserId(cart.userId!), formSearch: true)
-                      );
-                    },
-                    separatorBuilder: (context, index) => const SizedBox(),
-                    itemCount: options.length)
-                );
-              },
-
-
-              onSelected: (selectedString) {
-                if (kDebugMode) {
-                  print(selectedString);
-                }
-              },
-
-            ),
+            child: _buildCustomerNameAutocomplete(clearanceController),
           ),
         );
       }
+    );
+  }
+
+  Autocomplete<TemporaryCartListModel> _buildCustomerNameAutocomplete(CartController clearanceController) {
+    return Autocomplete<TemporaryCartListModel>(
+      fieldViewBuilder: (context, controller, focusNode, onEditingComplete) {
+        searchController = controller;
+        searchFocusNode = focusNode;
+
+
+        return _buildSearchByCustomerNameMaterial(context);
+      },
+
+      optionsBuilder: (TextEditingValue textEditingValue) async {
+
+        if (textEditingValue.text.isEmpty) {
+          return const Iterable<TemporaryCartListModel>.empty();
+        } else {
+          List<TemporaryCartListModel> cartList = clearanceController.customerCartList;
+
+          Iterable<TemporaryCartListModel> matchingProducts = cartList.where(
+             (product) => product.customerName!.toLowerCase().contains(textEditingValue.text.toLowerCase())
+          );
+
+          return matchingProducts;
+        }
+      },
+      optionsViewOpenDirection: OptionsViewOpenDirection.down,
+
+      optionsViewBuilder: (context, Function(TemporaryCartListModel) onSelected, options) {
+        return _buildListViewMaterial(options, clearanceController);
+      },
+
+
+      onSelected: (selectedString) {
+        if (kDebugMode) {
+          print(selectedString);
+        }
+      },
+
+    );
+  }
+
+  Material _buildSearchByCustomerNameMaterial(BuildContext context) {
+    return Material(child:
+
+    Container(
+      //  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+          border: Border.all(color: Theme.of(context).hintColor),
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
+      ),
+      child: Row(
+        children: [
+          const Padding(
+              padding: EdgeInsets.only(left: Dimensions.paddingSizeSmall),
+              child: Icon(Icons.search, size: 20)
+          ),
+
+          Expanded(
+            child: CustomTextFieldWidget(
+              border: false,
+              focusBorder: false,
+              hintText: getTranslated('search_by_customer_name', context)!,
+              controller: searchController,
+              focusNode: searchFocusNode,
+              textInputAction: TextInputAction.search,
+              onChanged: (val) {
+                if(val.isNotEmpty) {
+                } else {
+                  // clearanceController.emptySearchListAddList();
+                }
+                },
+              ),
+            )
+          ],
+        ),
+      )
+    );
+  }
+
+  Material _buildListViewMaterial(Iterable<TemporaryCartListModel> options, CartController clearanceController) {
+    return Material(elevation: 0,
+      child: ListView.separated(
+        padding: EdgeInsets.zero,
+        itemBuilder: (context, index) {
+          final cart = options.elementAt(index);
+
+          return Padding(
+            padding: const EdgeInsets.only(right: Dimensions.paddingSizeLarge),
+            child: HoldOrderItemWidget(customerCard: cart, index: clearanceController.getCartIndexByUserId(cart.userId!), formSearch: true)
+          );
+        },
+        separatorBuilder: (context, index) => const SizedBox(),
+        itemCount: options.length)
     );
   }
 }

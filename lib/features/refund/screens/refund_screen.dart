@@ -98,17 +98,7 @@ class _RefundScreenState extends State<RefundScreen> {
                     children: [
                       if (result != 'all_time' &&
                           (refundController.isFilterActive ?? false))
-                        Positioned(
-                          top: 1,
-                          right: 0,
-                          child: Container(
-                            height: 7,
-                            width: 7,
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(50),
-                                color: Theme.of(context).colorScheme.error),
-                          ),
-                        ),
+                        _buildErrorPositioned(context),
                       SizedBox(
                         height: 25,
                         width: 25,
@@ -162,114 +152,11 @@ class _RefundScreenState extends State<RefundScreen> {
                           },
                           itemBuilder: (BuildContext context) =>
                               <PopupMenuEntry<String>>[
-                            PopupMenuItem<String>(
-                              value: 'all_time',
-                              height: 30,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  const SizedBox(
-                                      width: Dimensions.paddingSizeSmall),
-                                  Text(getTranslated('all_time', context)!,
-                                      style: robotoRegular.copyWith(
-                                          color: result == 'all_time'
-                                              ? Theme.of(context)
-                                                  .textTheme
-                                                  .bodyLarge
-                                                  ?.color
-                                              : Theme.of(context)
-                                                  .textTheme
-                                                  .headlineLarge
-                                                  ?.color)),
-                                  SizedBox(
-                                      width: Dimensions.paddingSizeExtraLarge),
-                                ],
-                              ),
-                            ),
-                            PopupMenuItem<String>(
-                              height: 30,
-                              value: 'today',
-                              child: Row(
-                                children: [
-                                  const SizedBox(
-                                      width: Dimensions.paddingSizeSmall),
-                                  Text(getTranslated('today', context)!,
-                                      style: robotoRegular.copyWith(
-                                          color: result == 'today'
-                                              ? Theme.of(context)
-                                                  .textTheme
-                                                  .bodyLarge
-                                                  ?.color
-                                              : Theme.of(context)
-                                                  .textTheme
-                                                  .headlineLarge
-                                                  ?.color)),
-                                ],
-                              ),
-                            ),
-                            PopupMenuItem<String>(
-                              height: 30,
-                              value: 'this_week',
-                              child: Row(
-                                children: [
-                                  const SizedBox(
-                                      width: Dimensions.paddingSizeSmall),
-                                  Text(getTranslated('this_week', context)!,
-                                      style: robotoRegular.copyWith(
-                                          color: result == 'this_week'
-                                              ? Theme.of(context)
-                                                  .textTheme
-                                                  .bodyLarge
-                                                  ?.color
-                                              : Theme.of(context)
-                                                  .textTheme
-                                                  .headlineLarge
-                                                  ?.color)),
-                                ],
-                              ),
-                            ),
-                            PopupMenuItem<String>(
-                              height: 30,
-                              value: 'this_month',
-                              child: Row(
-                                children: [
-                                  const SizedBox(
-                                      width: Dimensions.paddingSizeSmall),
-                                  Text(getTranslated('this_month', context)!,
-                                      style: robotoRegular.copyWith(
-                                          color: result == 'this_month'
-                                              ? Theme.of(context)
-                                                  .textTheme
-                                                  .bodyLarge
-                                                  ?.color
-                                              : Theme.of(context)
-                                                  .textTheme
-                                                  .headlineLarge
-                                                  ?.color)),
-                                ],
-                              ),
-                            ),
-                            PopupMenuItem<String>(
-                              height: 30,
-                              value: 'custom_date',
-                              child: Row(
-                                children: [
-                                  const SizedBox(
-                                      width: Dimensions.paddingSizeSmall),
-                                  Text(getTranslated('custom_date', context)!,
-                                      style: robotoRegular.copyWith(
-                                          color: result == 'custom_date'
-                                              ? Theme.of(context)
-                                                  .textTheme
-                                                  .bodyLarge
-                                                  ?.color
-                                              : Theme.of(context)
-                                                  .textTheme
-                                                  .headlineLarge
-                                                  ?.color)),
-                                ],
-                              ),
-                            ),
+                            _buildAllTimePopupMenuItem(context),
+                            _buildTodayPopupMenuItem(context),
+                            _buildThisWeekPopupMenuItem(context),
+                            _buildThisMonthPopupMenuItem(context),
+                            _buildCustomDatePopupMenuItem(context),
                           ],
                         ),
                       ),
@@ -278,45 +165,7 @@ class _RefundScreenState extends State<RefundScreen> {
                 }),
               ),
               refund.pendingList != null
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: Dimensions.paddingSizeDefault,
-                          vertical: Dimensions.paddingSizeSmall),
-                      child: SizedBox(
-                        height: 40,
-                        child: ListView(
-                          shrinkWrap: true,
-                          scrollDirection: Axis.horizontal,
-                          children: [
-                            RefundTypeButton(
-                                text: getTranslated('all', context),
-                                index: 0,
-                                refundList: refund.refundList),
-                            const SizedBox(width: 5),
-                            RefundTypeButton(
-                                text: getTranslated('pending', context),
-                                index: 1,
-                                refundList: refund.pendingList),
-                            const SizedBox(width: 5),
-                            RefundTypeButton(
-                                text: getTranslated('approved', context),
-                                index: 2,
-                                refundList: refund.approvedList),
-                            const SizedBox(width: 5),
-                            RefundTypeButton(
-                                text: getTranslated('rejected', context),
-                                index: 3,
-                                refundList: refund.deniedList),
-                            const SizedBox(width: 5),
-                            RefundTypeButton(
-                                text: getTranslated('refunded', context),
-                                index: 4,
-                                refundList: refund.doneList),
-                            const SizedBox(width: 5),
-                          ],
-                        ),
-                      ),
-                    )
+                  ? _buildRefundPadding(context, refund)
                   : const SizedBox(),
               refund.pendingList != null
                   ? refundList!.isNotEmpty
@@ -342,6 +191,189 @@ class _RefundScreenState extends State<RefundScreen> {
           );
         }),
       ),
+    );
+  }
+
+  Positioned _buildErrorPositioned(BuildContext context) {
+    return Positioned(
+      top: 1,
+      right: 0,
+      child: Container(
+        height: 7,
+        width: 7,
+        decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(50),
+            color: Theme.of(context).colorScheme.error),
+      ),
+    );
+  }
+
+  PopupMenuItem<String> _buildAllTimePopupMenuItem(BuildContext context) {
+    return PopupMenuItem<String>(
+      value: 'all_time',
+      height: 30,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          const SizedBox(
+              width: Dimensions.paddingSizeSmall),
+          Text(getTranslated('all_time', context)!,
+              style: robotoRegular.copyWith(
+                  color: result == 'all_time'
+                      ? Theme.of(context)
+                          .textTheme
+                          .bodyLarge
+                          ?.color
+                      : Theme.of(context)
+                          .textTheme
+                          .headlineLarge
+                          ?.color)),
+          SizedBox(
+              width: Dimensions.paddingSizeExtraLarge),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<String> _buildTodayPopupMenuItem(BuildContext context) {
+    return PopupMenuItem<String>(
+      height: 30,
+      value: 'today',
+      child: Row(
+        children: [
+          const SizedBox(
+              width: Dimensions.paddingSizeSmall),
+          Text(getTranslated('today', context)!,
+              style: robotoRegular.copyWith(
+                  color: result == 'today'
+                      ? Theme.of(context)
+                          .textTheme
+                          .bodyLarge
+                          ?.color
+                      : Theme.of(context)
+                          .textTheme
+                          .headlineLarge
+                          ?.color)),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<String> _buildThisWeekPopupMenuItem(BuildContext context) {
+    return PopupMenuItem<String>(
+      height: 30,
+      value: 'this_week',
+      child: Row(
+        children: [
+          const SizedBox(
+              width: Dimensions.paddingSizeSmall),
+          Text(getTranslated('this_week', context)!,
+              style: robotoRegular.copyWith(
+                  color: result == 'this_week'
+                      ? Theme.of(context)
+                          .textTheme
+                          .bodyLarge
+                          ?.color
+                      : Theme.of(context)
+                          .textTheme
+                          .headlineLarge
+                          ?.color)),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<String> _buildThisMonthPopupMenuItem(BuildContext context) {
+    return PopupMenuItem<String>(
+      height: 30,
+      value: 'this_month',
+      child: Row(
+        children: [
+          const SizedBox(
+              width: Dimensions.paddingSizeSmall),
+          Text(getTranslated('this_month', context)!,
+              style: robotoRegular.copyWith(
+                  color: result == 'this_month'
+                      ? Theme.of(context)
+                          .textTheme
+                          .bodyLarge
+                          ?.color
+                      : Theme.of(context)
+                          .textTheme
+                          .headlineLarge
+                          ?.color)),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<String> _buildCustomDatePopupMenuItem(BuildContext context) {
+    return PopupMenuItem<String>(
+      height: 30,
+      value: 'custom_date',
+      child: Row(
+        children: [
+          const SizedBox(
+              width: Dimensions.paddingSizeSmall),
+          Text(getTranslated('custom_date', context)!,
+              style: robotoRegular.copyWith(
+                  color: result == 'custom_date'
+                      ? Theme.of(context)
+                          .textTheme
+                          .bodyLarge
+                          ?.color
+                      : Theme.of(context)
+                          .textTheme
+                          .headlineLarge
+                          ?.color)),
+        ],
+      ),
+    );
+  }
+
+  Padding _buildRefundPadding(BuildContext context, RefundController refund) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeDefault,
+          vertical: Dimensions.paddingSizeSmall),
+      child: SizedBox(
+        height: 40,
+        child: _buildAllListView(context, refund),
+      ),
+    );
+  }
+
+  ListView _buildAllListView(BuildContext context, RefundController refund) {
+    return ListView(
+      shrinkWrap: true,
+      scrollDirection: Axis.horizontal,
+      children: [
+        RefundTypeButton(
+            text: getTranslated('all', context),
+            index: 0,
+            refundList: refund.refundList),
+        const SizedBox(width: 5),
+        RefundTypeButton(
+            text: getTranslated('pending', context),
+            index: 1,
+            refundList: refund.pendingList),
+        const SizedBox(width: 5),
+        RefundTypeButton(
+            text: getTranslated('approved', context),
+            index: 2,
+            refundList: refund.approvedList),
+        const SizedBox(width: 5),
+        RefundTypeButton(
+            text: getTranslated('rejected', context),
+            index: 3,
+            refundList: refund.deniedList),
+        const SizedBox(width: 5),
+        RefundTypeButton(
+            text: getTranslated('refunded', context),
+            index: 4,
+            refundList: refund.doneList),
+        const SizedBox(width: 5),
+      ],
     );
   }
 }
@@ -370,41 +402,45 @@ class OrderShimmer extends StatelessWidget {
                     width: 150,
                     color: Theme.of(context).colorScheme.secondaryContainer),
                 const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Expanded(child: Container(height: 45, color: Colors.white)),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      flex: 3,
-                      child: Column(
-                        children: [
-                          Container(
-                              height: 20,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .secondaryContainer),
-                          const SizedBox(height: 10),
-                          Row(
-                            children: [
-                              Container(
-                                  height: 10, width: 70, color: Colors.white),
-                              const SizedBox(width: 10),
-                              Container(
-                                  height: 10, width: 20, color: Colors.white),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                _buildRow(context),
               ],
             ),
           ),
         );
       },
+    );
+  }
+
+  Row _buildRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Expanded(child: Container(height: 45, color: Colors.white)),
+        const SizedBox(width: 10),
+        Expanded(
+          flex: 3,
+          child: Column(
+            children: [
+              Container(
+                  height: 20,
+                  color: Theme.of(context)
+                      .colorScheme
+                      .secondaryContainer),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Container(
+                      height: 10, width: 70, color: Colors.white),
+                  const SizedBox(width: 10),
+                  Container(
+                      height: 10, width: 20, color: Colors.white),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

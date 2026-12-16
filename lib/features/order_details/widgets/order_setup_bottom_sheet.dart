@@ -92,17 +92,7 @@ class _OrderSetupBottomSheetState extends State<OrderSetupBottomSheet> {
     return Container(
       padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        InkWell(
-          onTap: () => Navigator.pop(context),
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: Icon(
-              Icons.cancel_outlined,
-              size: Dimensions.iconSizeMedium,
-              color: Theme.of(context).hintColor,
-            ),
-          ),
-        ),
+        _buildCancelOutlinedInkWell(context),
         Text(
           getTranslated('order_setup', context)!,
           style: robotoBold.copyWith(
@@ -122,147 +112,16 @@ class _OrderSetupBottomSheetState extends State<OrderSetupBottomSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     inHouseShipping
-                        ? Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              Dimensions.paddingSizeDefault,
-                              Dimensions.paddingSizeExtraSmall,
-                              Dimensions.paddingSizeDefault,
-                              Dimensions.paddingSizeSmall,
-                            ),
-                            child: Container(
-                              width: MediaQuery.of(context).size.width,
-                              decoration: BoxDecoration(
-                                  border: Border.all(
-                                      width: .5,
-                                      color: Theme.of(context)
-                                          .hintColor
-                                          .withValues(alpha: .125)),
-                                  color: Theme.of(context)
-                                      .hintColor
-                                      .withValues(alpha: .12),
-                                  borderRadius: BorderRadius.circular(
-                                      Dimensions.paddingSizeExtraSmall)),
-                              child: Padding(
-                                padding: const EdgeInsets.all(
-                                    Dimensions.paddingSize),
-                                child: Text(getTranslated(
-                                    widget.orderModel?.orderStatus, context)!),
-                              ),
-                            ),
-                          )
-                        : CustomDropDownItemWidget(
-                            title: 'order_status',
-                            widget: DropdownButtonFormField<String>(
-                              initialValue: widget.orderModel?.orderStatus,
-                              isExpanded: true,
-                              decoration: const InputDecoration(
-                                  border: InputBorder.none),
-                              iconSize: 24,
-                              elevation: 16,
-                              style: robotoRegular,
-                              onChanged:
-                                  widget.orderModel?.orderStatus == 'delivered'
-                                      ? null
-                                      : (value) {
-                                          orderDetailsController.orderSetupModel
-                                              .orderStatus = value;
-                                        },
-                              items: orderDetailsController.orderStatusList
-                                  .where((status) =>
-                                      status != 'delivered' ||
-                                      widget.orderModel?.orderStatus ==
-                                          'delivered' ||
-                                      widget.orderModel?.shippingAssignment ==
-                                          null)
-                                  .map<DropdownMenuItem<String>>(
-                                      (String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: Text(getTranslated(value, context)!,
-                                      style: robotoRegular.copyWith(
-                                          color: Theme.of(context)
-                                              .textTheme
-                                              .bodyLarge
-                                              ?.color)),
-                                );
-                              }).toList(),
-                            ),
-                          ),
-                    CustomDropDownItemWidget(
-                      title: 'payment_status',
-                      widget: DropdownButtonFormField<String>(
-                        initialValue: widget.orderModel?.paymentStatus,
-                        isExpanded: true,
-                        decoration:
-                            const InputDecoration(border: InputBorder.none),
-                        iconSize: 24,
-                        elevation: 16,
-                        style: robotoRegular,
-                        onChanged: !paymentActive
-                            ? null
-                            : (value) {
-                                orderDetailsController.setPaymentMethodIndex(
-                                    value == 'paid' ? 0 : 1);
-                                orderDetailsController
-                                    .orderSetupModel.paymentStatus = value;
-                              },
-                        items: paymentTypeList.map((String value) {
-                          return DropdownMenuItem<String>(
-                            value: value,
-                            child: Text(getTranslated(value, context)!,
-                                style: robotoRegular.copyWith(
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.color)),
-                          );
-                        }).toList(),
-                      ),
-                    ),
+                        ? _buildOrderModelPadding(context)
+                        : _buildOrderModelCustomDropDownItemWidget(orderDetailsController, context),
+                    _buildOrderModelCustomDropDownItemWidget2(paymentActive, orderDetailsController, context),
                     if (widget.orderModel?.shippingResponsibility ==
                         'inhouse_shipping') ...[
-                      Container(
-                        margin: EdgeInsets.symmetric(
-                            horizontal: Dimensions.paddingSizeSmall),
-                        padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                        decoration: BoxDecoration(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSecondary
-                                .withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(
-                                Dimensions.radiusDefault)),
-                        child: Row(
-                          children: [
-                            CustomAssetImageWidget(Images.infoIcon,
-                                height: 15, width: 15),
-                            SizedBox(width: Dimensions.paddingSizeSmall),
-                            Expanded(
-                              child: Text(
-                                  getTranslated(
-                                      'this_order_was_placed_with_the_inhouse_shipping',
-                                      context)!,
-                                  style: robotoRegular.copyWith(
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.color)),
-                            )
-                          ],
-                        ),
-                      ),
+                      _buildThisOrderWasPlacedWithTheInhouseShippingContainer(context),
                       const SizedBox(height: Dimensions.paddingSizeSmall)
                     ],
                     _deliverySetUpExist()
-                        ? Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: Dimensions.paddingSizeDefault),
-                            child: DeliveryManAssignWidget(
-                              orderType: widget.orderModel?.orderType,
-                              orderModel: widget.orderModel,
-                              orderId: widget.orderModel!.id,
-                            ),
-                          )
+                        ? _buildOrderModelPadding2()
                         : const SizedBox(),
                     _deliverySetUpExist()
                         ? const SizedBox(height: Dimensions.paddingSizeSmall)
@@ -356,6 +215,171 @@ class _OrderSetupBottomSheetState extends State<OrderSetupBottomSheet> {
           );
         }),
       ]),
+    );
+  }
+
+  InkWell _buildCancelOutlinedInkWell(BuildContext context) {
+    return InkWell(
+      onTap: () => Navigator.pop(context),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Icon(
+          Icons.cancel_outlined,
+          size: Dimensions.iconSizeMedium,
+          color: Theme.of(context).hintColor,
+        ),
+      ),
+    );
+  }
+
+  Padding _buildOrderModelPadding(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Dimensions.paddingSizeDefault,
+        Dimensions.paddingSizeExtraSmall,
+        Dimensions.paddingSizeDefault,
+        Dimensions.paddingSizeSmall,
+      ),
+      child: Container(
+        width: MediaQuery.of(context).size.width,
+        decoration: BoxDecoration(
+            border: Border.all(
+                width: .5,
+                color: Theme.of(context)
+                    .hintColor
+                    .withValues(alpha: .125)),
+            color: Theme.of(context)
+                .hintColor
+                .withValues(alpha: .12),
+            borderRadius: BorderRadius.circular(
+                Dimensions.paddingSizeExtraSmall)),
+        child: Padding(
+          padding: const EdgeInsets.all(
+              Dimensions.paddingSize),
+          child: Text(getTranslated(
+              widget.orderModel?.orderStatus, context)!),
+        ),
+      ),
+    );
+  }
+
+  CustomDropDownItemWidget _buildOrderModelCustomDropDownItemWidget(OrderDetailsController orderDetailsController, BuildContext context) {
+    return CustomDropDownItemWidget(
+      title: 'order_status',
+      widget: DropdownButtonFormField<String>(
+        initialValue: widget.orderModel?.orderStatus,
+        isExpanded: true,
+        decoration: const InputDecoration(
+            border: InputBorder.none),
+        iconSize: 24,
+        elevation: 16,
+        style: robotoRegular,
+        onChanged:
+            widget.orderModel?.orderStatus == 'delivered'
+                ? null
+                : (value) {
+                    orderDetailsController.orderSetupModel
+                        .orderStatus = value;
+                  },
+        items: orderDetailsController.orderStatusList
+            .where((status) =>
+                status != 'delivered' ||
+                widget.orderModel?.orderStatus ==
+                    'delivered' ||
+                widget.orderModel?.shippingAssignment ==
+                    null)
+            .map<DropdownMenuItem<String>>(
+                (String value) {
+          return DropdownMenuItem<String>(
+            value: value,
+            child: Text(getTranslated(value, context)!,
+                style: robotoRegular.copyWith(
+                    color: Theme.of(context)
+                        .textTheme
+                        .bodyLarge
+                        ?.color)),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  CustomDropDownItemWidget _buildOrderModelCustomDropDownItemWidget2(bool paymentActive, OrderDetailsController orderDetailsController, BuildContext context) {
+    return CustomDropDownItemWidget(
+      title: 'payment_status',
+      widget: DropdownButtonFormField<String>(
+        initialValue: widget.orderModel?.paymentStatus,
+        isExpanded: true,
+        decoration:
+            const InputDecoration(border: InputBorder.none),
+        iconSize: 24,
+        elevation: 16,
+        style: robotoRegular,
+        onChanged: !paymentActive
+            ? null
+            : (value) {
+                orderDetailsController.setPaymentMethodIndex(
+                    value == 'paid' ? 0 : 1);
+                orderDetailsController
+                    .orderSetupModel.paymentStatus = value;
+              },
+        items: paymentTypeList.map((String value) {
+          return DropdownMenuItem<String>(
+            value: value,
+            child: Text(getTranslated(value, context)!,
+                style: robotoRegular.copyWith(
+                    color: Theme.of(context)
+                        .textTheme
+                        .bodyLarge
+                        ?.color)),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Container _buildThisOrderWasPlacedWithTheInhouseShippingContainer(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeSmall),
+      padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+          color: Theme.of(context)
+              .colorScheme
+              .onSecondary
+              .withValues(alpha: 0.2),
+          borderRadius: BorderRadius.circular(
+              Dimensions.radiusDefault)),
+      child: Row(
+        children: [
+          CustomAssetImageWidget(Images.infoIcon,
+              height: 15, width: 15),
+          SizedBox(width: Dimensions.paddingSizeSmall),
+          Expanded(
+            child: Text(
+                getTranslated(
+                    'this_order_was_placed_with_the_inhouse_shipping',
+                    context)!,
+                style: robotoRegular.copyWith(
+                    color: Theme.of(context)
+                        .textTheme
+                        .bodyLarge
+                        ?.color)),
+          )
+        ],
+      ),
+    );
+  }
+
+  Padding _buildOrderModelPadding2() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeDefault),
+      child: DeliveryManAssignWidget(
+        orderType: widget.orderModel?.orderType,
+        orderModel: widget.orderModel,
+        orderId: widget.orderModel!.id,
+      ),
     );
   }
 

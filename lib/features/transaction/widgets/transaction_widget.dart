@@ -41,108 +41,120 @@ class TransactionWidget extends StatelessWidget {
         ),
         child: Column(crossAxisAlignment : CrossAxisAlignment.start, children: [
 
-          Container(
-            padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-            decoration: BoxDecoration(
-              color: Provider.of<ThemeController>(context).darkTheme ?
-              ColorHelper.blendColors(Colors.white, Theme.of(context).highlightColor, 0.9) :
-              Theme.of(context).colorScheme.secondaryContainer,
-              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-            ),
-            child: Row(
-              children: [
-
-                Expanded(child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-
-                    Row(crossAxisAlignment: CrossAxisAlignment.start,children: [
-                      Text(getTranslated('transaction_id', context)!, style: robotoMedium.copyWith(
-                        color: Theme.of(context).textTheme.bodyLarge?.color,
-                        fontSize: Dimensions.fontSizeSmall,
-                      )),
-
-                      Text.rich(
-                        style: robotoMedium.copyWith(
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
-                          fontSize: Dimensions.fontSizeSmall,
-                        ),
-                        TextSpan(children: [
-                          const TextSpan(text: ' # ',),
-                          TextSpan(text: '${transactionModel.id}'),
-                        ]),
-                      ),
-                    ]),
-
-                    Text(
-                      DateConverter.isoStringToLocalDateAndTime(transactionModel.createdAt!),
-                      style: titilliumRegular.copyWith(
-                        color: Theme.of(context).hintColor.withValues(),
-                        fontSize: Dimensions.fontSizeExtraSmall,
-                      ),
-                    ),
-
-                  ],
-                ),),
-
-                Center(
-                  child: Row(children: [
-
-                    SizedBox(width: Dimensions.iconSizeSmall, child: Image.asset(
-                      transactionModel.approved == 1 ? Images.approveIcon:transactionModel.approved == 2? Images.declineIcon : Images.pendingIcon,
-                    )),
-
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                      child: Text(getTranslated(transactionModel.approved == 2 ? 'denied' : transactionModel.approved == 1 ? 'approved' : 'pending', context)!,
-                        style: robotoMedium.copyWith(color: transactionModel.approved == 1 ? Colors.green : transactionModel.approved == 2 ?
-                        Colors.red : Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeDefault),
-                      ),
-                    ),
-                  ]))
-              ],
-            ),
-          ),
+          _buildApproveIconContainer(context),
 
           const SizedBox(
             height: Dimensions.paddingSizeSmall,
           ),
 
-          Row(
-            children: [
-              Text(PriceConverter.convertPrice(context, transactionModel.amount), style: robotoBold.copyWith(
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-                fontSize: Dimensions.fontSizeDefault,
-              )),
-
-              Spacer(),
-
-              if(transactionModel.approved != 1 && transactionModel.approved != 2)
-                Consumer<WalletController>(
-                  builder: (context, walletController, child) {
-                    return InkWell(
-                      onTap:()=> cancelTransaction(context, transactionModel),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium ,vertical: Dimensions.paddingSizeOrder),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(getTranslated('cancel', context)!, style: robotoRegular.copyWith(
-                          color: Theme.of(context).colorScheme.error,
-                          fontSize: Dimensions.fontSizeSmall,
-                        )),
-                      ),
-                    );
-                  },
-                ),
-
-            ],
-          ),
+          _buildCancelRow(context),
 
         ]),
       ),
+    );
+  }
+
+  Container _buildApproveIconContainer(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+        color: Provider.of<ThemeController>(context).darkTheme ?
+        ColorHelper.blendColors(Colors.white, Theme.of(context).highlightColor, 0.9) :
+        Theme.of(context).colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+      ),
+      child: Row(
+        children: [
+
+          Expanded(child: _buildTransactionIdColumn(context),),
+
+          Center(
+            child: Row(children: [
+
+              SizedBox(width: Dimensions.iconSizeSmall, child: Image.asset(
+                transactionModel.approved == 1 ? Images.approveIcon:transactionModel.approved == 2? Images.declineIcon : Images.pendingIcon,
+              )),
+
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+                child: Text(getTranslated(transactionModel.approved == 2 ? 'denied' : transactionModel.approved == 1 ? 'approved' : 'pending', context)!,
+                  style: robotoMedium.copyWith(color: transactionModel.approved == 1 ? Colors.green : transactionModel.approved == 2 ?
+                  Colors.red : Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeDefault),
+                ),
+              ),
+            ]))
+        ],
+      ),
+    );
+  }
+
+  Column _buildTransactionIdColumn(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+
+        Row(crossAxisAlignment: CrossAxisAlignment.start,children: [
+          Text(getTranslated('transaction_id', context)!, style: robotoMedium.copyWith(
+            color: Theme.of(context).textTheme.bodyLarge?.color,
+            fontSize: Dimensions.fontSizeSmall,
+          )),
+
+          Text.rich(
+            style: robotoMedium.copyWith(
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+              fontSize: Dimensions.fontSizeSmall,
+            ),
+            TextSpan(children: [
+              const TextSpan(text: ' # ',),
+              TextSpan(text: '${transactionModel.id}'),
+            ]),
+          ),
+        ]),
+
+        Text(
+          DateConverter.isoStringToLocalDateAndTime(transactionModel.createdAt!),
+          style: titilliumRegular.copyWith(
+            color: Theme.of(context).hintColor.withValues(),
+            fontSize: Dimensions.fontSizeExtraSmall,
+          ),
+        ),
+
+      ],
+    );
+  }
+
+  Row _buildCancelRow(BuildContext context) {
+    return Row(
+      children: [
+        Text(PriceConverter.convertPrice(context, transactionModel.amount), style: robotoBold.copyWith(
+          color: Theme.of(context).textTheme.bodyLarge?.color,
+          fontSize: Dimensions.fontSizeDefault,
+        )),
+
+        Spacer(),
+
+        if(transactionModel.approved != 1 && transactionModel.approved != 2)
+          Consumer<WalletController>(
+            builder: (context, walletController, child) {
+              return InkWell(
+                onTap:()=> cancelTransaction(context, transactionModel),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium ,vertical: Dimensions.paddingSizeOrder),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.error.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(getTranslated('cancel', context)!, style: robotoRegular.copyWith(
+                    color: Theme.of(context).colorScheme.error,
+                    fontSize: Dimensions.fontSizeSmall,
+                  )),
+                ),
+              );
+            },
+          ),
+
+      ],
     );
   }
 

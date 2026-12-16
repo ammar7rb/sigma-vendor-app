@@ -47,56 +47,64 @@ class CustomerInfoWidget extends StatelessWidget {
 
         Padding(
           padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start,children: [
-
-            ClipRRect(
-              borderRadius: BorderRadius.circular(100),
-              child: CustomImageWidget(width: 70, height: 70, image: '${refundModel!.customer!.imageFullUrl?.path}'),
-            ),
-            const SizedBox(width: Dimensions.paddingSizeSmall),
-
-            Expanded(child: Column( crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-              Text('${refundModel!.customer!.fName ?? ''} ${refundModel!.customer!.lName ?? ''}', style: robotoMedium.copyWith(
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-                fontSize: Dimensions.fontSizeDefault,
-              )),
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-              refundModel?.customer?.id != 0 ?
-              InkWell(
-                onTap: () =>  _launchUrl(Platform.isIOS? 'tel://${refundModel!.customer!.phone}' : 'tel:${refundModel!.customer!.phone}'),
-                child: Row(children: [
-                  SizedBox(width: Dimensions.iconSizeSmall, child: Image.asset(Images.phone, color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7))),
-                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                  Text('${refundModel!.customer!.phone}', style: titilliumRegular.copyWith(
-                    color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7),
-                    fontSize: Dimensions.fontSizeDefault,
-                  )),
-                ]),
-              ) : const SizedBox(),
-
-              refundModel?.customer?.id != 0 ?
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall) : const SizedBox(),
-
-              refundModel?.customer?.id != 0 ?
-              InkWell(
-                onTap: () {},
-                child: Row(children: [
-                  SizedBox(width: Dimensions.iconSizeSmall, child: Image.asset(Images.email, color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7))),
-                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                  Text(refundModel!.customer!.email ?? '', style: titilliumRegular.copyWith(
-                    color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7),
-                    fontSize: Dimensions.fontSizeDefault,
-                  )),
-                ]),
-              ) : const SizedBox(),
-
-            ])),
-          ]),
+          child: _buildEmailRow(context),
         )
+      ]),
+    );
+  }
+
+  Row _buildEmailRow(BuildContext context) {
+    return Row(crossAxisAlignment: CrossAxisAlignment.start,children: [
+
+      ClipRRect(
+        borderRadius: BorderRadius.circular(100),
+        child: CustomImageWidget(width: 70, height: 70, image: '${refundModel!.customer!.imageFullUrl?.path}'),
+      ),
+      const SizedBox(width: Dimensions.paddingSizeSmall),
+
+      Expanded(child: Column( crossAxisAlignment: CrossAxisAlignment.start, children: [
+
+        Text('${refundModel!.customer!.fName ?? ''} ${refundModel!.customer!.lName ?? ''}', style: robotoMedium.copyWith(
+          color: Theme.of(context).textTheme.bodyLarge?.color,
+          fontSize: Dimensions.fontSizeDefault,
+        )),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        refundModel?.customer?.id != 0 ?
+        _buildPhoneInkWell(context) : const SizedBox(),
+
+        refundModel?.customer?.id != 0 ?
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall) : const SizedBox(),
+
+        refundModel?.customer?.id != 0 ?
+        InkWell(
+          onTap: () {},
+          child: Row(children: [
+            SizedBox(width: Dimensions.iconSizeSmall, child: Image.asset(Images.email, color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7))),
+            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+            Text(refundModel!.customer!.email ?? '', style: titilliumRegular.copyWith(
+              color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7),
+              fontSize: Dimensions.fontSizeDefault,
+            )),
+          ]),
+        ) : const SizedBox(),
+
+      ])),
+    ]);
+  }
+
+  InkWell _buildPhoneInkWell(BuildContext context) {
+    return InkWell(
+      onTap: () =>  _launchUrl(Platform.isIOS? 'tel://${refundModel!.customer!.phone}' : 'tel:${refundModel!.customer!.phone}'),
+      child: Row(children: [
+        SizedBox(width: Dimensions.iconSizeSmall, child: Image.asset(Images.phone, color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7))),
+        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+        Text('${refundModel!.customer!.phone}', style: titilliumRegular.copyWith(
+          color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7),
+          fontSize: Dimensions.fontSizeDefault,
+        )),
       ]),
     );
   }

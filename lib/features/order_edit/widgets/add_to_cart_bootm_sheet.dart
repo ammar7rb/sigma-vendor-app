@@ -39,30 +39,7 @@ class _BottomCartWidgetState extends State<BottomCartWidget> {
       child: Row(children: [
         Padding(
             padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-            child: Stack(children: [
-              InkWell(
-                onTap: () {
-
-                },
-                child: Image.asset(Images.arrow, color: Theme.of(context).textTheme.bodyMedium?.color),
-              ),
-              Positioned.fill(
-                  child: Container(
-                    transform: Matrix4.translationValues(10, -3, 0),
-                    child: Align(
-                      alignment: Alignment.topRight,
-                      child: Consumer<CartController>(builder: (context, cart, child) {
-                        return Container(height: 20, width: 20,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(shape: BoxShape.circle, color: Theme.of(context).textTheme.bodyMedium?.color),
-                          child: Center(
-                            child: Text(cart.cartList.length.toString(),
-                                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,
-                                    color:Theme.of(context).highlightColor)),
-                          ),
-                        );}),
-                    ),
-                  ))])),
+            child: _buildArrowStack(context)),
         const SizedBox(width: Dimensions.paddingSizeDefault),
 
         Expanded(child: InkWell(onTap: () {
@@ -91,5 +68,32 @@ class _BottomCartWidgetState extends State<BottomCartWidget> {
         )),
       ]),
     );
+  }
+
+  Stack _buildArrowStack(BuildContext context) {
+    return Stack(children: [
+    InkWell(
+      onTap: () {
+
+      },
+      child: Image.asset(Images.arrow, color: Theme.of(context).textTheme.bodyMedium?.color),
+    ),
+    Positioned.fill(
+        child: Container(
+          transform: Matrix4.translationValues(10, -3, 0),
+          child: Align(
+            alignment: Alignment.topRight,
+            child: Consumer<CartController>(builder: (context, cart, child) {
+              return Container(height: 20, width: 20,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: Theme.of(context).textTheme.bodyMedium?.color),
+                child: Center(
+                  child: Text(cart.cartList.length.toString(),
+                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,
+                          color:Theme.of(context).highlightColor)),
+                ),
+              );}),
+          ),
+        ))]);
   }
 }

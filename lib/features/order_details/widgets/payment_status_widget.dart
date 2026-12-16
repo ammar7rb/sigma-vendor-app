@@ -57,495 +57,7 @@ class _PaymentStatusWidgetState extends State<PaymentStatusWidget> {
               color: Theme.of(context).hintColor.withValues(alpha: .65)),
           SizedBox(height: Dimensions.paddingSizeSmall),
 
-          Padding(
-            padding: EdgeInsetsGeometry.symmetric(
-                horizontal: Dimensions.paddingSizeDefault),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('${getTranslated('payment_method', context)} : ',
-                          style: robotoRegular.copyWith(
-                              color: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.color)),
-                      Text(
-                          getTranslated(
-                              widget.orderModel!.paymentMethod, context)!,
-                          style: robotoMedium.copyWith(
-                              color: Theme.of(context)
-                                  .textTheme
-                                  .bodyLarge
-                                  ?.color)),
-                    ]),
-                Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('${getTranslated('order_amount', context)} : ',
-                          style: robotoRegular.copyWith(
-                              color: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.color)),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                              PriceConverter.convertPrice(
-                                  context, widget.orderModel!.initOrderAmount!),
-                              style: robotoMedium.copyWith(
-                                  color: Theme.of(context)
-                                      .textTheme
-                                      .bodyLarge
-                                      ?.color)),
-                          SizedBox(width: Dimensions.paddingSizeSmall),
-                          Container(
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(
-                                    Dimensions.radiusDefault),
-                                color:
-                                    widget.orderModel!.paymentStatus == 'paid'
-                                        ? Colors.green.withValues(alpha: 0.1)
-                                        : Theme.of(context)
-                                            .colorScheme
-                                            .error
-                                            .withValues(alpha: 0.1)),
-                            padding: EdgeInsets.symmetric(
-                                horizontal: Dimensions.paddingSizeSmall,
-                                vertical: Dimensions.paddingSizeExtraSmall),
-                            child: Text(
-                                getTranslated(
-                                    widget.orderModel!.paymentStatus, context)!,
-                                style: robotoBold.copyWith(
-                                    color: widget.orderModel!.paymentStatus ==
-                                            'paid'
-                                        ? Colors.green
-                                        : Theme.of(context).colorScheme.error)),
-                          ),
-                        ],
-                      ),
-                    ]),
-                SizedBox(height: Dimensions.paddingSizeSmall),
-                if (widget.orderModel?.offlinePayments != null) ...[
-                  Container(
-                    padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                    decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .tertiaryContainer
-                            .withValues(alpha: 0.1),
-                        borderRadius:
-                            BorderRadius.circular(Dimensions.radiusDefault)),
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(
-                              bottom: Dimensions.paddingSizeSmall),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                  '${getTranslated('customer_payment_info', context)}',
-                                  style: robotoMedium.copyWith(
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge!
-                                          .color)),
-                            ],
-                          ),
-                        ),
-                        ListView.builder(
-                            shrinkWrap: true,
-                            itemCount: widget
-                                .orderModel?.offlinePayments?.infoKey?.length,
-                            padding: EdgeInsets.zero,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemBuilder: (context, index) {
-                              String key = widget
-                                  .orderModel?.offlinePayments?.infoKey?[index];
-                              String fittedKey = key.replaceAll('_', ' ');
-                              return fittedKey != 'method id'
-                                  ? PaymentItemCard(
-                                      leftValue: fittedKey.capitalize(),
-                                      rightValue:
-                                          '${widget.orderModel?.offlinePayments?.infoValue?[index]}')
-                                  : SizedBox();
-                            }),
-                      ],
-                    ),
-                  ),
-                  if (widget.orderModel!.paymentStatus != 'paid' &&
-                      widget.orderModel!.paymentMethod ==
-                          'offline_payment') ...[
-                    SizedBox(height: Dimensions.paddingSizeSmall),
-                    Container(
-                      padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .tertiary
-                              .withValues(alpha: 0.1),
-                          borderRadius:
-                              BorderRadius.circular(Dimensions.radiusDefault)),
-                      child: Row(
-                        children: [
-                          CustomAssetImageWidget(Images.infoIcon,
-                              height: 15, width: 15),
-                          SizedBox(width: Dimensions.paddingSizeSmall),
-                          Expanded(
-                            child: Text(
-                                getTranslated(
-                                    'this_payment_has_not_been_verified_yet',
-                                    context)!,
-                                style: robotoRegular.copyWith(
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.color)),
-                          )
-                        ],
-                      ),
-                    )
-                  ]
-                ],
-                if (widget.orderDetailsModel?.editOrderPaymentHistory != null &&
-                    widget.orderDetailsModel!.editOrderPaymentHistory!
-                        .isNotEmpty) ...[
-                  SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                  Text('${getTranslated('another_payment_info', context)} : ',
-                      style: robotoMedium.copyWith(
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
-                          fontSize: Dimensions.fontSizeLarge)),
-                  SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                  ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: widget
-                          .orderDetailsModel?.editOrderPaymentHistory?.length,
-                      padding: EdgeInsets.zero,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (context, index) {
-                        final paymentHistory = widget
-                            .orderDetailsModel!.editOrderPaymentHistory![index];
-                        return Padding(
-                            padding: const EdgeInsets.only(
-                                bottom: Dimensions.paddingSizeSmall),
-                            child: Column(
-                              children: [
-                                if (paymentHistory.orderDueAmount != null &&
-                                    paymentHistory.orderDueAmount! > 0)
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                          paymentHistory
-                                                      .orderDuePaymentStatus ==
-                                                  'unpaid'
-                                              ? '${getTranslated('due', context)} '
-                                              : '${getTranslated('pay_by', context)} ',
-                                          style: robotoRegular.copyWith(
-                                              color: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyLarge
-                                                  ?.color)),
-                                      if (paymentHistory
-                                              .orderDuePaymentMethod !=
-                                          null)
-                                        Text(
-                                            '(${getTranslated(paymentHistory.orderDuePaymentMethod!, context)!}) : ',
-                                            style: robotoRegular.copyWith(
-                                                color: Theme.of(context)
-                                                    .textTheme
-                                                    .bodyLarge
-                                                    ?.color)),
-                                      Text(
-                                          PriceConverter.convertPrice(context,
-                                              paymentHistory.orderDueAmount!),
-                                          style: robotoMedium.copyWith(
-                                              color: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyLarge
-                                                  ?.color)),
-                                      SizedBox(
-                                          width:
-                                              Dimensions.paddingSizeExtraSmall),
-                                      Container(
-                                        decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                                Dimensions.radiusDefault),
-                                            color: paymentHistory
-                                                        .orderDuePaymentStatus ==
-                                                    'paid'
-                                                ? Colors.green
-                                                    .withValues(alpha: 0.1)
-                                                : Theme.of(context)
-                                                    .colorScheme
-                                                    .error
-                                                    .withValues(alpha: 0.1)),
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal:
-                                                Dimensions.paddingSizeSmall,
-                                            vertical: Dimensions
-                                                .paddingSizeExtraSmall),
-                                        child: Text(
-                                            getTranslated(
-                                                paymentHistory
-                                                    .orderDuePaymentStatus,
-                                                context)!,
-                                            style: robotoBold.copyWith(
-                                                color: paymentHistory
-                                                            .orderDuePaymentStatus ==
-                                                        'paid'
-                                                    ? Colors.green
-                                                    : Theme.of(context)
-                                                        .colorScheme
-                                                        .error)),
-                                      ),
-                                    ],
-                                  ),
-                                if (paymentHistory.orderDuePaymentInfo !=
-                                    null) ...[
-                                  SizedBox(height: Dimensions.paddingSizeSmall),
-                                  Container(
-                                    padding: EdgeInsets.all(
-                                        Dimensions.paddingSizeSmall),
-                                    decoration: BoxDecoration(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .tertiaryContainer
-                                            .withValues(alpha: 0.1),
-                                        borderRadius: BorderRadius.circular(
-                                            Dimensions.radiusDefault)),
-                                    child: Column(
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                              bottom:
-                                                  Dimensions.paddingSizeSmall),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text(
-                                                  '${getTranslated('receiving_account_details', context)}',
-                                                  style: robotoMedium.copyWith(
-                                                      color: Theme.of(context)
-                                                          .textTheme
-                                                          .bodyLarge!
-                                                          .color)),
-                                            ],
-                                          ),
-                                        ),
-                                        ListView.builder(
-                                            shrinkWrap: true,
-                                            itemCount: paymentHistory
-                                                .orderDuePaymentInfo
-                                                ?.infoKey
-                                                ?.length,
-                                            padding: EdgeInsets.zero,
-                                            physics:
-                                                const NeverScrollableScrollPhysics(),
-                                            itemBuilder: (context, index) {
-                                              String key = paymentHistory
-                                                  .orderDuePaymentInfo
-                                                  ?.infoKey?[index];
-                                              String fittedKey =
-                                                  key.replaceAll('_', ' ');
-                                              return fittedKey != 'method id'
-                                                  ? PaymentItemCard(
-                                                      leftValue: fittedKey
-                                                          .capitalize(),
-                                                      rightValue:
-                                                          '${paymentHistory.orderDuePaymentInfo?.infoValue?[index]}')
-                                                  : SizedBox();
-                                            }),
-                                      ],
-                                    ),
-                                  ),
-                                  if (paymentHistory.orderDuePaymentMethod ==
-                                          'offline_payment' &&
-                                      paymentHistory.orderDuePaymentStatus !=
-                                          'paid') ...[
-                                    SizedBox(
-                                        height: Dimensions.paddingSizeSmall),
-                                    Container(
-                                      padding: EdgeInsets.all(
-                                          Dimensions.paddingSizeSmall),
-                                      decoration: BoxDecoration(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .tertiary
-                                              .withValues(alpha: 0.1),
-                                          borderRadius: BorderRadius.circular(
-                                              Dimensions.radiusDefault)),
-                                      child: Row(
-                                        children: [
-                                          CustomAssetImageWidget(
-                                              Images.infoIcon,
-                                              height: 15,
-                                              width: 15),
-                                          SizedBox(
-                                              width:
-                                                  Dimensions.paddingSizeSmall),
-                                          Expanded(
-                                            child: Text(
-                                                getTranslated(
-                                                    'this_payment_has_not_been_verified_yet',
-                                                    context)!,
-                                                style: robotoRegular.copyWith(
-                                                    color: Theme.of(context)
-                                                        .textTheme
-                                                        .bodyLarge
-                                                        ?.color)),
-                                          )
-                                        ],
-                                      ),
-                                    )
-                                  ]
-                                ],
-                                if (paymentHistory.orderReturnAmount != null &&
-                                    paymentHistory.orderReturnAmount! > 0)
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                          paymentHistory
-                                                      .orderReturnPaymentStatus ==
-                                                  'paid'
-                                              ? '${getTranslated('paid_by', context)} '
-                                              : '${getTranslated('pay_by', context)} ',
-                                          style: robotoRegular.copyWith(
-                                              color: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyLarge
-                                                  ?.color)),
-                                      if (paymentHistory
-                                              .orderReturnPaymentMethod !=
-                                          null)
-                                        Text(
-                                            '(${getTranslated(paymentHistory.orderReturnPaymentMethod!, context)!}) : ',
-                                            style: robotoRegular.copyWith(
-                                                color: Theme.of(context)
-                                                    .textTheme
-                                                    .bodyLarge
-                                                    ?.color)),
-                                      Text(
-                                          PriceConverter.convertPrice(
-                                              context,
-                                              paymentHistory
-                                                  .orderReturnAmount!),
-                                          style: robotoMedium.copyWith(
-                                              color: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyLarge
-                                                  ?.color)),
-                                      SizedBox(
-                                          width:
-                                              Dimensions.paddingSizeExtraSmall),
-                                      Container(
-                                        decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                                Dimensions.radiusDefault),
-                                            color: paymentHistory
-                                                        .orderReturnPaymentStatus ==
-                                                    'returned'
-                                                ? Colors.green
-                                                    .withValues(alpha: 0.1)
-                                                : Theme.of(context)
-                                                    .colorScheme
-                                                    .error
-                                                    .withValues(alpha: 0.1)),
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal:
-                                                Dimensions.paddingSizeSmall,
-                                            vertical: Dimensions
-                                                .paddingSizeExtraSmall),
-                                        child: Text(
-                                            getTranslated(
-                                                paymentHistory
-                                                    .orderReturnPaymentStatus,
-                                                context)!,
-                                            style: robotoBold.copyWith(
-                                                color: paymentHistory
-                                                            .orderReturnPaymentStatus ==
-                                                        'returned'
-                                                    ? Colors.green
-                                                    : Theme.of(context)
-                                                        .colorScheme
-                                                        .error)),
-                                      ),
-                                    ],
-                                  ),
-                                if (paymentHistory.orderReturnPaymentInfo !=
-                                    null) ...[
-                                  SizedBox(height: Dimensions.paddingSizeSmall),
-                                  Container(
-                                    padding: EdgeInsets.all(
-                                        Dimensions.paddingSizeSmall),
-                                    decoration: BoxDecoration(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .tertiaryContainer
-                                            .withValues(alpha: 0.2),
-                                        borderRadius: BorderRadius.circular(
-                                            Dimensions.radiusDefault)),
-                                    child: Column(
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                              bottom:
-                                                  Dimensions.paddingSizeSmall),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text(
-                                                  '${getTranslated('sending_account_details', context)}',
-                                                  style: robotoMedium.copyWith(
-                                                      color: Theme.of(context)
-                                                          .textTheme
-                                                          .bodyLarge!
-                                                          .color)),
-                                            ],
-                                          ),
-                                        ),
-                                        ListView.builder(
-                                            shrinkWrap: true,
-                                            itemCount: paymentHistory
-                                                .orderReturnPaymentInfo
-                                                ?.infoKey
-                                                ?.length,
-                                            padding: EdgeInsets.zero,
-                                            physics:
-                                                const NeverScrollableScrollPhysics(),
-                                            itemBuilder: (context, index) {
-                                              String key = paymentHistory
-                                                  .orderReturnPaymentInfo
-                                                  ?.infoKey?[index];
-                                              String fittedKey =
-                                                  key.replaceAll('_', ' ');
-                                              return fittedKey != 'method id'
-                                                  ? PaymentItemCard(
-                                                      leftValue: fittedKey
-                                                          .capitalize(),
-                                                      rightValue:
-                                                          '${paymentHistory.orderReturnPaymentInfo?.infoValue?[index]}')
-                                                  : SizedBox();
-                                            }),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ));
-                      }),
-                ],
-              ],
-            ),
-          )
+          _buildAnotherPaymentInfoPadding(context)
 
           // ToDo: Offline payment info display logic is currently disabled. Enable it
           //   Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
@@ -603,6 +115,570 @@ class _PaymentStatusWidgetState extends State<PaymentStatusWidget> {
         ],
       ),
     );
+  }
+
+  Padding _buildAnotherPaymentInfoPadding(BuildContext context) {
+    return Padding(
+      padding: EdgeInsetsGeometry.symmetric(
+          horizontal: Dimensions.paddingSizeDefault),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          _buildPaymentMethodRow(context),
+          _buildOrderAmountRow(context),
+          SizedBox(height: Dimensions.paddingSizeSmall),
+          if (widget.orderModel?.offlinePayments != null) ...[
+            _buildContainer(context),
+            if (widget.orderModel!.paymentStatus != 'paid' &&
+                widget.orderModel!.paymentMethod ==
+                    'offline_payment') ...[
+              SizedBox(height: Dimensions.paddingSizeSmall),
+              _buildThisPaymentHasNotBeenVerifiedYetContainer2(context)
+            ]
+          ],
+          if (widget.orderDetailsModel?.editOrderPaymentHistory != null &&
+              widget.orderDetailsModel!.editOrderPaymentHistory!
+                  .isNotEmpty) ...[
+            SizedBox(height: Dimensions.paddingSizeExtraSmall),
+            Text('${getTranslated('another_payment_info', context)} : ',
+                style: robotoMedium.copyWith(
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                    fontSize: Dimensions.fontSizeLarge)),
+            SizedBox(height: Dimensions.paddingSizeExtraSmall),
+            _buildListView(),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Row _buildPaymentMethodRow(BuildContext context) {
+    return Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Text('${getTranslated('payment_method', context)} : ',
+          style: robotoRegular.copyWith(
+              color: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.color)),
+      Text(
+          getTranslated(
+              widget.orderModel!.paymentMethod, context)!,
+          style: robotoMedium.copyWith(
+              color: Theme.of(context)
+                  .textTheme
+                  .bodyLarge
+                  ?.color)),
+    ]);
+  }
+
+  Row _buildOrderAmountRow(BuildContext context) {
+    return Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Text('${getTranslated('order_amount', context)} : ',
+          style: robotoRegular.copyWith(
+              color: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.color)),
+      _buildOrderModelRow(context),
+    ]);
+  }
+
+  Row _buildOrderModelRow(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+            PriceConverter.convertPrice(
+                context, widget.orderModel!.initOrderAmount!),
+            style: robotoMedium.copyWith(
+                color: Theme.of(context)
+                    .textTheme
+                    .bodyLarge
+                    ?.color)),
+        SizedBox(width: Dimensions.paddingSizeSmall),
+        Container(
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(
+                  Dimensions.radiusDefault),
+              color:
+                  widget.orderModel!.paymentStatus == 'paid'
+                      ? Colors.green.withValues(alpha: 0.1)
+                      : Theme.of(context)
+                          .colorScheme
+                          .error
+                          .withValues(alpha: 0.1)),
+          padding: EdgeInsets.symmetric(
+              horizontal: Dimensions.paddingSizeSmall,
+              vertical: Dimensions.paddingSizeExtraSmall),
+          child: Text(
+              getTranslated(
+                  widget.orderModel!.paymentStatus, context)!,
+              style: robotoBold.copyWith(
+                  color: widget.orderModel!.paymentStatus ==
+                          'paid'
+                      ? Colors.green
+                      : Theme.of(context).colorScheme.error)),
+        ),
+      ],
+    );
+  }
+
+  Container _buildContainer(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+          color: Theme.of(context)
+              .colorScheme
+              .tertiaryContainer
+              .withValues(alpha: 0.1),
+          borderRadius:
+              BorderRadius.circular(Dimensions.radiusDefault)),
+      child: _buildCustomerPaymentInfoColumn(context),
+    );
+  }
+
+  Column _buildCustomerPaymentInfoColumn(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(
+              bottom: Dimensions.paddingSizeSmall),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                  '${getTranslated('customer_payment_info', context)}',
+                  style: robotoMedium.copyWith(
+                      color: Theme.of(context)
+                          .textTheme
+                          .bodyLarge!
+                          .color)),
+            ],
+          ),
+        ),
+        ListView.builder(
+            shrinkWrap: true,
+            itemCount: widget
+                .orderModel?.offlinePayments?.infoKey?.length,
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            itemBuilder: (context, index) {
+              String key = widget
+                  .orderModel?.offlinePayments?.infoKey?[index];
+              String fittedKey = key.replaceAll('_', ' ');
+              return fittedKey != 'method id'
+                  ? PaymentItemCard(
+                      leftValue: fittedKey.capitalize(),
+                      rightValue:
+                          '${widget.orderModel?.offlinePayments?.infoValue?[index]}')
+                  : SizedBox();
+            }),
+      ],
+    );
+  }
+
+  Container _buildThisPaymentHasNotBeenVerifiedYetContainer2(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+          color: Theme.of(context)
+              .colorScheme
+              .tertiary
+              .withValues(alpha: 0.1),
+          borderRadius:
+              BorderRadius.circular(Dimensions.radiusDefault)),
+      child: Row(
+        children: [
+          CustomAssetImageWidget(Images.infoIcon,
+              height: 15, width: 15),
+          SizedBox(width: Dimensions.paddingSizeSmall),
+          Expanded(
+            child: Text(
+                getTranslated(
+                    'this_payment_has_not_been_verified_yet',
+                    context)!,
+                style: robotoRegular.copyWith(
+                    color: Theme.of(context)
+                        .textTheme
+                        .bodyLarge
+                        ?.color)),
+          )
+        ],
+      ),
+    );
+  }
+
+  ListView _buildListView() {
+    return ListView.builder(
+    shrinkWrap: true,
+    itemCount: widget
+        .orderDetailsModel?.editOrderPaymentHistory?.length,
+    padding: EdgeInsets.zero,
+    physics: const NeverScrollableScrollPhysics(),
+    itemBuilder: (context, index) {
+      final paymentHistory = widget
+          .orderDetailsModel!.editOrderPaymentHistory![index];
+      return Padding(
+          padding: const EdgeInsets.only(
+              bottom: Dimensions.paddingSizeSmall),
+          child: _buildPaymentHistoryColumn(paymentHistory, context));
+    });
+  }
+
+  Column _buildPaymentHistoryColumn(EditOrderPaymentHistoryModel paymentHistory, BuildContext context) {
+    return Column(
+      children: [
+        if (paymentHistory.orderDueAmount != null &&
+            paymentHistory.orderDueAmount! > 0)
+          _buildDueRow(paymentHistory, context),
+        if (paymentHistory.orderDuePaymentInfo !=
+            null) ...[
+          SizedBox(height: Dimensions.paddingSizeSmall),
+          _buildReceivingAccountDetailsContainer(context, paymentHistory),
+          if (paymentHistory.orderDuePaymentMethod ==
+                  'offline_payment' &&
+              paymentHistory.orderDuePaymentStatus !=
+                  'paid') ...[
+            SizedBox(
+                height: Dimensions.paddingSizeSmall),
+            _buildThisPaymentHasNotBeenVerifiedYetContainer(context)
+          ]
+        ],
+        if (paymentHistory.orderReturnAmount != null &&
+            paymentHistory.orderReturnAmount! > 0)
+          _buildPaymentHistoryRow(paymentHistory, context),
+        if (paymentHistory.orderReturnPaymentInfo !=
+            null) ...[
+          SizedBox(height: Dimensions.paddingSizeSmall),
+          _buildSendingAccountDetailsContainer(context, paymentHistory),
+        ],
+      ],
+    );
+  }
+
+  Row _buildDueRow(EditOrderPaymentHistoryModel paymentHistory, BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        Text(
+            paymentHistory
+                        .orderDuePaymentStatus ==
+                    'unpaid'
+                ? '${getTranslated('due', context)} '
+                : '${getTranslated('pay_by', context)} ',
+            style: robotoRegular.copyWith(
+                color: Theme.of(context)
+                    .textTheme
+                    .bodyLarge
+                    ?.color)),
+        if (paymentHistory
+                .orderDuePaymentMethod !=
+            null)
+          Text(
+              '(${getTranslated(paymentHistory.orderDuePaymentMethod!, context)!}) : ',
+              style: robotoRegular.copyWith(
+                  color: Theme.of(context)
+                      .textTheme
+                      .bodyLarge
+                      ?.color)),
+        Text(
+            PriceConverter.convertPrice(context,
+                paymentHistory.orderDueAmount!),
+            style: robotoMedium.copyWith(
+                color: Theme.of(context)
+                    .textTheme
+                    .bodyLarge
+                    ?.color)),
+        SizedBox(
+            width:
+                Dimensions.paddingSizeExtraSmall),
+        _buildPaymentHistoryContainer(paymentHistory, context),
+      ],
+    );
+  }
+
+  Container _buildPaymentHistoryContainer(EditOrderPaymentHistoryModel paymentHistory, BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(
+              Dimensions.radiusDefault),
+          color: paymentHistory
+                      .orderDuePaymentStatus ==
+                  'paid'
+              ? Colors.green
+                  .withValues(alpha: 0.1)
+              : Theme.of(context)
+                  .colorScheme
+                  .error
+                  .withValues(alpha: 0.1)),
+      padding: EdgeInsets.symmetric(
+          horizontal:
+              Dimensions.paddingSizeSmall,
+          vertical: Dimensions
+              .paddingSizeExtraSmall),
+      child: Text(
+          getTranslated(
+              paymentHistory
+                  .orderDuePaymentStatus,
+              context)!,
+          style: robotoBold.copyWith(
+              color: paymentHistory
+                          .orderDuePaymentStatus ==
+                      'paid'
+                  ? Colors.green
+                  : Theme.of(context)
+                      .colorScheme
+                      .error)),
+    );
+  }
+
+  Container _buildReceivingAccountDetailsContainer(BuildContext context, EditOrderPaymentHistoryModel paymentHistory) {
+    return Container(
+      padding: EdgeInsets.all(
+          Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+          color: Theme.of(context)
+              .colorScheme
+              .tertiaryContainer
+              .withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(
+              Dimensions.radiusDefault)),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(
+                bottom:
+                    Dimensions.paddingSizeSmall),
+            child: Row(
+              mainAxisAlignment:
+                  MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                    '${getTranslated('receiving_account_details', context)}',
+                    style: robotoMedium.copyWith(
+                        color: Theme.of(context)
+                            .textTheme
+                            .bodyLarge!
+                            .color)),
+              ],
+            ),
+          ),
+          _buildPaymentHistoryListView(paymentHistory),
+        ],
+      ),
+    );
+  }
+
+  ListView _buildPaymentHistoryListView(EditOrderPaymentHistoryModel paymentHistory) {
+    return ListView.builder(
+    shrinkWrap: true,
+    itemCount: paymentHistory
+        .orderDuePaymentInfo
+        ?.infoKey
+        ?.length,
+    padding: EdgeInsets.zero,
+    physics:
+        const NeverScrollableScrollPhysics(),
+    itemBuilder: (context, index) {
+      String key = paymentHistory
+          .orderDuePaymentInfo
+          ?.infoKey?[index];
+      String fittedKey =
+          key.replaceAll('_', ' ');
+      return fittedKey != 'method id'
+          ? PaymentItemCard(
+              leftValue: fittedKey
+                  .capitalize(),
+              rightValue:
+                  '${paymentHistory.orderDuePaymentInfo?.infoValue?[index]}')
+          : SizedBox();
+    });
+  }
+
+  Container _buildThisPaymentHasNotBeenVerifiedYetContainer(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(
+          Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+          color: Theme.of(context)
+              .colorScheme
+              .tertiary
+              .withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(
+              Dimensions.radiusDefault)),
+      child: Row(
+        children: [
+          CustomAssetImageWidget(
+              Images.infoIcon,
+              height: 15,
+              width: 15),
+          SizedBox(
+              width:
+                  Dimensions.paddingSizeSmall),
+          Expanded(
+            child: Text(
+                getTranslated(
+                    'this_payment_has_not_been_verified_yet',
+                    context)!,
+                style: robotoRegular.copyWith(
+                    color: Theme.of(context)
+                        .textTheme
+                        .bodyLarge
+                        ?.color)),
+          )
+        ],
+      ),
+    );
+  }
+
+  Row _buildPaymentHistoryRow(EditOrderPaymentHistoryModel paymentHistory, BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        _buildPaidByText(paymentHistory, context),
+        if (paymentHistory
+                .orderReturnPaymentMethod !=
+            null)
+          Text(
+              '(${getTranslated(paymentHistory.orderReturnPaymentMethod!, context)!}) : ',
+              style: robotoRegular.copyWith(
+                  color: Theme.of(context)
+                      .textTheme
+                      .bodyLarge
+                      ?.color)),
+        Text(
+            PriceConverter.convertPrice(
+                context,
+                paymentHistory
+                    .orderReturnAmount!),
+            style: robotoMedium.copyWith(
+                color: Theme.of(context)
+                    .textTheme
+                    .bodyLarge
+                    ?.color)),
+        SizedBox(
+            width:
+                Dimensions.paddingSizeExtraSmall),
+        _buildPaymentHistoryContainer2(paymentHistory, context),
+      ],
+    );
+  }
+
+  Text _buildPaidByText(EditOrderPaymentHistoryModel paymentHistory, BuildContext context) {
+    return Text(
+    paymentHistory
+                .orderReturnPaymentStatus ==
+            'paid'
+        ? '${getTranslated('paid_by', context)} '
+        : '${getTranslated('pay_by', context)} ',
+    style: robotoRegular.copyWith(
+        color: Theme.of(context)
+            .textTheme
+            .bodyLarge
+            ?.color));
+  }
+
+  Container _buildPaymentHistoryContainer2(EditOrderPaymentHistoryModel paymentHistory, BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(
+              Dimensions.radiusDefault),
+          color: paymentHistory
+                      .orderReturnPaymentStatus ==
+                  'returned'
+              ? Colors.green
+                  .withValues(alpha: 0.1)
+              : Theme.of(context)
+                  .colorScheme
+                  .error
+                  .withValues(alpha: 0.1)),
+      padding: EdgeInsets.symmetric(
+          horizontal:
+              Dimensions.paddingSizeSmall,
+          vertical: Dimensions
+              .paddingSizeExtraSmall),
+      child: Text(
+          getTranslated(
+              paymentHistory
+                  .orderReturnPaymentStatus,
+              context)!,
+          style: robotoBold.copyWith(
+              color: paymentHistory
+                          .orderReturnPaymentStatus ==
+                      'returned'
+                  ? Colors.green
+                  : Theme.of(context)
+                      .colorScheme
+                      .error)),
+    );
+  }
+
+  Container _buildSendingAccountDetailsContainer(BuildContext context, EditOrderPaymentHistoryModel paymentHistory) {
+    return Container(
+      padding: EdgeInsets.all(
+          Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+          color: Theme.of(context)
+              .colorScheme
+              .tertiaryContainer
+              .withValues(alpha: 0.2),
+          borderRadius: BorderRadius.circular(
+              Dimensions.radiusDefault)),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(
+                bottom:
+                    Dimensions.paddingSizeSmall),
+            child: Row(
+              mainAxisAlignment:
+                  MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                    '${getTranslated('sending_account_details', context)}',
+                    style: robotoMedium.copyWith(
+                        color: Theme.of(context)
+                            .textTheme
+                            .bodyLarge!
+                            .color)),
+              ],
+            ),
+          ),
+          _buildPaymentHistoryListView2(paymentHistory),
+        ],
+      ),
+    );
+  }
+
+  ListView _buildPaymentHistoryListView2(EditOrderPaymentHistoryModel paymentHistory) {
+    return ListView.builder(
+    shrinkWrap: true,
+    itemCount: paymentHistory
+        .orderReturnPaymentInfo
+        ?.infoKey
+        ?.length,
+    padding: EdgeInsets.zero,
+    physics:
+        const NeverScrollableScrollPhysics(),
+    itemBuilder: (context, index) {
+      String key = paymentHistory
+          .orderReturnPaymentInfo
+          ?.infoKey?[index];
+      String fittedKey =
+          key.replaceAll('_', ' ');
+      return fittedKey != 'method id'
+          ? PaymentItemCard(
+              leftValue: fittedKey
+                  .capitalize(),
+              rightValue:
+                  '${paymentHistory.orderReturnPaymentInfo?.infoValue?[index]}')
+          : SizedBox();
+    });
   }
 }
 
