@@ -211,6 +211,18 @@ Future<void> init() async {
   sl.registerLazySingleton(() => Dio());
   sl.registerLazySingleton(() => LoggingInterceptor());
 
+  _registerSellerAccountRepositories();
+  _registerSellerCatalogRepositories();
+  _registerSellerOrderAndAuctionRepositories();
+  _registerSellerAccountServices();
+  _registerSellerCatalogServices();
+  _registerOrderAndAuctionServices();
+  _registerVendorRepositories();
+  _registerVendorControllers();
+  _registerInventoryAndAuctionControllers();
+}
+
+void _registerSellerAccountRepositories() {
   // Interface
   AuthRepositoryInterface authRepoInterface = AuthRepository(dioClient: sl(), sharedPreferences: sl());
   sl.registerLazySingleton(() => authRepoInterface);
@@ -235,6 +247,9 @@ Future<void> init() async {
   sl.registerLazySingleton(() => productRepoInterface);
   ProfileRepositoryInterface profileRepoInterface = ProfileRepository(dioClient: sl(), sharedPreferences: sl());
   sl.registerLazySingleton(() => profileRepoInterface);
+}
+
+void _registerSellerCatalogRepositories() {
   RefundRepositoryInterface refundRepoInterface = RefundRepository(dioClient: sl());
   sl.registerLazySingleton(() => refundRepoInterface);
   ProductReviewRepositoryInterface productReviewRepoInterface = ProductReviewRepository(dioClient: sl());
@@ -259,6 +274,9 @@ Future<void> init() async {
   sl.registerLazySingleton(() => cartRepositoryInterface);
   ShopRepositoryInterface shopRepositoryInterface = ShopRepository(dioClient: sl(), sharedPreferences: sl());
   sl.registerLazySingleton(() => shopRepositoryInterface);
+}
+
+void _registerSellerOrderAndAuctionRepositories() {
   OrderDetailsRepositoryInterface orderDetailsRepositoryInterface = OrderDetailsRepository(dioClient: sl());
   sl.registerLazySingleton(() => orderDetailsRepositoryInterface);
   ProductDetailsRepositoryInterface productDetailsRepositoryInterface = ProductDetailsRepository(dioClient: sl());
@@ -283,7 +301,9 @@ Future<void> init() async {
   sl.registerLazySingleton(() => auctionAiRepositoryInterface);
   AuctionProductRepositoryInterface auctionProductRepositoryInterface = AuctionProductRepository(dioClient: sl());
   sl.registerLazySingleton(() => auctionProductRepositoryInterface);
+}
 
+void _registerSellerAccountServices() {
   // Services
   AuthServiceInterface authServiceInterface = AuthService(authRepoInterface: sl());
   sl.registerLazySingleton(() => authServiceInterface);
@@ -309,6 +329,9 @@ Future<void> init() async {
   sl.registerLazySingleton(() => profileServiceInterface);
   RefundServiceInterface refundServiceInterface = RefundService(refundRepoInterface: sl());
   sl.registerLazySingleton(() => refundServiceInterface);
+}
+
+void _registerSellerCatalogServices() {
   ReviewServiceInterface reviewServiceInterface = ReviewService(productReviewRepoInterface: sl());
   sl.registerLazySingleton(() => reviewServiceInterface);
   BusinessServiceInterface businessServiceInterface = BusinessService(businessRepoInterface: sl());
@@ -333,6 +356,9 @@ Future<void> init() async {
   sl.registerLazySingleton(() => shopServiceInterface);
   OrderDetailsServiceInterface orderDetailsServiceInterface = OrderDetailsService(orderDetailsRepositoryInterface: sl());
   sl.registerLazySingleton(() => orderDetailsServiceInterface);
+}
+
+void _registerOrderAndAuctionServices() {
   ProductDetailsServiceInterface productDetailsServiceInterface = ProductDetailsService(productDetailsRepositoryInterface: sl());
   sl.registerLazySingleton(() => productDetailsServiceInterface);
   BarcodeServiceInterface barcodeServiceInterface = BarcodeService(barcodeRepositoryInterface: sl());
@@ -355,7 +381,9 @@ Future<void> init() async {
   sl.registerLazySingleton(() => auctionAiServiceInterface);
   AuctionProductServiceInterface auctionProductServiceInterface = AuctionProductService(auctionProductRepoInterface: sl());
   sl.registerLazySingleton(() => auctionProductServiceInterface);
+}
 
+void _registerVendorRepositories() {
   // Repository
   sl.registerLazySingleton(() => AuthRepository(sharedPreferences: sl(), dioClient: sl()));
   sl.registerLazySingleton(() => SplashRepository(sharedPreferences: sl(), dioClient: sl()));
@@ -390,7 +418,9 @@ Future<void> init() async {
   sl.registerLazySingleton(() => AddAuctionProductRepository(dioClient: sl()));
   sl.registerLazySingleton(() => AuctionAiRepository(dioClient: sl()));
   sl.registerLazySingleton(() => AuctionProductRepository(dioClient: sl()));
+}
 
+void _registerVendorControllers() {
   // Controller
   sl.registerFactory(() => AuthController(authServiceInterface: sl()));
   sl.registerFactory(() => BankInfoController(bankInfoServiceInterface: sl()));
@@ -418,6 +448,9 @@ Future<void> init() async {
   sl.registerFactory(() => LocalizationController(sharedPreferences: sl()));
   sl.registerFactory(() => LanguageController());
   sl.registerFactory(() => ShopController(shopServiceInterface: sl()));
+}
+
+void _registerInventoryAndAuctionControllers() {
   sl.registerFactory(() => CartController(cartServiceInterface: sl()));
   sl.registerFactory(() => BottomMenuController());
   sl.registerFactory(() => LocationController(locationServiceInterface: sl()));
