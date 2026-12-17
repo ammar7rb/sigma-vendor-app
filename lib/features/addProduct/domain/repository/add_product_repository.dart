@@ -83,6 +83,19 @@ class AddProductRepository implements AddProductRepositoryInterface {
   @override
   Future<ApiResponse> addImage(BuildContext context, ImageModel imageForUpload,
       bool colorActivate) async {
+    http.MultipartRequest request =
+        _buildImageUploadRequest(context, imageForUpload, colorActivate);
+    http.StreamedResponse response = await request.send();
+    var res = await http.Response.fromStream(response);
+    if (kDebugMode) {
+      print('Add product repository response received');
+    }
+
+    return _parseStreamedResponse(response, res);
+  }
+
+  http.MultipartRequest _buildImageUploadRequest(BuildContext context,
+      ImageModel imageForUpload, bool colorActivate) {
     http.MultipartRequest request = http.MultipartRequest(
         'POST',
         Uri.parse(
@@ -111,13 +124,11 @@ class AddProductRepository implements AddProductRepositoryInterface {
     if (kDebugMode) {
       print('Add product repository request prepared');
     }
+    return request;
+  }
 
-    http.StreamedResponse response = await request.send();
-    var res = await http.Response.fromStream(response);
-    if (kDebugMode) {
-      print('Add product repository response received');
-    }
-
+  ApiResponse _parseStreamedResponse(
+      http.StreamedResponse response, http.Response res) {
     try {
       return ApiResponse.withSuccess(Response(
           statusCode: response.statusCode,
@@ -157,17 +168,24 @@ class AddProductRepository implements AddProductRepositoryInterface {
 
     // Add basic product fields
     _addBasicProductFields(
-        fields,
-        product,
-        addProduct,
-        productImages,
-        thumbnail,
-        metaImage,
-        isActiveColor,
-        tags,
-        digitalFileReady,
-        digitalVariationModel);
+        fields, product, addProduct, productImages, thumbnail, metaImage,
+        isActiveColor, tags, digitalFileReady, digitalVariationModel);
+    _addColorImageField(fields, product, addProduct, colorImageObject);
+    if (product.metaSeoInfo != null) {
+      _addMetaSeoFields(fields, product.metaSeoInfo!);
+    }
+    _addCategoryFields(fields, product.categoryIds!);
+    _addUpdateAttributesAndVariationFields(fields, product, isAdd, attributes,
+        isDigitalVariationActive, digitalVariationModel);
 
+    return fields;
+  }
+
+  void _addColorImageField(
+      Map<String, dynamic> fields,
+      Product product,
+      AddProductModel addProduct,
+      List<ColorImage> colorImageObject) {
     // Add color images if needed
     if (!(product.productType == 'digital' ||
         (addProduct.colorCodeList != null &&
@@ -176,15 +194,15 @@ class AddProductRepository implements AddProductRepositoryInterface {
     } else {
       fields['color_image'] = jsonEncode([]);
     }
+  }
 
-    // Add meta SEO info if available
-    if (product.metaSeoInfo != null) {
-      _addMetaSeoFields(fields, product.metaSeoInfo!);
-    }
-
-    // Add category hierarchy
-    _addCategoryFields(fields, product.categoryIds!);
-
+  void _addUpdateAttributesAndVariationFields(
+      Map<String, dynamic> fields,
+      Product product,
+      bool isAdd,
+      Map<String, dynamic> attributes,
+      bool? isDigitalVariationActive,
+      DigitalVariationModel? digitalVariationModel) {
     // Handle update case
     if (!isAdd) {
       fields.addAll({'_method': 'put', 'id': product.id});
@@ -199,8 +217,6 @@ class AddProductRepository implements AddProductRepositoryInterface {
     if (isDigitalVariationActive == true) {
       _addDigitalVariationFields(fields, digitalVariationModel!);
     }
-
-    return fields;
   }
 
   List<Map<String, dynamic>> _prepareColorImages(
@@ -227,7 +243,34 @@ class AddProductRepository implements AddProductRepositoryInterface {
       List<String?> tags,
       String? digitalFileReady,
       DigitalVariationModel? digitalVariationModel) {
-    fields.addAll({
+    fields.addAll(_productIdentityAndMetaFields(
+        product, addProduct, productImages, thumbnail, isActiveColor,
+        metaImage));
+    fields.addAll(_productStockAndSpecificationFields(
+        product, tags, digitalFileReady, digitalVariationModel));
+
+    // Optional measurements must be omitted when blank. Sending null/empty
+    // multipart values can be serialized as the strings "null" or "0" by
+    // different clients, which would corrupt the server-side product record.
+    _removeBlankOptionalMeasurements(fields);
+  }
+
+  int? _resolveBrandId(Product product) {
+    final brandSetting =
+        Provider.of<SplashController>(Get.context!, listen: false)
+            .configModel!
+            .brandSetting;
+    return brandSetting == "1" ? product.brandId : null;
+  }
+
+  Map<String, dynamic> _productIdentityAndMetaFields(
+      Product product,
+      AddProductModel addProduct,
+      List<Map<String, dynamic>>? productImages,
+      String? thumbnail,
+      bool isActiveColor,
+      String? metaImage) {
+    return {
       'name': jsonEncode(addProduct.titleList),
       'description': jsonEncode(addProduct.descriptionList),
       'unit_price': product.unitPrice,
@@ -237,12 +280,7 @@ class AddProductRepository implements AddProductRepositoryInterface {
       'tax_model': product.taxModel,
       'category_id': product.categoryIds![0].id,
       'unit': product.unit,
-      'brand_id': Provider.of<SplashController>(Get.context!, listen: false)
-                  .configModel!
-                  .brandSetting ==
-              "1"
-          ? product.brandId
-          : null,
+      'brand_id': _resolveBrandId(product),
       'brand_name': addProduct.brandName,
       'meta_title': product.metaTitle,
       'meta_description': product.metaDescription,
@@ -253,6 +291,15 @@ class AddProductRepository implements AddProductRepositoryInterface {
       'colors_active': isActiveColor,
       'video_url': addProduct.videoUrl,
       'meta_image': metaImage,
+    };
+  }
+
+  Map<String, dynamic> _productStockAndSpecificationFields(
+      Product product,
+      List<String?> tags,
+      String? digitalFileReady,
+      DigitalVariationModel? digitalVariationModel) {
+    return {
       'current_stock': product.currentStock,
       'shipping_cost': product.shippingCost,
       'multiply_qty': product.multiplyWithQuantity,
@@ -277,11 +324,10 @@ class AddProductRepository implements AddProductRepositoryInterface {
       'production_date':
           product.noProductionExpiryDates ? '' : product.productionDate,
       'expiry_date': product.noProductionExpiryDates ? '' : product.expiryDate,
-    });
+    };
+  }
 
-    // Optional measurements must be omitted when blank. Sending null/empty
-    // multipart values can be serialized as the strings "null" or "0" by
-    // different clients, which would corrupt the server-side product record.
+  void _removeBlankOptionalMeasurements(Map<String, dynamic> fields) {
     const optionalMeasurements = <String>{
       'length',
       'width',
@@ -379,18 +425,7 @@ class AddProductRepository implements AddProductRepositoryInterface {
 
     try {
       final path = isAdd ? AppConstants.addProductUri : '${AppConstants.updateProductUri}/${product.id}';
-      final files = product.productType == 'digital'
-          ? await processItems(digitalVariationModel)
-          : <MultipartWithKey>[];
-      for (final entry in addProduct.mediaUploads.entries) {
-        files.add(MultipartWithKey(
-          key: entry.key,
-          multipartFile: MultipartFile.fromBytes(
-            await entry.value.readAsBytes(),
-            filename: entry.value.name,
-          ),
-        ));
-      }
+      final files = await _buildUploadFiles(product, addProduct, digitalVariationModel);
       final response = files.isEmpty
           ? await dioClient!.post(path, data: requestData)
           : await dioClient!.postMultipart(path, data: requestData, files: files);
@@ -398,6 +433,25 @@ class AddProductRepository implements AddProductRepositoryInterface {
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
     }
+  }
+
+  Future<List<MultipartWithKey>> _buildUploadFiles(
+      Product product,
+      AddProductModel addProduct,
+      DigitalVariationModel? digitalVariationModel) async {
+    final files = product.productType == 'digital'
+        ? await processItems(digitalVariationModel)
+        : <MultipartWithKey>[];
+    for (final entry in addProduct.mediaUploads.entries) {
+      files.add(MultipartWithKey(
+        key: entry.key,
+        multipartFile: MultipartFile.fromBytes(
+          await entry.value.readAsBytes(),
+          filename: entry.value.name,
+        ),
+      ));
+    }
+    return files;
   }
 
   Future<List<MultipartWithKey>> processItems(

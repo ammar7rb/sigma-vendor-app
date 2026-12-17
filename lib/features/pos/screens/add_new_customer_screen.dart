@@ -46,118 +46,143 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     _countryDialCode = CountryCode.fromCountryCode(Provider.of<SplashController>(context, listen: false).configModel!.countryCode!).dialCode;
     super.initState();
   }
+
+  @override
+  void dispose() {
+    _fName.dispose();
+    _lName.dispose();
+    _email.dispose();
+    _phone.dispose();
+    _country.dispose();
+    _city.dispose();
+    _zipCode.dispose();
+    _address.dispose();
+    _fNameNode.dispose();
+    _lNameNode.dispose();
+    _emailNode.dispose();
+    _phoneNode.dispose();
+    _countryNode.dispose();
+    _cityNode.dispose();
+    _zipCodeNode.dispose();
+    _addressNode.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('add_new_customer', context), isBackButtonExist: true),
       body: Consumer<CartController>(
-        builder: (context,customerProvider,_) {
-          return Column(children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                    Container(
-                        margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                        child: _buildFirstNameCustomTextFieldWidget(context)),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    Container(
-                        margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                        child: _buildLastNameCustomTextFieldWidget(context)),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                    Container(
-                        margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                        child: _buildEmailAddressCustomTextFieldWidget(context)),
-
-                    _buildENTERMOBILENUMBERContainer(context),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    _buildCountryContainer(context),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    Container(
-                        margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                        child: _buildCityCustomTextFieldWidget(context)),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    Container(
-                        margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                        child: _buildZipCodeCustomTextFieldWidget(context)),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    Container(
-                        margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                        child: _buildAddressCustomTextFieldWidget(context)),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                  ],
-                ),
-              )
-            ),
-
-            Padding(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-              child:customerProvider.isLoading?const CircularProgressIndicator():
-              CustomButtonWidget(btnTxt: getTranslated('add', context),
-                onTap: (){
-                String firstName = _fName.text.trim();
-                String lastName = _lName.text.trim();
-                String email = _email.text.trim();
-                String phone =  _phone.text.trim();
-                String country = _country.text.trim();
-                String city = _city.text.trim();
-                String zip = _zipCode.text.trim();
-                String address = _address.text.trim() ;
-
-                if(firstName.isEmpty){
-                  showCustomSnackBarWidget(getTranslated('first_name_is_required', context), context,  sanckBarType: SnackBarType.warning);
-                }else if(lastName.isEmpty){
-                  showCustomSnackBarWidget(getTranslated('last_name_is_required', context), context, sanckBarType: SnackBarType.warning);
-                }else if(email.isEmpty){
-                  showCustomSnackBarWidget(getTranslated('email_is_required', context), context, sanckBarType: SnackBarType.warning);
-                }else if(email.isEmpty){
-                  showCustomSnackBarWidget(getTranslated('email_name_is_required', context), context, sanckBarType: SnackBarType.warning);
-                }else if (EmailChecker.isNotValid(email)) {
-                  showCustomSnackBarWidget(getTranslated('email_is_ot_valid', context), context, sanckBarType: SnackBarType.warning);
-                }else if(phone.isEmpty){
-                  showCustomSnackBarWidget(getTranslated('phone_is_required', context), context, sanckBarType: SnackBarType.warning );
-                }else if(country.isEmpty){
-                  showCustomSnackBarWidget(getTranslated('country_is_required', context), context, sanckBarType: SnackBarType.warning);
-                }else if(city.isEmpty){
-                  showCustomSnackBarWidget(getTranslated('city_is_required', context), context, sanckBarType: SnackBarType.warning);
-                }else if(zip.isEmpty){
-                  showCustomSnackBarWidget(getTranslated('zip_is_required', context), context, sanckBarType: SnackBarType.warning);
-                }else if(address.isEmpty){
-                  showCustomSnackBarWidget(getTranslated('address_is_required', context), context, sanckBarType: SnackBarType.warning);
-                }else{
-                  phone = _countryDialCode! + phone;
-                  CustomerBody customerBody = CustomerBody(
-                    fName :  firstName,
-                    lName: lastName,
-                    email: email,
-                    phone: phone,
-                    country: country,
-                    city: city,
-                    zipCode: zip,
-                    address: address
-
-                  );
-                  customerProvider.addNewCustomer(context, customerBody);
-                }},),
-            )
-          ]);
-        }
+        builder: (context,customerProvider,_) => _buildBody(context, customerProvider),
       ),
     );
+  }
+
+  Widget _buildBody(BuildContext context, CartController customerProvider) {
+    return Column(children: [
+      Expanded(
+        child: SingleChildScrollView(
+          child: _buildFormFields(context),
+        )
+      ),
+      _buildSubmitSection(context, customerProvider)
+    ]);
+  }
+
+  Widget _buildFormFields(BuildContext context) {
+    return Column(
+      children: [
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _buildFieldContainer(_buildFirstNameCustomTextFieldWidget(context)),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        _buildFieldContainer(_buildLastNameCustomTextFieldWidget(context)),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+
+        _buildFieldContainer(_buildEmailAddressCustomTextFieldWidget(context)),
+
+        _buildENTERMOBILENUMBERContainer(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        _buildCountryContainer(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        _buildFieldContainer(_buildCityCustomTextFieldWidget(context)),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        _buildFieldContainer(_buildZipCodeCustomTextFieldWidget(context)),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        _buildFieldContainer(_buildAddressCustomTextFieldWidget(context)),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+    );
+  }
+
+  Container _buildFieldContainer(Widget child) {
+    return Container(
+        margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
+            bottom: Dimensions.paddingSizeSmall),
+        child: child);
+  }
+
+  Widget _buildSubmitSection(BuildContext context, CartController customerProvider) {
+    return Padding(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      child: customerProvider.isLoading ? const CircularProgressIndicator() :
+      CustomButtonWidget(btnTxt: getTranslated('add', context),
+        onTap: () {
+          _submitCustomer(context, customerProvider);
+        },),
+    );
+  }
+
+  void _submitCustomer(BuildContext context, CartController customerProvider) {
+    String firstName = _fName.text.trim();
+    String lastName = _lName.text.trim();
+    String email = _email.text.trim();
+    String phone =  _phone.text.trim();
+    String country = _country.text.trim();
+    String city = _city.text.trim();
+    String zip = _zipCode.text.trim();
+    String address = _address.text.trim() ;
+
+    final error = _validateCustomerFields(firstName, lastName, email, phone,
+        country, city, zip, address);
+    if (error != null) {
+      showCustomSnackBarWidget(getTranslated(error, context), context,  sanckBarType: SnackBarType.warning);
+      return;
+    }
+    phone = _countryDialCode! + phone;
+    CustomerBody customerBody = CustomerBody(
+      fName :  firstName,
+      lName: lastName,
+      email: email,
+      phone: phone,
+      country: country,
+      city: city,
+      zipCode: zip,
+      address: address
+
+    );
+    customerProvider.addNewCustomer(context, customerBody);
+  }
+
+  String? _validateCustomerFields(String firstName, String lastName,
+      String email, String phone, String country, String city, String zip,
+      String address) {
+    if(firstName.isEmpty) return 'first_name_is_required';
+    if(lastName.isEmpty) return 'last_name_is_required';
+    if(email.isEmpty) return 'email_is_required';
+    if(email.isEmpty) return 'email_name_is_required';
+    if(EmailChecker.isNotValid(email)) return 'email_is_ot_valid';
+    if(phone.isEmpty) return 'phone_is_required';
+    if(country.isEmpty) return 'country_is_required';
+    if(city.isEmpty) return 'city_is_required';
+    if(zip.isEmpty) return 'zip_is_required';
+    if(address.isEmpty) return 'address_is_required';
+    return null;
   }
 
   CustomTextFieldWidget _buildFirstNameCustomTextFieldWidget(BuildContext context) {

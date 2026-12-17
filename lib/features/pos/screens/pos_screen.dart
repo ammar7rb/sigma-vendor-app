@@ -107,133 +107,155 @@ class PosScreenState extends State<PosScreen> {
           controller: _scrollController,
           slivers: [
             SliverToBoxAdapter(child: Consumer<CartController>(
-              builder: (context,cartController, _) {
-                  hasDigitalProduct = false;
-                  productDiscount = 0;
-                  total = 0;
-                  productTax = 0;
-                  subTotal = 0;
-                  includeTax = 0;
-
-                  List<CartModel> cartList = [];
-
-
-                  if( cartController.currentCartModel != null && ((cartController.currentCartModel?.cart?.length ?? 0) > 0) ) {
-                    subTotal = cartController.amount;
-                    cartList = cartController.currentCartModel?.cart ?? [];
-
-                    _calculateCartDetails(cartController, cartList);
-                  }
-
-
-                  if(cartController.currentCartModel != null) {
-                    couponAmount = cartController.currentCartModel?.couponAmount ?? 0;
-                    extraDiscount = cartController.currentCartModel?.extraDiscount ?? 0;
-                  }
-
-                  payableWithoutExDiscount = subTotal - productDiscount - couponAmount;
-
-                  extraDiscountAmount =
-                    Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType == 'percent' ?
-                    double.parse(PriceConverter.discountCalculationWithOutSymbol(context, payableWithoutExDiscount, extraDiscount, Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType, convertCurrency: true)) :
-                    double.parse(PriceConverter.discountCalculationWithOutSymbol(context, payableWithoutExDiscount, extraDiscount, Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType, convertCurrency: false));
-
-                  total = subTotal - productDiscount - couponAmount - double.tryParse(PriceConverter.reverseConvertPriceWithoutSymbol(context, extraDiscountAmount))! + productTax;
-
-                  payable = total;
-
-                  // debugPrint("<<====InitCall=====>>${cartController.currentCartModel?.toJson()}");
-                  // print('----01---${PriceConverter.convertPrice(context, subTotal)}');
-                  // print('----02---${PriceConverter.convertPrice(context, couponAmount)}');
-                  // print('----03---${PriceConverter.convertPrice(context, (subTotal - couponAmount))}');
-                  //
-                  // print('----TYPE---${Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType}');
-
-
-                  if(isNotSet || cartController.updatePaidAmount) {
-                    _paidAmountController.text = PriceConverter.convertPriceWithoutSymbol(context, payable);
-                    cartController.setPaidAmountles(false, isUpdate: false);
-                    if(cartController.updatePaidAmount) {
-                      cartController.setUpdatePaidAmount(false, isUpdate: false);
-                    }
-                    isNotSet = false;
-                  }
-
-
-                  return SingleChildScrollView(
-                    child: Column(children: [
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      _buildCustomerInformationConsumer(cartController),
-                      const SizedBox(height: 35),
-
-                      _buildCartProductListContainer(context),
-                      (cartController.currentCartModel?.cart?.length  ?? 0) > 0 ?
-                      _buildListViewConsumer2(cartController) : const SizedBox(),
-                    
-                    
-                      (cartController.currentCartModel != null && (cartController.currentCartModel?.cart?.length  ?? 0) > 0) ?
-                      Padding(
-                        padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            boxShadow: [BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
-                            Theme.of(context).primaryColor.withValues(alpha:.05), blurRadius: 1, spreadRadius: 1, offset: const Offset(0,0))]
-                          ),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-                    
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(Dimensions.fontSizeDefault,  Dimensions.paddingSizeExtraSmall, Dimensions.fontSizeDefault,Dimensions.fontSizeDefault,),
-                              child: _buildBillSummeryRow(context),
-                            ),
-                            PricingWidget(title: getTranslated('subtotal', context), amount: PriceConverter.convertPrice(context, subTotal+includeTax)),
-                            PricingWidget(title: getTranslated('product_discount', context), amount: PriceConverter.convertPrice(context,productDiscount)),
-                            _buildCouponDiscountPricingWidget(context),
-                            PricingWidget(title: getTranslated('extra_discount', context), amount: PriceConverter.discountCalculation(context,
-                                subTotal, extraDiscountAmount, 'amount')),
-                            PricingWidget(title: getTranslated('vat', context), amount: PriceConverter.convertPrice(context, cartController.modifiedCart?.totalTaxAmount ?? 0)),
-                            Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeExtraSmall),
-                              child: CustomDividerWidget(height: .4,color: Theme.of(context).hintColor.withValues(alpha:1),),),
-                    
-                            PricingWidget(title: getTranslated('total', context), amount: PriceConverter.convertPrice(context, total), isTotal: true),
-
-
-
-                            Padding( padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall,
-                              Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall),
-                              child: Text(getTranslated('paid_by', context)!, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color))
-                            ),
-
-                            Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                              child: _buildListViewConsumer(cartController),
-                            ),
-
-                            const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                            _buildCartControllerPadding(context, cartController),
-                            SizedBox(height:  MediaQuery.of(context).viewInsets.bottom > 0 ? 100 : Dimensions.paddingSizeDefault),
-                    
-                    
-                    
-                    
-                            _buildCartControllerContainer(context, cartController),
-                    
-                    
-                            const SizedBox(height: Dimensions.paddingSizeRevenueBottom),
-
-                          ],),),
-                      ) : const PosNoProductWidget(),
-                    ],),
-                  );
-
-                }
+              builder: (context,cartController, _) => _buildBody(context, cartController),
             ))
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildBody(BuildContext context, CartController cartController) {
+    _recalculateTotals(context, cartController);
+
+    return SingleChildScrollView(
+      child: Column(children: [
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        _buildCustomerInformationConsumer(cartController),
+        const SizedBox(height: 35),
+
+        _buildCartProductListContainer(context),
+        (cartController.currentCartModel?.cart?.length  ?? 0) > 0 ?
+        _buildListViewConsumer2(cartController) : const SizedBox(),
+
+
+        (cartController.currentCartModel != null && (cartController.currentCartModel?.cart?.length  ?? 0) > 0) ?
+        _buildSummaryCard(context, cartController) : const PosNoProductWidget(),
+      ],),
+    );
+  }
+
+  void _resetCartTotals() {
+    hasDigitalProduct = false;
+    productDiscount = 0;
+    total = 0;
+    productTax = 0;
+    subTotal = 0;
+    includeTax = 0;
+  }
+
+  void _recalculateTotals(BuildContext context, CartController cartController) {
+    _resetCartTotals();
+
+    List<CartModel> cartList = [];
+
+
+    if( cartController.currentCartModel != null && ((cartController.currentCartModel?.cart?.length ?? 0) > 0) ) {
+      subTotal = cartController.amount;
+      cartList = cartController.currentCartModel?.cart ?? [];
+
+      _calculateCartDetails(cartController, cartList);
+    }
+
+
+    if(cartController.currentCartModel != null) {
+      couponAmount = cartController.currentCartModel?.couponAmount ?? 0;
+      extraDiscount = cartController.currentCartModel?.extraDiscount ?? 0;
+    }
+
+    payableWithoutExDiscount = subTotal - productDiscount - couponAmount;
+
+    extraDiscountAmount = _calculateExtraDiscountAmount(context);
+
+    total = subTotal - productDiscount - couponAmount - double.tryParse(PriceConverter.reverseConvertPriceWithoutSymbol(context, extraDiscountAmount))! + productTax;
+
+    payable = total;
+
+    // debugPrint("<<====InitCall=====>>${cartController.currentCartModel?.toJson()}");
+    // print('----01---${PriceConverter.convertPrice(context, subTotal)}');
+    // print('----02---${PriceConverter.convertPrice(context, couponAmount)}');
+    // print('----03---${PriceConverter.convertPrice(context, (subTotal - couponAmount))}');
+    //
+    // print('----TYPE---${Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType}');
+
+
+    _syncPaidAmountField(context, cartController);
+  }
+
+  double _calculateExtraDiscountAmount(BuildContext context) {
+    final discountType = Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType;
+    return discountType == 'percent' ?
+      double.parse(PriceConverter.discountCalculationWithOutSymbol(context, payableWithoutExDiscount, extraDiscount, discountType, convertCurrency: true)) :
+      double.parse(PriceConverter.discountCalculationWithOutSymbol(context, payableWithoutExDiscount, extraDiscount, discountType, convertCurrency: false));
+  }
+
+  void _syncPaidAmountField(BuildContext context, CartController cartController) {
+    if(isNotSet || cartController.updatePaidAmount) {
+      _paidAmountController.text = PriceConverter.convertPriceWithoutSymbol(context, payable);
+      cartController.setPaidAmountles(false, isUpdate: false);
+      if(cartController.updatePaidAmount) {
+        cartController.setUpdatePaidAmount(false, isUpdate: false);
+      }
+      isNotSet = false;
+    }
+  }
+
+  Widget _buildSummaryCard(BuildContext context, CartController cartController) {
+    return Padding(
+      padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          boxShadow: [BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
+          Theme.of(context).primaryColor.withValues(alpha:.05), blurRadius: 1, spreadRadius: 1, offset: const Offset(0,0))]
+        ),
+        child: _buildSummaryCardColumn(context, cartController),
+      ),
+    );
+  }
+
+  Column _buildSummaryCardColumn(BuildContext context, CartController cartController) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
+      ..._buildSummaryPricingRows(context, cartController),
+      ..._buildSummaryCheckoutRows(context, cartController),
+    ],);
+  }
+
+  List<Widget> _buildSummaryPricingRows(BuildContext context, CartController cartController) {
+    return [
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(Dimensions.fontSizeDefault,  Dimensions.paddingSizeExtraSmall, Dimensions.fontSizeDefault,Dimensions.paddingSizeDefault,),
+        child: _buildBillSummeryRow(context),
+      ),
+      PricingWidget(title: getTranslated('subtotal', context), amount: PriceConverter.convertPrice(context, subTotal+includeTax)),
+      PricingWidget(title: getTranslated('product_discount', context), amount: PriceConverter.convertPrice(context,productDiscount)),
+      _buildCouponDiscountPricingWidget(context),
+      PricingWidget(title: getTranslated('extra_discount', context), amount: PriceConverter.discountCalculation(context,
+          subTotal, extraDiscountAmount, 'amount')),
+      PricingWidget(title: getTranslated('vat', context), amount: PriceConverter.convertPrice(context, cartController.modifiedCart?.totalTaxAmount ?? 0)),
+      Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeExtraSmall),
+        child: CustomDividerWidget(height: .4,color: Theme.of(context).hintColor.withValues(alpha:1),),),
+      PricingWidget(title: getTranslated('total', context), amount: PriceConverter.convertPrice(context, total), isTotal: true),
+    ];
+  }
+
+  List<Widget> _buildSummaryCheckoutRows(BuildContext context, CartController cartController) {
+    return [
+      Padding( padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall,
+        Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall),
+        child: Text(getTranslated('paid_by', context)!, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color))
+      ),
+      Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        child: _buildListViewConsumer(cartController),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      _buildCartControllerPadding(context, cartController),
+      SizedBox(height:  MediaQuery.of(context).viewInsets.bottom > 0 ? 100 : Dimensions.paddingSizeDefault),
+      _buildCartControllerContainer(context, cartController),
+      const SizedBox(height: Dimensions.paddingSizeRevenueBottom),
+    ];
   }
 
   Consumer<CustomerController> _buildCustomerInformationConsumer(CartController cartController) {
@@ -684,7 +706,7 @@ class PosScreenState extends State<PosScreen> {
         PlaceOrderBody placeOrderBody = onPlaceOrder(paidAmount: _paidAmountController.text);
 
         cartController.placeOrder(Get.context!, placeOrderBody).then((value) {
-          if(value.response!.statusCode == 200) {
+          if(value.response?.statusCode == 200) {
             couponAmount = 0;
             extraDiscountAmount = 0;
             cartController.removeModifiedTax();
@@ -836,6 +858,14 @@ class PosScreenState extends State<PosScreen> {
     }
     return value;
   }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _paidAmountController.dispose();
+    _paidAmountNode.dispose();
+    super.dispose();
+  }
 }
 
 PlaceOrderBody onPlaceOrder({String? paidAmount}) {
@@ -843,36 +873,9 @@ PlaceOrderBody onPlaceOrder({String? paidAmount}) {
   CustomerController customerController = Provider.of<CustomerController>(Get.context!,listen: false);
   CouponDiscountController couponDiscountController = Provider.of<CouponDiscountController>(Get.context!,listen: false);
 
-  List<Cart> carts = [];
-  double productDiscount = 0;
+  List<Cart> carts = _buildOrderCartLines(cartController);
 
-  double extraDiscount = cartController.currentCartModel?.extraDiscount ?? 0;
-  double subTotal = cartController.amount;
-
-  double extraDiscountAmount =
-  Provider.of<CouponDiscountController>(Get.context!, listen: false).selectedDiscountType == 'percent' ?
-  double.parse(PriceConverter.discountCalculationWithOutSymbol(Get.context!, subTotal, extraDiscount, Provider.of<CouponDiscountController>(Get.context!, listen: false).selectedDiscountType, convertCurrency: true)) :
-  double.parse(PriceConverter.discountCalculationWithOutSymbol(Get.context!, subTotal, extraDiscount, Provider.of<CouponDiscountController>(Get.context!, listen: false).selectedDiscountType, convertCurrency: false));
-
-
-  for (int index = 0; index < (cartController.currentCartModel?.cart?.length ?? 0); index++) {
-    CartModel cart = cartController.currentCartModel!.cart![index];
-    double? digitalVPrice = cart.digitalVariationPrice;
-    carts.add(Cart(
-      cart.product!.id.toString(),
-      cart.price.toString(),
-      cart.product!.discountType == 'flat'?
-      productDiscount + cart.product!.discount! : productDiscount + ((cart.product!.discount!/100)* (digitalVPrice ?? cart.product!.unitPrice!)),
-      cart.quantity,
-      cart.variant,
-      cart.varientKey,
-      cart.digitalVariationPrice,
-      cart.variation !=null ?
-      [cart.variation] : [],
-    ));
-  }
-
-
+  double extraDiscountAmount = _calculateOrderExtraDiscountAmount(cartController, couponDiscountController);
 
   PlaceOrderBody placeOrderBody = PlaceOrderBody(
     cart: carts,
@@ -892,6 +895,39 @@ PlaceOrderBody onPlaceOrder({String? paidAmount}) {
   );
 
   return placeOrderBody;
+}
+
+List<Cart> _buildOrderCartLines(CartController cartController) {
+  List<Cart> carts = [];
+  double productDiscount = 0;
+
+  for (int index = 0; index < (cartController.currentCartModel?.cart?.length ?? 0); index++) {
+    CartModel cart = cartController.currentCartModel!.cart![index];
+    double? digitalVPrice = cart.digitalVariationPrice;
+    carts.add(Cart(
+      cart.product!.id.toString(),
+      cart.price.toString(),
+      cart.product!.discountType == 'flat'?
+      productDiscount + cart.product!.discount! : productDiscount + ((cart.product!.discount!/100)* (digitalVPrice ?? cart.product!.unitPrice!)),
+      cart.quantity,
+      cart.variant,
+      cart.varientKey,
+      cart.digitalVariationPrice,
+      cart.variation !=null ?
+      [cart.variation] : [],
+    ));
+  }
+  return carts;
+}
+
+double _calculateOrderExtraDiscountAmount(CartController cartController, CouponDiscountController couponDiscountController) {
+  double extraDiscount = cartController.currentCartModel?.extraDiscount ?? 0;
+  double subTotal = cartController.amount;
+  String? discountType = couponDiscountController.selectedDiscountType;
+
+  return discountType == 'percent' ?
+  double.parse(PriceConverter.discountCalculationWithOutSymbol(Get.context!, subTotal, extraDiscount, discountType, convertCurrency: true)) :
+  double.parse(PriceConverter.discountCalculationWithOutSymbol(Get.context!, subTotal, extraDiscount, discountType, convertCurrency: false));
 }
 
 

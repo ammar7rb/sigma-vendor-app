@@ -46,155 +46,207 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
 
       body: Consumer<ShopController>(
         builder: (context, shopController, _) {
-
           return SingleChildScrollView(
             child: Consumer<CartController>(
-              builder: (context, cartController, _) {
-
-                final invoice = cartController.invoice;
-                if (invoice == null) {
-                  return Center(child: cartController.isLoading
-                      ? const CircularProgressIndicator()
-                      : Text(getTranslated('no_data_found', context)!));
-                }
-                final subTotal = invoice.details!.fold<double>(0, (sum, line) =>
-                    sum + cartController.calculateInvoiceProductPrice(line));
-                final extraDiscountAmount = double.parse(
-                    PriceConverter.discountCalculationWithOutSymbol(context,
-                        subTotal - (invoice.discountAmount ?? 0) - cartController.discountOnProduct,
-                        invoice.extraDiscount ?? 0, invoice.extraDiscountType));
-                final totalPayableAmount = double.parse(
-                    PriceConverter.convertPriceWithoutSymbol(context, invoice.orderAmount));
-
-                return Column(children: [
-
-                  Padding(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                      const Expanded(flex: 3,child: SizedBox.shrink()),
-                      Padding(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                        child: Container(width: 80,
-                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                            color: Theme.of(context).primaryColor,
-                          ),
-
-                          child: InkWell(
-                            onTap: () {
-                              _allowPermission().then((access) {
-                                if (!context.mounted || !identical(cartController.invoice, invoice)) return;
-                                if (!access) {
-                                  showCustomSnackBarWidget(getTranslated('no_thermal_printer_connected', context)!,
-                                      context, sanckBarType: SnackBarType.warning);
-                                } else {
-                                  showDialog(context: context, builder: (BuildContext context){
-                                    return Dialog(
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
-                                      insetPadding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                                      child: InVoicePrintScreen(
-                                        shopModel: shopController.shopModel,
-                                        invoice : invoice,
-                                        orderId: widget.orderId,
-                                        discountProduct: cartController.discountOnProduct,
-                                        couponDiscountProduct: cartController.invoice?.discountAmount ?? 0,
-                                        extraDiscountAmount: extraDiscountAmount,
-                                        tax: (cartController.invoice?.totalTaxAmount ?? 0),
-                                        total: totalPayableAmount,
-                                        subTotal: subTotal,
-                                      ),
-                                    );
-                                  });
-                                }
-                              });
-
-                            },
-                            child: Center(child: _buildPrintRow(context)),
-                          ),),
-                      ),
-
-                    ],),
-                  ),
-
-                  _buildPhoneColumn(shopController, context),
-
-
-                  Consumer<CartController>(
-                    builder: (context, cartController, _) {
-                      return cartController.invoice != null && cartController.invoice!.details != null &&  cartController.invoice!.details!.isNotEmpty ?
-                        Padding(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                        child: Column(children: [
-                          CustomDividerWidget(color: Theme.of(context).hintColor),
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                          _buildInvoiceRow(context),
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                          _buildPaidByRow(invoice, context, cartController),
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                          CustomDividerWidget(color: Theme.of(context).hintColor),
-                          const SizedBox(height: Dimensions.paddingSizeLarge),
-
-
-                          _buildProductInfoInvoiceElementViewWidget(context),
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                          _buildCartControllerListView(cartController, context),
-
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
-                            child: CustomDividerWidget(color: Theme.of(context).hintColor),
-                          ),
-
-
-                          _buildSubtotalColumn(context, subTotal, cartController, extraDiscountAmount),
-
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
-                            child: CustomDividerWidget(color: Theme.of(context).hintColor),
-                          ),
-
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                            Text(getTranslated('total', context)!,style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),),
-                            Text(PriceConverter.getUnitCurrency(context, totalPayableAmount),
-                                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color)),
-                          ]),
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                            Text(getTranslated('paid_amount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                            Text(PriceConverter.convertPrice(context,  cartController.invoice!.paidAmount), style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                          ]),
-                          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                          if(cartController.invoice!.paidAmount != null)
-                          _buildChangeAmountRow(context, invoice),
-
-
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                          Text('"""${getTranslated('thank_you', context)}"""', style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge),
-                            child: CustomDividerWidget(color: Theme.of(context).hintColor),
-                          ),
-                        ]),
-                      ) : const SizedBox();
-                    }
-                  ),
-                ]);
-
-              }
+              builder: (context, cartController, _) => _buildInvoiceBody(
+                  context, shopController, cartController),
             ),
           );
         }
       ),
     );
+  }
+
+  Widget _buildInvoiceBody(BuildContext context, ShopController shopController,
+      CartController cartController) {
+    final invoice = cartController.invoice;
+    if (invoice == null) {
+      return Center(child: cartController.isLoading
+          ? const CircularProgressIndicator()
+          : Text(getTranslated('no_data_found', context)!));
+    }
+    final amounts = _calculateInvoiceAmounts(context, cartController, invoice);
+
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+        child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+          const Expanded(flex: 3,child: SizedBox.shrink()),
+          _buildPrintButton(context, shopController, cartController, invoice, amounts),
+        ],),
+      ),
+
+      _buildPhoneColumn(shopController, context),
+
+
+      Consumer<CartController>(
+        builder: (context, cartController, _) => _buildInvoiceDetails(
+            context, invoice, cartController, amounts),
+      ),
+    ]);
+  }
+
+  ({double subTotal, double extraDiscountAmount, double totalPayableAmount})
+      _calculateInvoiceAmounts(BuildContext context,
+          CartController cartController, InvoiceModel invoice) {
+    final subTotal = invoice.details!.fold<double>(0, (sum, line) =>
+        sum + cartController.calculateInvoiceProductPrice(line));
+    final extraDiscountAmount = double.parse(
+        PriceConverter.discountCalculationWithOutSymbol(context,
+            subTotal - (invoice.discountAmount ?? 0) - cartController.discountOnProduct,
+            invoice.extraDiscount ?? 0, invoice.extraDiscountType));
+    final totalPayableAmount = double.parse(
+        PriceConverter.convertPriceWithoutSymbol(context, invoice.orderAmount));
+    return (subTotal: subTotal, extraDiscountAmount: extraDiscountAmount,
+        totalPayableAmount: totalPayableAmount);
+  }
+
+  Padding _buildPrintButton(BuildContext context, ShopController shopController,
+      CartController cartController, InvoiceModel invoice,
+      ({double subTotal, double extraDiscountAmount, double totalPayableAmount}) amounts) {
+    return Padding(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      child: Container(width: 80,
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+          color: Theme.of(context).primaryColor,
+        ),
+
+        child: InkWell(
+          onTap: () {
+            _allowPermission().then((access) {
+              if (!context.mounted || !identical(cartController.invoice, invoice)) return;
+              if (!access) {
+                showCustomSnackBarWidget(getTranslated('no_thermal_printer_connected', context)!,
+                    context, sanckBarType: SnackBarType.warning);
+              } else {
+                _showPrintDialog(context, shopController, cartController, invoice, amounts);
+              }
+            });
+
+          },
+          child: Center(child: _buildPrintRow(context)),
+        ),),
+    );
+  }
+
+  void _showPrintDialog(BuildContext context, ShopController shopController,
+      CartController cartController, InvoiceModel invoice,
+      ({double subTotal, double extraDiscountAmount, double totalPayableAmount}) amounts) {
+    showDialog(context: context, builder: (BuildContext context){
+      return Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
+        insetPadding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        child: InVoicePrintScreen(
+          shopModel: shopController.shopModel,
+          invoice : invoice,
+          orderId: widget.orderId,
+          discountProduct: cartController.discountOnProduct,
+          couponDiscountProduct: cartController.invoice?.discountAmount ?? 0,
+          extraDiscountAmount: amounts.extraDiscountAmount,
+          tax: (cartController.invoice?.totalTaxAmount ?? 0),
+          total: amounts.totalPayableAmount,
+          subTotal: amounts.subTotal,
+        ),
+      );
+    });
+  }
+
+  Widget _buildInvoiceDetails(BuildContext context, InvoiceModel invoice,
+      CartController cartController,
+      ({double subTotal, double extraDiscountAmount, double totalPayableAmount}) amounts) {
+    return cartController.invoice != null && cartController.invoice!.details != null &&  cartController.invoice!.details!.isNotEmpty ?
+      Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+        child: _buildInvoiceDetailsColumn(context, invoice, cartController, amounts),
+      ) : const SizedBox();
+  }
+
+  Column _buildInvoiceDetailsColumn(BuildContext context, InvoiceModel invoice,
+      CartController cartController,
+      ({double subTotal, double extraDiscountAmount, double totalPayableAmount}) amounts) {
+    return Column(children: [
+      ..._buildInvoiceHeaderRows(context, invoice, cartController),
+      ..._buildInvoiceSummaryRows(context, invoice, cartController, amounts),
+    ]);
+  }
+
+  List<Widget> _buildInvoiceHeaderRows(BuildContext context, InvoiceModel invoice,
+      CartController cartController) {
+    return [
+      CustomDividerWidget(color: Theme.of(context).hintColor),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      _buildInvoiceRow(context),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildPaidByRow(invoice, context, cartController),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      CustomDividerWidget(color: Theme.of(context).hintColor),
+      const SizedBox(height: Dimensions.paddingSizeLarge),
+
+
+      _buildProductInfoInvoiceElementViewWidget(context),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      _buildCartControllerListView(cartController, context),
+    ];
+  }
+
+  List<Widget> _buildInvoiceSummaryRows(BuildContext context, InvoiceModel invoice,
+      CartController cartController,
+      ({double subTotal, double extraDiscountAmount, double totalPayableAmount}) amounts) {
+    return [
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
+        child: CustomDividerWidget(color: Theme.of(context).hintColor),
+      ),
+
+
+      _buildSubtotalColumn(context, amounts.subTotal, cartController, amounts.extraDiscountAmount),
+
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
+        child: CustomDividerWidget(color: Theme.of(context).hintColor),
+      ),
+
+      _buildTotalRow(context, amounts.totalPayableAmount),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+
+      _buildPaidAmountRow(context, cartController),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+      if(cartController.invoice!.paidAmount != null)
+      _buildChangeAmountRow(context, invoice),
+
+
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      Text('"""${getTranslated('thank_you', context)}"""', style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: Theme.of(context).textTheme.bodyLarge?.color)),
+
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge),
+        child: CustomDividerWidget(color: Theme.of(context).hintColor),
+      ),
+    ];
+  }
+
+  Row _buildTotalRow(BuildContext context, double totalPayableAmount) {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
+      Text(getTranslated('total', context)!,style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),),
+      Text(PriceConverter.getUnitCurrency(context, totalPayableAmount),
+          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color)),
+    ]);
+  }
+
+  Row _buildPaidAmountRow(BuildContext context, CartController cartController) {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
+      Text(getTranslated('paid_amount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
+      Text(PriceConverter.convertPrice(context,  cartController.invoice!.paidAmount ?? 0), style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+    ]);
   }
 
   Row _buildPrintRow(BuildContext context) {
@@ -267,7 +319,7 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
 
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
         Text(getTranslated('coupon_discount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-        Text('- ${PriceConverter.convertPrice(context, cartController.invoice!.discountAmount)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+        Text('- ${PriceConverter.convertPrice(context, cartController.invoice!.discountAmount ?? 0)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
       ],),
       const SizedBox(height: Dimensions.paddingSizeSmall),
 
@@ -278,7 +330,7 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
 
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
         Text(getTranslated('tax', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-        Text(' ${PriceConverter.convertPrice(context, cartController.invoice?.totalTaxAmount)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+        Text(' ${PriceConverter.convertPrice(context, cartController.invoice?.totalTaxAmount ?? 0)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
       ]),
       const SizedBox(height: Dimensions.paddingSizeSmall),
     ],);
