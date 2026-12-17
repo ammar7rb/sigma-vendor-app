@@ -125,51 +125,21 @@ class DioClient {
     Map<String, dynamic>? otherFiles
   }) async {
 
-    try {
-      // List<MultipartFile> fileList = [];
-      //
-      // if(files != null) {
-      //   for(int i = 0; i < files.length; i++) {
-      //     fileList.add(MultipartFile.fromBytes(
-      //       await files[i]!.readAsBytes(),
-      //       filename: files[i]!.name,
-      //     ));
-      //   }
-      // }
-
-
-
-      for(int i = 0; i < (files?.length ?? 0); i++) {
-        data?.addAll({files![i].key : files[i].multipartFile});
-      }
-
-
-      // if(files?.isNotEmpty ?? false) {
-      //   data?.addAll({
-      //     '${fileKey ?? 'image'}[]' : files,
-      //   });
-      // }
-
-    } catch(e) {
-      rethrow;
+    final fields = <String, dynamic>{...?data};
+    for (final file in files ?? const <MultipartWithKey>[]) {
+      fields[file.key] = file.multipartFile;
     }
 
     try {
-
-
-
-
-      var response = await dio!.post(
+      return await dio!.post(
         uri,
-        // data: data,
-        data: FormData.fromMap(data ?? {}),
+        data: FormData.fromMap(fields),
         queryParameters: queryParameters,
         options: options,
         cancelToken: cancelToken,
         onSendProgress: onSendProgress,
         onReceiveProgress: onReceiveProgress,
       );
-      return response;
     } on FormatException catch (_) {
       throw const FormatException("Unable to process the data");
     } catch (e) {
