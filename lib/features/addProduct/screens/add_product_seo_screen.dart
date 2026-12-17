@@ -409,8 +409,8 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
       ..descriptionList = descriptionList
       ..videoUrl = null
       ..brandName = widget.brandName
-      ..colorCodeList = List<String?>.from(variationController.colorCodeList)
-      ..languageList = ['ar'];
+      ..colorCodeList = List<String?>.from(variationController.colorCodeList);
+    _addProduct!.languageList = ['ar'];
     _populateProductFields(
       context,
       resProvider,
@@ -434,23 +434,23 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
     final digitalCtrl =
         Provider.of<DigitalProductController>(context, listen: false);
     final categoryCtrl = Provider.of<CategoryController>(context, listen: false);
+    _product!.discount = 0;
+    _product!.discountType = 'percent';
+    _product!.productType = 'physical';
+    _product!.shippingCost = 0;
     _product!
       ..taxIds = widget.tax
       ..taxModel = resProvider.taxTypeIndex == 0 ? 'include' : 'exclude'
       ..unitPrice = PriceConverter.systemCurrencyToDefaultCurrency(
           parsedUnitPrice, context)
-      ..discount = 0
-      ..productType = 'physical'
       ..unit = unit
       ..code = resProvider.productCode.text
-      ..shippingCost = 0
       ..multiplyWithQuantity = 0
       ..brandId = (parsedBrandId != null && parsedBrandId > 0) ? parsedBrandId : null
       ..metaTitle = null
       ..metaDescription = null
       ..currentStock = parsedStock
       ..minimumOrderQty = parsedMinQty
-      ..discountType = 'percent'
       ..digitalProductType =
           digitalCtrl.digitalProductTypeIndex == 0 ? 'ready_after_sell' : 'ready_product'
       ..saleUnitType = resProvider.saleUnitType
