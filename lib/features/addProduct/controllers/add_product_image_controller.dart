@@ -172,14 +172,14 @@ class AddProductImageController extends ChangeNotifier {
 
     bool isColorVariationActive = Provider.of<VariationController>(context, listen: false).attributeList![0].active;
 
-    _isLoading = true;
+    _setLoading(true, 'upload');
     notifyListeners();
 
     ApiResponse response;
     try {
       response = await shopServiceInterface.addImage(context, imageForUpload, isColorVariationActive);
     } catch (_) {
-      _isLoading = false;
+      _setLoading(false, 'upload');
       notifyListeners();
       if (context.mounted) showCustomSnackBarWidget(getTranslated('image_upload_failed', context), context);
       return false;
@@ -188,7 +188,7 @@ class AddProductImageController extends ChangeNotifier {
 
     if(response.response != null && response.response!.statusCode == 200) {
       totalUploaded ++;
-      _isLoading = false;
+      _setLoading(false, 'upload');
       dynamic decoded;
       try {
         decoded = response.response!.data is String
@@ -251,7 +251,7 @@ class AddProductImageController extends ChangeNotifier {
       notifyListeners();
       return true;
     }else {
-      _isLoading = false;
+      _setLoading(false, 'upload');
       ApiChecker.
       checkApi( response);
       showCustomSnackBarWidget(getTranslated('image_upload_failed', Get.context!), Get.context!);
@@ -285,17 +285,40 @@ class AddProductImageController extends ChangeNotifier {
   ProductImagesModel? productImagesModel;
   int _productImageRequestSerial = 0;
   String? _latestProductImageId;
+  Object? _latestProductImageOwner;
+  String? _activeLoadingSource;
   bool _disposed = false;
 
-  void invalidatePendingProductImageRequests() {
+  void _setLoading(bool value, String source) {
+    _isLoading = value;
+    _activeLoadingSource = value ? source : null;
+  }
+
+  void invalidatePendingProductImageRequests(
+      {Object? owner, bool notify = true}) {
+    if (owner != null &&
+        _latestProductImageOwner != null &&
+        _latestProductImageOwner != owner) {
+      return;
+    }
     _productImageRequestSerial++;
     _latestProductImageId = null;
+    _latestProductImageOwner = null;
+    if (_activeLoadingSource == 'productImage') {
+      _isLoading = false;
+      _activeLoadingSource = null;
+      if (notify && !_disposed) notifyListeners();
+    }
   }
 
   @override
   void dispose() {
     _disposed = true;
-    invalidatePendingProductImageRequests();
+    _productImageRequestSerial++;
+    _latestProductImageId = null;
+    _latestProductImageOwner = null;
+    _isLoading = false;
+    _activeLoadingSource = null;
     super.dispose();
   }
 
@@ -304,16 +327,17 @@ class AddProductImageController extends ChangeNotifier {
       serial == _productImageRequestSerial &&
       _latestProductImageId == id;
 
-  Future<void> getProductImage(String id, {bool isStorePreviousImage = false, bool isUpdate = true}) async {
+  Future<void> getProductImage(String id, {bool isStorePreviousImage = false, bool isUpdate = true, Object? owner}) async {
     final requestSerial = ++_productImageRequestSerial;
     _latestProductImageId = id;
+    _latestProductImageOwner = owner;
     imagesWithoutColor = [];
     productReturnImageList = [];
     colorImageObject = [];
     imagesWithColorForUpdate =[];
     imageKeysWithColor = [];
     imageKeysWithoutColor = [];
-    _isLoading = true;
+    _setLoading(true, 'productImage');
     if(isUpdate) {
       notifyListeners();
     }
@@ -324,7 +348,7 @@ class AddProductImageController extends ChangeNotifier {
       productReturnImageList = [];
       imagesWithColorForUpdate =[];
       colorImageObject.clear();
-      _isLoading = false;
+      _setLoading(false, 'productImage');
       productImagesModel = ProductImagesModel.fromJson(apiResponse.response?.data);
 
       if(productImagesModel!.colorImage!.isNotEmpty) {
@@ -404,7 +428,7 @@ class AddProductImageController extends ChangeNotifier {
       productReturnImageList?.addAll(keyList);
 
     } else {
-      _isLoading = false;
+      _setLoading(false, 'productImage');
       ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();

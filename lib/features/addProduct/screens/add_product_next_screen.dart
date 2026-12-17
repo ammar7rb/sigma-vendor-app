@@ -84,6 +84,8 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
       Provider.of<DigitalProductController>(Get.context!, listen: false);
   final resProvider =
       Provider.of<AddProductController>(Get.context!, listen: false);
+  final Object _imageRequestOwner = Object();
+  AddProductImageController? _imageController;
 
   AutoCompleteTextField? searchTextField;
   GlobalKey<AutoCompleteTextFieldState<String>> key = GlobalKey();
@@ -101,6 +103,8 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
 
   @override
   void dispose() {
+    _imageController?.invalidatePendingProductImageRequests(
+        owner: _imageRequestOwner, notify: false);
     _unitPriceNode.dispose();
     _totalQuantityNode.dispose();
     _minimumOrderQuantityNode.dispose();
@@ -115,6 +119,7 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
     super.initState();
     final imageController =
         Provider.of<AddProductImageController>(context, listen: false);
+    _imageController = imageController;
     imageController.colorImageObject = [];
     imageController.productReturnImageList = [];
     _product = widget.product;
@@ -225,8 +230,11 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
     if (id == null) return;
     await Future.delayed(const Duration(milliseconds: 800));
     if (!mounted || widget.product?.id != id) return;
-    await context.read<AddProductImageController>()
-        .getProductImage(id.toString(), isStorePreviousImage: true);
+    final imageController =
+        _imageController ?? Provider.of<AddProductImageController>(context, listen: false);
+    if (!mounted || widget.product?.id != id) return;
+    await imageController.getProductImage(id.toString(),
+        isStorePreviousImage: true, owner: _imageRequestOwner);
   }
 
   ProductCombinedData getCurrentFormData() {

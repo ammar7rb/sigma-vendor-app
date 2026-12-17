@@ -17,7 +17,7 @@ import 'package:sixvalley_vendor_app/features/addProduct/controllers/variation_c
 import 'package:sixvalley_vendor_app/features/addProduct/domain/models/add_product_model.dart';
 import 'package:sixvalley_vendor_app/features/addProduct/domain/models/edt_product_model.dart';
 import 'package:sixvalley_vendor_app/features/addProduct/domain/models/product_general_info_data_model.dart';
-import 'package:sixvalley_vendor_app/features/addProduct/domain/product_image_load_scheduler.dart';
+import 'package:sixvalley_vendor_app/features/addProduct/domain/product_editor_image_loader.dart';
 import 'package:sixvalley_vendor_app/features/addProduct/widgets/add_product_section_widget.dart';
 import 'package:sixvalley_vendor_app/features/ai/controllers/ai_controller.dart';
 import 'package:sixvalley_vendor_app/features/ai/widgets/ai_generator_bottom_sheet.dart';
@@ -71,8 +71,9 @@ class AddProductScreenState extends State<AddProductScreen>
   FocusNode _publishingFocus = FocusNode();
   FocusNode _authorFocus = FocusNode();
   final ScrollController _scrollController = ScrollController();
-  final ProductImageLoadScheduler _imageLoadScheduler =
-      ProductImageLoadScheduler();
+  final ProductEditorImageLoader _imageLoader = ProductEditorImageLoader();
+  AddProductImageController? _imageController;
+  bool _initialized = false;
   double optionHeight = 0;
   late List<int?> brandIds;
   final TextEditingController _brandNameController = TextEditingController();
@@ -162,17 +163,34 @@ class AddProductScreenState extends State<AddProductScreen>
         : "-1";
   }
 
+  void _attachImageController() {
+    final controller =
+        Provider.of<AddProductImageController>(context, listen: false);
+    _imageController = controller;
+    _imageLoader.attach(controller: controller, isMounted: () => mounted);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _attachImageController();
+  }
+
   @override
   void initState() {
     super.initState();
+    _attachImageController();
+    _initializeForProduct();
+    _initialized = true;
+  }
+
+  void _initializeForProduct() {
     _update = widget.product != null;
     final addProductController =
         Provider.of<AddProductController>(context, listen: false);
     addProductController.initializeProductSpecifications(widget.product);
-    final imageController =
-        Provider.of<AddProductImageController>(context, listen: false);
-    imageController.colorImageObject = [];
-    imageController.productReturnImageList = [];
+    _imageController?.colorImageObject = [];
+    _imageController?.productReturnImageList = [];
     _initializeTabsAndControllers();
     if (widget.product != null) {
       _initializeExistingProduct(addProductController);
@@ -188,6 +206,7 @@ class AddProductScreenState extends State<AddProductScreen>
     // Seller product copy is entered in Arabic only. The backend translation
     // payload is preserved for compatibility, while the seller sees one clear
     // source-of-truth field instead of duplicated language tabs.
+    _tabController?.dispose();
     _tabController = TabController(length: 1, initialIndex: 0, vsync: this);
     _tabController?.addListener(() {});
     Provider.of<CategoryController>(context, listen: false).removeCategory();
@@ -267,23 +286,16 @@ class AddProductScreenState extends State<AddProductScreen>
   void didUpdateWidget(covariant AddProductScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.product?.id != widget.product?.id) {
-      _invalidateProductImages();
-    }
-  }
-
-  void _invalidateProductImages() {
-    _imageLoadScheduler.cancel();
-    try {
-      Provider.of<AddProductImageController>(context, listen: false)
-          .invalidatePendingProductImageRequests();
-    } catch (_) {
-      // The image controller may already be removed during teardown.
+      _imageLoader.loadForProduct(widget.product?.id, notify: false);
+      if (_initialized && mounted) {
+        _initializeForProduct();
+      }
     }
   }
 
   @override
   void dispose() {
-    _invalidateProductImages();
+    _imageLoader.dispose();
     _tabController?.dispose();
     _brandNameController.dispose();
     _publishingFocus.dispose();
@@ -315,21 +327,7 @@ class AddProductScreenState extends State<AddProductScreen>
   }
 
   Future<void> _callGetImages() async {
-    final productId = widget.product?.id;
-    if (productId == null) return;
-    _imageLoadScheduler.schedule(
-      productId: productId,
-      delay: const Duration(milliseconds: 800),
-      isActive: () => mounted && widget.product?.id == productId,
-      load: (id) async {
-        if (!mounted || widget.product?.id != id) return;
-        final imageController =
-            Provider.of<AddProductImageController>(context, listen: false);
-        if (!mounted || widget.product?.id != id) return;
-        await imageController.getProductImage(id.toString(),
-            isStorePreviousImage: true, isUpdate: true);
-      },
-    );
+    _imageLoader.loadForProduct(widget.product?.id);
   }
 
   Future<void> _selectProductDate(
