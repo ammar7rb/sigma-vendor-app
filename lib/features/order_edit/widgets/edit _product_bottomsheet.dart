@@ -67,293 +67,315 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
             builder: (ctx, cartController, child) {
               return Consumer<OrderEditController>(
                 builder: (ctx, productProvider, child) {
-
-
-                  List<String> variationFileType = [];
-                  List<List<String>> extentions = [];
-
-                  String? colorWiseSelectedImage = '';
-
-
-
-                  String? variantName = widget.product!.colors!.isNotEmpty ? widget.product!.colors![productProvider.variantIndex!].name : null;
-                  List<String> variationList = [];
-                  for(int index=0; index < widget.product!.choiceOptions!.length; index++) {
-                    variationList.add(widget.product!.choiceOptions![index].options![productProvider.variationIndex![index]].trim());
-                  }
-                  String variationType = '';
-                  if(variantName != null) {
-                    variationType = variantName;
-                    for (var variation in variationList) {
-                      variationType = '$variationType-$variation';
-                    }
-                  }else {
-                    bool isFirst = true;
-                    for (var variation in variationList) {
-                      if(isFirst) {
-                        variationType = '$variationType$variation';
-                        isFirst = false;
-                      }else {
-                        variationType = '$variationType-$variation';
-                      }
-                    }
-                  }
-
-                  if(widget.product?.digitalProductExtensions != null){
-                    widget.product?.digitalProductExtensions?.keys.forEach((key) {
-                      variationFileType.add(key);
-                      extentions.add(widget.product?.digitalProductExtensions?[key]);
-                    }
-                    );
-                  }
-
-                  double? price = widget.product!.unitPrice;
-                  int? stock = widget.product!.currentStock;
-                  variationType = variationType.replaceAll(' ', '');
-                  for(Variation variation in widget.product!.variation!) {
-                    if(variation.type == variationType) {
-                      price = variation.price;
-                      stock = variation.qty;
-                      break;
-                    }
-                  }
-
-                  int isUpdate = getIsExistInCart(cartController.cartList, widget.product!, variationType);
-
-
-                  if(isUpdate != -1 && productProvider.isUpdateQuantity) {
-                    productProvider.setQuantity(isUpdate, cartController.cartList[isUpdate].quantity ?? 1, isUpdate: false);
-                    productProvider.updateQuantity(false, isUpdate : false);
-                    isNotSetQty = false;
-                  } else if(productProvider.isUpdateQuantity) {
-                    // print('---Inside-Else----');
-                    // productProvider.setQuantity(1, isUpdate: false);
-                    // productProvider.updateQuantity(true, isUpdate : false);
-                    // isNotSetQty = false;
-                  }
-
-
-                  double priceWithDiscount = PriceConverter.convertWithDiscount(context, price,
-                      widget.product?.clearanceSale != null ?
-                      widget.product!.clearanceSale!.discountAmount :
-                      widget.product!.discount,
-
-                      widget.product?.clearanceSale != null ?
-                      widget.product!.clearanceSale!.discountType :
-                      widget.product!.discountType
-                  )!;
-
-
-                  double priceWithQuantity = priceWithDiscount * productProvider.quantity!;
-
-                  double total = 0, avg = 0;
-                  for (var review in widget.product!.reviews!) {
-                    total += review.rating!;
-                  }
-                  avg = total /widget.product!.reviews!.length;
-
-
-                  String ratting = widget.product!.reviews != null && widget.product!.reviews!.isNotEmpty?
-                  avg.toString() : "0";
-
-                  if(widget.product != null && widget.product!.colorImagesFullUrl != null && widget.product!.colorImagesFullUrl!.isNotEmpty){
-                    for(int i=0; i< widget.product!.colorImagesFullUrl!.length; i++){
-                      if(widget.product!.colorImagesFullUrl![i].color == '${widget.product!.colors?[productProvider.variantIndex??0].code?.substring(1, 7)}'){
-                        colorWiseSelectedImage = widget.product!.colorImagesFullUrl![i].imageName?.path;
-                      }
-                    }
-                  }
-
-
-                  return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Align(alignment: Alignment.centerRight, child: InkWell(
-                      onTap: () => Navigator.pop(context),
-                      child: Icon(Icons.cancel, color: Theme.of(context).hintColor, size: 30),
-                    )),
-
-                    Column(children: [
-                      Stack(children: [
-                        Container(
-                          padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                            border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.25))
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Column(children: [
-                                Stack(children: [
-                                  Container(width: 100, height: 100,
-                                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(5),
-                                      border: Border.all(width: .5,color: Theme.of(context).primaryColor.withValues(alpha:.20))),
-                                    child: ClipRRect(borderRadius: BorderRadius.circular(5),
-                                      child: CustomImageWidget(image: (widget.product!.colors != null && widget.product!.colors!.isNotEmpty &&
-                                        widget.product!.imagesFullUrl != null && widget.product!.imagesFullUrl!.isNotEmpty) ?
-                                      '$colorWiseSelectedImage':
-                                      '${widget.product!.thumbnailFullUrl?.path}'))
-                                  ),
-                                ]),
-                              ]),
-                              const SizedBox(width: Dimensions.paddingSizeLarge),
-
-                              Expanded(child: _buildProductColumn2(context, ratting, startingPrice, endingPrice)),
-                            ],
-                          ),
-                        ),
-
-                        widget.product !=null && widget.product!.discount != null &&
-                            ((widget.product!.discount! > 0) || (widget.product?.clearanceSale?.discountAmount ?? 0) > 0)  ?
-                        _buildProductDiscountTagWidget() : const SizedBox.shrink(),
-                      ]),
-                      SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      // Row(children: [
-                      //   widget.product!.discount! > 0 || (widget.product?.clearanceSale != null && widget.product!.clearanceSale!.discountAmount! > 0) ?
-                      //   Container(margin: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-                      //     padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                      //     alignment: Alignment.center,
-                      //     decoration: BoxDecoration(color:Theme.of(context).primaryColor,
-                      //       borderRadius: BorderRadius.circular(8)),
-                      //     child: Padding(
-                      //       padding: const EdgeInsets.all(8.0),
-                      //       child: Text(PriceConverter.percentageCalculation(context, price,
-                      //         widget.product?.clearanceSale != null ?
-                      //         widget.product!.clearanceSale!.discountAmount
-                      //             : widget.product!.discount,
-                      //
-                      //         widget.product?.clearanceSale != null ?
-                      //         widget.product!.clearanceSale!.discountType :
-                      //         widget.product!.discountType
-                      //       ),
-                      //         style: titilliumRegular.copyWith(color: Theme.of(context).cardColor,
-                      //             fontSize: Dimensions.fontSizeDefault)
-                      //       )
-                      //     ),
-                      //   ) : const SizedBox(width: 93),
-                      //
-                      //
-                      //
-                      //
-                      //
-                      //
-                      //   const SizedBox(width: Dimensions.paddingSizeDefault),
-                      //   widget.product!.discount! > 0 || (widget.product?.clearanceSale != null && widget.product!.clearanceSale!.discountAmount! > 0) ?
-                      //   Text(PriceConverter.convertPrice(context, price),
-                      //       style: titilliumRegular.copyWith(color: Theme.of(context).colorScheme.error,
-                      //           decoration: TextDecoration.lineThrough)) : const SizedBox(),
-                      //
-                      //   const SizedBox(width: Dimensions.paddingSizeDefault),
-                      //   Text(PriceConverter.convertPrice(context, price,
-                      //       discountType:
-                      //       widget.product?.clearanceSale != null ?
-                      //       widget.product!.clearanceSale!.discountType :
-                      //       widget.product!.discountType,
-                      //
-                      //       discount:
-                      //       widget.product?.clearanceSale != null ?
-                      //       widget.product!.clearanceSale!.discountAmount :
-                      //       widget.product!.discount
-                      //   ),
-                      //       style: titilliumRegular.copyWith(color: Theme.of(context).primaryColor,
-                      //           fontSize: Dimensions.fontSizeExtraLarge)),
-                      // ]),
-
-
-                    ],),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                    if((widget.product!.colors != null && widget.product!.colors!.isNotEmpty) || (widget.product!.choiceOptions != null && widget.product!.choiceOptions!.isNotEmpty) || (variationFileType.isNotEmpty))
-                      _buildProductContainer(context, productProvider),
-                    SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                    // Quantity
-                    Row(children: [
-                      Text(getTranslated('quantity', context)!, style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                      // productProvider.quantity == 1 ? const SizedBox() :
-                      QuantityButton( disable: productProvider.quantity == 1 ,  isIncrement: false, quantity: productProvider.quantity,
-                        stock: stock, minimumOrderQuantity: 1,
-                        digitalProduct: widget.product!.productType == "digital"),
-
-                      Text((productProvider.quantity).toString(), style: titilliumSemiBold),
-
-                      QuantityButton(isIncrement: true, quantity: productProvider.quantity, stock: stock,
-                        minimumOrderQuantity: 1,
-                        digitalProduct: widget.product!.productType == "digital"),
-                    ]),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                    _buildTotalPriceRow(context, priceWithQuantity),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    Consumer<CartController>(
-                      builder: (ctx, cartController, child) {
-                        return CustomButtonWidget(
-                        buttonHeight: 45,
-                        btnTxt: getTranslated(stock! < widget.product!.minimumOrderQty! && widget.product!.productType == "physical"? 'out_of_stock':
-                        isUpdate != -1 ? 'update_cart'  : 'add_to_cart', context),
-                          onTap: stock < widget.product!.minimumOrderQty!  &&  widget.product!.productType == "physical" ? null : () async {
-                            if(stock! >= widget.product!.minimumOrderQty!  || widget.product!.productType == "digital") {
-
-                              String colorCode = '';
-                              Map<String?, dynamic>? choice = {};
-
-                              if (widget.product!.colors != null && widget.product!.colors!.isNotEmpty) {
-                                colorCode = widget.product!.colors![productProvider.variantIndex!].code!;
-                              }
-
-                              for(int index=0; index < widget.product!.choiceOptions!.length; index++) {
-                                choice.addAll({
-                                  widget.product!.choiceOptions![index].name : widget.product!.choiceOptions![index].options![productProvider.variationIndex![index]]
-                                });
-                              }
-
-
-
-                              Provider.of<OrderEditController>(context, listen: false).addToCart(
-                                null,
-                                orderEditCartModel: OrderEditCartModel(
-                                  widget.product!.id,
-                                  price,
-                                  0,
-                                  productProvider.quantity!,
-                                  0,
-                                  variationType,
-                                  widget.product,
-                                  null,
-                                  false,
-                                  colorCode,
-                                  choice,
-                                ),
-                              );
-
-                              Navigator.pop(context);
-
-                              showDialog(context: context, builder: (ctx)  => const CustomLoaderWidget(), barrierDismissible: false);
-                              await Provider.of<OrderEditController>(context, listen: false).editOrderValidation(widget.orderId ?? 0);
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                Navigator.of(Get.context!).pop();
-                              });
-
-
-                            }
-                          });
-                      }
-                    ),
-
-
-                    const SizedBox(width: Dimensions.paddingSizeDefault),
-                  ]);
+                  return _buildOrderEditContent(context, cartController, productProvider, startingPrice, endingPrice);
                 },
               );
             }
         ),
       ),
     ],
+    );
+  }
+
+  Widget _buildOrderEditContent(BuildContext context, OrderEditController cartController, OrderEditController productProvider, double? startingPrice, double? endingPrice) {
+    final String variationType = _buildVariationType(productProvider);
+    final ({double? price, int? stock}) selectedVariation = _resolveVariation(variationType);
+    final double? price = selectedVariation.price;
+    final int? stock = selectedVariation.stock;
+    final int isUpdate = _syncCartQuantity(cartController, productProvider, variationType);
+    final double priceWithQuantity = _calculatePriceWithQuantity(context, price, productProvider.quantity!);
+    final String ratting = _calculateRating();
+    final String? colorWiseSelectedImage = _resolveColorWiseSelectedImage(productProvider);
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _buildCloseInkWell(context),
+      _buildProductSummary(context, ratting, startingPrice, endingPrice, colorWiseSelectedImage),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      if (_hasProductVariations()) _buildProductContainer(context, productProvider),
+      SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildQuantityRow(context, productProvider, stock),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildTotalPriceRow(context, priceWithQuantity),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      Consumer<CartController>(
+        builder: (ctx, cartController, child) {
+          return _buildCartButton(context, productProvider, price: price, stock: stock, variationType: variationType, isUpdate: isUpdate);
+        }
+      ),
+      const SizedBox(width: Dimensions.paddingSizeDefault),
+    ]);
+  }
+
+  Align _buildCloseInkWell(BuildContext context) {
+    return Align(alignment: Alignment.centerRight, child: InkWell(
+      onTap: () => Navigator.pop(context),
+      child: Icon(Icons.cancel, color: Theme.of(context).hintColor, size: 30),
+    ));
+  }
+
+  String _buildVariationType(OrderEditController productProvider) {
+    String? variantName = widget.product!.colors!.isNotEmpty ? widget.product!.colors![productProvider.variantIndex!].name : null;
+    List<String> variationList = [];
+    for(int index=0; index < widget.product!.choiceOptions!.length; index++) {
+      variationList.add(widget.product!.choiceOptions![index].options![productProvider.variationIndex![index]].trim());
+    }
+    String variationType = '';
+    if(variantName != null) {
+      variationType = variantName;
+      for (var variation in variationList) {
+        variationType = '$variationType-$variation';
+      }
+    }else {
+      bool isFirst = true;
+      for (var variation in variationList) {
+        if(isFirst) {
+          variationType = '$variationType$variation';
+          isFirst = false;
+        }else {
+          variationType = '$variationType-$variation';
+        }
+      }
+    }
+    return variationType.replaceAll(' ', '');
+  }
+
+  ({double? price, int? stock}) _resolveVariation(String variationType) {
+    double? price = widget.product!.unitPrice;
+    int? stock = widget.product!.currentStock;
+    for(Variation variation in widget.product!.variation!) {
+      if(variation.type == variationType) {
+        price = variation.price;
+        stock = variation.qty;
+        break;
+      }
+    }
+    return (price: price, stock: stock);
+  }
+
+  int _syncCartQuantity(OrderEditController cartController, OrderEditController productProvider, String variationType) {
+    int isUpdate = getIsExistInCart(cartController.cartList, widget.product!, variationType);
+    if(isUpdate != -1 && productProvider.isUpdateQuantity) {
+      productProvider.setQuantity(isUpdate, cartController.cartList[isUpdate].quantity ?? 1, isUpdate: false);
+      productProvider.updateQuantity(false, isUpdate : false);
+      isNotSetQty = false;
+    } else if(productProvider.isUpdateQuantity) {
+      // print('---Inside-Else----');
+      // productProvider.setQuantity(1, isUpdate: false);
+      // productProvider.updateQuantity(true, isUpdate : false);
+      // isNotSetQty = false;
+    }
+    return isUpdate;
+  }
+
+  double _calculatePriceWithQuantity(BuildContext context, double? price, int quantity) {
+    double priceWithDiscount = PriceConverter.convertWithDiscount(context, price,
+        widget.product?.clearanceSale != null ?
+        widget.product!.clearanceSale!.discountAmount :
+        widget.product!.discount,
+
+        widget.product?.clearanceSale != null ?
+        widget.product!.clearanceSale!.discountType :
+        widget.product!.discountType
+    )!;
+    return priceWithDiscount * quantity;
+  }
+
+  String _calculateRating() {
+    final List<Reviews>? reviews = widget.product!.reviews;
+    if (reviews == null || reviews.isEmpty) return "0";
+    double total = 0, avg = 0;
+    for (var review in reviews) {
+      total += review.rating!;
+    }
+    avg = total / reviews.length;
+    return avg.toString();
+  }
+
+  String? _resolveColorWiseSelectedImage(OrderEditController productProvider) {
+    String? colorWiseSelectedImage = '';
+    if(widget.product != null && widget.product!.colorImagesFullUrl != null && widget.product!.colorImagesFullUrl!.isNotEmpty){
+      for(int i=0; i< widget.product!.colorImagesFullUrl!.length; i++){
+        if(widget.product!.colorImagesFullUrl![i].color == '${widget.product!.colors?[productProvider.variantIndex??0].code?.substring(1, 7)}'){
+          colorWiseSelectedImage = widget.product!.colorImagesFullUrl![i].imageName?.path;
+        }
+      }
+    }
+    return colorWiseSelectedImage;
+  }
+
+  bool _hasProductVariations() {
+    return (widget.product!.colors != null && widget.product!.colors!.isNotEmpty) ||
+        (widget.product!.choiceOptions != null && widget.product!.choiceOptions!.isNotEmpty) ||
+        (widget.product?.digitalProductExtensions?.isNotEmpty ?? false);
+  }
+
+  Widget _buildProductImage(String? colorWiseSelectedImage) {
+    return Column(children: [
+      Stack(children: [
+        Container(width: 100, height: 100,
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(5),
+            border: Border.all(width: .5,color: Theme.of(context).primaryColor.withValues(alpha:.20))),
+          child: ClipRRect(borderRadius: BorderRadius.circular(5),
+            child: CustomImageWidget(image: (widget.product!.colors != null && widget.product!.colors!.isNotEmpty &&
+              widget.product!.imagesFullUrl != null && widget.product!.imagesFullUrl!.isNotEmpty) ?
+            '$colorWiseSelectedImage':
+            '${widget.product!.thumbnailFullUrl?.path}'))
+        ),
+      ]),
+    ]);
+  }
+
+  Widget _buildProductSummary(BuildContext context, String ratting, double? startingPrice, double? endingPrice, String? colorWiseSelectedImage) {
+    return Column(children: [
+      Stack(children: [
+        Container(
+          padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.25))
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildProductImage(colorWiseSelectedImage),
+              const SizedBox(width: Dimensions.paddingSizeLarge),
+
+              Expanded(child: _buildProductColumn2(context, ratting, startingPrice, endingPrice)),
+            ],
+          ),
+        ),
+
+        widget.product !=null && widget.product!.discount != null &&
+            ((widget.product!.discount! > 0) || (widget.product?.clearanceSale?.discountAmount ?? 0) > 0)  ?
+        _buildProductDiscountTagWidget() : const SizedBox.shrink(),
+      ]),
+      SizedBox(height: Dimensions.paddingSizeSmall),
+    ],);
+  }
+
+  // Row(children: [
+  //   widget.product!.discount! > 0 || (widget.product?.clearanceSale != null && widget.product!.clearanceSale!.discountAmount! > 0) ?
+  //   Container(margin: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
+  //     padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
+  //     alignment: Alignment.center,
+  //     decoration: BoxDecoration(color:Theme.of(context).primaryColor,
+  //       borderRadius: BorderRadius.circular(8)),
+  //     child: Padding(
+  //       padding: const EdgeInsets.all(8.0),
+  //       child: Text(PriceConverter.percentageCalculation(context, price,
+  //         widget.product?.clearanceSale != null ?
+  //         widget.product!.clearanceSale!.discountAmount
+  //             : widget.product!.discount,
+  //
+  //         widget.product?.clearanceSale != null ?
+  //         widget.product!.clearanceSale!.discountType :
+  //         widget.product!.discountType
+  //       ),
+  //         style: titilliumRegular.copyWith(color: Theme.of(context).cardColor,
+  //             fontSize: Dimensions.fontSizeDefault)
+  //       )
+  //     ),
+  //   ) : const SizedBox(width: 93),
+  //
+  //
+  //
+  //
+  //
+  //
+  //   const SizedBox(width: Dimensions.paddingSizeDefault),
+  //   widget.product!.discount! > 0 || (widget.product?.clearanceSale != null && widget.product!.clearanceSale!.discountAmount! > 0) ?
+  //   Text(PriceConverter.convertPrice(context, price),
+  //       style: titilliumRegular.copyWith(color: Theme.of(context).colorScheme.error,
+  //           decoration: TextDecoration.lineThrough)) : const SizedBox(),
+  //
+  //   const SizedBox(width: Dimensions.paddingSizeDefault),
+  //   Text(PriceConverter.convertPrice(context, price,
+  //       discountType:
+  //       widget.product?.clearanceSale != null ?
+  //       widget.product!.clearanceSale!.discountType :
+  //       widget.product!.discountType,
+  //
+  //       discount:
+  //       widget.product?.clearanceSale != null ?
+  //       widget.product!.clearanceSale!.discountAmount :
+  //       widget.product!.discount
+  //   ),
+  //       style: titilliumRegular.copyWith(color: Theme.of(context).primaryColor,
+  //           fontSize: Dimensions.fontSizeExtraLarge)),
+  // ]),
+
+  Widget _buildQuantityRow(BuildContext context, OrderEditController productProvider, int? stock) {
+    return Row(children: [
+      Text(getTranslated('quantity', context)!, style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+      // productProvider.quantity == 1 ? const SizedBox() :
+      QuantityButton( disable: productProvider.quantity == 1 ,  isIncrement: false, quantity: productProvider.quantity,
+        stock: stock, minimumOrderQuantity: 1,
+        digitalProduct: widget.product!.productType == "digital"),
+
+      Text((productProvider.quantity).toString(), style: titilliumSemiBold),
+
+      QuantityButton(isIncrement: true, quantity: productProvider.quantity, stock: stock,
+        minimumOrderQuantity: 1,
+        digitalProduct: widget.product!.productType == "digital"),
+    ]);
+  }
+
+  CustomButtonWidget _buildCartButton(BuildContext context, OrderEditController productProvider, {required double? price, required int? stock, required String variationType, required int isUpdate}) {
+    return CustomButtonWidget(
+      buttonHeight: 45,
+      btnTxt: getTranslated(stock! < widget.product!.minimumOrderQty! && widget.product!.productType == "physical"? 'out_of_stock':
+      isUpdate != -1 ? 'update_cart'  : 'add_to_cart', context),
+      onTap: stock < widget.product!.minimumOrderQty!  &&  widget.product!.productType == "physical" ? null : () async {
+        await _addProductToCart(context, productProvider, price: price, stock: stock, variationType: variationType);
+      },
+    );
+  }
+
+  Future<void> _addProductToCart(BuildContext context, OrderEditController productProvider, {required double? price, required int? stock, required String variationType}) async {
+    if(stock! >= widget.product!.minimumOrderQty!  || widget.product!.productType == "digital") {
+      Provider.of<OrderEditController>(context, listen: false).addToCart(
+        null,
+        orderEditCartModel: _createOrderEditCartModel(productProvider, price, variationType),
+      );
+
+      Navigator.pop(context);
+
+      showDialog(context: context, builder: (ctx)  => const CustomLoaderWidget(), barrierDismissible: false);
+      await Provider.of<OrderEditController>(context, listen: false).editOrderValidation(widget.orderId ?? 0);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.of(Get.context!).pop();
+      });
+    }
+  }
+
+  OrderEditCartModel _createOrderEditCartModel(OrderEditController productProvider, double? price, String variationType) {
+    String colorCode = '';
+    Map<String?, dynamic>? choice = {};
+
+    if (widget.product!.colors != null && widget.product!.colors!.isNotEmpty) {
+      colorCode = widget.product!.colors![productProvider.variantIndex!].code!;
+    }
+
+    for(int index=0; index < widget.product!.choiceOptions!.length; index++) {
+      choice.addAll({
+        widget.product!.choiceOptions![index].name : widget.product!.choiceOptions![index].options![productProvider.variationIndex![index]]
+      });
+    }
+
+
+    return OrderEditCartModel(
+      widget.product!.id,
+      price,
+      0,
+      productProvider.quantity!,
+      0,
+      variationType,
+      widget.product,
+      null,
+      false,
+      colorCode,
+      choice,
     );
   }
 
@@ -437,7 +459,9 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
           discount: (widget.product?.clearanceSale?.discountAmount ?? 0) > 0
               ? widget.product?.clearanceSale?.discountAmount
               : widget.product?.discount,
-          discountType: widget.product?.discountType,
+          discountType: (widget.product?.clearanceSale?.discountAmount ?? 0) > 0
+              ? widget.product?.clearanceSale?.discountType
+              : widget.product?.discountType,
         )}' : ''}', style: titilliumSemiBold.copyWith(
           color: Theme.of(context).primaryColor,
           fontSize: Dimensions.fontSizeExtraLarge,

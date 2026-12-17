@@ -96,121 +96,119 @@ class _OrderSetupBottomSheetState extends State<OrderSetupBottomSheet> {
         _buildOrderSetupText(context),
         const SizedBox(height: Dimensions.paddingSizeMedium),
         Consumer<OrderDetailsController>(
-            builder: (_, orderDetailsController, __) {
-          bool paymentActive = _isPaymentActive(orderDetailsController);
-
-          return Flexible(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: EdgeInsets.only(bottom: keyBoardHeight),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    inHouseShipping
-                        ? _buildOrderModelPadding(context)
-                        : _buildOrderModelCustomDropDownItemWidget(orderDetailsController, context),
-                    _buildOrderModelCustomDropDownItemWidget2(paymentActive, orderDetailsController, context),
-                    if (widget.orderModel?.shippingResponsibility ==
-                        'inhouse_shipping') ...[
-                      _buildThisOrderWasPlacedWithTheInhouseShippingContainer(context),
-                      const SizedBox(height: Dimensions.paddingSizeSmall)
-                    ],
-                    _deliverySetUpExist()
-                        ? _buildOrderModelPadding2()
-                        : const SizedBox(),
-                    _deliverySetUpExist()
-                        ? const SizedBox(height: Dimensions.paddingSizeSmall)
-                        : SizedBox.shrink(),
-                    Padding(
-                      padding:
-                          const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                      child: CustomButtonWidget(
-                        isLoading: orderDetailsController.isLoading,
-                        btnTxt: getTranslated('update', context),
-                        backgroundColor: Theme.of(context).primaryColor,
-                        borderRadius: 8,
-                        onTap: () async {
-                          DeliveryManController deliveryManController =
-                              Provider.of<DeliveryManController>(context,
-                                  listen: false);
-                          _populateOrderSetUpModel(
-                              orderDetailsController.orderSetupModel,
-                              deliveryManController);
-
-                          if (_canUpdate(orderDetailsController.orderSetupModel,
-                              widget.orderModel)) {
-                            await orderDetailsController.setUpOrder(
-                                orderSetupModel:
-                                    orderDetailsController.orderSetupModel);
-
-                            if (context.mounted) Navigator.pop(context);
-                          } else {
-                            final deliveryManController =
-                                Provider.of<DeliveryManController>(context,
-                                    listen: false);
-
-                            if (deliveryManController
-                                        .selectedDeliveryTypeIndex ==
-                                    1 &&
-                                deliveryManController.deliveryManIndex == 0) {
-                              showToast(
-                                  message: getTranslated(
-                                      'please_select_delivery_man', context)!);
-                              return false;
-                            } else if (deliveryManController
-                                        .selectedDeliveryTypeIndex ==
-                                    1 &&
-                                deliveryManController.deliveryManIndex != 0 &&
-                                deliveryManController
-                                    .deliveryManChargeTextEditingController
-                                    .text
-                                    .isEmpty) {
-                              showToast(
-                                  message: getTranslated(
-                                      'please_enter_delivery_incentive',
-                                      context)!);
-                              return false;
-                            } else if (deliveryManController
-                                        .selectedDeliveryTypeIndex ==
-                                    2 &&
-                                deliveryManController
-                                    .thirdPartyShippingNameTextEditingController
-                                    .text
-                                    .isEmpty) {
-                              showToast(
-                                  message: getTranslated(
-                                      'please_enter_delivery_service_name',
-                                      context)!);
-                              return false;
-                            } else if (deliveryManController
-                                        .selectedDeliveryTypeIndex ==
-                                    2 &&
-                                deliveryManController
-                                    .thirdPartyShippingTrackingIdTextEditingController
-                                    .text
-                                    .isEmpty) {
-                              showToast(
-                                  message: getTranslated(
-                                      'please_enter_tracking_id', context)!);
-                              return false;
-                            } else {
-                              showToast(
-                                  message: getTranslated(
-                                      'there_is_no_change_to_update',
-                                      context)!);
-                            }
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }),
+            builder: (_, orderDetailsController, __) =>
+                _buildOrderDetailsConsumer(
+                    context, orderDetailsController, keyBoardHeight)),
       ]),
     );
+  }
+
+  Widget _buildOrderDetailsConsumer(BuildContext context,
+      OrderDetailsController orderDetailsController, double keyBoardHeight) {
+    bool paymentActive = _isPaymentActive(orderDetailsController);
+
+    return Flexible(
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.only(bottom: keyBoardHeight),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: _buildOrderSetupChildren(
+                context, orderDetailsController, paymentActive),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildOrderSetupChildren(
+      BuildContext context,
+      OrderDetailsController orderDetailsController,
+      bool paymentActive) {
+    return [
+      inHouseShipping
+          ? _buildOrderModelPadding(context)
+          : _buildOrderModelCustomDropDownItemWidget(
+              orderDetailsController, context),
+      _buildOrderModelCustomDropDownItemWidget2(
+          paymentActive, orderDetailsController, context),
+      if (widget.orderModel?.shippingResponsibility ==
+          'inhouse_shipping') ...[
+        _buildThisOrderWasPlacedWithTheInhouseShippingContainer(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall)
+      ],
+      _deliverySetUpExist()
+          ? _buildOrderModelPadding2()
+          : const SizedBox(),
+      _deliverySetUpExist()
+          ? const SizedBox(height: Dimensions.paddingSizeSmall)
+          : SizedBox.shrink(),
+      Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+        child: CustomButtonWidget(
+          isLoading: orderDetailsController.isLoading,
+          btnTxt: getTranslated('update', context),
+          backgroundColor: Theme.of(context).primaryColor,
+          borderRadius: 8,
+          onTap: () async {
+            await _handleUpdateTap(context, orderDetailsController);
+          },
+        ),
+      ),
+    ];
+  }
+
+  Future<void> _handleUpdateTap(BuildContext context,
+      OrderDetailsController orderDetailsController) async {
+    DeliveryManController deliveryManController =
+        Provider.of<DeliveryManController>(context, listen: false);
+    _populateOrderSetUpModel(
+        orderDetailsController.orderSetupModel, deliveryManController);
+
+    if (_canUpdate(orderDetailsController.orderSetupModel, widget.orderModel)) {
+      await orderDetailsController.setUpOrder(
+          orderSetupModel: orderDetailsController.orderSetupModel);
+
+      if (context.mounted) Navigator.pop(context);
+    } else {
+      _showUpdateValidationToast(context);
+    }
+  }
+
+  void _showUpdateValidationToast(BuildContext context) {
+    final deliveryManController =
+        Provider.of<DeliveryManController>(context, listen: false);
+    if (deliveryManController.selectedDeliveryTypeIndex == 1 &&
+        deliveryManController.deliveryManIndex == 0) {
+      showToast(
+          message: getTranslated('please_select_delivery_man', context)!);
+      return;
+    }
+    if (deliveryManController.selectedDeliveryTypeIndex == 1 &&
+        deliveryManController.deliveryManIndex != 0 &&
+        deliveryManController
+            .deliveryManChargeTextEditingController.text.isEmpty) {
+      showToast(
+          message:
+              getTranslated('please_enter_delivery_incentive', context)!);
+      return;
+    }
+    if (deliveryManController.selectedDeliveryTypeIndex == 2 &&
+        deliveryManController
+            .thirdPartyShippingNameTextEditingController.text.isEmpty) {
+      showToast(
+          message: getTranslated(
+              'please_enter_delivery_service_name', context)!);
+      return;
+    }
+    if (deliveryManController.selectedDeliveryTypeIndex == 2 &&
+        deliveryManController
+            .thirdPartyShippingTrackingIdTextEditingController.text.isEmpty) {
+      showToast(message: getTranslated('please_enter_tracking_id', context)!);
+      return;
+    }
+    showToast(
+        message: getTranslated('there_is_no_change_to_update', context)!);
   }
 
   Text _buildOrderSetupText(BuildContext context) {
