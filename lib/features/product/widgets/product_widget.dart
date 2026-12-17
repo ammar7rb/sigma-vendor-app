@@ -72,72 +72,43 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
     scrollController.addListener(_scrollListener);
     userId = Provider.of<ProfileController>(context, listen: false).userId;
     if (widget.fromNotification) {
-      Provider.of<ProductController>(context, listen: false)
-          .emptySellerProduct();
-      Provider.of<ProfileController>(context, listen: false)
-          .getSellerInfo()
-          .then((responce) {
-        if (responce.isSuccess) {
-          userId = Provider.of<ProfileController>(Get.context!, listen: false)
-              .userId;
-          Provider.of<ProductController>(Get.context!, listen: false)
-              .getSellerProductList(
-                  Provider.of<ProfileController>(Get.context!, listen: false)
-                      .userId
-                      .toString(),
-                  1,
-                  Provider.of<LocalizationController>(Get.context!,
-                                  listen: false)
-                              .locale
-                              .languageCode ==
-                          'US'
-                      ? 'en'
-                      : Provider.of<LocalizationController>(Get.context!,
-                              listen: false)
-                          .locale
-                          .countryCode!
-                          .toLowerCase(),
-                  '');
-        } else {
-          Provider.of<ProductController>(Get.context!, listen: false)
-              .getSellerProductList(
-                  Provider.of<ProfileController>(Get.context!, listen: false)
-                      .userId
-                      .toString(),
-                  1,
-                  Provider.of<LocalizationController>(Get.context!,
-                                  listen: false)
-                              .locale
-                              .languageCode ==
-                          'US'
-                      ? 'en'
-                      : Provider.of<LocalizationController>(Get.context!,
-                              listen: false)
-                          .locale
-                          .countryCode!
-                          .toLowerCase(),
-                  '');
-        }
-      });
+      _loadFromNotification();
     } else {
-      Provider.of<ProductController>(context, listen: false)
-          .getSellerProductList(
-              Provider.of<ProfileController>(context, listen: false)
-                  .userId
-                  .toString(),
-              1,
-              Provider.of<LocalizationController>(context, listen: false)
-                          .locale
-                          .languageCode ==
-                      'US'
-                  ? 'en'
-                  : Provider.of<LocalizationController>(context, listen: false)
-                      .locale
-                      .countryCode!
-                      .toLowerCase(),
-              '');
+      _loadSellerProducts(context);
     }
     super.initState();
+  }
+
+  String _languageCodeOf(BuildContext context) {
+    final locale =
+        Provider.of<LocalizationController>(context, listen: false).locale;
+    return locale.languageCode == 'US'
+        ? 'en'
+        : locale.countryCode!.toLowerCase();
+  }
+
+  void _loadSellerProducts(BuildContext context) {
+    Provider.of<ProductController>(context, listen: false).getSellerProductList(
+        Provider.of<ProfileController>(context, listen: false)
+            .userId
+            .toString(),
+        1,
+        _languageCodeOf(context),
+        '');
+  }
+
+  void _loadFromNotification() {
+    Provider.of<ProductController>(context, listen: false)
+        .emptySellerProduct();
+    Provider.of<ProfileController>(context, listen: false)
+        .getSellerInfo()
+        .then((responce) {
+      if (responce.isSuccess) {
+        userId =
+            Provider.of<ProfileController>(Get.context!, listen: false).userId;
+      }
+      _loadSellerProducts(Get.context!);
+    });
   }
 
   @override
@@ -154,67 +125,7 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
             height: MediaQuery.of(context).size.height,
             child: Stack(
               children: [
-                (prodProvider.sellerProductModel != null)
-                    ? (prodProvider.sellerProductModel!.products != null &&
-                            prodProvider
-                                .sellerProductModel!.products!.isNotEmpty)
-                        ? NotificationListener<ScrollNotification>(
-                            onNotification: (scrollNotification) {
-                              return false;
-                            },
-                            child: SingleChildScrollView(
-                              controller: scrollController,
-                              child: PaginatedListViewWidget(
-                                reverse: false,
-                                scrollController: scrollController,
-                                totalSize:
-                                    prodProvider.sellerProductModel?.totalSize,
-                                offset: prodProvider.sellerProductModel != null
-                                    ? int.parse(prodProvider
-                                        .sellerProductModel!.offset
-                                        .toString())
-                                    : null,
-                                onPaginate: (int? offset) async {
-                                  await prodProvider.getSellerProductList(
-                                    userId,
-                                    offset!,
-                                    'en',
-                                    '',
-                                    filterSearchModel: FilterModel(
-                                      reload: false,
-                                      minPrice: prodProvider
-                                          .sellerProductModel?.minPrice,
-                                      maxPrice: prodProvider
-                                          .sellerProductModel?.maxPrice,
-                                      productType: [
-                                        prodProvider.sellerProductModel
-                                                ?.productType?.name ??
-                                            ''
-                                      ],
-                                      categoryIds: prodProvider
-                                          .sellerProductModel?.categoryIds,
-                                      brandIds: prodProvider
-                                          .sellerProductModel?.brandIds
-                                          ?.toList(),
-                                      authorIds: prodProvider
-                                          .sellerProductModel?.authorIds
-                                          ?.toList(),
-                                      publishingHouseIds: prodProvider
-                                          .sellerProductModel?.publishHouseIds
-                                          ?.toList(),
-                                      startDate: prodProvider
-                                          .sellerProductModel?.startDate,
-                                      endDate: prodProvider
-                                          .sellerProductModel?.endDate,
-                                    ),
-                                  );
-                                },
-                                itemView: _buildProdProviderListView(prodProvider),
-                              ),
-                            ),
-                          )
-                        : const NoDataScreen()
-                    : const OrderShimmer(),
+                _buildProductListBody(context, userId, prodProvider),
                 if (widget.keyboardHeight == 0) ...[
                   if (!endScroll)
                     _buildAddProductPositioned(context),
@@ -224,6 +135,59 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
           );
         },
       ),
+    );
+  }
+
+  Widget _buildProductListBody(
+      BuildContext context, String userId, ProductController prodProvider) {
+    final model = prodProvider.sellerProductModel;
+    if (model == null) return const OrderShimmer();
+    final products = model.products;
+    if (products == null || products.isEmpty) return const NoDataScreen();
+    return NotificationListener<ScrollNotification>(
+      onNotification: (scrollNotification) {
+        return false;
+      },
+      child: SingleChildScrollView(
+        controller: scrollController,
+        child: _buildPaginatedList(userId, prodProvider, model),
+      ),
+    );
+  }
+
+  Widget _buildPaginatedList(
+      String userId, ProductController prodProvider, ProductModel model) {
+    return PaginatedListViewWidget(
+      reverse: false,
+      scrollController: scrollController,
+      totalSize: model.totalSize,
+      offset: int.parse(model.offset.toString()),
+      onPaginate: (int? offset) async {
+        await prodProvider.getSellerProductList(
+          userId,
+          offset!,
+          'en',
+          '',
+          filterSearchModel: _buildPaginationFilter(prodProvider),
+        );
+      },
+      itemView: _buildProdProviderListView(prodProvider),
+    );
+  }
+
+  FilterModel _buildPaginationFilter(ProductController prodProvider) {
+    final model = prodProvider.sellerProductModel;
+    return FilterModel(
+      reload: false,
+      minPrice: model?.minPrice,
+      maxPrice: model?.maxPrice,
+      productType: [model?.productType?.name ?? ''],
+      categoryIds: model?.categoryIds,
+      brandIds: model?.brandIds?.toList(),
+      authorIds: model?.authorIds?.toList(),
+      publishingHouseIds: model?.publishHouseIds?.toList(),
+      startDate: model?.startDate,
+      endDate: model?.endDate,
     );
   }
 

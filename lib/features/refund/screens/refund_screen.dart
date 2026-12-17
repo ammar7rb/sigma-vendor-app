@@ -53,49 +53,62 @@ class _RefundScreenState extends State<RefundScreen> {
       canPop: !widget.fromNotification && Navigator.canPop(context),
       onPopInvokedWithResult: (didPop, _) => _handleFromNotificationPopInvokedWithResult(didPop, context),
       child: Scaffold(
-        body: Consumer<RefundController>(builder: (context, refund, child) {
-          List<RefundModel>? refundList = [];
+        body: Consumer<RefundController>(
+          builder: (context, refund, child) =>
+              _buildRefundBody(context, refund),
+        ),
+      ),
+    );
+  }
 
-          if (refund.refundTypeIndex == 0) {
-            refundList = refund.refundList;
-          } else if (refund.refundTypeIndex == 1) {
-            refundList = refund.pendingList;
-          } else if (refund.refundTypeIndex == 2) {
-            refundList = refund.approvedList;
-          } else if (refund.refundTypeIndex == 3) {
-            refundList = refund.deniedList;
-          } else if (refund.refundTypeIndex == 4) {
-            refundList = refund.doneList;
-          }
-          return Column(
-            children: [
-              _buildRefundCustomAppBarWidget(context),
-              refund.pendingList != null
-                  ? _buildRefundPadding(context, refund)
-                  : const SizedBox(),
-              refund.pendingList != null
-                  ? refundList!.isNotEmpty
-                      ? Expanded(
-                          child: RefreshIndicator(
-                            onRefresh: () async {
-                              await refund.getRefundList(context,
-                                  isReload: true);
-                            },
-                            child: ListView.builder(
-                              itemCount: refundList.length,
-                              padding: const EdgeInsets.all(0),
-                              itemBuilder: (context, index) => RefundWidget(
-                                  refundModel: refundList![index],
-                                  isLast: refundList.length - 1 == index),
-                            ),
-                          ),
-                        )
-                      : const Expanded(
-                          child: NoDataScreen(title: 'no_refund_request_found'))
-                  : const Expanded(child: OrderShimmer()),
-            ],
-          );
-        }),
+  Widget _buildRefundBody(BuildContext context, RefundController refund) {
+    final refundList = _refundListFor(refund);
+    return Column(
+      children: [
+        _buildRefundCustomAppBarWidget(context),
+        refund.pendingList != null
+            ? _buildRefundPadding(context, refund)
+            : const SizedBox(),
+        refund.pendingList != null
+            ? refundList!.isNotEmpty
+                ? _buildRefundList(context, refund, refundList)
+                : const Expanded(
+                    child: NoDataScreen(title: 'no_refund_request_found'))
+            : const Expanded(child: OrderShimmer()),
+      ],
+    );
+  }
+
+  List<RefundModel>? _refundListFor(RefundController refund) {
+    List<RefundModel>? refundList = [];
+    if (refund.refundTypeIndex == 0) {
+      refundList = refund.refundList;
+    } else if (refund.refundTypeIndex == 1) {
+      refundList = refund.pendingList;
+    } else if (refund.refundTypeIndex == 2) {
+      refundList = refund.approvedList;
+    } else if (refund.refundTypeIndex == 3) {
+      refundList = refund.deniedList;
+    } else if (refund.refundTypeIndex == 4) {
+      refundList = refund.doneList;
+    }
+    return refundList;
+  }
+
+  Widget _buildRefundList(
+      BuildContext context, RefundController refund, List<RefundModel> refundList) {
+    return Expanded(
+      child: RefreshIndicator(
+        onRefresh: () async {
+          await refund.getRefundList(context, isReload: true);
+        },
+        child: ListView.builder(
+          itemCount: refundList.length,
+          padding: const EdgeInsets.all(0),
+          itemBuilder: (context, index) => RefundWidget(
+              refundModel: refundList[index],
+              isLast: refundList.length - 1 == index),
+        ),
       ),
     );
   }

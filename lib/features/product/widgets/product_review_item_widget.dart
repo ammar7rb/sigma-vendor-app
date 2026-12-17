@@ -24,79 +24,81 @@ class ProductReviewItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-          boxShadow: [
-            BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:0.10), offset: const Offset(0, 6), blurRadius: 15, spreadRadius: -3),
-          ],
-        ),
+      child: _buildCard(context),
+    );
+  }
 
-        child: Column(mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start, children: [
+  // Container(
+  //   decoration: BoxDecoration(
+  //     color: Theme.of(context).cardColor,
+  //     borderRadius: const BorderRadius.only(topLeft: Radius.circular(Dimensions.radiusExtraLarge), topRight: Radius.circular(Dimensions.radiusExtraLarge)),
+  //     boxShadow: const [
+  //      BoxShadow(
+  //       color: Color(0x0D000000),
+  //       offset: Offset(0, 3),
+  //       blurRadius: 6,
+  //       spreadRadius: -3,
+  //     ),
+  //     ],
+  //   ),
+  //   padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
+  //   child: Row(
+  //     children: [
+  //       Expanded(
+  //         child: Column(
+  //           crossAxisAlignment: CrossAxisAlignment.start,
+  //           children: [
+  //             Container(
+  //               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
+  //               decoration: BoxDecoration(
+  //                 color: Theme.of(context).primaryColor.withValues(alpha:0.02),
+  //                 borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+  //               ),
+  //
+  //
+  //               child: Row(mainAxisSize: MainAxisSize.min, children: [
+  //                 Text(getTranslated('review_id', context)!, style: titilliumRegular.copyWith(color: Theme.of(context).primaryColor)),
+  //                 Text(' ${reviewModel.id}', style: titilliumBold),
+  //               ],
+  //               ),
+  //             ),
+  //             const SizedBox(height: Dimensions.paddingSizeSmall),
+  //
+  //
+  //           ],
+  //         ),
+  //       ),
+  //     ],
+  //   ),
+  // ),
 
-            // Container(
-            //   decoration: BoxDecoration(
-            //     color: Theme.of(context).cardColor,
-            //     borderRadius: const BorderRadius.only(topLeft: Radius.circular(Dimensions.radiusExtraLarge), topRight: Radius.circular(Dimensions.radiusExtraLarge)),
-            //     boxShadow: const [
-            //      BoxShadow(
-            //       color: Color(0x0D000000),
-            //       offset: Offset(0, 3),
-            //       blurRadius: 6,
-            //       spreadRadius: -3,
-            //     ),
-            //     ],
-            //   ),
-            //   padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-            //   child: Row(
-            //     children: [
-            //       Expanded(
-            //         child: Column(
-            //           crossAxisAlignment: CrossAxisAlignment.start,
-            //           children: [
-            //             Container(
-            //               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
-            //               decoration: BoxDecoration(
-            //                 color: Theme.of(context).primaryColor.withValues(alpha:0.02),
-            //                 borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-            //               ),
-            //
-            //
-            //               child: Row(mainAxisSize: MainAxisSize.min, children: [
-            //                 Text(getTranslated('review_id', context)!, style: titilliumRegular.copyWith(color: Theme.of(context).primaryColor)),
-            //                 Text(' ${reviewModel.id}', style: titilliumBold),
-            //               ],
-            //               ),
-            //             ),
-            //             const SizedBox(height: Dimensions.paddingSizeSmall),
-            //
-            //
-            //           ],
-            //         ),
-            //       ),
-            //     ],
-            //   ),
-            // ),
+  Widget _buildCard(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+        boxShadow: [
+          BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:0.10), offset: const Offset(0, 6), blurRadius: 15, spreadRadius: -3),
+        ],
+      ),
 
+      child: Column(mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start, children: [
 
+          Container(
+            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            child: _buildCustomImageWidgetRow(context),
+          ),
 
-            Container(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-              child: _buildCustomImageWidgetRow(context),
-            ),
+          (reviewModel.comment != null && reviewModel.comment!.isNotEmpty) ?
+          Padding(
+            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+            child: _buildViewMoreReadMoreText(context),
+          ) : const SizedBox(),
 
-            (reviewModel.comment != null && reviewModel.comment!.isNotEmpty) ?
-            Padding(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-              child: _buildViewMoreReadMoreText(context),
-            ) : const SizedBox(),
+          (reviewModel.attachmentFullUrl != null && reviewModel.attachmentFullUrl!.isNotEmpty) ? _buildPlaceholderImagePadding() : const SizedBox(),
 
-            (reviewModel.attachmentFullUrl != null && reviewModel.attachmentFullUrl!.isNotEmpty) ? _buildPlaceholderImagePadding() : const SizedBox(),
-
-          ],
-        ),
+        ],
       ),
     );
   }

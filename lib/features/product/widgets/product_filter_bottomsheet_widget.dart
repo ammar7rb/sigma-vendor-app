@@ -57,114 +57,119 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
     return GestureDetector(
       onTap: ()=> _onCloseKeyboard(minPriceController, maxPriceController),
       child: Consumer<ProductController>(builder: (context, productProvider, _) {
-
-        return Container(
-          constraints: BoxConstraints(maxHeight: size.height * 0.95),
-          color: Theme.of(context).cardColor,
-          child: Column(children: [
-            FilterTitleWidget(),
-            Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: .15), thickness: 1),
-
-            Expanded(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      _buildProductProviderContainer(context, productProvider),
-                      SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                      _buildProductTypeContainer(context, productProvider),
-                      SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                      _buildProductStatusContainer(context, productProvider),
-                      const SizedBox(height: Dimensions.paddingSizeMedium),
-
-
-                      /// price range
-                      // TitleWidget(title: getTranslated('price_range', context)!),
-                      // ProductPriceRangeWidget(
-                      //   minPriceController: minPriceController,
-                      //   maxPriceController: maxPriceController,
-                      // ),
-                      // const SizedBox(height: Dimensions.paddingSizeMedium),
-                      // Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: .15), thickness: 1),
-
-
-                      /// time range
-                      // TitleWidget(title: getTranslated('created_at', context)!),
-                      // InkWell(
-                      //   onTap: () {
-                      //     _onCloseKeyboard(minPriceController, maxPriceController);
-                      //     showDialog(context: context, builder: (BuildContext context){
-                      //       return Dialog(child: SizedBox(height: 400, child: CustomCalendarWidget(
-                      //         initDateRange: PickerDateRange(productProvider.startDate, productProvider.endDate),
-                      //         onSubmit: (PickerDateRange? range) => productProvider.selectDate(range?.startDate, range?.endDate),
-                      //       )));
-                      //     });
-                      //   },
-                      //   child: Container(
-                      //     padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
-                      //     decoration: BoxDecoration(
-                      //       border: Border.all(width: 1, color: Theme.of(context).hintColor.withValues(alpha: .15)),
-                      //       borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                      //     ),
-                      //     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      //       Row(children: [
-                      //         CustomDateRangePickerWidget(
-                      //           text: productProvider.startDate == null ? 'dd-mm-yyyy' : DateConverter.dateStringMonthYear(productProvider.startDate),
-                      //         ),
-                      //         const SizedBox(width: Dimensions.paddingSizeSmall),
-                      //         const Icon(Icons.horizontal_rule, size: Dimensions.iconSizeSmall),
-                      //         const SizedBox(width: Dimensions.paddingSizeSmall),
-                      //         CustomDateRangePickerWidget(
-                      //           text: productProvider.endDate == null ? 'dd-mm-yyyy' : DateConverter.dateStringMonthYear(productProvider.endDate),
-                      //         ),
-                      //       ]),
-                      //       SizedBox(width: Dimensions.iconSizeMedium, height: Dimensions.iconSizeMedium, child: Image.asset(Images.calendarIconFilter)),
-                      //     ]),
-                      //   ),
-                      // ),
-                      // const SizedBox(height: Dimensions.paddingSizeMedium),
-                      // Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: .15), thickness: 1),
-
-
-                      // 6. Brand (Checkbox List + See More)
-
-
-
-                      if(!productProvider.filterModel.productType!.contains('digital'))...[
-                        _buildBrandContainer(context, productProvider),
-                        const SizedBox(height: Dimensions.paddingSizeMedium),
-                      ],
-
-
-                      _buildProductProviderConsumer(productProvider),
-
-
-
-                      // 8. Category
-                      Consumer<CategoryController>(builder: (context, addProductProvider, _) {
-                        return _buildCategoryContainer(context, addProductProvider, productProvider);
-                      }),
-
-
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            _ButtonWidget(minPriceController, maxPriceController)
-          ]),
-        );
+        return _buildSheetContent(context, size, productProvider);
       }),
     );
+  }
+
+  Widget _buildSheetContent(BuildContext context, Size size, ProductController productProvider) {
+    return Container(
+      constraints: BoxConstraints(maxHeight: size.height * 0.95),
+      color: Theme.of(context).cardColor,
+      child: Column(children: [
+        FilterTitleWidget(),
+        Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: .15), thickness: 1),
+
+        Expanded(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: _buildFilterSections(context, productProvider),
+              ),
+            ),
+          ),
+        ),
+
+        _ButtonWidget(minPriceController, maxPriceController)
+      ]),
+    );
+  }
+
+  /// price range
+  // TitleWidget(title: getTranslated('price_range', context)!),
+  // ProductPriceRangeWidget(
+  //   minPriceController: minPriceController,
+  //   maxPriceController: maxPriceController,
+  // ),
+  // const SizedBox(height: Dimensions.paddingSizeMedium),
+  // Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: .15), thickness: 1),
+
+
+  /// time range
+  // TitleWidget(title: getTranslated('created_at', context)!),
+  // InkWell(
+  //   onTap: () {
+  //     _onCloseKeyboard(minPriceController, maxPriceController);
+  //     showDialog(context: context, builder: (BuildContext context){
+  //       return Dialog(child: SizedBox(height: 400, child: CustomCalendarWidget(
+  //         initDateRange: PickerDateRange(productProvider.startDate, productProvider.endDate),
+  //         onSubmit: (PickerDateRange? range) => productProvider.selectDate(range?.startDate, range?.endDate),
+  //       )));
+  //     });
+  //   },
+  //   child: Container(
+  //     padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
+  //     decoration: BoxDecoration(
+  //       border: Border.all(width: 1, color: Theme.of(context).hintColor.withValues(alpha: .15)),
+  //       borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+  //     ),
+  //     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+  //       Row(children: [
+  //         CustomDateRangePickerWidget(
+  //           text: productProvider.startDate == null ? 'dd-mm-yyyy' : DateConverter.dateStringMonthYear(productProvider.startDate),
+  //         ),
+  //         const SizedBox(width: Dimensions.paddingSizeSmall),
+  //         const Icon(Icons.horizontal_rule, size: Dimensions.iconSizeSmall),
+  //         const SizedBox(width: Dimensions.paddingSizeSmall),
+  //         CustomDateRangePickerWidget(
+  //           text: productProvider.endDate == null ? 'dd-mm-yyyy' : DateConverter.dateStringMonthYear(productProvider.endDate),
+  //         ),
+  //       ]),
+  //       SizedBox(width: Dimensions.iconSizeMedium, height: Dimensions.iconSizeMedium, child: Image.asset(Images.calendarIconFilter)),
+  //     ]),
+  //   ),
+  // ),
+  // const SizedBox(height: Dimensions.paddingSizeMedium),
+  // Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: .15), thickness: 1),
+
+  List<Widget> _buildFilterSections(BuildContext context, ProductController productProvider) {
+    return [
+      SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildProductProviderContainer(context, productProvider),
+      SizedBox(height: Dimensions.paddingSizeSmall),
+
+
+      _buildProductTypeContainer(context, productProvider),
+      SizedBox(height: Dimensions.paddingSizeSmall),
+
+
+      _buildProductStatusContainer(context, productProvider),
+      const SizedBox(height: Dimensions.paddingSizeMedium),
+
+      // 6. Brand (Checkbox List + See More)
+
+
+
+      if(!productProvider.filterModel.productType!.contains('digital'))...[
+        _buildBrandContainer(context, productProvider),
+        const SizedBox(height: Dimensions.paddingSizeMedium),
+      ],
+
+
+      _buildProductProviderConsumer(productProvider),
+
+
+
+      // 8. Category
+      Consumer<CategoryController>(builder: (context, addProductProvider, _) {
+        return _buildCategoryContainer(context, addProductProvider, productProvider);
+      }),
+
+
+    ];
   }
 
   Container _buildProductProviderContainer(BuildContext context, ProductController productProvider) {
@@ -934,6 +939,7 @@ class _ButtonWidget extends StatelessWidget {
             fontColor: Theme.of(context).textTheme.bodyLarge?.color,
             onTap: () async {
               if(true) {
+                final double defaultMaxPriceRange = Provider.of<SplashController>(context, listen: false).configModel?.productMaxPriceRange ?? 0;
                 await productController.getSellerProductList(
                   '${Provider.of<ProfileController>(context, listen: false).userId}',
                   productController.sellerProductModel?.offset ?? 1, 'en',
@@ -941,7 +947,7 @@ class _ButtonWidget extends StatelessWidget {
                   filterSearchModel: FilterModel(isUpdate: true),
                 );
                 productController.clearFilterData();
-                productController.setPriceRange(0, Provider.of<SplashController>(context, listen: false).configModel?.productMaxPriceRange ?? 0);
+                productController.setPriceRange(0, defaultMaxPriceRange);
                 productController.setFilterSortIndex(0);
                 productController.setFilterIsActive(false);
                 if(context.mounted) Navigator.pop(context);

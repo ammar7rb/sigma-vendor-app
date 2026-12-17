@@ -49,6 +49,15 @@ class DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     VendorWorkspace.instance.start();
+    _scheduleStartupCallbacks();
+    String languageCode = _resolveLanguageCode();
+    _loadDashboardData(languageCode);
+    _screens = _buildHomePageScreenChildren();
+
+    NetworkInfo.checkConnectivity(context);
+  }
+
+  void _scheduleStartupCallbacks() {
     if (widget.openAdvertisingSlots) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _handleProductListMenuScreenAddPostFrameCallback());
     }
@@ -58,16 +67,21 @@ class DashboardScreenState extends State<DashboardScreen> {
         ScaffoldMessenger.of(context).showSnackBar(_buildVendorLoginWelcomeSnackBar());
       });
     }
-    String languageCode =
-        Provider.of<LocalizationController>(context, listen: false)
-                    .locale
-                    .countryCode ==
-                'US'
-            ? 'en'
-            : Provider.of<LocalizationController>(context, listen: false)
+  }
+
+  String _resolveLanguageCode() {
+    return Provider.of<LocalizationController>(context, listen: false)
                 .locale
-                .countryCode!
-                .toLowerCase();
+                .countryCode ==
+            'US'
+        ? 'en'
+        : Provider.of<LocalizationController>(context, listen: false)
+            .locale
+            .countryCode!
+            .toLowerCase();
+  }
+
+  void _loadDashboardData(String languageCode) {
     Provider.of<ProfileController>(context, listen: false).getSellerInfo();
     Provider.of<DigitalProductController>(context, listen: false)
         .getDigitalAuthor();
@@ -88,10 +102,6 @@ class DashboardScreenState extends State<DashboardScreen> {
         1) {
       Provider.of<AiController>(context, listen: false).generateLimitCheck();
     }
-
-    _screens = _buildHomePageScreenChildren();
-
-    NetworkInfo.checkConnectivity(context);
   }
 
   void _handleProductListMenuScreenAddPostFrameCallback() {

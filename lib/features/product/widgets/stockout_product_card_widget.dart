@@ -36,9 +36,7 @@ class _StockOutProductWidgetState extends State<StockOutProductWidget> {
   final TextEditingController _stockQuantityController = TextEditingController();
   @override
   Widget build(BuildContext context) {
-
-    int variationLength = 0;
-    variationLength = widget.productModel.variation!.length;
+    final int variationLength = widget.productModel.variation?.length ?? 0;
     return Padding(
       padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeExtraSmall,
           0, Dimensions.paddingSizeExtraSmall,Dimensions.paddingSizeSmall,),
@@ -49,49 +47,56 @@ class _StockOutProductWidgetState extends State<StockOutProductWidget> {
 
         endActionPane: _buildEditActionPane(context),
 
-        child: Container(
-          padding: const EdgeInsets.only(left : Dimensions.paddingSizeSmall),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-            color: Theme.of(context).cardColor,
-            boxShadow: [BoxShadow(color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!, spreadRadius: 0.5, blurRadius: 0.3)],),
-          child: Stack(children: [
-              GestureDetector(
-                onTap: ()=> Navigator.push(context, MaterialPageRoute(builder: (_)=> ProductDetailsScreen(productModel: widget.productModel))),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
-                  decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.start,crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      _buildProductModelPadding(context),
-                      const SizedBox(width: Dimensions.paddingSizeSmall,),
-
-
-                      Flexible(child: Padding(padding: const EdgeInsets.all(8.0),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(widget.productModel.name ?? '', style: robotoRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
-                              maxLines: 2, overflow: TextOverflow.ellipsis),
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                          _buildStockOutRow(context),
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                          variationLength != 0?
-                          Text('$variationLength ${getTranslated('variation', context)}'):const SizedBox(),
-                        ],),
-                      ),
-                      ),
-                    ],),
-                ),
-              ),
-
-
-              _buildConsumer(),
-            ],
-          ),
-        ),
+        child: _buildCardContent(context, variationLength),
       ),
     );
+  }
 
+  Widget _buildCardContent(BuildContext context, int variationLength) {
+    return Container(
+      padding: const EdgeInsets.only(left : Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+        color: Theme.of(context).cardColor,
+        boxShadow: [BoxShadow(color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!, spreadRadius: 0.5, blurRadius: 0.3)],),
+      child: Stack(children: [
+          GestureDetector(
+            onTap: ()=> Navigator.push(context, MaterialPageRoute(builder: (_)=> ProductDetailsScreen(productModel: widget.productModel))),
+            child: _buildProductRow(context, variationLength),
+          ),
+
+
+          _buildConsumer(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProductRow(BuildContext context, int variationLength) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
+      child: Row(mainAxisAlignment: MainAxisAlignment.start,crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _buildProductModelPadding(context),
+          const SizedBox(width: Dimensions.paddingSizeSmall,),
+
+
+          Flexible(child: Padding(padding: const EdgeInsets.all(8.0),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(widget.productModel.name ?? '', style: robotoRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
+                  maxLines: 2, overflow: TextOverflow.ellipsis),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+
+              _buildStockOutRow(context),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+
+              variationLength != 0?
+              Text('$variationLength ${getTranslated('variation', context)}'):const SizedBox(),
+            ],),
+          ),
+          ),
+        ],),
+    );
   }
 
   ActionPane _buildAreYouSureWantToDeleteThisProductActionPane(BuildContext context) {

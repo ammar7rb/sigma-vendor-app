@@ -29,59 +29,69 @@ class TopSellingProductScreen extends StatelessWidget {
           productList = prodProvider.topSellingProductModel?.products;
 
           return Column(mainAxisSize: MainAxisSize.min, children: [
-            isMain?
-            productList != null ? Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal : Dimensions.paddingSizeDefault,
-                vertical: Dimensions.paddingSizeSmall
-              ),
-              child: Row(children: [
-                Expanded(child: TitleRowWidget(
-                  title: '${getTranslated('top_selling_products', context)}',
-
-                  onTap: (productList.length > 4)
-                    ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProductListScreen(title: 'top_selling_products')))
-                    : null,
-                )),
-              ]),
-            ) : TopSellingProductSectionShimmer(isMain: isMain, isDarkMode : Provider.of<ThemeController>(context).darkTheme) : const SizedBox(),
-
-            productList != null ? productList.isNotEmpty ?
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal : Dimensions.paddingSizeSmall,
-                vertical: Dimensions.paddingSizeSmall
-              ),
-              child: PaginatedListViewWidget(
-                reverse: false,
-                scrollController: scrollController,
-                totalSize: prodProvider.topSellingProductModel!.totalSize,
-                offset: prodProvider.topSellingProductModel != null ? int.parse(prodProvider.topSellingProductModel!.offset!) : null,
-                onPaginate: (int? offset) async {
-                  await prodProvider.getTopSellingProductList(offset!, context,'en', reload: false);
-                },
-                itemView: GridView.builder(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 9,
-                    crossAxisSpacing: 5,
-                    childAspectRatio: MediaQuery.of(context).size.width < 400? 1/1.35: MediaQuery.of(context).size.width < 415? 1/1.22 : 1/1.28,
-                  ),
-                  padding: EdgeInsets.zero,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: isMain && productList.length >4? 4 : productList.length,
-                  itemBuilder: (context, index) {
-                    return TopMostProductWidget(productModel: productList![index].product, totalSold: productList[index].product?.totalQtySold.toString());
-                  },
-                ),
-              ),
-            ) : Padding(padding: EdgeInsets.only(top: isMain ? 0.0 :MediaQuery.of(context).size.height/3),
-                child: const NoDataScreen()) : const SizedBox.shrink(),
-
+            _buildHeader(context, productList),
+            _buildList(context, prodProvider, productList),
           ]);
         },
       ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, List<Products>? productList) {
+    return isMain?
+    productList != null ? Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal : Dimensions.paddingSizeDefault,
+        vertical: Dimensions.paddingSizeSmall
+      ),
+      child: Row(children: [
+        Expanded(child: TitleRowWidget(
+          title: '${getTranslated('top_selling_products', context)}',
+
+          onTap: (productList.length > 4)
+            ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProductListScreen(title: 'top_selling_products')))
+            : null,
+        )),
+      ]),
+    ) : TopSellingProductSectionShimmer(isMain: isMain, isDarkMode : Provider.of<ThemeController>(context).darkTheme) : const SizedBox();
+  }
+
+  Widget _buildList(BuildContext context, ProductController prodProvider, List<Products>? productList) {
+    return productList != null ? productList.isNotEmpty ?
+    Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal : Dimensions.paddingSizeSmall,
+        vertical: Dimensions.paddingSizeSmall
+      ),
+      child: PaginatedListViewWidget(
+        reverse: false,
+        scrollController: scrollController,
+        totalSize: prodProvider.topSellingProductModel!.totalSize,
+        offset: prodProvider.topSellingProductModel != null ? int.parse(prodProvider.topSellingProductModel!.offset!) : null,
+        onPaginate: (int? offset) async {
+          await prodProvider.getTopSellingProductList(offset!, context,'en', reload: false);
+        },
+        itemView: _buildProductsGrid(context, productList),
+      ),
+    ) : Padding(padding: EdgeInsets.only(top: isMain ? 0.0 :MediaQuery.of(context).size.height/3),
+        child: const NoDataScreen()) : const SizedBox.shrink();
+  }
+
+  Widget _buildProductsGrid(BuildContext context, List<Products> productList) {
+    return GridView.builder(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 9,
+        crossAxisSpacing: 5,
+        childAspectRatio: MediaQuery.of(context).size.width < 400? 1/1.35: MediaQuery.of(context).size.width < 415? 1/1.22 : 1/1.28,
+      ),
+      padding: EdgeInsets.zero,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: isMain && productList.length >4? 4 : productList.length,
+      itemBuilder: (context, index) {
+        return TopMostProductWidget(productModel: productList[index].product, totalSold: productList[index].product?.totalQtySold.toString());
+      },
     );
   }
 }

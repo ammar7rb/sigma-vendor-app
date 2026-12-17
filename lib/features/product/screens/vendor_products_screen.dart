@@ -103,34 +103,17 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
     setState(() => _handleResetSetState(reset));
     try {
       final slots = reset ? _slotProducts() : null;
-      final response = await VendorWorkspace.instance.client.get(
-        '/api/v3/seller/products/$sellerId/all-products',
-        queryParameters: {
-          'limit': _pageSize,
-          'offset': requestedPage,
-          if (_search.trim().isNotEmpty) 'search': _search.trim(),
-          'filter_sort_by': 'latest',
-        },
-        options: Options(headers: {
-          AppConstants.langKey: _isArabic ? 'sa' : 'en',
-        }),
-      );
+      final response = await _fetchProductsPage(sellerId, requestedPage);
       final data = Map<String, dynamic>.from(response.data as Map);
-      final items = (data['products'] as List? ?? const [])
-          .whereType<Map>()
-          .map((item) => Product.fromJson(Map<String, dynamic>.from(item),
-              fromGetProducts: true))
-          .toList();
+      final items = _parseProducts(data);
       final inSlot = slots == null ? _inSlot : await slots;
       if (!mounted || request != _request) return;
-      setState(() {
-        _inSlot = inSlot;
-        _page = requestedPage;
-        if (reset) _products.clear();
-        _products.addAll(items);
-        _total = int.tryParse('${data['total_size']}') ?? _products.length;
-        _error = null;
-      });
+      _applyLoadedPage(
+          reset: reset,
+          requestedPage: requestedPage,
+          items: items,
+          totalSize: data['total_size'],
+          inSlot: inSlot);
     } catch (error) {
       if (!mounted || request != _request) return;
       setState(() {
@@ -145,6 +128,46 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
         });
       }
     }
+  }
+
+  Future<Response> _fetchProductsPage(int sellerId, int requestedPage) {
+    return VendorWorkspace.instance.client.get(
+      '/api/v3/seller/products/$sellerId/all-products',
+      queryParameters: {
+        'limit': _pageSize,
+        'offset': requestedPage,
+        if (_search.trim().isNotEmpty) 'search': _search.trim(),
+        'filter_sort_by': 'latest',
+      },
+      options: Options(headers: {
+        AppConstants.langKey: _isArabic ? 'sa' : 'en',
+      }),
+    );
+  }
+
+  List<Product> _parseProducts(Map<String, dynamic> data) {
+    return (data['products'] as List? ?? const [])
+        .whereType<Map>()
+        .map((item) => Product.fromJson(Map<String, dynamic>.from(item),
+            fromGetProducts: true))
+        .toList();
+  }
+
+  void _applyLoadedPage({
+    required bool reset,
+    required int requestedPage,
+    required List<Product> items,
+    required dynamic totalSize,
+    required Set<int>? inSlot,
+  }) {
+    setState(() {
+      _inSlot = inSlot;
+      _page = requestedPage;
+      if (reset) _products.clear();
+      _products.addAll(items);
+      _total = int.tryParse('$totalSize') ?? _products.length;
+      _error = null;
+    });
   }
 
   void _handleResetSetState(bool reset) {

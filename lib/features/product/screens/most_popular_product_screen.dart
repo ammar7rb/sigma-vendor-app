@@ -26,52 +26,60 @@ class MostPopularProductScreen extends StatelessWidget {
           List<Product>? productList;
           productList = productController.mostPopularProductList;
           return Column(mainAxisSize: MainAxisSize.min, children: [
-
-            isMain ?
-            productList != null ?
-            Padding(padding: const EdgeInsets.fromLTRB( Dimensions.paddingSizeDefault, Dimensions.paddingSizeLarge, Dimensions.paddingSizeDefault, 0,),
-              child: Row(children: [
-                Expanded(child: TitleRowWidget(
-                  title: '${getTranslated('most_popular_products', context)}',
-
-                  onTap: (productList.length > 4)
-                    ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProductListScreen(isPopular: true, title: 'most_popular_products')))
-                    : null,
-                )),
-              ]),
-            ) : TopSellingProductSectionShimmer(isMain: isMain, isDarkMode : Provider.of<ThemeController>(context).darkTheme) :
-            const SizedBox(),
-
-            productList != null ? productList.isNotEmpty ?
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
-              child: GridView.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 9,
-                  crossAxisSpacing: 5,
-                  childAspectRatio: MediaQuery.of(context).size.width < 400? 1/1.35 :MediaQuery.of(context).size.width < 415? 1/1.23: 1/1.23,
-                ),
-                padding: EdgeInsets.zero,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: isMain && productList.length > 4 ? 4 : productList.length,
-                itemBuilder: (context, index) {
-                  return TopMostProductWidget(productModel: productList![index], isPopular: true, totalSold: productList[index].totalQtySold.toString());
-                },
-              ),
-            ) : Padding(padding: EdgeInsets.only(top: isMain ? 0.0 : MediaQuery.of(context).size.height / 3),
-              child: const NoDataScreen(title: 'no_product_found', color: Colors.white),
-            ) : const SizedBox.shrink(),
-
-            productController.isLoading ? Center(child: Padding(
-              padding: const EdgeInsets.all(Dimensions.iconSizeExtraSmall),
-              child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
-            )) : const SizedBox.shrink(),
-
+            _buildHeader(context, productList),
+            _buildGrid(context, productList),
+            _buildLoading(context, productController),
           ]);
         },
       ),
     );
+  }
+
+  Widget _buildHeader(BuildContext context, List<Product>? productList) {
+    return isMain ?
+    productList != null ?
+    Padding(padding: const EdgeInsets.fromLTRB( Dimensions.paddingSizeDefault, Dimensions.paddingSizeLarge, Dimensions.paddingSizeDefault, 0,),
+      child: Row(children: [
+        Expanded(child: TitleRowWidget(
+          title: '${getTranslated('most_popular_products', context)}',
+
+          onTap: (productList.length > 4)
+            ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProductListScreen(isPopular: true, title: 'most_popular_products')))
+            : null,
+        )),
+      ]),
+    ) : TopSellingProductSectionShimmer(isMain: isMain, isDarkMode : Provider.of<ThemeController>(context).darkTheme) :
+    const SizedBox();
+  }
+
+  Widget _buildGrid(BuildContext context, List<Product>? productList) {
+    return productList != null ? productList.isNotEmpty ?
+    Padding(
+      padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
+      child: GridView.builder(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: 9,
+          crossAxisSpacing: 5,
+          childAspectRatio: MediaQuery.of(context).size.width < 400? 1/1.35 :MediaQuery.of(context).size.width < 415? 1/1.23: 1/1.23,
+        ),
+        padding: EdgeInsets.zero,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: isMain && productList.length > 4 ? 4 : productList.length,
+        itemBuilder: (context, index) {
+          return TopMostProductWidget(productModel: productList[index], isPopular: true, totalSold: productList[index].totalQtySold.toString());
+        },
+      ),
+    ) : Padding(padding: EdgeInsets.only(top: isMain ? 0.0 : MediaQuery.of(context).size.height / 3),
+      child: const NoDataScreen(title: 'no_product_found', color: Colors.white),
+    ) : const SizedBox.shrink();
+  }
+
+  Widget _buildLoading(BuildContext context, ProductController productController) {
+    return productController.isLoading ? Center(child: Padding(
+      padding: const EdgeInsets.all(Dimensions.iconSizeExtraSmall),
+      child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
+    )) : const SizedBox.shrink();
   }
 }

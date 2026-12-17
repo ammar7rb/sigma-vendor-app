@@ -31,64 +31,69 @@ class ProductPriceRangeWidget extends StatelessWidget {
           final double maxPrice = productController.maxPrice ?? maxPriceRange;
 
           return Column(children: [
-
-
-            FlutterSlider(
-              values: [minPrice, maxPrice],
-              rangeSlider: true,
-              max: maxPriceRange,
-              min: 0,
-              trackBar: FlutterSliderTrackBar(
-                activeTrackBarHeight: 5,
-                activeTrackBar: BoxDecoration(borderRadius: BorderRadius.circular(4), color: Theme.of(context).primaryColor),
-                inactiveTrackBar: BoxDecoration(color: Theme.of(context).primaryColor.withValues(alpha: .4)),
-              ),
-              tooltip: FlutterSliderTooltip(
-                // To always show the tooltip for demonstration
-                alwaysShowTooltip: false,
-                custom: (value) {
-                  return Transform.translate(
-                    offset: const Offset(0, - Dimensions.iconSizeLarge),
-                    child: CustomPaint(
-                      painter: _PointyTooltipPainter(),
-                      child: Container(
-                        width: 120,
-                        height: 40,
-                        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeSmall),
-                        child: Center(
-                          child: Text(
-                            value.toStringAsFixed(0),
-                            style: TextStyle(color: Theme.of(context).highlightColor, fontSize: Dimensions.fontSizeExtraLarge, overflow: TextOverflow.ellipsis),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-              handler: FlutterSliderHandler(
-                decoration: const BoxDecoration(),
-                child: _buildContainer(context),
-              ),
-              rightHandler: FlutterSliderHandler(
-                decoration: const BoxDecoration(),
-                child: _buildContainer2(context),
-              ),
-              handlerWidth: 40,
-              handlerHeight: 20,
-
-              disabled: false,
-              onDragging: (handlerIndex, lowerValue, upperValue) {
-                minPriceController.text = lowerValue.toStringAsFixed(0);
-                maxPriceController.text = upperValue.toStringAsFixed(0);
-
-                productController.setPriceRange(lowerValue, upperValue);
-              },
-            ),
-
+            _buildSlider(context, productController, minPrice, maxPrice, maxPriceRange),
             _buildMaxRow(context, maxPriceRange, productController)
           ]);
         }
+    );
+  }
+
+  FlutterSlider _buildSlider(BuildContext context, ProductController productController, double minPrice, double maxPrice, double maxPriceRange) {
+    return FlutterSlider(
+      values: [minPrice, maxPrice],
+      rangeSlider: true,
+      max: maxPriceRange,
+      min: 0,
+      trackBar: FlutterSliderTrackBar(
+        activeTrackBarHeight: 5,
+        activeTrackBar: BoxDecoration(borderRadius: BorderRadius.circular(4), color: Theme.of(context).primaryColor),
+        inactiveTrackBar: BoxDecoration(color: Theme.of(context).primaryColor.withValues(alpha: .4)),
+      ),
+      tooltip: _buildTooltip(context),
+      handler: FlutterSliderHandler(
+        decoration: const BoxDecoration(),
+        child: _buildContainer(context),
+      ),
+      rightHandler: FlutterSliderHandler(
+        decoration: const BoxDecoration(),
+        child: _buildContainer2(context),
+      ),
+      handlerWidth: 40,
+      handlerHeight: 20,
+
+      disabled: false,
+      onDragging: (handlerIndex, lowerValue, upperValue) {
+        minPriceController.text = lowerValue.toStringAsFixed(0);
+        maxPriceController.text = upperValue.toStringAsFixed(0);
+
+        productController.setPriceRange(lowerValue, upperValue);
+      },
+    );
+  }
+
+  FlutterSliderTooltip _buildTooltip(BuildContext context) {
+    return FlutterSliderTooltip(
+      // To always show the tooltip for demonstration
+      alwaysShowTooltip: false,
+      custom: (value) {
+        return Transform.translate(
+          offset: const Offset(0, - Dimensions.iconSizeLarge),
+          child: CustomPaint(
+            painter: _PointyTooltipPainter(),
+            child: Container(
+              width: 120,
+              height: 40,
+              padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeSmall),
+              child: Center(
+                child: Text(
+                  value.toStringAsFixed(0),
+                  style: TextStyle(color: Theme.of(context).highlightColor, fontSize: Dimensions.fontSizeExtraLarge, overflow: TextOverflow.ellipsis),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 

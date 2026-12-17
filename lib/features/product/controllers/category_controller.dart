@@ -54,74 +54,13 @@ class CategoryController extends ChangeNotifier {
       BuildContext context, Product? product, String language) async {
     log("====category call==> ");
     final requestSerial = ++_categoryRequestSerial;
-    _categoryIds = [];
-    _subCategoryIds = [];
-    _subSubCategoryIds = [];
-    _categoryIds.add(0);
-    _subCategoryIds.add(0);
-    _subSubCategoryIds.add(0);
-    _categoryIndex = 0;
-
-    _selectedCategory = [];
-    // if(_categoryList != null && _categoryList!.isNotEmpty){
-    //   notifyListeners();
-    // }
+    _resetCategoryState();
     ApiResponse response =
         await categoryServiceInterface.getCategoryList(language);
     if (requestSerial != _categoryRequestSerial) return;
     if (response.response != null && response.response!.statusCode == 200) {
-      _categoryList = [];
-      response.response!.data.forEach(
-          (category) => _categoryList!.add(CategoryModel.fromJson(category)));
-      _categoryIndex = 0;
-
-      for (int index = 0; index < _categoryList!.length; index++) {
-        _categoryIds.add(_categoryList![index].id);
-        _selectedCategory.add(false);
-      }
-
-      if (product != null &&
-          product.categoryIds != null &&
-          product.categoryIds!.isNotEmpty) {
-        setCategoryIndex(
-            _categoryIds.indexOf(int.parse(product.categoryIds![0].id!)),
-            false);
-        getSubCategoryList(
-            Get.context!,
-            _categoryIds.indexOf(int.parse(product.categoryIds![0].id!)),
-            false,
-            product);
-        if (_subCategoryList != null && _subCategoryList!.isNotEmpty) {
-          for (int index = 0; index < _subCategoryList!.length; index++) {
-            _subCategoryIds.add(_subCategoryList![index].id);
-          }
-
-          if (product.categoryIds!.length > 1) {
-            setSubCategoryIndex(
-                _subCategoryIds.indexOf(int.parse(product.categoryIds![1].id!)),
-                false);
-            getSubSubCategoryList(
-                _subCategoryIds.indexOf(int.parse(product.categoryIds![1].id!)),
-                false);
-          }
-        }
-
-        if (_subSubCategoryList != null) {
-          for (int index = 0; index < _subSubCategoryList!.length; index++) {
-            _subSubCategoryIds.add(_subSubCategoryList![index].id);
-          }
-          if (product.categoryIds!.length > 2) {
-            setSubSubCategoryIndex(
-                _subSubCategoryIds
-                    .indexOf(int.parse(product.categoryIds![2].id!)),
-                false);
-            setSubSubCategoryIndex(
-                _subSubCategoryIds
-                    .indexOf(int.parse(product.categoryIds![2].id!)),
-                false);
-          }
-        }
-      }
+      _parseCategoryList(response);
+      _applyProductSelection(product);
       if (product?.categoryReviewRequired == true) {
         _categoryIndex = -2;
         _subCategoryIndex = 0;
@@ -131,6 +70,74 @@ class CategoryController extends ChangeNotifier {
       ApiChecker.checkApi(response);
     }
     notifyListeners();
+  }
+
+  void _resetCategoryState() {
+    _categoryIds = [];
+    _subCategoryIds = [];
+    _subSubCategoryIds = [];
+    _categoryIds.add(0);
+    _subCategoryIds.add(0);
+    _subSubCategoryIds.add(0);
+    _categoryIndex = 0;
+
+    _selectedCategory = [];
+  }
+
+  void _parseCategoryList(ApiResponse response) {
+    _categoryList = [];
+    response.response!.data.forEach(
+        (category) => _categoryList!.add(CategoryModel.fromJson(category)));
+    _categoryIndex = 0;
+
+    for (int index = 0; index < _categoryList!.length; index++) {
+      _categoryIds.add(_categoryList![index].id);
+      _selectedCategory.add(false);
+    }
+  }
+
+  void _applyProductSelection(Product? product) {
+    if (product == null ||
+        product.categoryIds == null ||
+        product.categoryIds!.isEmpty) {
+      return;
+    }
+    _selectProductCategory(product);
+  }
+
+  void _selectProductCategory(Product product) {
+    final categoryIndex =
+        _categoryIds.indexOf(int.parse(product.categoryIds![0].id!));
+    setCategoryIndex(categoryIndex, false);
+    getSubCategoryList(Get.context!, categoryIndex, false, product);
+    _selectProductSubCategory(product);
+    _selectProductSubSubCategory(product);
+  }
+
+  void _selectProductSubCategory(Product product) {
+    if (_subCategoryList == null || _subCategoryList!.isEmpty) return;
+    for (int index = 0; index < _subCategoryList!.length; index++) {
+      _subCategoryIds.add(_subCategoryList![index].id);
+    }
+    if (product.categoryIds!.length > 1) {
+      final subIndex =
+          _subCategoryIds.indexOf(int.parse(product.categoryIds![1].id!));
+      setSubCategoryIndex(subIndex, false);
+      getSubSubCategoryList(subIndex, false);
+    }
+  }
+
+  void _selectProductSubSubCategory(Product product) {
+    if (_subSubCategoryList == null) return;
+    for (int index = 0; index < _subSubCategoryList!.length; index++) {
+      _subSubCategoryIds.add(_subSubCategoryList![index].id);
+    }
+    if (product.categoryIds!.length > 2) {
+      final subSubIndex = _subSubCategoryIds
+          .indexOf(int.parse(product.categoryIds![2].id!));
+      setSubSubCategoryIndex(subSubIndex, false);
+      setSubSubCategoryIndex(subSubIndex, false);
+    }
   }
 
   Future<void> getSubCategoryList(BuildContext context, int? selectedIndex,
