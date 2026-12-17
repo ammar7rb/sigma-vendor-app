@@ -31,6 +31,8 @@ import 'package:sixvalley_vendor_app/features/product/controllers/product_contro
 import 'package:sixvalley_vendor_app/features/splash/controllers/splash_controller.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_snackbar_widget.dart';
 
+enum EditProductLoadState { idle, loading, success, failure }
+
 class AddProductController extends ChangeNotifier {
   final AddProductServiceInterface shopServiceInterface;
 
@@ -60,6 +62,10 @@ class AddProductController extends ChangeNotifier {
 
   EditProductModel? _editProduct;
   EditProductModel? get editProduct => _editProduct;
+  EditProductLoadState _editProductState = EditProductLoadState.idle;
+  EditProductLoadState get editProductState => _editProductState;
+  String? _editProductError;
+  String? get editProductError => _editProductError;
   int _editProductRequestSerial = 0;
   Object? _editProductOwner;
   bool _disposed = false;
@@ -73,6 +79,8 @@ class AddProductController extends ChangeNotifier {
     _editProductRequestSerial++;
     _editProductOwner = null;
     _editProduct = null;
+    _editProductState = EditProductLoadState.idle;
+    _editProductError = null;
   }
   int get discountTypeIndex => _discountTypeIndex;
   int get taxTypeIndex => _taxTypeIndex;
@@ -276,31 +284,60 @@ class AddProductController extends ChangeNotifier {
   }
 
   ///Move to Add Product Directory
+  String _editProductErrorMessage() {
+    final context = Get.context;
+    if (context == null) return 'Could not complete operation';
+    return getTranslated('vendor_save_error', context) ??
+        'Could not complete operation';
+  }
+
   Future<void> getEditProduct(BuildContext context, int? id,
       {Object? owner}) async {
     final requestSerial = ++_editProductRequestSerial;
     _editProductOwner = owner;
     _editProduct = null;
+    _editProductState = EditProductLoadState.loading;
+    _editProductError = null;
+    Future.microtask(() {
+      if (!_disposed && requestSerial == _editProductRequestSerial) {
+        notifyListeners();
+      }
+    });
     final ApiResponse response = await shopServiceInterface.getEditProduct(id);
-    if (requestSerial != _editProductRequestSerial) return;
+    if (requestSerial != _editProductRequestSerial || _disposed) return;
     if (response.response != null && response.response!.statusCode == 200) {
-      _applyEditProductData(requestSerial, response.response!.data);
+      final ok = _applyEditProductData(requestSerial, id, response.response!.data);
+      if (requestSerial != _editProductRequestSerial || _disposed) return;
+      if (ok) {
+        _editProductState = EditProductLoadState.success;
+        _editProductError = null;
+      } else {
+        _editProductState = EditProductLoadState.failure;
+        _editProductError = _editProductErrorMessage();
+        ApiChecker.checkApi(ApiResponse.withError(_editProductError));
+      }
     } else {
+      _editProduct = null;
+      _editProductState = EditProductLoadState.failure;
+      _editProductError = _editProductErrorMessage();
       ApiChecker.checkApi(response);
     }
     if (requestSerial != _editProductRequestSerial || _disposed) return;
     notifyListeners();
   }
 
-  void _applyEditProductData(int requestSerial, dynamic data) {
-    if (data is! Map) {
-      _editProduct = null;
-      _reportEditProductError();
-      return;
+  bool _applyEditProductData(int requestSerial, int? requestedId, dynamic data) {
+    if (data is! Map) return false;
+    final map = Map<String, dynamic>.from(data);
+    final rawId = map['id'];
+    final returnedId = rawId is num ? rawId.toInt() : int.tryParse('$rawId');
+    if (requestedId == null || returnedId == null || returnedId != requestedId) {
+      return false;
     }
     try {
-      final model = EditProductModel.fromJson(Map<String, dynamic>.from(data));
-      if (requestSerial != _editProductRequestSerial) return;
+      final model = EditProductModel.fromJson(map);
+      if (requestSerial != _editProductRequestSerial) return false;
+      if (model.id != null && model.id != requestedId) return false;
       _editProduct = model;
       if (model.seoInfo != null) {
         convertSeoInfoToMetaSeoInfo(model.seoInfo!);
@@ -312,18 +349,10 @@ class AddProductController extends ChangeNotifier {
           model);
       Provider.of<DigitalProductController>(Get.context!, listen: false)
           .initDigitalProductVariation(model);
+      return true;
     } catch (_) {
-      if (requestSerial != _editProductRequestSerial) return;
-      _editProduct = null;
-      _reportEditProductError();
+      return false;
     }
-  }
-
-  void _reportEditProductError() {
-    if (_disposed) return;
-    ApiChecker.checkApi(ApiResponse.withError(
-        getTranslated('vendor_save_error', Get.context!) ??
-            'Could not complete operation'));
   }
 
   void convertSeoInfoToMetaSeoInfo(SeoInfo seoInfo) {
@@ -901,6 +930,13 @@ class AddProductController extends ChangeNotifier {
     required String shippingCost,
     required bool isUpdate,
   }) {
+    if (_editProductState == EditProductLoadState.loading ||
+        _editProductState == EditProductLoadState.failure) {
+      showCustomSnackBarWidget(
+          _editProductError ?? _editProductErrorMessage(), context,
+          sanckBarType: SnackBarType.warning);
+      return false;
+    }
     if (variationController.hasAttributeLoadError) {
       showCustomSnackBarWidget(
           variationController.attributeLoadError ?? 'Could not load attributes',

@@ -20,6 +20,8 @@ import 'package:sixvalley_vendor_app/main.dart' show navigatorKey;
 class _Service extends Fake implements AddProductServiceInterface {
   final Map<int, Completer<ApiResponse>> edits = {};
   final List<Completer<ApiResponse>> uploads = [];
+  Future<ApiResponse> Function(String id)? imageResponder;
+  Future<ApiResponse> Function(String language)? attributeResponder;
 
   @override
   Future<dynamic> getEditProduct(int? id) {
@@ -33,6 +35,16 @@ class _Service extends Fake implements AddProductServiceInterface {
     final completer = Completer<ApiResponse>();
     uploads.add(completer);
     return completer.future;
+  }
+
+  @override
+  Future<dynamic> getProductImage(String id) {
+    return imageResponder!(id);
+  }
+
+  @override
+  Future<dynamic> getAttributeList(String language) {
+    return attributeResponder!(language);
   }
 }
 
@@ -52,7 +64,7 @@ class _Attribute extends Fake implements AttributeModel {
   bool get active => false;
 }
 
-ApiResponse _ok(Map<String, dynamic> data) => ApiResponse.withSuccess(Response(
+ApiResponse _ok(dynamic data) => ApiResponse.withSuccess(Response(
       requestOptions: RequestOptions(path: '/fixture'),
       statusCode: 200,
       data: data,
@@ -177,5 +189,164 @@ void main() {
     service.uploads[2].complete(ApiResponse.withError('failed'));
     await failing;
     expect(images.isLoading, isFalse);
+  });
+
+  testWidgets('edit states distinguish loading, failure and retry success',
+      (tester) async {
+    final service = _Service();
+    final controller = AddProductController(shopServiceInterface: service);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(MultiProvider(providers: [
+      ChangeNotifierProvider<AddProductController>.value(value: controller),
+      ChangeNotifierProvider<SplashController>.value(value: _Splash()),
+      ChangeNotifierProvider<DigitalProductController>.value(value: _Digital()),
+    ], child: MaterialApp(navigatorKey: navigatorKey, home: const Scaffold())));
+    final context = navigatorKey.currentContext!;
+
+    final load = controller.getEditProduct(context, 6, owner: 'a');
+    expect(controller.editProductState, EditProductLoadState.loading);
+    service.edits[6]!.complete(ApiResponse.withError('offline'));
+    await load;
+    expect(controller.editProductState, EditProductLoadState.failure);
+    expect(controller.editProductError, isNotEmpty);
+
+    final retry = controller.getEditProduct(context, 6, owner: 'a');
+    service.edits[6]!.complete(ApiResponse.withSuccess(Response(
+        requestOptions: RequestOptions(path: '/x'),
+        statusCode: 404,
+        data: {'message': 'not found'})));
+    await retry;
+    expect(controller.editProductState, EditProductLoadState.failure);
+
+    final invalid = controller.getEditProduct(context, 6, owner: 'a');
+    service.edits[6]!.complete(_ok({'id': 6, 'name': 123, 'translations': 'bad'}));
+    await invalid;
+    expect(controller.editProductState, EditProductLoadState.failure);
+    expect(controller.editProduct, isNull);
+    expect(controller.titleControllerList, isEmpty);
+
+    final success = controller.getEditProduct(context, 6, owner: 'a');
+    service.edits[6]!.complete(_ok({
+      'id': 6,
+      'name': 'Recovered',
+      'details': 'Recovered details',
+      'translations': [],
+    }));
+    await success;
+    expect(controller.editProductState, EditProductLoadState.success);
+    expect(controller.editProductError, isNull);
+    expect(controller.titleControllerList.first.text, 'Recovered');
+    expect(controller.descriptionControllerList.first.text, 'Recovered details');
+  });
+
+  testWidgets('image malformed payload releases operation and keeps good data',
+      (tester) async {
+    final service = _Service();
+    final controller = AddProductImageController(shopServiceInterface: service);
+    addTearDown(controller.dispose);
+    service.imageResponder = (id) async => _ok({
+          'images': [
+            {'image_name': '$id.png', 'storage': 'public'}
+          ],
+          'images_full_url': [
+            {'key': '$id.png', 'path': '/images/$id.png', 'status': 200}
+          ],
+          'color_images_full_url': [],
+        });
+    await controller.getProductImage('5');
+    expect(controller.imagesWithoutColor, ['/images/5.png']);
+    expect(controller.isLoading, isFalse);
+
+    service.imageResponder = (id) async => ApiResponse.withSuccess(Response(
+        requestOptions: RequestOptions(path: '/x'),
+        statusCode: 200,
+        data: 'malformed'));
+    await controller.getProductImage('6');
+    expect(controller.isLoading, isFalse);
+    expect(controller.imagesWithoutColor, ['/images/5.png']);
+
+    service.imageResponder = (id) async => _ok({
+          'images': [
+            {'image_name': '$id.png', 'storage': 'public'}
+          ],
+          'images_full_url': [
+            {'key': '$id.png', 'path': '/images/$id.png', 'status': 200}
+          ],
+          'color_images_full_url': [],
+        });
+    await controller.getProductImage('6');
+    expect(controller.imagesWithoutColor, ['/images/6.png']);
+  });
+
+  testWidgets('late upload for old product cannot mutate newer product state',
+      (tester) async {
+    final service = _Service();
+    final images = AddProductImageController(shopServiceInterface: service);
+    final variation = VariationController(addProductServiceInterface: service);
+    variation.attributeList!.add(_Attribute());
+    addTearDown(images.dispose);
+    addTearDown(variation.dispose);
+    service.imageResponder = (id) async => _ok({
+          'images': [],
+          'images_full_url': [],
+          'color_images_full_url': [],
+        });
+    await tester.pumpWidget(MultiProvider(providers: [
+      ChangeNotifierProvider<AddProductImageController>.value(value: images),
+      ChangeNotifierProvider<VariationController>.value(value: variation),
+    ], child: MaterialApp(navigatorKey: navigatorKey, home: const Scaffold())));
+    final context = navigatorKey.currentContext!;
+    await images.getProductImage('5');
+    final upload = images.addProductImage(context, ImageModel(), (_, __, ___, ____) {},
+        productId: 5);
+    await images.getProductImage('6');
+    service.uploads.single.complete(_ok({
+      'image_name': 'old-5.png',
+      'type': 'product',
+      'storage': 'public',
+    }));
+    expect(await upload, isFalse);
+    expect(images.productReturnImageList, isEmpty);
+    expect(images.isLoading, isFalse);
+
+    service.uploads.clear();
+    final malformed = images.addProductImage(context, ImageModel(), (_, __, ___, ____) {});
+    service.uploads.single.complete(ApiResponse.withSuccess(Response(
+        requestOptions: RequestOptions(path: '/x'),
+        statusCode: 200,
+        data: 'bad-image-response')));
+    expect(await malformed, isFalse);
+    expect(images.isLoading, isFalse);
+  });
+
+  testWidgets('malformed attribute entries fail safely and retry succeeds',
+      (tester) async {
+    final service = _Service();
+    final images = AddProductImageController(shopServiceInterface: service);
+    final edit = AddProductController(shopServiceInterface: service);
+    final variation = VariationController(addProductServiceInterface: service);
+    addTearDown(images.dispose);
+    addTearDown(edit.dispose);
+    addTearDown(variation.dispose);
+    await tester.pumpWidget(MultiProvider(providers: [
+      ChangeNotifierProvider<AddProductImageController>.value(value: images),
+      ChangeNotifierProvider<AddProductController>.value(value: edit),
+      ChangeNotifierProvider<VariationController>.value(value: variation),
+    ], child: MaterialApp(navigatorKey: navigatorKey, home: const Scaffold())));
+    final context = navigatorKey.currentContext!;
+    service.attributeResponder = (_) async => _ok([{}]);
+    await variation.getAttributeList(context, null, 'ar');
+    expect(variation.isLoading, isFalse);
+    expect(variation.hasAttributeLoadError, isTrue);
+    expect(variation.attributeList ?? [], isEmpty);
+
+    service.attributeResponder = (_) async => _ok([
+          {'id': 7, 'name': 'Size'}
+        ]);
+    await variation.getAttributeList(context, null, 'ar');
+    expect(variation.isLoading, isFalse);
+    expect(variation.hasAttributeLoadError, isFalse);
+    expect(variation.attributeList!.last.attribute.id, 7);
+    expect(variation.attributeList!.last.attribute.name, 'Size');
   });
 }

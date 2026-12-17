@@ -114,7 +114,15 @@ class VariationController extends ChangeNotifier {
     final attributes = <Map<String, dynamic>>[];
     for (final item in raw) {
       if (item is! Map) return null;
-      attributes.add(Map<String, dynamic>.from(item));
+      final map = Map<String, dynamic>.from(item);
+      final rawId = map['id'];
+      final id = rawId is num ? rawId.toInt() : int.tryParse('$rawId');
+      final name = map['name'];
+      if (id == null || id <= 0) return null;
+      if (name is! String || name.trim().isEmpty) return null;
+      map['id'] = id;
+      map['name'] = name.trim();
+      attributes.add(map);
     }
     return attributes;
   }
@@ -134,8 +142,11 @@ class VariationController extends ChangeNotifier {
 
   void _failAttributeLoad(ApiResponse? response) {
     _isLoading = false;
-    _attributeLoadError =
-        getTranslated('vendor_save_error', Get.context!) ?? 'Could not complete operation';
+    final context = Get.context;
+    _attributeLoadError = context == null
+        ? 'Could not complete operation'
+        : (getTranslated('vendor_save_error', context) ??
+            'Could not complete operation');
     if (response == null) {
       ApiChecker.checkApi(ApiResponse.withError(_attributeLoadError));
     } else {

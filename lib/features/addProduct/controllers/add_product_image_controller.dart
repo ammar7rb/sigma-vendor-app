@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:developer';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -170,7 +169,20 @@ class AddProductImageController extends ChangeNotifier {
 
 
 
-  Future<bool> addProductImage(BuildContext context, ImageModel imageForUpload, Function callback, {bool update =false, int? index, int? productId}) async {
+  bool _canWriteProductImage({int? productId, Object? owner}) {
+    if (_activeProductImageId != null &&
+        productId?.toString() != _activeProductImageId) {
+      return false;
+    }
+    if (owner != null &&
+        _activeProductImageOwner != null &&
+        _activeProductImageOwner != owner) {
+      return false;
+    }
+    return true;
+  }
+
+  Future<bool> addProductImage(BuildContext context, ImageModel imageForUpload, Function callback, {bool update =false, int? index, int? productId, Object? owner}) async {
 
     bool isColorVariationActive = Provider.of<VariationController>(context, listen: false).attributeList![0].active;
 
@@ -190,13 +202,17 @@ class AddProductImageController extends ChangeNotifier {
             context, response, callback,
             update: update,
             index: index,
-            isColorVariationActive: isColorVariationActive);
+            isColorVariationActive: isColorVariationActive,
+            productId: productId,
+            owner: owner);
       }
       return await _handleProductImageUploadResponse(
           null, response, callback,
           update: update,
           index: index,
-          isColorVariationActive: isColorVariationActive);
+          isColorVariationActive: isColorVariationActive,
+          productId: productId,
+          owner: owner);
     } finally {
       _endOperation(operation);
       if (!_disposed) notifyListeners();
@@ -210,6 +226,8 @@ class AddProductImageController extends ChangeNotifier {
     required bool update,
     required int? index,
     required bool isColorVariationActive,
+    int? productId,
+    Object? owner,
   }) async {
     if (response.response == null || response.response!.statusCode != 200) {
       ApiChecker.checkApi(response);
@@ -226,12 +244,30 @@ class AddProductImageController extends ChangeNotifier {
       }
       return false;
     }
+    if (!_canWriteProductImage(productId: productId, owner: owner)) {
+      return false;
+    }
     final name = map["image_name"];
     final type = map["type"];
-    _applyUploadedImageMap(map, name: name, type: type, update: update,
-        index: index, isColorVariationActive: isColorVariationActive);
+    if (name is! String || name.trim().isEmpty || type is! String) {
+      if (context != null && context.mounted) {
+        showCustomSnackBarWidget(
+            getTranslated('image_upload_failed', context), context);
+      }
+      return false;
+    }
+    try {
+      _applyUploadedImageMap(map, name: name, type: type, update: update,
+          index: index, isColorVariationActive: isColorVariationActive);
+    } catch (_) {
+      if (context != null && context.mounted) {
+        showCustomSnackBarWidget(
+            getTranslated('image_upload_failed', context), context);
+      }
+      return false;
+    }
     callback(true, name, type,
-        map['color_image'] != null ? map['color_image']['color'] : null);
+        map['color_image'] is Map ? map['color_image']['color'] : null);
     notifyListeners();
     return true;
   }
@@ -263,12 +299,13 @@ class AddProductImageController extends ChangeNotifier {
       });
     }
     if (!isColorVariationActive) return;
+    final colorImage = map["color_image"];
     if (update &&
-        map["color_image"] != null &&
-        map["color_image"]['color'] != null &&
+        colorImage is Map &&
+        colorImage['color'] != null &&
         index != null &&
         index < imagesWithColorForUpdate.length) {
-      final previousColor = map["color_image"]['color'];
+      final previousColor = colorImage['color'];
       final imageIndex =
           colorImageObject.indexWhere((v) => v.color == previousColor);
       if (imageIndex != -1) {
@@ -288,7 +325,7 @@ class AddProductImageController extends ChangeNotifier {
       }
     } else {
       colorImageObject.add(ColorImage(
-        color: map['color_image'] != null ? map['color_image']['color'] : null,
+        color: colorImage is Map ? colorImage['color'] : null,
         imageName: ImageFullUrl(key: name),
         storage: map['storage'],
       ));
@@ -322,6 +359,8 @@ class AddProductImageController extends ChangeNotifier {
   String? _latestProductImageId;
   Object? _latestProductImageOwner;
   Object? _latestProductImageOperation;
+  String? _activeProductImageId;
+  Object? _activeProductImageOwner;
   bool _disposed = false;
 
   void invalidatePendingProductImageRequests(
@@ -334,6 +373,8 @@ class AddProductImageController extends ChangeNotifier {
     _productImageRequestSerial++;
     _latestProductImageId = null;
     _latestProductImageOwner = null;
+    _activeProductImageId = null;
+    _activeProductImageOwner = null;
     final operation = _latestProductImageOperation;
     _latestProductImageOperation = null;
     if (operation != null) {
@@ -349,6 +390,8 @@ class AddProductImageController extends ChangeNotifier {
     _latestProductImageId = null;
     _latestProductImageOwner = null;
     _latestProductImageOperation = null;
+    _activeProductImageId = null;
+    _activeProductImageOwner = null;
     _activeOperations.clear();
     super.dispose();
   }
@@ -358,6 +401,13 @@ class AddProductImageController extends ChangeNotifier {
       serial == _productImageRequestSerial &&
       _latestProductImageId == id;
 
+  String _imageLoadErrorMessage() {
+    final context = Get.context;
+    if (context == null) return 'Could not complete operation';
+    return getTranslated('vendor_save_error', context) ??
+        'Could not complete operation';
+  }
+
   Future<void> getProductImage(String id, {bool isStorePreviousImage = false, bool isUpdate = true, Object? owner}) async {
     final requestSerial = ++_productImageRequestSerial;
     final previousOperation = _latestProductImageOperation;
@@ -366,109 +416,118 @@ class AddProductImageController extends ChangeNotifier {
     _latestProductImageOperation = operation;
     _latestProductImageId = id;
     _latestProductImageOwner = owner;
+    _activeProductImageId = id;
+    _activeProductImageOwner = owner;
+    _beginOperation(operation);
+    if (isUpdate) notifyListeners();
+    try {
+      ApiResponse apiResponse;
+      try {
+        apiResponse = await shopServiceInterface.getProductImage(id);
+      } catch (_) {
+        if (!_isCurrentProductImageRequest(requestSerial, id)) return;
+        ApiChecker.checkApi(ApiResponse.withError(_imageLoadErrorMessage()));
+        return;
+      }
+      if (!_isCurrentProductImageRequest(requestSerial, id)) return;
+      if (apiResponse.response == null ||
+          apiResponse.response!.statusCode != 200) {
+        ApiChecker.checkApi(apiResponse);
+        return;
+      }
+      final data = apiResponse.response!.data;
+      if (data is! Map) {
+        ApiChecker.checkApi(ApiResponse.withError(_imageLoadErrorMessage()));
+        return;
+      }
+      final ProductImagesModel parsed;
+      try {
+        parsed = ProductImagesModel.fromJson(Map<String, dynamic>.from(data));
+      } catch (_) {
+        ApiChecker.checkApi(ApiResponse.withError(_imageLoadErrorMessage()));
+        return;
+      }
+      if (!_validProductImagesModel(parsed)) {
+        ApiChecker.checkApi(ApiResponse.withError(_imageLoadErrorMessage()));
+        return;
+      }
+      _applyProductImages(parsed, isStorePreviousImage);
+    } finally {
+      _endOperation(operation);
+      if (identical(_latestProductImageOperation, operation)) {
+        _latestProductImageOperation = null;
+      }
+      if (!_disposed && _isCurrentProductImageRequest(requestSerial, id)) {
+        notifyListeners();
+      }
+    }
+  }
+
+  bool _validProductImagesModel(ProductImagesModel model) {
+    final images = model.images ?? const <ImageFullUrl>[];
+    final storage = model.imagesStorage;
+    if (images.isNotEmpty) {
+      if (storage == null || storage.length < images.length) return false;
+    }
+    return true;
+  }
+
+  void _applyProductImages(ProductImagesModel parsed, bool isStorePreviousImage) {
     imagesWithoutColor = [];
     productReturnImageList = [];
-    colorImageObject = [];
-    imagesWithColorForUpdate =[];
+    imagesWithColorForUpdate = [];
     imageKeysWithColor = [];
     imageKeysWithoutColor = [];
-    _beginOperation(operation);
-    if(isUpdate) {
-      notifyListeners();
-    }
-    ApiResponse apiResponse = await shopServiceInterface.getProductImage(id);
-    if (!_isCurrentProductImageRequest(requestSerial, id)) return;
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      imagesWithoutColor = [];
-      productReturnImageList = [];
-      imagesWithColorForUpdate =[];
-      colorImageObject.clear();
-      productImagesModel = ProductImagesModel.fromJson(apiResponse.response?.data);
-
-      if(productImagesModel!.colorImage!.isNotEmpty) {
-        colorImageObject = productImagesModel?.colorImage ?? [];
-
-        if(isStorePreviousImage) {
-          previousColorImage = [];
-          previousColorImage.addAll(productImagesModel?.colorImage ?? []);
-          // previousColorImage = productImagesModel?.colorImage ?? [];
-          for (var v in previousColorImage) {
-            debugPrint('-----------previous image value------${v.imageName?.key} || ${v.imageName?.path} || ${v.color} || ${v.storage}');
-          }
+    colorImageObject.clear();
+    productImagesModel = parsed;
+    final colorImages = parsed.colorImage ?? const [];
+    if (colorImages.isNotEmpty) {
+      colorImageObject = List<ColorImage>.from(colorImages);
+      if (isStorePreviousImage) {
+        previousColorImage = [];
+        previousColorImage.addAll(colorImages);
+      }
+      for (int i = 0; i < colorImages.length; i++) {
+        final img = colorImages[i];
+        if (img.color != null) {
+          imagesWithColorForUpdate.add(img.imageName?.key ?? '');
         }
-
-        for(int i = 0; i<productImagesModel!.colorImage!.length; i++) {
-          ColorImage img = productImagesModel!.colorImage![i];
-
-          if(img.color != null){
-            imagesWithColorForUpdate.add(img.imageName?.key ??'');
-            log("===>vai response ==> ${img.color}");
-          }
-
-
-          if(imagesWithColor.isNotEmpty) {
-            for(int index=0; index<imagesWithColor.length; index++) {
-              log("withcolor==> ${imagesWithColor[index].color}----> ${img.color}");
-              String retColor = imagesWithColor[index].color!;
-              String? bb;
-              if(retColor.contains('#')){
-                bb = retColor.replaceAll('#', '');
-              }
-              log("withcolor==>chk $bb----> ${img.color}");
-              if(bb == img.color) {
-                setStringImage(index, img.imageName?.key  ?? '', img.color ?? '', path: img.imageName?.path);
-                imageKeysWithColor.add(img.imageName?.key ?? '');
-              }
+        if (imagesWithColor.isNotEmpty) {
+          for (int index = 0; index < imagesWithColor.length; index++) {
+            final retColor = imagesWithColor[index].color;
+            if (retColor == null) continue;
+            final bb = retColor.contains('#') ? retColor.replaceAll('#', '') : null;
+            if (bb == img.color) {
+              setStringImage(index, img.imageName?.key ?? '', img.color ?? '',
+                  path: img.imageName?.path);
+              imageKeysWithColor.add(img.imageName?.key ?? '');
             }
           }
-          // if(img.color == null){
-          //   imagesWithoutColor.add(img.imageName?.path ?? '');
-          //   withoutColorKeys.add(img.imageName?.key ?? '');
-          // }
         }
       }
-
-      List<String> pathList = [];
-      List<Map<String, dynamic>> keyList = [];
-      final Set<String> colorImagesPaths = {};
-
-      for(final imageModel in imagesWithColor) {
-        if(imageModel.colorImage?.imageName?.path != null) {
-          colorImagesPaths.add(imageModel.colorImage!.imageName!.path!);
-
-        }
-      }
-
-
-      for(int i = 0; i < (productImagesModel?.images?.length ?? 0); i++) {
-        if(productImagesModel?.images?[i].path != '') {
-
-          if(!colorImagesPaths.contains(productImagesModel?.images?[i].path)) {
-            pathList.add(productImagesModel?.images![i].path ?? '');
-
-          }
-
-          keyList.add({
-            "image_name" : productImagesModel?.images![i].key ?? '',
-            "storage" : productImagesModel?.imagesStorage![i].storage ?? 'public',
-          });
-
-          imageKeysWithoutColor.add(productImagesModel?.images![i].key ?? '');
-
-        }
-      }
-
-      imagesWithoutColor.addAll(pathList);
-      productReturnImageList?.addAll(keyList);
-
-    } else {
-      ApiChecker.checkApi(apiResponse);
     }
-    _endOperation(operation);
-    if (identical(_latestProductImageOperation, operation)) {
-      _latestProductImageOperation = null;
+    final pathList = <String>[];
+    final keyList = <Map<String, dynamic>>[];
+    final colorImagesPaths = <String>{};
+    for (final imageModel in imagesWithColor) {
+      if (imageModel.colorImage?.imageName?.path != null) {
+        colorImagesPaths.add(imageModel.colorImage!.imageName!.path!);
+      }
     }
-    if (!_disposed) notifyListeners();
+    final images = parsed.images ?? const <ImageFullUrl>[];
+    final storage = parsed.imagesStorage ?? const <ImagesStorage>[];
+    for (int i = 0; i < images.length; i++) {
+      final path = images[i].path;
+      if (path == null || path == '') continue;
+      if (!colorImagesPaths.contains(path)) pathList.add(path);
+      keyList.add({
+        "image_name": images[i].key ?? '',
+        "storage": storage[i].storage ?? 'public',
+      });
+      imageKeysWithoutColor.add(images[i].key ?? '');
+    }
+    imagesWithoutColor.addAll(pathList);
+    productReturnImageList?.addAll(keyList);
   }
 
   void setStringImage(int index, String image, String colorCode, {String? path}) {

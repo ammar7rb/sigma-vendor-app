@@ -391,12 +391,47 @@ class AddProductScreenState extends State<AddProductScreen>
     );
   }
 
+  Widget _buildEditProductFailure(
+      BuildContext context, AddProductController controller) {
+    final message = controller.editProductError ??
+        getTranslated('vendor_save_error', context) ??
+        '';
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.error_outline, size: 42),
+          const SizedBox(height: 12),
+          Text(message, textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: widget.product == null
+                ? null
+                : () => _retryEditProduct(controller),
+            child: Text(getTranslated('retry', context) ?? 'Retry'),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  void _retryEditProduct(AddProductController controller) {
+    final product = widget.product;
+    if (product == null) return;
+    controller.getEditProduct(context, product.id, owner: _editRequestOwner);
+  }
+
   Widget _buildBody(BuildContext context, double keyboardHeight) {
     return Consumer<VariationController>(
         builder: (context, variationController, child) {
       return Consumer<AddProductController>(
           builder: (context, resProvider, child) {
-        if (widget.product != null && resProvider.editProduct == null ||
+        if (widget.product != null &&
+            resProvider.editProductState == EditProductLoadState.failure) {
+          return _buildEditProductFailure(context, resProvider);
+        }
+        if ((widget.product != null &&
+                resProvider.editProductState != EditProductLoadState.success) ||
             variationController.isLoading) {
           return const Center(child: CircularProgressIndicator());
         }
