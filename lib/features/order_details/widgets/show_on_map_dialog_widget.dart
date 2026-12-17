@@ -11,6 +11,18 @@ class ShowOnMapDialogWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lat = double.tryParse(billingAddressData?.latitude ?? '');
+    final lng = double.tryParse(billingAddressData?.longitude ?? '');
+    if (lat == null || lng == null || !lat.isFinite || !lng.isFinite) {
+      return const Dialog(
+        child: SizedBox(
+          height: 140,
+          child: Center(
+            child: Icon(Icons.location_off_outlined, size: 40),
+          ),
+        ),
+      );
+    }
     return Consumer<OrderDetailsController>(
         builder: (context, resProvider, child) {
       Set<Marker> markers = resProvider.markers;
@@ -23,9 +35,7 @@ class ShowOnMapDialogWidget extends StatelessWidget {
               child: GoogleMap(
                 mapType: MapType.normal,
                 initialCameraPosition: CameraPosition(
-                  target: LatLng(
-                      double.parse(billingAddressData?.latitude ?? ''),
-                      double.parse(billingAddressData?.longitude ?? '')),
+                  target: LatLng(lat, lng),
                   zoom: 15,
                 ),
                 markers: markers,

@@ -181,14 +181,11 @@ class RefundStatus {
     id = json['id'];
     refundRequestId = json['refund_request_id'];
     changeBy = json['change_by'];
-    if(json['change_by_id']!=null)
-      {
-        try{
-          changeById = json['change_by_id'];
-        }catch(e){
-          changeById = int.parse(json['change_by_id']);
-        }
-      }
+    if (json['change_by_id'] != null) {
+      changeById = json['change_by_id'] is int
+          ? json['change_by_id'] as int
+          : int.tryParse(json['change_by_id'].toString());
+    }
 
     status = json['status'];
     message = json['message'];

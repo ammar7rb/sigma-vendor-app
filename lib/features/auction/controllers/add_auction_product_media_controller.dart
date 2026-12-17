@@ -53,6 +53,17 @@ class AddAuctionProductMediaController extends ChangeNotifier {
     return List.unmodifiable(_existingImageKeys);
   }
 
+  void _syncAuctionMetaImage(String metaPath) {
+    final context = Get.context;
+    if (context == null) return;
+    try {
+      Provider.of<AddAuctionProductController>(context, listen: false)
+          .updateSeoFields(metaImage: metaPath);
+    } on ProviderNotFoundException catch (e) {
+      debugPrint('Auction SEO controller unavailable: $e');
+    }
+  }
+
   Future<void> pickThumbnail() async {
     final XFile? picked = await ImageValidationHelper.validateAndPickImage(
       source: ImageSource.gallery,
@@ -64,10 +75,7 @@ class AddAuctionProductMediaController extends ChangeNotifier {
       _existingThumbnailUrl = null;
       if ((_existingMetaImageUrl == null || (_existingMetaImageUrl?.isEmpty ?? true)) && _metaImageFile == null) {
         _metaImageFile = picked;
-        try {
-          final auctionController = Provider.of<AddAuctionProductController>(Get.context!, listen: false);
-          auctionController.updateSeoFields(metaImage: picked.path);
-        } catch (_) {}
+        _syncAuctionMetaImage(picked.path);
       }
       notifyListeners();
     }
@@ -82,10 +90,7 @@ class AddAuctionProductMediaController extends ChangeNotifier {
     if (picked != null) {
       _metaImageFile = picked;
       _existingMetaImageUrl = null;
-      try {
-        final auctionController = Provider.of<AddAuctionProductController>(Get.context!, listen: false);
-        auctionController.updateSeoFields(metaImage: picked.path);
-      } catch (_) {}
+      _syncAuctionMetaImage(picked.path);
       notifyListeners();
     }
   }
@@ -98,10 +103,9 @@ class AddAuctionProductMediaController extends ChangeNotifier {
 
   void removeMetaImage() {
     _metaImageFile = null;
-    try {
-      final auctionController = Provider.of<AddAuctionProductController>(Get.context!, listen: false);
-      if (_existingMetaImageUrl == null) auctionController.updateSeoFields(metaImage: '');
-    } catch (_) {}
+    if (_existingMetaImageUrl == null) {
+      _syncAuctionMetaImage('');
+    }
     notifyListeners();
   }
 
@@ -112,10 +116,7 @@ class AddAuctionProductMediaController extends ChangeNotifier {
 
   void clearExistingMetaImage() {
     _existingMetaImageUrl = null;
-    try {
-      final auctionController = Provider.of<AddAuctionProductController>(Get.context!, listen: false);
-      auctionController.updateSeoFields(metaImage: '');
-    } catch (_) {}
+    _syncAuctionMetaImage('');
     notifyListeners();
   }
 
@@ -254,14 +255,12 @@ class AddAuctionProductMediaController extends ChangeNotifier {
       }
     }
 
-    try {
-      final seoPath = product.seoInfo?.imageFullUrl?.path ?? '';
-      final directPath = product.metaImageFullUrl?.path ?? '';
-      final metaPath = seoPath.isNotEmpty ? seoPath : directPath;
-      if (metaPath.isNotEmpty && _metaImageFile == null) {
-        _existingMetaImageUrl = metaPath;
-      }
-    } catch (_) {}
+    final seoPath = product.seoInfo?.imageFullUrl?.path ?? '';
+    final directPath = product.metaImageFullUrl?.path ?? '';
+    final metaPath = seoPath.isNotEmpty ? seoPath : directPath;
+    if (metaPath.isNotEmpty && _metaImageFile == null) {
+      _existingMetaImageUrl = metaPath;
+    }
 
     if (product.customVideoUrl != null && product.customVideoUrl!.isNotEmpty) {
       _existingCustomVideoFilename = product.customVideoUrl;
@@ -272,14 +271,12 @@ class AddAuctionProductMediaController extends ChangeNotifier {
     _existingImagesModified = false;
     final rawImages = product.additionalImageFullUrls;
     if (rawImages != null && rawImages.isNotEmpty) {
-      try {
-        for (var item in rawImages) {
-          if (item.path != null && item.path!.isNotEmpty) {
-            _existingImageUrls.add(item.path!);
-            _existingImageKeys.add(item.key ?? '');
-          }
+      for (final item in rawImages) {
+        if (item.path != null && item.path!.isNotEmpty) {
+          _existingImageUrls.add(item.path!);
+          _existingImageKeys.add(item.key ?? '');
         }
-      } catch (_) {}
+      }
     }
 
     if(isUpdate) {

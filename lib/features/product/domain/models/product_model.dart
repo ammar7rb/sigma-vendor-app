@@ -364,9 +364,6 @@ class Product {
       this.tags = tags;
     }
 
-    if (taxIds != null) {
-      taxIds = taxIds;
-    }
   }
 
   Product.fromJson(Map<String, dynamic> json, {bool fromGetProducts = false}) {

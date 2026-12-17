@@ -31,8 +31,10 @@ import 'package:sixvalley_vendor_app/features/auth/controllers/auth_controller.d
 import 'package:sixvalley_vendor_app/features/notification/controllers/notification_controller.dart';
 import 'package:sixvalley_vendor_app/features/notification/domain/services/notification_service_interface.dart';
 import 'package:sixvalley_vendor_app/features/order/domain/models/order_model.dart';
+import 'package:sixvalley_vendor_app/features/order_details/widgets/show_on_map_dialog_widget.dart';
 import 'package:sixvalley_vendor_app/features/product/controllers/category_controller.dart';
 import 'package:sixvalley_vendor_app/features/product/domain/models/product_model.dart';
+import 'package:sixvalley_vendor_app/features/refund/domain/models/refund_details_model.dart';
 import 'package:sixvalley_vendor_app/features/shop/controllers/shop_controller.dart';
 import 'package:sixvalley_vendor_app/features/shop/domain/models/shop_model.dart';
 import 'package:sixvalley_vendor_app/features/splash/controllers/splash_controller.dart';
@@ -211,6 +213,31 @@ void main() {
     final order = Order(id: 77, orderStatus: 'failed_to_deliver');
     expect(order.id, 77);
     expect(order.orderStatus, 'failed_to_deliver');
+  });
+
+  test('Batch 22/24: Product.taxIds constructor and RefundStatus.fromJson handle values safely', () {
+    final product = Product(id: 9, taxIds: [1, 2]);
+    expect(product.taxIds, [1, 2]);
+
+    final statusFromInt = RefundStatus.fromJson({'change_by_id': 5, 'status': 'approved'});
+    final statusFromString = RefundStatus.fromJson({'change_by_id': '6', 'status': 'rejected'});
+    final statusFromBad = RefundStatus.fromJson({'change_by_id': 'bad', 'status': 'pending'});
+    expect(statusFromInt.changeById, 5);
+    expect(statusFromString.changeById, 6);
+    expect(statusFromBad.changeById, isNull);
+  });
+
+  testWidgets('Batch 24: ShowOnMapDialogWidget renders fallback instead of throwing on empty coordinates',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ShowOnMapDialogWidget(
+          billingAddressData: BillingAddressData(latitude: '', longitude: null),
+        ),
+      ),
+    );
+    expect(find.byIcon(Icons.location_off_outlined), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   test('Batch 21/27: NotificationController releases loading on errors and drops stale pages', () async {

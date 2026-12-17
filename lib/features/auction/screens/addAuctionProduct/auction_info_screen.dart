@@ -59,14 +59,14 @@ class AuctionInfoScreenState extends State<AuctionInfoScreen> with TickerProvide
       maximumDecrementController.text = widget.auctionProduct!.maximumDecrementAmount?.toString() ?? '';
 
       if (!widget.isRelaunch) {
-        try {
-          if (widget.auctionProduct!.startTime != null && widget.auctionProduct!.startTime!.isNotEmpty) {
-            selectedStartTime = DateTime.tryParse(widget.auctionProduct!.startTime!)?.toLocal();
-          }
-          if (widget.auctionProduct!.endTime != null && widget.auctionProduct!.endTime!.isNotEmpty) {
-            selectedEndTime = DateTime.tryParse(widget.auctionProduct!.endTime!)?.toLocal();
-          }
-        } catch (e) {}
+        final rawStart = widget.auctionProduct!.startTime;
+        if (rawStart != null && rawStart.isNotEmpty) {
+          selectedStartTime = DateTime.tryParse(rawStart)?.toLocal();
+        }
+        final rawEnd = widget.auctionProduct!.endTime;
+        if (rawEnd != null && rawEnd.isNotEmpty) {
+          selectedEndTime = DateTime.tryParse(rawEnd)?.toLocal();
+        }
       }
 
       if (widget.auctionProduct?.taxVats != null) {
