@@ -35,15 +35,7 @@ class AddProductSectionWidget extends StatelessWidget {
     return Container(
       margin:
           const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-      decoration: isDecoration
-          ? BoxDecoration(
-              borderRadius: BorderRadius.circular(AppDesign.radiusLarge),
-              color: Theme.of(context).cardColor,
-              border: Border.all(
-                  color: Theme.of(context).dividerColor.withValues(alpha: .45)),
-              boxShadow: AppDesign.softShadow(Theme.of(context).brightness),
-            )
-          : null,
+      decoration: _buildDecoration(context),
       child: Material(
         type: MaterialType.transparency,
         child: Column(
@@ -53,23 +45,39 @@ class AddProductSectionWidget extends StatelessWidget {
               _buildBodyLargePadding(context),
             if (subTitle != null)
               _buildRow(context),
-            ShimmerOverlayWrapper(
-              isActive: (isAiGenerating ?? false),
-              opacity: 0.3,
-              baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
-              highlightColor:
-                  Theme.of(context).primaryColor.withValues(alpha: 0.3),
-              child: SizedBox(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: childrenPadding ?? 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: childrens,
-                  ),
-                ),
-              ),
-            ),
+            _buildShimmerContent(context),
           ],
+        ),
+      ),
+    );
+  }
+
+  BoxDecoration? _buildDecoration(BuildContext context) {
+    if (!isDecoration) {
+      return null;
+    }
+    return BoxDecoration(
+      borderRadius: BorderRadius.circular(AppDesign.radiusLarge),
+      color: Theme.of(context).cardColor,
+      border: Border.all(
+          color: Theme.of(context).dividerColor.withValues(alpha: .45)),
+      boxShadow: AppDesign.softShadow(Theme.of(context).brightness),
+    );
+  }
+
+  ShimmerOverlayWrapper _buildShimmerContent(BuildContext context) {
+    return ShimmerOverlayWrapper(
+      isActive: (isAiGenerating ?? false),
+      opacity: 0.3,
+      baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
+      highlightColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
+      child: SizedBox(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: childrenPadding ?? 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: childrens,
+          ),
         ),
       ),
     );

@@ -191,6 +191,10 @@ class RichDescriptionWidget extends StatelessWidget {
       return _buildText(context);
     }
 
+    return _buildSpansRichText(context, _buildHighlightSpans(context));
+  }
+
+  List<TextSpan> _buildHighlightSpans(BuildContext context) {
     List<TextSpan> spans = [];
     String remainingText = description;
 
@@ -211,13 +215,7 @@ class RichDescriptionWidget extends StatelessWidget {
           spans.add(TextSpan(text: remainingText.substring(0, firstIndex)));
         }
 
-        spans.add(TextSpan(
-          text: currentHighlight,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: Theme.of(context).textTheme.headlineMedium?.color ?? Colors.black,
-          ),
-        ));
+        spans.add(_buildHighlightSpan(context, currentHighlight));
         remainingText = remainingText.substring(firstIndex + currentHighlight.length);
       } else {
         spans.add(TextSpan(text: remainingText));
@@ -225,7 +223,17 @@ class RichDescriptionWidget extends StatelessWidget {
       }
     }
 
-    return _buildSpansRichText(context, spans);
+    return spans;
+  }
+
+  TextSpan _buildHighlightSpan(BuildContext context, String currentHighlight) {
+    return TextSpan(
+      text: currentHighlight,
+      style: TextStyle(
+        fontWeight: FontWeight.bold,
+        color: Theme.of(context).textTheme.headlineMedium?.color ?? Colors.black,
+      ),
+    );
   }
 
   Text _buildText(BuildContext context) {

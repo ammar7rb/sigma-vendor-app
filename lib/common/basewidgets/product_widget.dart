@@ -44,107 +44,118 @@ class _ProductWidgetState extends State<ProductWidget> {
   @override
   Widget build(BuildContext context) {
     double imageSize = MediaQuery.of(context).size.width/2.5;
-    double totalRatting = 0;
-    double averageProductRatting = 0;
-    if(widget.productModel.reviews!.isNotEmpty){
-      for(int i =0; i< widget.productModel.reviews!.length; i++ ){
-        totalRatting += widget.productModel.reviews![i].rating!;
-      }
-      averageProductRatting = totalRatting/widget.productModel.reviews!.length;
-    }
+    final double averageProductRatting = _averageProductRating();
     return GestureDetector(
       onTap: ()=> Navigator.push(context, MaterialPageRoute(builder: (_)=> ProductDetailsScreen(productModel: widget.productModel))),
       child: SizedBox(width: imageSize+20,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 7.0,vertical: 4.0),
           child: Stack(children: [
-              Container(decoration: BoxDecoration(color: Theme.of(context).cardColor),
-
-                child: Column(children: [
-                  _buildProductModelContainer(context, imageSize),
-                  const SizedBox(height: Dimensions.paddingSizeSmall,),
-
-                  Flexible(child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(widget.productModel.name ?? '', style: robotoRegular.copyWith(
-                          color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),fontSize: Dimensions.fontSizeDefault
-                      ),
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      Row(mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          RatingBar(rating: averageProductRatting),
-                          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                          Text('(${widget.productModel.reviewsCount.toString()})')
-                        ],
-                      )
-
-                    ],),
-                  ),
-                  ),
-                ],),
-              ),
-
-              Positioned(top: 0,right: 0,
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: SpeedDial(
-                    animationDuration: const Duration(milliseconds: 300),
-                    overlayOpacity: 0,
-                    icon: Icons.more_horiz,
-                    activeIcon: Icons.close,
-                    spacing: 3,
-                    mini: mini,
-                    openCloseDial: isDialOpen,
-                    childPadding: const EdgeInsets.all(5),
-                    spaceBetweenChildren: 4,
-                    buttonSize: buttonSize,
-                    childrenButtonSize: childrenButtonSize,
-                    visible: visible,
-                    direction: speedDialDirection,
-                    switchLabelPosition: switchLabelPosition,
-                    closeManually: true,
-                    renderOverlay: renderOverlay,
-                    useRotationAnimation: useRAnimation,
-                    backgroundColor: Theme.of(context).cardColor,
-                    foregroundColor: Theme.of(context).disabledColor,
-                    elevation: extend? 0: 8.0,
-                    animationCurve: Curves.elasticInOut,
-                    isOpenOnStart: false,
-                    shape: customDialRoot ? const RoundedRectangleBorder() : const StadiumBorder(),
-                    onOpen: () {
-                      setState(() {
-                        extend = true;
-                      });
-                    },
-                    onClose: () {
-                      setState(() {
-                        extend = false;
-                      });
-                    },
-                    children: [
-                      SpeedDialChild(elevation: 0,
-                        child: Padding(padding: const EdgeInsets.all(8.0),
-                            child: Image.asset(Images.editIcon)),
-
-                        onTap:() => _handleProductModelTap(),
-                      ),
-                      SpeedDialChild( elevation: 0,
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Image.asset(Images.delete),
-                        ),
-                        onTap: () => _handleShowDialogTap(),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
+              _buildProductCard(context, imageSize, averageProductRatting),
+              _buildSpeedDial(context),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  double _averageProductRating() {
+    double totalRatting = 0;
+    final reviews = widget.productModel.reviews;
+    if(reviews != null && reviews.isNotEmpty){
+      for(int i =0; i< reviews.length; i++ ){
+        totalRatting += reviews[i].rating ?? 0;
+      }
+      return totalRatting/reviews.length;
+    }
+    return 0.0;
+  }
+
+  Container _buildProductCard(BuildContext context, double imageSize, double averageProductRatting) {
+    return Container(decoration: BoxDecoration(color: Theme.of(context).cardColor),
+
+      child: Column(children: [
+        _buildProductModelContainer(context, imageSize),
+        const SizedBox(height: Dimensions.paddingSizeSmall,),
+
+        Flexible(child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(widget.productModel.name ?? '', style: robotoRegular.copyWith(
+                color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),fontSize: Dimensions.fontSizeDefault
+            ),
+                maxLines: 1, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            Row(mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                RatingBar(rating: averageProductRatting),
+                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                Text('(${widget.productModel.reviewsCount.toString()})')
+              ],
+            )
+
+          ],),
+        ),
+        ),
+      ],),
+    );
+  }
+
+  Positioned _buildSpeedDial(BuildContext context) {
+    return Positioned(top: 0,right: 0,
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: _buildSpeedDialButton(context),
+      ),
+    );
+  }
+
+  SpeedDial _buildSpeedDialButton(BuildContext context) {
+    return SpeedDial(
+      animationDuration: const Duration(milliseconds: 300),
+      overlayOpacity: 0,
+      icon: Icons.more_horiz,
+      activeIcon: Icons.close,
+      spacing: 3,
+      mini: mini,
+      openCloseDial: isDialOpen,
+      childPadding: const EdgeInsets.all(5),
+      spaceBetweenChildren: 4,
+      buttonSize: buttonSize,
+      childrenButtonSize: childrenButtonSize,
+      visible: visible,
+      direction: speedDialDirection,
+      switchLabelPosition: switchLabelPosition,
+      closeManually: true,
+      renderOverlay: renderOverlay,
+      useRotationAnimation: useRAnimation,
+      backgroundColor: Theme.of(context).cardColor,
+      foregroundColor: Theme.of(context).disabledColor,
+      elevation: extend? 0: 8.0,
+      animationCurve: Curves.elasticInOut,
+      isOpenOnStart: false,
+      shape: customDialRoot ? const RoundedRectangleBorder() : const StadiumBorder(),
+      onOpen: () => _setDialExtended(true),
+      onClose: () => _setDialExtended(false),
+      children: [
+        _buildSpeedDialChild(Images.editIcon, () => _handleProductModelTap()),
+        _buildSpeedDialChild(Images.delete, () => _handleShowDialogTap()),
+      ],
+    );
+  }
+
+  void _setDialExtended(bool value) {
+    setState(() {
+      extend = value;
+    });
+  }
+
+  SpeedDialChild _buildSpeedDialChild(String icon, VoidCallback onTap) {
+    return SpeedDialChild(elevation: 0,
+      child: Padding(padding: const EdgeInsets.all(8.0),
+          child: Image.asset(icon)),
+      onTap: onTap,
     );
   }
 
@@ -155,6 +166,7 @@ class _ProductWidgetState extends State<ProductWidget> {
     });
 
     await Future.delayed(const Duration(milliseconds : 350));
+    if(!mounted) return;
       Navigator.of(Get.context!).push(MaterialPageRoute(builder: (_) => AddProductTabView(product: widget.productModel, fromHome: false)));
   }
 
@@ -165,6 +177,7 @@ class _ProductWidgetState extends State<ProductWidget> {
     });
 
     await Future.delayed(const Duration(milliseconds : 350));
+    if(!mounted) return;
     showDialog(context: Get.context!, builder: (BuildContext context){
       return _buildAreYouSureWantToDeleteThisProductConfirmationDialogWidget(context);});
   }

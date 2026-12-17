@@ -108,6 +108,10 @@ class GapBorderPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth;
 
+    canvas.drawPath(_buildBorderPath(size), paint);
+  }
+
+  Path _buildBorderPath(Size size) {
     final r = radius;
     final path = Path();
 
@@ -144,7 +148,7 @@ class GapBorderPainter extends CustomPainter {
 
     // Left side
     path.lineTo(0, r);
-    canvas.drawPath(path, paint);
+    return path;
   }
 
   @override

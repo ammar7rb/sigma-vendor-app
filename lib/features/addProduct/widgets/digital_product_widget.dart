@@ -41,7 +41,6 @@ class _DigitalProductWidgetState extends State<DigitalProductWidget> {
 
   @override
   Widget build(BuildContext context) {
-
     return Column(children: [
       !widget.fromAddProductNextScreen ?
       Padding(
@@ -52,203 +51,163 @@ class _DigitalProductWidgetState extends State<DigitalProductWidget> {
       !widget.fromAddProductNextScreen ?
       SizedBox(height: widget.resProvider!.productTypeIndex == 1? Dimensions.paddingSizeSmall : 0) : const SizedBox(),
 
-
-      widget.fromAddProductNextScreen && widget.resProvider!.productTypeIndex == 1 && Provider.of<DigitalProductController>(context,listen: false).digitalProductTypeIndex == 1?
-      Consumer<DigitalProductController>(
-        builder: (context, digitalProductController, child){
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, 0),
-            child: Container(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-              width: MediaQuery.of(context).size.width,
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)
-              ),
-              child: InkWell(
-                splashColor: Colors.transparent,
-                onTap: () async {
-                  List<String> disallowedExtensions = [];
-
-                  disallowedExtensions.addAll(AppConstants.disallowedExtensions);
-
-                  if(!AppConstants.demo) {
-                    disallowedExtensions.addAll(['zip']);
-                  }
-
-                  FilePickerResult? result = await FilePicker.pickFiles(
-                    type: FileType.custom,
-                  );
-
-                  bool hasInvalidFile = false;
-
-                  if(result != null) {
-                    if (disallowedExtensions.contains(result.files.first.extension?.toLowerCase())) {
-                      hasInvalidFile = true;
-                      result = null;
-                    }
-                  }
-
-                  if(hasInvalidFile) {
-                    showCustomSnackBarWidget('${getTranslated('invalid_file_type', Get.context!)} ', Get.context!, sanckBarType: SnackBarType.error);
-                  }
-
-
-                  if (result != null) {
-                    double value =   ImageValidationHelper.getFileSizeFromFile(File(result.files.single.path!));
-
-                    ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
-
-                    if(value >  (configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)) {
-                      showCustomSnackBarWidget('${getTranslated('maximum_image_size', Get.context!)} ${(configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)}MB', Get.context!, sanckBarType: SnackBarType.warning);
-                    } else {
-                      file = File(result.files.single.path!);
-                      fileSize = await file!.length();
-                      fileNamed = result.files.first;
-                      digitalProductController.setSelectedFileName(file);
-                    }
-                  }
-                },
-                child: Builder(
-                  builder: (context) {
-                    return Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        color: Theme.of(context).cardColor,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            getTranslated('upload_file', context)!,
-                            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                          _buildRichText(context),
-                          SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-
-
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
-                                  color: Theme.of(context).highlightColor,
-                                ),
-                                child: DottedBorder(
-                                    options: RoundedRectDottedBorderOptions (
-                                      padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                                      dashPattern: const [4,5],
-                                      color: (!digitalProductController.isPreviewNull || digitalProductController.digitalProductPreview != null ) ? Theme.of(context).primaryColor : Theme.of(context).hintColor,
-                                      radius: const Radius.circular(Dimensions.paddingEye),
-                                    ),
-                                    child: Container(
-                                        height: 110,
-                                        decoration: BoxDecoration(
-                                          color: Theme.of(context).cardColor,
-                                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                        ),
-                                        child: Stack(
-                                          children: [
-
-                                            Positioned.fill(
-                                              child: Center(
-                                                child:Column(
-                                                  mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center,
-                                                  children: [
-
-                                                    if(fileNamed == null && widget.product?.digitalFileReady == null)
-                                                      ...[
-                                                        InkWell(
-                                                          onTap: () async {
-                                                            List<String> disallowedExtensions = [];
-                                                            disallowedExtensions.addAll(AppConstants.disallowedExtensions);
-
-                                                            if(AppConstants.demo) {
-                                                              disallowedExtensions.addAll(['zip']);
-                                                            }
-
-                                                            FilePickerResult? result = await FilePicker.pickFiles(
-                                                              type: FileType.custom,
-                                                            );
-
-                                                            bool hasInvalidFile = false;
-
-                                                            if(result != null) {
-                                                              if (disallowedExtensions.contains(result.files.first.extension?.toLowerCase())) {
-                                                                hasInvalidFile = true;
-                                                                result = null;
-                                                              }
-                                                            }
-
-                                                            if(hasInvalidFile) {
-                                                              showCustomSnackBarWidget('${getTranslated('invalid_file_type', Get.context!)} ', Get.context!, sanckBarType: SnackBarType.error);
-                                                            }
-
-                                                            if (result != null) {
-                                                              double value =   ImageValidationHelper.getFileSizeFromFile(File(result.files.single.path!));
-
-                                                              ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
-
-                                                              if(value >  (configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)) {
-                                                                showCustomSnackBarWidget('${getTranslated('maximum_image_size', Get.context!)} ${(configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)}MB', Get.context!, sanckBarType: SnackBarType.warning);
-                                                              } else {
-                                                                file = File(result.files.single.path!);
-                                                                fileSize = await file!.length();
-                                                                fileNamed = result.files.first;
-                                                                digitalProductController.setSelectedFileName(file);
-                                                              }
-                                                            }
-                                                          },
-                                                          child: _buildClickToAddColumn(context),
-                                                        )
-                                                      ],
-
-
-
-
-                                                    if(fileNamed != null || widget.product?.digitalFileReady != null)
-                                                      ...[
-                                                        _buildProductColumn(context)
-                                                      ],
-
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-
-
-
-                                          ],
-                                        )
-                                    )
-                                ),
-                              ),
-
-
-                            ],
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                ),
-
-              ),
-            ),
-          );
-        }
-      ):const SizedBox(),
+      if (widget.fromAddProductNextScreen &&
+          widget.resProvider!.productTypeIndex == 1 &&
+          Provider.of<DigitalProductController>(context, listen: false).digitalProductTypeIndex == 1)
+        _buildUploadConsumer()
+      else
+        const SizedBox(),
 
       widget.fromAddProductNextScreen ?
       const SizedBox(height: Dimensions.paddingSizeDefault) : const SizedBox(),
-
     ]);
+  }
+
+  Widget _buildUploadConsumer() {
+    return Consumer<DigitalProductController>(
+      builder: (context, digitalProductController, child) =>
+          _buildUploadSection(context, digitalProductController),
+    );
+  }
+
+  Widget _buildUploadSection(BuildContext context, DigitalProductController digitalProductController) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, 0),
+      child: Container(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        width: MediaQuery.of(context).size.width,
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)
+        ),
+        child: InkWell(
+          splashColor: Colors.transparent,
+          onTap: () async => _pickDigitalFile(digitalProductController),
+          child: Builder(
+            builder: (context) => _buildUploadBox(context, digitalProductController),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUploadBox(BuildContext context, DigitalProductController digitalProductController) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        color: Theme.of(context).cardColor,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            getTranslated('upload_file', context)!,
+            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
+            overflow: TextOverflow.ellipsis,
+          ),
+          SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+          _buildRichText(context),
+          SizedBox(height: Dimensions.paddingSizeSmall),
+
+          _buildDropZoneContainer(context, digitalProductController),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDropZoneContainer(BuildContext context, DigitalProductController digitalProductController) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
+            color: Theme.of(context).highlightColor,
+          ),
+          child: DottedBorder(
+              options: RoundedRectDottedBorderOptions (
+                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+                dashPattern: const [4,5],
+                color: (!digitalProductController.isPreviewNull || digitalProductController.digitalProductPreview != null ) ? Theme.of(context).primaryColor : Theme.of(context).hintColor,
+                radius: const Radius.circular(Dimensions.paddingEye),
+              ),
+              child: _buildDropZone(context, digitalProductController)
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDropZone(BuildContext context, DigitalProductController digitalProductController) {
+    return Container(
+      height: 110,
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if(fileNamed == null && widget.product?.digitalFileReady == null)
+                    InkWell(
+                      onTap: () async => _pickDigitalFile(digitalProductController),
+                      child: _buildClickToAddColumn(context),
+                    ),
+                  if(fileNamed != null || widget.product?.digitalFileReady != null)
+                    _buildProductColumn(context),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<String> _disallowedDigitalExtensions() {
+    final disallowedExtensions = <String>[];
+    disallowedExtensions.addAll(AppConstants.disallowedExtensions);
+    if(AppConstants.demo) {
+      disallowedExtensions.addAll(['zip']);
+    }
+    return disallowedExtensions;
+  }
+
+  Future<void> _pickDigitalFile(DigitalProductController digitalProductController) async {
+    final disallowedExtensions = _disallowedDigitalExtensions();
+    FilePickerResult? result = await FilePicker.pickFiles(
+      type: FileType.custom,
+    );
+    bool hasInvalidFile = false;
+    if(result != null && disallowedExtensions.contains(result.files.first.extension?.toLowerCase())) {
+      hasInvalidFile = true;
+      result = null;
+    }
+    if(hasInvalidFile) {
+      showCustomSnackBarWidget('${getTranslated('invalid_file_type', Get.context!)} ', Get.context!, sanckBarType: SnackBarType.error);
+    }
+    if (result != null) {
+      await _applyPickedDigitalFile(result, digitalProductController);
+    }
+  }
+
+  Future<void> _applyPickedDigitalFile(FilePickerResult result, DigitalProductController digitalProductController) async {
+    double value = ImageValidationHelper.getFileSizeFromFile(File(result.files.single.path!));
+    ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
+    final int maxSize = configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.fileImageMaxLimit;
+    if(value > maxSize) {
+      showCustomSnackBarWidget('${getTranslated('maximum_image_size', Get.context!)} ${maxSize}MB', Get.context!, sanckBarType: SnackBarType.warning);
+    } else {
+      file = File(result.files.single.path!);
+      fileSize = await file!.length();
+      fileNamed = result.files.first;
+      digitalProductController.setSelectedFileName(file);
+    }
   }
 
   Column _buildClickToAddColumn(BuildContext context) {
