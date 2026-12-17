@@ -16,59 +16,65 @@ class ProductImagesModel {
   }
 
   void _readImageUrls(Map<String, dynamic> json) {
-    if (json['images_full_url'] != null) {
+    final rawImages = json['images_full_url'];
+    if (rawImages != null) {
+      if (rawImages is! List) {
+        throw const FormatException('images_full_url must be a list');
+      }
       images = <ImageFullUrl>[];
-      json['images_full_url'].forEach((v) {
-        images!.add(ImageFullUrl.fromJson(v));
-      });
+      for (final v in rawImages) {
+        if (v is! Map) {
+          throw const FormatException('images_full_url item must be a map');
+        }
+        images!.add(ImageFullUrl.fromJson(Map<String, dynamic>.from(v)));
+      }
     }
 
-    if (json['color_images_full_url'] != null) {
+    final rawColorImages = json['color_images_full_url'];
+    if (rawColorImages != null) {
+      if (rawColorImages is! List) {
+        throw const FormatException('color_images_full_url must be a list');
+      }
       colorImage = <ColorImage>[];
-      json['color_images_full_url'].forEach((v) {
-        colorImage!.add(ColorImage.fromJson(v));
-      });
+      for (final v in rawColorImages) {
+        if (v is! Map) {
+          throw const FormatException('color_images_full_url item must be a map');
+        }
+        colorImage!.add(ColorImage.fromJson(Map<String, dynamic>.from(v)));
+      }
     }
   }
 
   void _readStoredImages(Map<String, dynamic> json) {
-    if (json['images'] != null) {
-      imagesStorage = <ImagesStorage>[];
-      json['images'].forEach((v) {
-        if(v is String){
-          imagesStorage!.add(
-              ImagesStorage(
-                  imageName: v,
-                  storage: 'public'
-              )
-          );
-        } else {
-          json['images'].forEach((v) {
-            imagesStorage!.add(ImagesStorage.fromJson(v));
-          });
-        }
-      });
+    final raw = json['images'];
+    if (raw == null) return;
+    if (raw is! List) {
+      throw const FormatException('images must be a list');
     }
+    imagesStorage = _parseStorageEntries(raw);
   }
 
   void _readStoredColorImages(Map<String, dynamic> json) {
-    if (json['color_image'] != null) {
-      colorImagesStorage = <ImagesStorage>[];
-      json['color_image'].forEach((v) {
-        if(v is String){
-          colorImagesStorage!.add(
-              ImagesStorage(
-                  imageName: v,
-                  storage: 'public'
-              )
-          );
-        } else {
-          json['color_image'].forEach((v) {
-            colorImagesStorage!.add(ImagesStorage.fromJson(v));
-          });
-        }
-      });
+    final raw = json['color_image'];
+    if (raw == null) return;
+    if (raw is! List) {
+      throw const FormatException('color_image must be a list');
     }
+    colorImagesStorage = _parseStorageEntries(raw);
+  }
+
+  List<ImagesStorage> _parseStorageEntries(List<dynamic> raw) {
+    final result = <ImagesStorage>[];
+    for (final v in raw) {
+      if (v is String) {
+        result.add(ImagesStorage(imageName: v, storage: 'public'));
+      } else if (v is Map) {
+        result.add(ImagesStorage.fromJson(Map<String, dynamic>.from(v)));
+      } else {
+        throw const FormatException('image storage entry must be a string or map');
+      }
+    }
+    return result;
   }
 
   Map<String, dynamic> toJson() {

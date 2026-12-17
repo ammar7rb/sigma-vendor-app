@@ -18,12 +18,25 @@ class ProductEditorImageLoader {
     _isMounted = isMounted;
   }
 
+  void beginSession(int? productId, {bool notify = false}) {
+    _productId = productId;
+    _scheduler.cancel();
+    _controller?.beginProductImageSession(
+      owner: owner,
+      productId: productId?.toString(),
+      notify: notify && _isActive(),
+    );
+  }
+
   void loadForProduct(int? productId, {bool notify = true}) {
     _productId = productId;
     final controller = _controller;
     _scheduler.cancel();
-    controller?.invalidatePendingProductImageRequests(
-        owner: owner, notify: notify && _isActive());
+    controller?.beginProductImageSession(
+      owner: owner,
+      productId: productId?.toString(),
+      notify: notify && _isActive(),
+    );
     if (productId == null) return;
     _scheduler.schedule(
       productId: productId,

@@ -73,7 +73,6 @@ class AddProductScreenState extends State<AddProductScreen>
   final ScrollController _scrollController = ScrollController();
   final ProductEditorImageLoader _imageLoader = ProductEditorImageLoader();
   final Object _editRequestOwner = Object();
-  AddProductImageController? _imageController;
   AddProductController? _addProductController;
   int _loadSerial = 0;
   bool _initialized = false;
@@ -194,7 +193,6 @@ class AddProductScreenState extends State<AddProductScreen>
   void _attachImageController() {
     final controller =
         Provider.of<AddProductImageController>(context, listen: false);
-    _imageController = controller;
     if (_initialized && mounted) {
       _addProductController =
           Provider.of<AddProductController>(context, listen: false);
@@ -220,14 +218,12 @@ class AddProductScreenState extends State<AddProductScreen>
 
   void _initializeForProduct() {
     _update = widget.product != null;
-    _imageLoader.loadForProduct(null, notify: false);
+    _imageLoader.beginSession(widget.product?.id, notify: false);
     final addProductController =
         _addProductController ?? Provider.of<AddProductController>(context, listen: false);
     addProductController.invalidatePendingEditProductRequest(
         owner: _editRequestOwner);
     addProductController.initializeProductSpecifications(widget.product);
-    _imageController?.colorImageObject = [];
-    _imageController?.productReturnImageList = [];
     _initializeTabsAndControllers();
     if (widget.product != null) {
       _initializeExistingProduct(addProductController);
@@ -457,6 +453,8 @@ class AddProductScreenState extends State<AddProductScreen>
   Widget _buildFormScroll(
       BuildContext context, AddProductController resProvider,
       double keyboardHeight) {
+    final variationController =
+        Provider.of<VariationController>(context, listen: false);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
@@ -465,6 +463,8 @@ class AddProductScreenState extends State<AddProductScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
+              if (variationController.hasAttributeLoadError)
+                _buildAttributeErrorBanner(context, variationController),
               _buildBasicInfoSection(context, resProvider),
               const SizedBox(height: Dimensions.paddingSizeDefault),
               // Product photos come right after the name and main image.
@@ -476,6 +476,48 @@ class AddProductScreenState extends State<AddProductScreen>
               const SizedBox(height: Dimensions.paddingSizeDefault),
             ]),
       ),
+    );
+  }
+
+  Widget _buildAttributeErrorBanner(
+      BuildContext context, VariationController variationController) {
+    final message = variationController.attributeLoadError ??
+        getTranslated('vendor_save_error', context) ??
+        '';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Dimensions.paddingSizeDefault,
+        Dimensions.paddingSizeSmall,
+        Dimensions.paddingSizeDefault,
+        Dimensions.paddingSizeSmall,
+      ),
+      child: Material(
+        color: Theme.of(context).colorScheme.error.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        child: Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          child: Row(children: [
+            Icon(Icons.error_outline, color: Theme.of(context).colorScheme.error),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+            Expanded(child: Text(message, style: robotoRegular)),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+            ElevatedButton(
+              onPressed: () => _retryAttributeLoad(variationController),
+              child: Text(getTranslated('retry', context) ?? 'Retry'),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  void _retryAttributeLoad(VariationController variationController) {
+    final localization =
+        Provider.of<LocalizationController>(context, listen: false);
+    variationController.getAttributeList(
+      context,
+      widget.product,
+      _productLanguageCode(localization),
     );
   }
 
@@ -1539,16 +1581,18 @@ class AddProductScreenState extends State<AddProductScreen>
       const SizedBox(
           width: Dimensions
               .paddingSizeSmall),
-      Text(
-          '${getTranslated('seller_product_images_count', context)}: $count/5',
-          style:
-              robotoMedium.copyWith(
-                  color: isComplete
-                      ? Colors.green
-                      : Theme.of(
-                              context)
-                          .colorScheme
-                          .error)),
+      Expanded(
+        child: Text(
+            '${getTranslated('seller_product_images_count', context)}: $count/5',
+            style:
+                robotoMedium.copyWith(
+                    color: isComplete
+                        ? Colors.green
+                        : Theme.of(
+                                context)
+                            .colorScheme
+                            .error)),
+      ),
     ]);
   }
 
@@ -1562,6 +1606,12 @@ class AddProductScreenState extends State<AddProductScreen>
           builder: (context,
               addProductImageController,
               _) {
+        final visibleImages = addProductImageController.imagesBelongToProduct(
+          widget.product?.id,
+          owner: _imageLoader.owner,
+        )
+            ? addProductImageController.imagesWithoutColor
+            : const <String>[];
         return GridView.builder(
             gridDelegate:
                 const SliverGridDelegateWithFixedCrossAxisCount(
@@ -1575,20 +1625,22 @@ class AddProductScreenState extends State<AddProductScreen>
             shrinkWrap: true,
             physics:
                 const NeverScrollableScrollPhysics(),
-            itemCount:
-                addProductImageController
-                    .imagesWithoutColor
-                    .length,
+            itemCount: visibleImages.length,
             itemBuilder:
                 (BuildContext context,
                     index) {
-              return _buildProductStack(context, addProductImageController, index);
+              return _buildProductStack(
+                context,
+                addProductImageController,
+                visibleImages[index],
+              );
             });
       });
     });
   }
 
-  Stack _buildProductStack(BuildContext context, AddProductImageController addProductImageController, int index) {
+  Stack _buildProductStack(BuildContext context, AddProductImageController addProductImageController, String imageUrl) {
+    final int? productId = widget.product?.id;
     return Stack(children: [
       DottedBorder(
         options:
@@ -1605,7 +1657,7 @@ class AddProductScreenState extends State<AddProductScreen>
                   .circular(
                   15),
         ),
-        child: _buildCustomImageWidgetContainer(addProductImageController, index, context),
+        child: _buildCustomImageWidgetContainer(imageUrl, context),
       ),
       Positioned(
           top: 5,
@@ -1613,23 +1665,21 @@ class AddProductScreenState extends State<AddProductScreen>
           child: InkWell(
             splashColor: Colors
                 .transparent,
-            onTap: () =>
-                addProductImageController
-                    .deleteProductImage(
-              '${widget.product?.id}',
-              _getFilenameFromFullImagePath(
-                  addProductImageController
-                          .imagesWithoutColor[
-                      index]),
-              null,
-            ),
+            onTap: productId == null
+                ? null
+                : () => addProductImageController.deleteProductImage(
+                      '$productId',
+                      _getFilenameFromFullImagePath(imageUrl),
+                      null,
+                      owner: _imageLoader.owner,
+                    ),
             child:
                 _buildContainer(context),
           )),
     ]);
   }
 
-  Container _buildCustomImageWidgetContainer(AddProductImageController addProductImageController, int index, BuildContext context) {
+  Container _buildCustomImageWidgetContainer(String imageUrl, BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
           color: Colors
@@ -1646,9 +1696,7 @@ class AddProductScreenState extends State<AddProductScreen>
                     .paddingSizeSmall)),
         child:
             CustomImageWidget(
-          image: addProductImageController
-                  .imagesWithoutColor[
-              index],
+          image: imageUrl,
           width: MediaQuery.of(
                       context)
                   .size

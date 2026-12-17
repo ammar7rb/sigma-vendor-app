@@ -169,23 +169,39 @@ class AddProductImageController extends ChangeNotifier {
 
 
 
-  bool _canWriteProductImage({int? productId, Object? owner}) {
-    if (_activeProductImageId != null &&
-        productId?.toString() != _activeProductImageId) {
-      return false;
+  bool _canWriteProductImage({
+    required int generation,
+    int? productId,
+    String? expectedProductId,
+    Object? owner,
+    Object? expectedOwner,
+  }) {
+    if (_disposed || generation != _imageSessionGeneration) return false;
+    final targetId = productId?.toString();
+    if (targetId != null) {
+      if (_activeProductImageId != null && targetId != _activeProductImageId) {
+        return false;
+      }
+      if (_activeProductImageId == null && expectedProductId != null) {
+        return false;
+      }
     }
     if (owner != null &&
         _activeProductImageOwner != null &&
         _activeProductImageOwner != owner) {
       return false;
     }
+    if (expectedOwner != null && _activeProductImageOwner != expectedOwner) {
+      return false;
+    }
     return true;
   }
 
   Future<bool> addProductImage(BuildContext context, ImageModel imageForUpload, Function callback, {bool update =false, int? index, int? productId, Object? owner}) async {
-
-    bool isColorVariationActive = Provider.of<VariationController>(context, listen: false).attributeList![0].active;
-
+    final bool isColorVariationActive = Provider.of<VariationController>(context, listen: false).attributeList![0].active;
+    final int startGeneration = _imageSessionGeneration;
+    final String? expectedProductId = productId?.toString() ?? _activeProductImageId;
+    final Object? expectedOwner = owner ?? _activeProductImageOwner;
     final operation = Object();
     _beginOperation(operation);
     notifyListeners();
@@ -197,22 +213,19 @@ class AddProductImageController extends ChangeNotifier {
         if (context.mounted) showCustomSnackBarWidget(getTranslated('image_upload_failed', context), context);
         return false;
       }
-      if (context.mounted) {
-        return await _handleProductImageUploadResponse(
-            context, response, callback,
-            update: update,
-            index: index,
-            isColorVariationActive: isColorVariationActive,
-            productId: productId,
-            owner: owner);
-      }
       return await _handleProductImageUploadResponse(
-          null, response, callback,
-          update: update,
-          index: index,
-          isColorVariationActive: isColorVariationActive,
-          productId: productId,
-          owner: owner);
+        context.mounted ? context : null,
+        response,
+        callback,
+        update: update,
+        index: index,
+        isColorVariationActive: isColorVariationActive,
+        generation: startGeneration,
+        productId: productId,
+        expectedProductId: expectedProductId,
+        owner: owner,
+        expectedOwner: expectedOwner,
+      );
     } finally {
       _endOperation(operation);
       if (!_disposed) notifyListeners();
@@ -226,50 +239,84 @@ class AddProductImageController extends ChangeNotifier {
     required bool update,
     required int? index,
     required bool isColorVariationActive,
+    required int generation,
     int? productId,
+    String? expectedProductId,
     Object? owner,
+    Object? expectedOwner,
   }) async {
     if (response.response == null || response.response!.statusCode != 200) {
-      ApiChecker.checkApi(response);
-      showCustomSnackBarWidget(
-          getTranslated('image_upload_failed', Get.context!), Get.context!);
+      if (_canWriteProductImage(
+          generation: generation,
+          productId: productId,
+          expectedProductId: expectedProductId,
+          owner: owner,
+          expectedOwner: expectedOwner)) {
+        ApiChecker.checkApi(response);
+        _showUploadFailedSnackBar(context);
+      }
       return false;
     }
     totalUploaded++;
     final map = _decodeUploadedImageMap(response);
     if (map == null) {
-      if (context != null && context.mounted) {
-        showCustomSnackBarWidget(
-            getTranslated('image_upload_failed', context), context);
-      }
+      _showUploadFailedSnackBar(context);
       return false;
     }
-    if (!_canWriteProductImage(productId: productId, owner: owner)) {
+    if (!_canWriteProductImage(
+        generation: generation,
+        productId: productId,
+        expectedProductId: expectedProductId,
+        owner: owner,
+        expectedOwner: expectedOwner)) {
       return false;
     }
+    return _commitUploadedImageMap(
+      context,
+      map,
+      callback,
+      update: update,
+      index: index,
+      isColorVariationActive: isColorVariationActive,
+    );
+  }
+
+  bool _commitUploadedImageMap(
+    BuildContext? context,
+    Map<String, dynamic> map,
+    Function callback, {
+    required bool update,
+    required int? index,
+    required bool isColorVariationActive,
+  }) {
     final name = map["image_name"];
     final type = map["type"];
     if (name is! String || name.trim().isEmpty || type is! String) {
-      if (context != null && context.mounted) {
-        showCustomSnackBarWidget(
-            getTranslated('image_upload_failed', context), context);
-      }
+      _showUploadFailedSnackBar(context);
       return false;
     }
     try {
-      _applyUploadedImageMap(map, name: name, type: type, update: update,
-          index: index, isColorVariationActive: isColorVariationActive);
+      _applyUploadedImageMap(map,
+          name: name,
+          type: type,
+          update: update,
+          index: index,
+          isColorVariationActive: isColorVariationActive);
     } catch (_) {
-      if (context != null && context.mounted) {
-        showCustomSnackBarWidget(
-            getTranslated('image_upload_failed', context), context);
-      }
+      _showUploadFailedSnackBar(context);
       return false;
     }
     callback(true, name, type,
         map['color_image'] is Map ? map['color_image']['color'] : null);
     notifyListeners();
     return true;
+  }
+
+  void _showUploadFailedSnackBar(BuildContext? context) {
+    final target = (context != null && context.mounted) ? context : Get.context;
+    if (target != null && target.mounted) {
+      showCustomSnackBarWidget(getTranslated('image_upload_failed', target), target);
+    }
   }
 
   Map<String, dynamic>? _decodeUploadedImageMap(ApiResponse response) {
@@ -356,25 +403,134 @@ class AddProductImageController extends ChangeNotifier {
   List<String> imagesWithoutColor = [];
   ProductImagesModel? productImagesModel;
   int _productImageRequestSerial = 0;
+  int _imageSessionGeneration = 0;
   String? _latestProductImageId;
   Object? _latestProductImageOwner;
   Object? _latestProductImageOperation;
   String? _activeProductImageId;
   Object? _activeProductImageOwner;
+  String? _loadedProductImageId;
+  Object? _loadedProductImageOwner;
   bool _disposed = false;
+
+  String? get activeProductImageId => _activeProductImageId;
+  String? get loadedProductImageId => _loadedProductImageId;
+
+  bool imagesBelongToProduct(int? productId, {Object? owner}) {
+    if (productId == null) return false;
+    final id = productId.toString();
+    if (_loadedProductImageId != id) return false;
+    if (_activeProductImageId != null && _activeProductImageId != id) {
+      return false;
+    }
+    if (owner != null &&
+        _activeProductImageOwner != null &&
+        _activeProductImageOwner != owner) {
+      return false;
+    }
+    return true;
+  }
+
+  List<Map<String, dynamic>> productReturnImageListFor(int? productId) {
+    if (productId == null) {
+      return List<Map<String, dynamic>>.from(productReturnImageList ?? const []);
+    }
+    final id = productId.toString();
+    if (_loadedProductImageId != null && _loadedProductImageId != id) {
+      return <Map<String, dynamic>>[];
+    }
+    if (_activeProductImageId != null && _activeProductImageId != id) {
+      return <Map<String, dynamic>>[];
+    }
+    return List<Map<String, dynamic>>.from(productReturnImageList ?? const []);
+  }
+
+  List<ColorImage> colorImageObjectFor(int? productId) {
+    if (productId == null) return List<ColorImage>.from(colorImageObject);
+    final id = productId.toString();
+    if (_loadedProductImageId != null && _loadedProductImageId != id) {
+      return <ColorImage>[];
+    }
+    if (_activeProductImageId != null && _activeProductImageId != id) {
+      return <ColorImage>[];
+    }
+    return List<ColorImage>.from(colorImageObject);
+  }
+
+  void clearLoadedProductImages({bool notify = false}) {
+    imagesWithoutColor = [];
+    productImagesModel = null;
+    productReturnImageList = [];
+    imagesWithColorForUpdate = [];
+    imageKeysWithColor = [];
+    imageKeysWithoutColor = [];
+    colorImageObject = [];
+    previousColorImage = [];
+    _deletedColorImageList.clear();
+    _loadedProductImageId = null;
+    _loadedProductImageOwner = null;
+    if (notify && !_disposed) notifyListeners();
+  }
+
+  void beginProductImageSession({
+    required Object owner,
+    String? productId,
+    bool notify = false,
+  }) {
+    final bool sameSession = _activeProductImageOwner == owner &&
+        _activeProductImageId == productId &&
+        productId != null;
+    _productImageRequestSerial++;
+    if (!sameSession) {
+      _imageSessionGeneration++;
+    }
+    final operation = _latestProductImageOperation;
+    _latestProductImageOperation = null;
+    if (operation != null) _endOperation(operation);
+    _latestProductImageId = null;
+    _latestProductImageOwner = owner;
+    _activeProductImageId = productId;
+    _activeProductImageOwner = owner;
+    bool clearedImages = false;
+    if (productId == null ||
+        (_loadedProductImageId != null && _loadedProductImageId != productId) ||
+        (_loadedProductImageOwner != null &&
+            _loadedProductImageOwner != owner &&
+            _loadedProductImageId != productId)) {
+      clearedImages = _hasLoadedImageData;
+      clearLoadedProductImages(notify: false);
+    }
+    if ((operation != null || clearedImages) && notify && !_disposed) {
+      notifyListeners();
+    }
+  }
+
+  bool get _hasLoadedImageData =>
+      imagesWithoutColor.isNotEmpty ||
+      productImagesModel != null ||
+      (productReturnImageList?.isNotEmpty ?? false) ||
+      colorImageObject.isNotEmpty ||
+      previousColorImage.isNotEmpty ||
+      imageKeysWithColor.isNotEmpty ||
+      imageKeysWithoutColor.isNotEmpty ||
+      imagesWithColorForUpdate.isNotEmpty;
 
   void invalidatePendingProductImageRequests(
       {Object? owner, bool notify = true}) {
     if (owner != null &&
-        _latestProductImageOwner != null &&
-        _latestProductImageOwner != owner) {
+        ((_latestProductImageOwner != null &&
+                _latestProductImageOwner != owner) ||
+            (_activeProductImageOwner != null &&
+                _activeProductImageOwner != owner))) {
       return;
     }
     _productImageRequestSerial++;
+    _imageSessionGeneration++;
     _latestProductImageId = null;
     _latestProductImageOwner = null;
     _activeProductImageId = null;
     _activeProductImageOwner = null;
+    clearLoadedProductImages(notify: false);
     final operation = _latestProductImageOperation;
     _latestProductImageOperation = null;
     if (operation != null) {
@@ -387,11 +543,14 @@ class AddProductImageController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _productImageRequestSerial++;
+    _imageSessionGeneration++;
     _latestProductImageId = null;
     _latestProductImageOwner = null;
     _latestProductImageOperation = null;
     _activeProductImageId = null;
     _activeProductImageOwner = null;
+    _loadedProductImageId = null;
+    _loadedProductImageOwner = null;
     _activeOperations.clear();
     super.dispose();
   }
@@ -410,6 +569,13 @@ class AddProductImageController extends ChangeNotifier {
 
   Future<void> getProductImage(String id, {bool isStorePreviousImage = false, bool isUpdate = true, Object? owner}) async {
     final requestSerial = ++_productImageRequestSerial;
+    final bool switchingProduct =
+        (_activeProductImageId != null && _activeProductImageId != id) ||
+            (_loadedProductImageId != null && _loadedProductImageId != id);
+    if (switchingProduct) {
+      _imageSessionGeneration++;
+      clearLoadedProductImages(notify: false);
+    }
     final previousOperation = _latestProductImageOperation;
     if (previousOperation != null) _endOperation(previousOperation);
     final operation = Object();
@@ -421,37 +587,12 @@ class AddProductImageController extends ChangeNotifier {
     _beginOperation(operation);
     if (isUpdate) notifyListeners();
     try {
-      ApiResponse apiResponse;
-      try {
-        apiResponse = await shopServiceInterface.getProductImage(id);
-      } catch (_) {
-        if (!_isCurrentProductImageRequest(requestSerial, id)) return;
-        ApiChecker.checkApi(ApiResponse.withError(_imageLoadErrorMessage()));
-        return;
-      }
-      if (!_isCurrentProductImageRequest(requestSerial, id)) return;
-      if (apiResponse.response == null ||
-          apiResponse.response!.statusCode != 200) {
-        ApiChecker.checkApi(apiResponse);
-        return;
-      }
-      final data = apiResponse.response!.data;
-      if (data is! Map) {
-        ApiChecker.checkApi(ApiResponse.withError(_imageLoadErrorMessage()));
-        return;
-      }
-      final ProductImagesModel parsed;
-      try {
-        parsed = ProductImagesModel.fromJson(Map<String, dynamic>.from(data));
-      } catch (_) {
-        ApiChecker.checkApi(ApiResponse.withError(_imageLoadErrorMessage()));
-        return;
-      }
-      if (!_validProductImagesModel(parsed)) {
-        ApiChecker.checkApi(ApiResponse.withError(_imageLoadErrorMessage()));
-        return;
-      }
-      _applyProductImages(parsed, isStorePreviousImage);
+      await _executeProductImageLoad(
+        id,
+        requestSerial: requestSerial,
+        isStorePreviousImage: isStorePreviousImage,
+        owner: owner,
+      );
     } finally {
       _endOperation(operation);
       if (identical(_latestProductImageOperation, operation)) {
@@ -463,71 +604,130 @@ class AddProductImageController extends ChangeNotifier {
     }
   }
 
-  bool _validProductImagesModel(ProductImagesModel model) {
-    final images = model.images ?? const <ImageFullUrl>[];
-    final storage = model.imagesStorage;
-    if (images.isNotEmpty) {
-      if (storage == null || storage.length < images.length) return false;
+  Future<void> _executeProductImageLoad(
+    String id, {
+    required int requestSerial,
+    required bool isStorePreviousImage,
+    Object? owner,
+  }) async {
+    ApiResponse apiResponse;
+    try {
+      apiResponse = await shopServiceInterface.getProductImage(id);
+    } catch (_) {
+      if (!_isCurrentProductImageRequest(requestSerial, id)) return;
+      ApiChecker.checkApi(ApiResponse.withError(_imageLoadErrorMessage()));
+      return;
     }
+    if (!_isCurrentProductImageRequest(requestSerial, id)) return;
+    if (apiResponse.response == null || apiResponse.response!.statusCode != 200) {
+      ApiChecker.checkApi(apiResponse);
+      return;
+    }
+    final parsed = _parseValidatedProductImages(apiResponse.response!.data);
+    if (parsed == null) {
+      ApiChecker.checkApi(ApiResponse.withError(_imageLoadErrorMessage()));
+      return;
+    }
+    _applyProductImages(parsed, isStorePreviousImage, productId: id, owner: owner);
+  }
+
+  ProductImagesModel? _parseValidatedProductImages(dynamic data) {
+    if (data is! Map) return null;
+    final map = Map<String, dynamic>.from(data);
+    if (!map.containsKey('images_full_url') ||
+        !map.containsKey('color_images_full_url') ||
+        !map.containsKey('images')) {
+      return null;
+    }
+    if (map['images_full_url'] is! List || map['color_images_full_url'] is! List) {
+      return null;
+    }
+    final rawImages = map['images'];
+    if (rawImages != null && rawImages is! List) return null;
+    if (map['color_image'] != null && map['color_image'] is! List) return null;
+    try {
+      final parsed = ProductImagesModel.fromJson(map);
+      return _validProductImagesModel(parsed) ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  bool _validProductImagesModel(ProductImagesModel model) {
+    final images = model.images;
+    final colorImages = model.colorImage;
+    if (images == null || colorImages == null) return false;
+    final storage = model.imagesStorage;
+    if (images.isEmpty) {
+      return storage == null || storage.isEmpty;
+    }
+    if (storage == null || storage.length != images.length) return false;
     return true;
   }
 
-  void _applyProductImages(ProductImagesModel parsed, bool isStorePreviousImage) {
+  void _applyProductImages(
+    ProductImagesModel parsed,
+    bool isStorePreviousImage, {
+    required String productId,
+    Object? owner,
+  }) {
     imagesWithoutColor = [];
     productReturnImageList = [];
     imagesWithColorForUpdate = [];
     imageKeysWithColor = [];
     imageKeysWithoutColor = [];
     colorImageObject.clear();
+    _deletedColorImageList.clear();
     productImagesModel = parsed;
-    final colorImages = parsed.colorImage ?? const [];
-    if (colorImages.isNotEmpty) {
-      colorImageObject = List<ColorImage>.from(colorImages);
-      if (isStorePreviousImage) {
-        previousColorImage = [];
-        previousColorImage.addAll(colorImages);
+    _loadedProductImageId = productId;
+    _loadedProductImageOwner = owner;
+    _applyParsedColorImages(parsed.colorImage ?? const [], isStorePreviousImage);
+    _applyParsedStandardImages(parsed);
+  }
+
+  void _applyParsedColorImages(
+      List<ColorImage> colorImages, bool isStorePreviousImage) {
+    if (colorImages.isEmpty) return;
+    colorImageObject = List<ColorImage>.from(colorImages);
+    if (isStorePreviousImage) {
+      previousColorImage = List<ColorImage>.from(colorImages);
+    }
+    for (final img in colorImages) {
+      if (img.color != null) {
+        imagesWithColorForUpdate.add(img.imageName?.key ?? '');
       }
-      for (int i = 0; i < colorImages.length; i++) {
-        final img = colorImages[i];
-        if (img.color != null) {
-          imagesWithColorForUpdate.add(img.imageName?.key ?? '');
-        }
-        if (imagesWithColor.isNotEmpty) {
-          for (int index = 0; index < imagesWithColor.length; index++) {
-            final retColor = imagesWithColor[index].color;
-            if (retColor == null) continue;
-            final bb = retColor.contains('#') ? retColor.replaceAll('#', '') : null;
-            if (bb == img.color) {
-              setStringImage(index, img.imageName?.key ?? '', img.color ?? '',
-                  path: img.imageName?.path);
-              imageKeysWithColor.add(img.imageName?.key ?? '');
-            }
-          }
+      for (int index = 0; index < imagesWithColor.length; index++) {
+        final retColor = imagesWithColor[index].color;
+        if (retColor == null) continue;
+        final normalized =
+            retColor.contains('#') ? retColor.replaceAll('#', '') : null;
+        if (normalized == img.color) {
+          setStringImage(index, img.imageName?.key ?? '', img.color ?? '',
+              path: img.imageName?.path);
+          imageKeysWithColor.add(img.imageName?.key ?? '');
         }
       }
     }
-    final pathList = <String>[];
-    final keyList = <Map<String, dynamic>>[];
-    final colorImagesPaths = <String>{};
-    for (final imageModel in imagesWithColor) {
-      if (imageModel.colorImage?.imageName?.path != null) {
-        colorImagesPaths.add(imageModel.colorImage!.imageName!.path!);
-      }
-    }
+  }
+
+  void _applyParsedStandardImages(ProductImagesModel parsed) {
+    final colorImagesPaths = <String>{
+      for (final imageModel in imagesWithColor)
+        if (imageModel.colorImage?.imageName?.path != null)
+          imageModel.colorImage!.imageName!.path!,
+    };
     final images = parsed.images ?? const <ImageFullUrl>[];
     final storage = parsed.imagesStorage ?? const <ImagesStorage>[];
     for (int i = 0; i < images.length; i++) {
       final path = images[i].path;
-      if (path == null || path == '') continue;
-      if (!colorImagesPaths.contains(path)) pathList.add(path);
-      keyList.add({
+      if (path == null || path.isEmpty) continue;
+      if (!colorImagesPaths.contains(path)) imagesWithoutColor.add(path);
+      productReturnImageList?.add({
         "image_name": images[i].key ?? '',
         "storage": storage[i].storage ?? 'public',
       });
       imageKeysWithoutColor.add(images[i].key ?? '');
     }
-    imagesWithoutColor.addAll(pathList);
-    productReturnImageList?.addAll(keyList);
   }
 
   void setStringImage(int index, String image, String colorCode, {String? path}) {
@@ -544,30 +744,57 @@ class AddProductImageController extends ChangeNotifier {
     _selectedCoveredImageFile = null;
 
     withoutColor = [];
-    productReturnImageList = [];
-    colorImageObject = [];
     imagesWithColor = [];
     _productImage = [];
+    clearLoadedProductImages(notify: false);
 
     if(isUpdate) {
       notifyListeners();
     }
   }
 
-  Future<void> deleteProductImage(String id, String name, String? color, {bool updateProductImage = true, bool isCheckError = true}) async {
-    //_isLoading = true;
-    ApiResponse apiResponse = await shopServiceInterface.deleteProductImage(id, name, color);
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      if(updateProductImage) {
-        getProductImage(id);
-      }
-    } else {
-      if(isCheckError) {
-        ApiChecker.checkApi(apiResponse);
-
-      }
+  bool _canDeleteProductImage(String id, String name, {Object? owner}) {
+    if (_disposed || id.trim().isEmpty || id == 'null' || name.trim().isEmpty) {
+      return false;
     }
+    if (_activeProductImageId != null && _activeProductImageId != id) {
+      return false;
+    }
+    if (_loadedProductImageId != null && _loadedProductImageId != id) {
+      return false;
+    }
+    if (owner != null &&
+        _activeProductImageOwner != null &&
+        _activeProductImageOwner != owner) {
+      return false;
+    }
+    if (_activeProductImageOwner != null && _loadedProductImageId == null) {
+      return false;
+    }
+    return true;
+  }
+
+  Future<void> deleteProductImage(String id, String name, String? color, {bool updateProductImage = true, bool isCheckError = true, Object? owner}) async {
+    if (!_canDeleteProductImage(id, name, owner: owner)) return;
+    final startGeneration = _imageSessionGeneration;
+    final operation = Object();
+    _beginOperation(operation);
     notifyListeners();
+    try {
+      final ApiResponse apiResponse =
+          await shopServiceInterface.deleteProductImage(id, name, color);
+      if (_disposed || startGeneration != _imageSessionGeneration) return;
+      if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+        if (updateProductImage) {
+          await getProductImage(id, owner: owner);
+        }
+      } else if (isCheckError) {
+        ApiChecker.checkApi(apiResponse);
+      }
+    } finally {
+      _endOperation(operation);
+      if (!_disposed) notifyListeners();
+    }
   }
 
   void addWithColorImage(String? colorCode, {bool isUpdate = false}) {
@@ -592,19 +819,33 @@ class AddProductImageController extends ChangeNotifier {
 
   final List<ColorImage> _deletedColorImageList = [];
 
-  Future<bool> onUploadColorImages({required BuildContext context, required bool isUpdate, required int? productId, required Function callBack}) async {
+  Future<bool> onUploadColorImages({required BuildContext context, required bool isUpdate, required int? productId, required Function callBack, Object? owner}) async {
+    final startGeneration = _imageSessionGeneration;
     _deletedColorImageList.clear();
 
-    if(imagesWithColor.isNotEmpty){
-      for(int i = 0; i < imagesWithColor.length; i++) {
-
+    if (imagesWithColor.isNotEmpty) {
+      for (int i = 0; i < imagesWithColor.length; i++) {
+        if (_disposed || startGeneration != _imageSessionGeneration) {
+          return false;
+        }
         ///get delete productImages before update new Color image
         await onDeleteAllProductImage(isUpdate, productId, i);
-
-        if(imagesWithColor[i].image != null && context.mounted){
-          if (!await addProductImage(context, imagesWithColor[i], callBack, index: i, update: isUpdate)) return false;
+        if (_disposed || startGeneration != _imageSessionGeneration) {
+          return false;
         }
-
+        if (imagesWithColor[i].image != null && context.mounted) {
+          if (!await addProductImage(
+            context,
+            imagesWithColor[i],
+            callBack,
+            index: i,
+            update: isUpdate,
+            productId: productId,
+            owner: owner,
+          )) {
+            return false;
+          }
+        }
       }
     }
     return true;

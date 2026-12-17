@@ -239,7 +239,7 @@ void main() {
     expect(controller.descriptionControllerList.first.text, 'Recovered details');
   });
 
-  testWidgets('image malformed payload releases operation and keeps good data',
+  testWidgets('image malformed payload preserves same product and clears on switch',
       (tester) async {
     final service = _Service();
     final controller = AddProductImageController(shopServiceInterface: service);
@@ -257,13 +257,39 @@ void main() {
     expect(controller.imagesWithoutColor, ['/images/5.png']);
     expect(controller.isLoading, isFalse);
 
+    // Same-product malformed or empty-object refresh preserves confirmed data.
+    service.imageResponder = (id) async => ApiResponse.withSuccess(Response(
+        requestOptions: RequestOptions(path: '/x'),
+        statusCode: 200,
+        data: 'malformed'));
+    await controller.getProductImage('5');
+    expect(controller.isLoading, isFalse);
+    expect(controller.imagesWithoutColor, ['/images/5.png']);
+
+    service.imageResponder = (id) async => _ok(<String, dynamic>{});
+    await controller.getProductImage('5');
+    expect(controller.isLoading, isFalse);
+    expect(controller.imagesWithoutColor, ['/images/5.png']);
+
+    // Switching to another product with malformed data never retains product 5.
     service.imageResponder = (id) async => ApiResponse.withSuccess(Response(
         requestOptions: RequestOptions(path: '/x'),
         statusCode: 200,
         data: 'malformed'));
     await controller.getProductImage('6');
     expect(controller.isLoading, isFalse);
-    expect(controller.imagesWithoutColor, ['/images/5.png']);
+    expect(controller.imagesWithoutColor, isEmpty);
+
+    // Valid explicit empty gallery for product 6 succeeds cleanly.
+    service.imageResponder = (id) async => _ok({
+          'images': [],
+          'images_full_url': [],
+          'color_images_full_url': [],
+        });
+    await controller.getProductImage('6');
+    expect(controller.isLoading, isFalse);
+    expect(controller.imagesWithoutColor, isEmpty);
+    expect(controller.loadedProductImageId, '6');
 
     service.imageResponder = (id) async => _ok({
           'images': [

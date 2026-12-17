@@ -326,11 +326,25 @@ class AddProductController extends ChangeNotifier {
     notifyListeners();
   }
 
+  int? _parsePositiveIntegralId(dynamic rawId) {
+    if (rawId is int) return rawId > 0 ? rawId : null;
+    if (rawId is double) {
+      if (!rawId.isFinite || rawId != rawId.truncateToDouble()) return null;
+      final parsed = rawId.toInt();
+      return parsed > 0 ? parsed : null;
+    }
+    if (rawId is String) {
+      final trimmed = rawId.trim();
+      if (!RegExp(r'^[1-9]\d*$').hasMatch(trimmed)) return null;
+      return int.tryParse(trimmed);
+    }
+    return null;
+  }
+
   bool _applyEditProductData(int requestSerial, int? requestedId, dynamic data) {
     if (data is! Map) return false;
     final map = Map<String, dynamic>.from(data);
-    final rawId = map['id'];
-    final returnedId = rawId is num ? rawId.toInt() : int.tryParse('$rawId');
+    final returnedId = _parsePositiveIntegralId(map['id']);
     if (requestedId == null || returnedId == null || returnedId != requestedId) {
       return false;
     }
@@ -418,10 +432,12 @@ class AddProductController extends ChangeNotifier {
           .onClearColorVariations(addProduct);
 
       List<Map<String, dynamic>>? productReturnImages =
-          addProductImageController.productReturnImageList;
+          addProductImageController.productReturnImageListFor(
+              isAdd ? null : product.id);
 
       List<ColorImage> colorImageObjects =
-          addProductImageController.colorImageObject;
+          addProductImageController.colorImageObjectFor(
+              isAdd ? null : product.id);
 
       final digitalFile = Provider.of<DigitalProductController>(
         context, listen: false,

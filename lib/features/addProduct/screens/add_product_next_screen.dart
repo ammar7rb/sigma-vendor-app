@@ -120,8 +120,11 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
     final imageController =
         Provider.of<AddProductImageController>(context, listen: false);
     _imageController = imageController;
-    imageController.colorImageObject = [];
-    imageController.productReturnImageList = [];
+    final String? productId = widget.product?.id?.toString();
+    if (productId == null ||
+        imageController.loadedProductImageId != productId) {
+      imageController.clearLoadedProductImages(notify: false);
+    }
     _product = widget.product;
     _update = widget.product != null;
     _taxController.text = '0';

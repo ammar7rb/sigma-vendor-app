@@ -106,6 +106,23 @@ class VariationController extends ChangeNotifier {
     }
   }
 
+  int? _parsePositiveIntegralId(dynamic rawId) {
+    if (rawId is int) {
+      return rawId > 0 ? rawId : null;
+    }
+    if (rawId is double) {
+      if (!rawId.isFinite || rawId != rawId.truncateToDouble()) return null;
+      final parsed = rawId.toInt();
+      return parsed > 0 ? parsed : null;
+    }
+    if (rawId is String) {
+      final trimmed = rawId.trim();
+      if (!RegExp(r'^[1-9]\d*$').hasMatch(trimmed)) return null;
+      return int.tryParse(trimmed);
+    }
+    return null;
+  }
+
   List<Map<String, dynamic>>? _validAttributes(ApiResponse response) {
     final httpResponse = response.response;
     if (httpResponse == null || httpResponse.statusCode != 200) return null;
@@ -115,10 +132,9 @@ class VariationController extends ChangeNotifier {
     for (final item in raw) {
       if (item is! Map) return null;
       final map = Map<String, dynamic>.from(item);
-      final rawId = map['id'];
-      final id = rawId is num ? rawId.toInt() : int.tryParse('$rawId');
+      final id = _parsePositiveIntegralId(map['id']);
       final name = map['name'];
-      if (id == null || id <= 0) return null;
+      if (id == null) return null;
       if (name is! String || name.trim().isEmpty) return null;
       map['id'] = id;
       map['name'] = name.trim();

@@ -44,30 +44,33 @@ class AddProductSectionWidget extends StatelessWidget {
               boxShadow: AppDesign.softShadow(Theme.of(context).brightness),
             )
           : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (title != null)
-            _buildBodyLargePadding(context),
-          if (subTitle != null)
-            _buildRow(context),
-          ShimmerOverlayWrapper(
-            isActive: (isAiGenerating ?? false),
-            opacity: 0.3,
-            baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
-            highlightColor:
-                Theme.of(context).primaryColor.withValues(alpha: 0.3),
-            child: SizedBox(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: childrenPadding ?? 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: childrens,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (title != null)
+              _buildBodyLargePadding(context),
+            if (subTitle != null)
+              _buildRow(context),
+            ShimmerOverlayWrapper(
+              isActive: (isAiGenerating ?? false),
+              opacity: 0.3,
+              baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
+              highlightColor:
+                  Theme.of(context).primaryColor.withValues(alpha: 0.3),
+              child: SizedBox(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: childrenPadding ?? 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: childrens,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -82,13 +85,15 @@ class AddProductSectionWidget extends StatelessWidget {
           Expanded(
               child: Row(
             children: [
-              Text(
-                title ?? '',
-                style: robotoBold.copyWith(
-                    fontSize: Dimensions.fontSizeLarge,
-                    color:
-                        Theme.of(context).textTheme.bodyLarge?.color),
-                overflow: TextOverflow.ellipsis,
+              Flexible(
+                child: Text(
+                  title ?? '',
+                  style: robotoBold.copyWith(
+                      fontSize: Dimensions.fontSizeLarge,
+                      color:
+                          Theme.of(context).textTheme.bodyLarge?.color),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               if (isRequired ?? false)
                 Text(
