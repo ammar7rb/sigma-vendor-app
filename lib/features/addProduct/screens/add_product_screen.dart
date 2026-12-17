@@ -195,8 +195,10 @@ class AddProductScreenState extends State<AddProductScreen>
     final controller =
         Provider.of<AddProductImageController>(context, listen: false);
     _imageController = controller;
-    _addProductController =
-        Provider.of<AddProductController>(context, listen: false);
+    if (_initialized && mounted) {
+      _addProductController =
+          Provider.of<AddProductController>(context, listen: false);
+    }
     _imageLoader.attach(controller: controller, isMounted: () => mounted);
   }
 
@@ -210,6 +212,8 @@ class AddProductScreenState extends State<AddProductScreen>
   void initState() {
     super.initState();
     _attachImageController();
+    _addProductController =
+        Provider.of<AddProductController>(context, listen: false);
     _initializeForProduct();
     _initialized = true;
   }
