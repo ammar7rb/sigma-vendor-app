@@ -113,10 +113,10 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
   @override
   void initState() {
     super.initState();
-    Provider.of<AddProductImageController>(context, listen: false)
-        .colorImageObject = [];
-    Provider.of<AddProductImageController>(context, listen: false)
-        .productReturnImageList = [];
+    final imageController =
+        Provider.of<AddProductImageController>(context, listen: false);
+    imageController.colorImageObject = [];
+    imageController.productReturnImageList = [];
     _product = widget.product;
     _update = widget.product != null;
     _taxController.text = '0';
@@ -125,53 +125,62 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
     resProvider.minimumOrderQuantityController.text = '1';
     _loadData();
     if (_update) {
-      _asyncMethod();
-      resProvider.unitPriceController.text =
-          PriceConverter.convertPriceWithoutSymbol(
-              context, _product!.unitPrice);
-      _taxController.text = _product!.tax.toString();
-      // A product saved without a quantity shows an empty stock field.
-      Provider.of<VariationController>(context, listen: false).setCurrentStock(
-          (_product!.currentStock ?? 0) >= 999999 ? '' : _product!.currentStock.toString());
-      // Admin three-step shipping replaces the legacy per-product shipping amount.
-      resProvider.shippingCostController.text = '0';
-      resProvider.minimumOrderQuantityController.text =
-          _product!.minimumOrderQty.toString();
-      Provider.of<AddProductController>(context, listen: false)
-          .setDiscountTypeIndex(
-              _product!.discountType == 'percent' ? 0 : 1, false);
-      _discountController.text = _product!.discountType == 'percent'
-          ? _product!.discount.toString()
-          : PriceConverter.convertPriceWithoutSymbol(
-              context, _product!.discount);
-      thumbnailImage = _product!.thumbnail;
-      metaImage = _product!.metaImage;
-      productImage = _product!.images;
-      Provider.of<AddProductController>(context, listen: false)
-          .setTaxTypeIndex(_product!.taxModel == 'include' ? 0 : 1, false);
-      Provider.of<AddProductTaxController>(Get.context!, listen: false)
-          .setProductVatTax(_product?.taxVats);
-      if ((widget.product?.variation != null &&
-              widget.product!.variation!.isNotEmpty) ||
-          (widget.product?.digitalVariation != null &&
-              widget.product!.digitalVariation!.isNotEmpty) ||
-          (widget.product!.colors != null &&
-              widget.product!.colors!.isNotEmpty)) {
-        Provider.of<AddProductController>(context, listen: false)
-            .setIsAttributeActive(true, notify: false);
-      }
+      _initializeExistingProduct();
     } else {
-      VariationController variationController =
-          Provider.of<VariationController>(Get.context!, listen: false);
-
-      _product = Product();
-      resProvider.unitPriceController.text = '0';
-      resProvider.discountController.text = '0';
-      _discountController.text = '0';
-      variationController.totalQuantityController.clear();
-      resProvider.minimumOrderQuantityController.text = '1';
-      resProvider.shippingCostController.text = '0';
+      _initializeNewProduct();
     }
+  }
+
+  void _initializeExistingProduct() {
+    _asyncMethod();
+    final product = _product!;
+    resProvider.unitPriceController.text =
+        PriceConverter.convertPriceWithoutSymbol(context, product.unitPrice);
+    _taxController.text = product.tax.toString();
+    // A product saved without a quantity shows an empty stock field.
+    Provider.of<VariationController>(context, listen: false).setCurrentStock(
+        (product.currentStock ?? 0) >= 999999
+            ? ''
+            : product.currentStock.toString());
+    // Admin three-step shipping replaces the legacy per-product shipping amount.
+    resProvider.shippingCostController.text = '0';
+    resProvider.minimumOrderQuantityController.text =
+        product.minimumOrderQty.toString();
+    Provider.of<AddProductController>(context, listen: false).setDiscountTypeIndex(
+        product.discountType == 'percent' ? 0 : 1, false);
+    _discountController.text = product.discountType == 'percent'
+        ? product.discount.toString()
+        : PriceConverter.convertPriceWithoutSymbol(context, product.discount);
+    thumbnailImage = product.thumbnail;
+    metaImage = product.metaImage;
+    productImage = product.images;
+    Provider.of<AddProductController>(context, listen: false)
+        .setTaxTypeIndex(product.taxModel == 'include' ? 0 : 1, false);
+    Provider.of<AddProductTaxController>(Get.context!, listen: false)
+        .setProductVatTax(_product?.taxVats);
+    if (_hasAttributes(product)) {
+      Provider.of<AddProductController>(context, listen: false)
+          .setIsAttributeActive(true, notify: false);
+    }
+  }
+
+  bool _hasAttributes(Product product) {
+    return (product.variation != null && product.variation!.isNotEmpty) ||
+        (product.digitalVariation != null &&
+            product.digitalVariation!.isNotEmpty) ||
+        (product.colors != null && product.colors!.isNotEmpty);
+  }
+
+  void _initializeNewProduct() {
+    final variationController =
+        Provider.of<VariationController>(Get.context!, listen: false);
+    _product = Product();
+    resProvider.unitPriceController.text = '0';
+    resProvider.discountController.text = '0';
+    _discountController.text = '0';
+    variationController.totalQuantityController.clear();
+    resProvider.minimumOrderQuantityController.text = '1';
+    resProvider.shippingCostController.text = '0';
   }
 
   @override
@@ -225,55 +234,60 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
         Provider.of<AddProductController>(context, listen: false);
     final categoryController =
         Provider.of<CategoryController>(context, listen: false);
-    final String titleValue = resProvider.titleControllerList[0].text.trim();
-    final String descriptionValue =
-        resProvider.descriptionControllerList[0].text.trim();
-    String unitPrice = resProvider.unitPriceController.text.trim();
-    String currentStock =
-        Provider.of<VariationController>(context, listen: false)
-            .totalQuantityController
-            .text
-            .trim();
-    List<int?> taxIds =
-        Provider.of<AddProductTaxController>(Get.context!, listen: false)
-            .selectedTaxList
-            .map((tax) => tax.id)
-            .toList();
-    // Sigma pricing does not allow seller-side discounts. Promotions are
-    // controlled centrally, so the legacy API field remains neutral.
-    const String discount = '0';
-    // Keep legacy form data neutral; server-side checkout calculates the real shipping price.
-    String shipping = '0';
-
+    // Sigma pricing does not allow seller-side discounts, and server-side
+    // checkout calculates the real shipping price, so both legacy API fields
+    // stay neutral.
     return ProductCombinedData(
-      categoryId: categoryController.categoryIndex != 0
-          ? categoryController
-              .categoryList![categoryController.categoryIndex! - 1].id
-              .toString()
-          : '-1',
-      subCategoryId: categoryController.subCategoryIndex != 0
-          ? categoryController
-              .subCategoryList![categoryController.subCategoryIndex! - 1].id
-              .toString()
-          : "-1",
+      categoryId: _categoryId(categoryController),
+      subCategoryId: _subCategoryId(categoryController),
       subSubCategoryId: "-1",
       brandId: widget.brandId,
       brandName: widget.brandName,
       unit: (resProvider.unitValue != null && resProvider.unitValue!.isNotEmpty)
           ? resProvider.unitValue
           : widget.unit,
-      title: titleValue,
-      description: descriptionValue,
+      title: resProvider.titleControllerList[0].text.trim(),
+      description: resProvider.descriptionControllerList[0].text.trim(),
       product: widget.product,
       addProduct: widget.addProduct,
-      unitPrice: unitPrice,
-      discount: discount,
-      currentStock: currentStock,
+      unitPrice: resProvider.unitPriceController.text.trim(),
+      discount: '0',
+      currentStock: _currentStock(),
       minimumOrderQuantity: resProvider.minimumOrderQuantityController.text,
-      tax: taxIds,
-      shippingCost: shipping,
+      tax: _taxIds(),
+      shippingCost: '0',
       isSelected: widget.isSelected,
     );
+  }
+
+  String _categoryId(CategoryController categoryController) {
+    return categoryController.categoryIndex != 0
+        ? categoryController
+            .categoryList![categoryController.categoryIndex! - 1].id
+            .toString()
+        : '-1';
+  }
+
+  String _subCategoryId(CategoryController categoryController) {
+    return categoryController.subCategoryIndex != 0
+        ? categoryController
+            .subCategoryList![categoryController.subCategoryIndex! - 1].id
+            .toString()
+        : "-1";
+  }
+
+  String _currentStock() {
+    return Provider.of<VariationController>(context, listen: false)
+        .totalQuantityController
+        .text
+        .trim();
+  }
+
+  List<int?> _taxIds() {
+    return Provider.of<AddProductTaxController>(Get.context!, listen: false)
+        .selectedTaxList
+        .map((tax) => tax.id)
+        .toList();
   }
 
   @override
