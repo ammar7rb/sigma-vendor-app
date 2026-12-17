@@ -608,9 +608,13 @@ class ProductController extends ChangeNotifier {
     }
   }
 
+  int _brandRequestSerial = 0;
+
   ///Move to Add Product Directory
   Future<void> getBrandList(BuildContext context, String language) async {
+    final requestSerial = ++_brandRequestSerial;
     ApiResponse response = await productServiceInterface.getBrandList(language);
+    if (requestSerial != _brandRequestSerial) return;
     if (response.response?.statusCode == 200) {
       _brandList = [];
       response.response!.data.forEach((brand) => _brandList!.add(BrandModel.fromJson(brand)));

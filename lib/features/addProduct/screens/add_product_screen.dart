@@ -73,41 +73,59 @@ class AddProductScreenState extends State<AddProductScreen>
   final ScrollController _scrollController = ScrollController();
   final ProductEditorImageLoader _imageLoader = ProductEditorImageLoader();
   AddProductImageController? _imageController;
+  int _loadSerial = 0;
   bool _initialized = false;
   double optionHeight = 0;
   late List<int?> brandIds;
   final TextEditingController _brandNameController = TextEditingController();
 
-  Future<void> _load() async {
-    Provider.of<CategoryController>(context, listen: false).resetCategory();
-    String languageCode =
-        Provider.of<LocalizationController>(context, listen: false)
-                    .locale
-                    .countryCode ==
-                'US'
-            ? 'en'
-            : Provider.of<LocalizationController>(context, listen: false)
-                .locale
-                .countryCode!
-                .toLowerCase();
-    Provider.of<AddProductTaxController>(Get.context!, listen: false)
-        .getTaxVatList();
-    await Provider.of<SplashController>(Get.context!, listen: false)
-        .getColorList();
-    await Provider.of<VariationController>(Get.context!, listen: false)
-        .getAttributeList(Get.context!, widget.product, languageCode);
-    await Provider.of<CategoryController>(Get.context!, listen: false)
-        .getCategoryList(Get.context!, widget.product, languageCode);
-    await Provider.of<ProductController>(Get.context!, listen: false)
-        .getBrandList(Get.context!, languageCode);
-    if (_update && widget.product?.brandId == null) {
-      Provider.of<ProductController>(Get.context!, listen: false)
-          .setBrandIndex(1, false);
-    } else if (!_update) {
-      Provider.of<ProductController>(Get.context!, listen: false)
-          .setBrandIndex(0, false);
+  Future<void> _loadProductData() async {
+    final product = widget.product;
+    final productId = product?.id;
+    final loadSerial = ++_loadSerial;
+    final categoryController =
+        Provider.of<CategoryController>(context, listen: false);
+    final variationController =
+        Provider.of<VariationController>(context, listen: false);
+    final productController =
+        Provider.of<ProductController>(context, listen: false);
+    final splashController =
+        Provider.of<SplashController>(context, listen: false);
+    final taxController =
+        Provider.of<AddProductTaxController>(context, listen: false);
+    final localization =
+        Provider.of<LocalizationController>(context, listen: false);
+    final languageCode = localization.locale.countryCode == 'US'
+        ? 'en'
+        : localization.locale.countryCode!.toLowerCase();
+    categoryController.resetCategory();
+    taxController.getTaxVatList();
+    await splashController.getColorList();
+    if (!mounted) return;
+    if (!_isCurrentLoad(loadSerial, productId)) return;
+    await variationController.getAttributeList(context, product, languageCode);
+    if (!mounted) return;
+    if (!_isCurrentLoad(loadSerial, productId)) return;
+    if (product != null) {
+      variationController.generateVariantTypes(context, product);
     }
+    await categoryController.getCategoryList(context, product, languageCode);
+    if (!mounted) return;
+    if (!_isCurrentLoad(loadSerial, productId)) return;
+    await productController.getBrandList(context, languageCode);
+    if (!mounted) return;
+    if (!_isCurrentLoad(loadSerial, productId)) return;
+    if (_update && product?.brandId == null) {
+      productController.setBrandIndex(1, false);
+    } else if (!_update) {
+      productController.setBrandIndex(0, false);
+    }
+    if (!_isCurrentLoad(loadSerial, productId)) return;
+    if (productId != null) _callGetImages();
   }
+
+  bool _isCurrentLoad(int serial, int? productId) =>
+      mounted && serial == _loadSerial && widget.product?.id == productId;
 
   ProductGeneralInfoData getCurrentFormData() {
     final categoryController =
@@ -197,7 +215,7 @@ class AddProductScreenState extends State<AddProductScreen>
     } else {
       _initializeNewProduct();
     }
-    _load();
+    _loadProductData();
     _initializeDigitalLists();
     _initializeAi();
   }
@@ -227,8 +245,6 @@ class AddProductScreenState extends State<AddProductScreen>
         .setDigitalProductTypeIndex(
             product.digitalProductType == "ready_after_sell" ? 0 : 1, false);
     // Digital products are not exposed by the seller flow.
-    Provider.of<SplashController>(context, listen: false).getColorList();
-    _loadData();
     addProductController.youtubeLinkController.text =
         product.videoUrl ?? '';
   }
@@ -286,6 +302,7 @@ class AddProductScreenState extends State<AddProductScreen>
   void didUpdateWidget(covariant AddProductScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.product?.id != widget.product?.id) {
+      _loadSerial++;
       _imageLoader.loadForProduct(widget.product?.id, notify: false);
       if (_initialized && mounted) {
         _initializeForProduct();
@@ -295,6 +312,7 @@ class AddProductScreenState extends State<AddProductScreen>
 
   @override
   void dispose() {
+    _loadSerial++;
     _imageLoader.dispose();
     _tabController?.dispose();
     _brandNameController.dispose();
@@ -302,28 +320,6 @@ class AddProductScreenState extends State<AddProductScreen>
     _authorFocus.dispose();
     _scrollController.dispose();
     super.dispose();
-  }
-
-  Future<void> _loadData() async {
-    final product = widget.product;
-    final productId = product?.id;
-    String languageCode =
-        Provider.of<LocalizationController>(context, listen: false)
-                    .locale
-                    .countryCode ==
-                'US'
-            ? 'en'
-            : Provider.of<LocalizationController>(context, listen: false)
-                .locale
-                .countryCode!
-                .toLowerCase();
-
-    await Provider.of<VariationController>(context, listen: false)
-        .getAttributeList(context, product, languageCode);
-    if (!mounted || widget.product?.id != productId) return;
-    Provider.of<VariationController>(context, listen: false)
-        .generateVariantTypes(context, widget.product);
-    _callGetImages();
   }
 
   Future<void> _callGetImages() async {

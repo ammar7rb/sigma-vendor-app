@@ -45,7 +45,10 @@ class VariationController extends ChangeNotifier {
   bool get isLoading => _isLoading;
 
 
+  int _attributeRequestSerial = 0;
+
   Future<void> getAttributeList(BuildContext context, Product? product, String language) async {
+    final requestSerial = ++_attributeRequestSerial;
     _attributeList = null;
     _totalVariationQuantity = 0;
     _selectedColor = [];
@@ -57,6 +60,7 @@ class VariationController extends ChangeNotifier {
     Provider.of<AddProductController>(context,listen: false).resetDiscountTypeIndex();
 
     ApiResponse response = await addProductServiceInterface.getAttributeList(language);
+    if (requestSerial != _attributeRequestSerial) return;
 
     if (response.response != null || response.response!.statusCode != 200) {
 
@@ -84,6 +88,7 @@ class VariationController extends ChangeNotifier {
           addColor++;
           if ( product.colors != null && product.colors!.isNotEmpty) {
             Future.delayed(Duration.zero, () async {
+              if (requestSerial != _attributeRequestSerial) return;
               Provider.of<VariationController>(Get.context!, listen: false).setAttribute();
               Provider.of<VariationController>(Get.context!, listen: false).attributeList![0].variants = [];
             });
@@ -91,6 +96,7 @@ class VariationController extends ChangeNotifier {
           for (int index = 0; index < product.colors!.length; index++) {
             colors.add(index);
             Future.delayed(Duration.zero, () async {
+              if (requestSerial != _attributeRequestSerial) return;
               addVariant(Get.context!, 0, product.colors![index].name, product, false);
               addColorCode(product.colors![index].code, index: index);
             });

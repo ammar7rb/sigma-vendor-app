@@ -47,10 +47,13 @@ class CategoryController extends ChangeNotifier {
   int? get subCategorySelectedIndex => _subCategorySelectedIndex;
   int? get subSubCategorySelectedIndex => _subSubCategorySelectedIndex;
 
+  int _categoryRequestSerial = 0;
+
   ///Move to Product List
   Future<void> getCategoryList(
       BuildContext context, Product? product, String language) async {
     log("====category call==> ");
+    final requestSerial = ++_categoryRequestSerial;
     _categoryIds = [];
     _subCategoryIds = [];
     _subSubCategoryIds = [];
@@ -65,6 +68,7 @@ class CategoryController extends ChangeNotifier {
     // }
     ApiResponse response =
         await categoryServiceInterface.getCategoryList(language);
+    if (requestSerial != _categoryRequestSerial) return;
     if (response.response != null && response.response!.statusCode == 200) {
       _categoryList = [];
       response.response!.data.forEach(
