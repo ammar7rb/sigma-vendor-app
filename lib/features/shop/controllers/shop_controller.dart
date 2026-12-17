@@ -310,8 +310,25 @@ class ShopController extends ChangeNotifier {
     }
   }
 
-  void selectDateTime(String type, bool is24Hour,BuildContext context, {DateTime? dateTime}) async {
-    TimeOfDay? time;
+  void selectDateTime(String type, bool is24Hour, BuildContext context, {DateTime? dateTime}) async {
+    final bounds = _resolveDatePickerBounds(type, dateTime);
+
+    showDatePicker(
+      context: context,
+      initialDate: bounds.initialDate.isBefore(bounds.firstDate) ? bounds.firstDate : bounds.initialDate,
+      firstDate: bounds.firstDate,
+      lastDate: DateTime(2030),
+    ).then((date) async {
+      if (date == null) return;
+
+      final TimeOfDay? time = await showCustomTimePicker(dateTime: dateTime);
+      if (time == null) return;
+
+      _applySelectedDateTime(type, is24Hour, date, time);
+    });
+  }
+
+  ({DateTime firstDate, DateTime initialDate}) _resolveDatePickerBounds(String type, DateTime? dateTime) {
     final bool isEnd = type == 'end';
     final DateTime now = DateTime.now();
     final DateTime today = DateTime(now.year, now.month, now.day);
@@ -321,36 +338,27 @@ class ShopController extends ChangeNotifier {
     final DateTime initialDate = isEnd && _startDateTime != null
         ? (_endDateTime != null && !_endDateTime!.isBefore(_startDateTime!) ? _endDateTime! : _startDateTime!)
         : (dateTime ?? (type == 'start' && _startDateTime != null ? _startDateTime! : now));
+    return (firstDate: firstDate, initialDate: initialDate);
+  }
 
-    showDatePicker(
-      context: context,
-      initialDate: initialDate.isBefore(firstDate) ? firstDate : initialDate,
-      firstDate: firstDate,
-      lastDate: DateTime(2030),
-    ).then((date) async {
-      if (date == null) return;
+  void _applySelectedDateTime(String type, bool is24Hour, DateTime date, TimeOfDay time) {
+    final combinedDateTime = DateTime(date.year, date.month, date.day, time.hour, time.minute);
 
-      time = await showCustomTimePicker(dateTime: dateTime);
-      if (time == null) return;
-
-      final combinedDateTime = DateTime(date.year, date.month, date.day, time!.hour, time!.minute);
-
-      if(is24Hour) {
-        setVacationDurationType('custom');
+    if(is24Hour) {
+      setVacationDurationType('custom');
+    }
+    if (type == 'start') {
+      _startDateTime = combinedDateTime;
+      _vacationModel?.vacationStartDate = _startDateTime.toString();
+      if (_endDateTime != null && !_endDateTime!.isAfter(_startDateTime!)) {
+        _endDateTime = null;
+        _vacationModel?.vacationEndDate = null;
       }
-      if (type == 'start') {
-        _startDateTime = combinedDateTime;
-        _vacationModel?.vacationStartDate = _startDateTime.toString();
-        if (_endDateTime != null && !_endDateTime!.isAfter(_startDateTime!)) {
-          _endDateTime = null;
-          _vacationModel?.vacationEndDate = null;
-        }
-      } else {
-        _endDateTime = combinedDateTime;
-        _vacationModel?.vacationEndDate = _endDateTime.toString();
-      }
-      notifyListeners();
-    });
+    } else {
+      _endDateTime = combinedDateTime;
+      _vacationModel?.vacationEndDate = _endDateTime.toString();
+    }
+    notifyListeners();
   }
 
   void set24HourVacation({bool isUpdate = false}) {
@@ -629,71 +637,79 @@ class ShopController extends ChangeNotifier {
     _isDownloadLoading = true;
     notifyListeners();
 
-    var status = await Permission.storage.status;
+    await _ensureStoragePermission();
+
+    final HttpClientResponse apiResponse = await shopServiceInterface.downloadTinCertificate(url);
+    if (apiResponse.statusCode == 200) {
+      await _saveDownloadedCertificate(apiResponse, fileName);
+    } else {
+      _handleDownloadFailure();
+    }
+  }
+
+  Future<void> _ensureStoragePermission() async {
+    final status = await Permission.storage.status;
     if (!status.isGranted) {
       await Permission.storage.request();
     }
+  }
 
-    var selectedFolderType = AndroidFolderType.download;
-    final subFolderPathCtrl = TextEditingController();
-
-    if (true) {
-      HttpClientResponse apiResponse = await  shopServiceInterface.downloadTinCertificate(url);
-      if (apiResponse.statusCode == 200) {
-
-        List<int> downloadData = [];
-        Directory downloadDirectory;
-
-        if (Platform.isIOS) {
-          downloadDirectory = await getApplicationDocumentsDirectory();
-        } else {
-          downloadDirectory = Directory('/storage/emulated/0/Download');
-          if (!await downloadDirectory.exists()) {
-            downloadDirectory = (await getExternalStorageDirectory())!;
-          }
-        }
-
-        String filePathName = "${downloadDirectory.path}/$fileName";
-
-          List<String> parts = fileName.split('.');
-          String filename = parts[0];
-          String extention = parts[1];
-
-
-          int fileCounter = 1;
-
-          while (await File(filePathName).exists()) {
-            fileName = '${filename+fileCounter.toString()}.$extention';
-            filePathName = "${downloadDirectory.path}/$fileName";
-            fileCounter++;
-          }
-
-          File savedFile = File(filePathName);
-
-          apiResponse.listen((d) => downloadData.addAll(d), onDone: () {
-            savedFile.writeAsBytes(downloadData);
-          });
-          showCustomSnackBarWidget( getTranslated('file_downloaded_successfully', Get.context!),
-            Get.context!, isError: false);
-
-          await openFileManager(
-            androidConfig: AndroidConfig(
-              folderType: selectedFolderType,
-            ),
-            iosConfig: IosConfig(
-              folderPath: subFolderPathCtrl.text.trim(),
-            ),
-          );
-
-          _isDownloadLoading = false;
-          notifyListeners();
-      } else {
-        _isDownloadLoading = false;
-
-        showCustomSnackBarWidget(getTranslated('file_download_failed', Get.context!), Get.context!);
-        Navigator.of(Get.context!).pop();
-      }
+  Future<Directory> _resolveDownloadDirectory() async {
+    if (Platform.isIOS) {
+      return getApplicationDocumentsDirectory();
     }
+    final downloadDirectory = Directory('/storage/emulated/0/Download');
+    if (await downloadDirectory.exists()) {
+      return downloadDirectory;
+    }
+    return (await getExternalStorageDirectory())!;
+  }
+
+  Future<File> _resolveUniqueDownloadFile(Directory downloadDirectory, String fileName) async {
+    String currentName = fileName;
+    String filePathName = '${downloadDirectory.path}/$currentName';
+    final List<String> parts = currentName.split('.');
+    final String baseName = parts[0];
+    final String extension = parts[1];
+    int fileCounter = 1;
+
+    while (await File(filePathName).exists()) {
+      currentName = '$baseName$fileCounter.$extension';
+      filePathName = '${downloadDirectory.path}/$currentName';
+      fileCounter++;
+    }
+    return File(filePathName);
+  }
+
+  Future<void> _saveDownloadedCertificate(HttpClientResponse apiResponse, String fileName) async {
+    final List<int> downloadData = [];
+    final Directory downloadDirectory = await _resolveDownloadDirectory();
+    final File savedFile = await _resolveUniqueDownloadFile(downloadDirectory, fileName);
+
+    apiResponse.listen((d) => downloadData.addAll(d), onDone: () {
+      savedFile.writeAsBytes(downloadData);
+    });
+    showCustomSnackBarWidget(getTranslated('file_downloaded_successfully', Get.context!),
+      Get.context!, isError: false);
+
+    await openFileManager(
+      androidConfig: AndroidConfig(
+        folderType: AndroidFolderType.download,
+      ),
+      iosConfig: IosConfig(
+        folderPath: '',
+      ),
+    );
+
+    _isDownloadLoading = false;
+    notifyListeners();
+  }
+
+  void _handleDownloadFailure() {
+    _isDownloadLoading = false;
+
+    showCustomSnackBarWidget(getTranslated('file_download_failed', Get.context!), Get.context!);
+    Navigator.of(Get.context!).pop();
   }
 
 

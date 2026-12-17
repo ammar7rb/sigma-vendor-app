@@ -56,7 +56,6 @@ class _ShopProductWidgetState extends State<ShopProductWidget> {
     final String reviewStatus = widget.productModel?.sellerReviewStatus ?? _legacyReviewStatus(widget.productModel?.requestStatus);
     final String? reviewReason = widget.productModel?.sellerReviewReason ?? widget.productModel?.deniedNote;
 
-
     return Stack(
       children: [
         Padding(
@@ -67,152 +66,74 @@ class _ShopProductWidgetState extends State<ShopProductWidget> {
         extend ?
         _buildAlign(context) : const SizedBox(),
 
-
-        !widget.isDetails ?
-        // Align(
-        //   alignment: Provider.of<LocalizationController>(context, listen: false).isLtr ? Alignment.topRight : Alignment.topLeft,
-        //   child: Padding(
-        //     padding: const EdgeInsets.all(15),
-        //     child: SpeedDial(
-        //       animationDuration: const Duration(milliseconds: 150),
-        //       overlayOpacity: 0,
-        //       icon: Icons.more_vert,
-        //       activeIcon: Icons.close,
-        //       spacing: 3,
-        //       mini: mini,
-        //       openCloseDial: isDialOpen,
-        //       childPadding: const EdgeInsets.all(5),
-        //       spaceBetweenChildren: 4,
-        //       buttonSize: buttonSize,
-        //       childrenButtonSize: childrenButtonSize,
-        //       visible: visible,
-        //       direction: speedDialDirection,
-        //       switchLabelPosition: switchLabelPosition,
-        //       closeManually: true,
-        //       renderOverlay: renderOverlay,
-        //       useRotationAnimation: useRAnimation,
-        //       backgroundColor: Theme.of(context).cardColor,
-        //       foregroundColor: Theme.of(context).disabledColor,
-        //       elevation: extend ? 0 : 8.0,
-        //       animationCurve: Curves.elasticInOut,
-        //       isOpenOnStart: false,
-        //       shape: customDialRoot ? const RoundedRectangleBorder() : const StadiumBorder(),
-        //       onOpen: () {
-        //         setState(() { extend = true; });
-        //       },
-        //       onClose: () {
-        //         setState(() { extend = false; });
-        //       },
-        //       children: [
-        //         SpeedDialChild(
-        //           elevation: 0,
-        //           child: Padding(padding: const EdgeInsets.all(8.0), child: Image.asset(Images.editIcon)),
-        //           onTap: () async {
-        //             setState(() { isDialOpen.value = false; extend = false; });
-        //             await Future.delayed(const Duration(milliseconds : 350));
-        //             Navigator.of(Get.context!).push(MaterialPageRoute(builder: (_) => AddProductTabView(product: widget.productModel, fromHome: false,)));
-        //           },
-        //         ),
-        //         SpeedDialChild(
-        //           elevation: 0,
-        //           child: Padding(padding: const EdgeInsets.all(8.0), child: Image.asset(Images.barCode)),
-        //           onTap: () async {
-        //             setState(() { isDialOpen.value = false; extend = false; });
-        //             await Future.delayed(const Duration(milliseconds : 350));
-        //             Navigator.of(Get.context!).push(MaterialPageRoute(builder: (_) => BarCodeGenerateScreen(product: widget.productModel)));
-        //             Provider.of<BarcodeController>(Get.context!, listen: false).setBarCodeQuantity(4);
-        //           },
-        //         ),
-        //         SpeedDialChild(
-        //           elevation: 0,
-        //           child: Padding(padding: const EdgeInsets.all(8.0), child: Image.asset(Images.delete)),
-        //           onTap: () async {
-        //             setState(() { isDialOpen.value = false; extend = false; });
-        //             await Future.delayed(const Duration(milliseconds : 350));
-        //             showDialog(context: Get.context!, builder: (BuildContext context){
-        //               return ConfirmationDialogWidget(
-        //                   icon: Images.deleteProduct,
-        //                   refund: false,
-        //                   description: getTranslated('are_you_sure_want_to_delete_this_product', context),
-        //                   onYesPressed: () {
-        //                     Provider.of<ProductController>(context, listen:false).deleteProduct(context ,widget.productModel!.id).then((value) {
-        //                       Provider.of<ProductController>(Get.context!,listen: false).getStockOutProductList(1, 'en');
-        //                       Provider.of<ProductController>(Get.context!, listen: false).getSellerProductList(
-        //                         Provider.of<ProfileController>(Get.context!, listen: false).userInfoModel!.id.toString(),
-        //                         1, 'en','',
-        //                         filterModel: FilterModel(reload: true)
-        //                       );
-        //                     });
-        //                   }
-        //               );
-        //             });
-        //           },
-        //         ),
-        //       ],
-        //     ),
-        //   ),
-        // )
-
-        Positioned(
-          top: 10,
-          right: 10,
-          child: SpeedDial(
-            animationDuration: const Duration(milliseconds: 150),
-            overlayOpacity: 0,
-            icon: Icons.more_vert,
-            activeIcon: Icons.close,
-            spacing: 3,
-            mini: mini,
-            openCloseDial: isDialOpen,
-            childPadding: const EdgeInsets.only(top: Dimensions.paddingSizeMedium),
-            spaceBetweenChildren: 4,
-            buttonSize: buttonSize,
-            childrenButtonSize: childrenButtonSize,
-            visible: visible,
-            direction: speedDialDirection,
-            switchLabelPosition: switchLabelPosition,
-            closeManually: true,
-            renderOverlay: renderOverlay,
-            useRotationAnimation: useRAnimation,
-            backgroundColor: Theme.of(context).cardColor,
-            foregroundColor: Theme.of(context).disabledColor,
-            elevation: 0,
-            animationCurve: Curves.elasticInOut,
-            isOpenOnStart: false,
-            shape: customDialRoot ? const RoundedRectangleBorder() : const StadiumBorder(),
-            onOpen: () {
-              setState(() { extend = true; });
-            },
-            onClose: () {
-              setState(() { extend = false; });
-            },
-            children: [
-              SpeedDialChild(
-                elevation: 0,
-                child: Padding(padding: const EdgeInsets.all(8.0), child: Image.asset(Images.editIcon)),
-                onTap: () async {
-                  setState(() { isDialOpen.value = false; extend = false; });
-                  await Future.delayed(const Duration(milliseconds : 350));
-                  Navigator.of(Get.context!).push(MaterialPageRoute(builder: (_) => AddProductTabView(product: widget.productModel, fromHome: false,)));
-                },
-              ),
-              SpeedDialChild(
-                elevation: 0,
-                child: Padding(padding: const EdgeInsets.all(8.0), child: Image.asset(Images.barCode)),
-                onTap: () => _handleProductModelTap(),
-              ),
-              SpeedDialChild(
-                elevation: 0,
-                child: Padding(padding: const EdgeInsets.all(8.0), child: Image.asset(Images.delete)),
-                onTap: () => _handleShowDialogTap(),
-              ),
-            ],
-          ),
-        ) : const SizedBox()
-
-
+        !widget.isDetails ? _buildSpeedDial(context) : const SizedBox(),
       ],
     );
+  }
+
+  Widget _buildSpeedDial(BuildContext context) {
+    return Positioned(
+      top: 10,
+      right: 10,
+      child: SpeedDial(
+        animationDuration: const Duration(milliseconds: 150),
+        overlayOpacity: 0,
+        icon: Icons.more_vert,
+        activeIcon: Icons.close,
+        spacing: 3,
+        mini: mini,
+        openCloseDial: isDialOpen,
+        childPadding: const EdgeInsets.only(top: Dimensions.paddingSizeMedium),
+        spaceBetweenChildren: 4,
+        buttonSize: buttonSize,
+        childrenButtonSize: childrenButtonSize,
+        visible: visible,
+        direction: speedDialDirection,
+        switchLabelPosition: switchLabelPosition,
+        closeManually: true,
+        renderOverlay: renderOverlay,
+        useRotationAnimation: useRAnimation,
+        backgroundColor: Theme.of(context).cardColor,
+        foregroundColor: Theme.of(context).disabledColor,
+        elevation: 0,
+        animationCurve: Curves.elasticInOut,
+        isOpenOnStart: false,
+        shape: customDialRoot ? const RoundedRectangleBorder() : const StadiumBorder(),
+        onOpen: () {
+          setState(() { extend = true; });
+        },
+        onClose: () {
+          setState(() { extend = false; });
+        },
+        children: _buildSpeedDialChildren(),
+      ),
+    );
+  }
+
+  List<SpeedDialChild> _buildSpeedDialChildren() {
+    return [
+      SpeedDialChild(
+        elevation: 0,
+        child: Padding(padding: const EdgeInsets.all(8.0), child: Image.asset(Images.editIcon)),
+        onTap: () => _handleEditProductTap(),
+      ),
+      SpeedDialChild(
+        elevation: 0,
+        child: Padding(padding: const EdgeInsets.all(8.0), child: Image.asset(Images.barCode)),
+        onTap: () => _handleProductModelTap(),
+      ),
+      SpeedDialChild(
+        elevation: 0,
+        child: Padding(padding: const EdgeInsets.all(8.0), child: Image.asset(Images.delete)),
+        onTap: () => _handleShowDialogTap(),
+      ),
+    ];
+  }
+
+  Future<void> _handleEditProductTap() async {
+    setState(() { isDialOpen.value = false; extend = false; });
+    await Future.delayed(const Duration(milliseconds : 350));
+    Navigator.of(Get.context!).push(MaterialPageRoute(builder: (_) => AddProductTabView(product: widget.productModel, fromHome: false,)));
   }
 
   Future<void> _handleProductModelTap() async {

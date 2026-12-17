@@ -24,11 +24,6 @@ class VendorEligibilityLockCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = (summary['restricted_amount'] as num? ?? 0).toDouble();
-    Future<void> packages() async {
-      await Navigator.of(context)
-          .push(MaterialPageRoute(builder: (_) => const SellerPackageScreen()));
-      onRefresh?.call();
-    }
 
     return Directionality(
         textDirection: TextDirection.rtl,
@@ -44,33 +39,41 @@ class VendorEligibilityLockCard extends StatelessWidget {
                   children: [
                     if (title != null)
                       _buildPadding(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(
-                          color: const Color(0xFF1A428A),
-                          borderRadius: BorderRadius.circular(12)),
-                      child: Row(children: [
-                        const Icon(Icons.lock_outline,
-                            color: Colors.white, size: 20),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _buildTotalColumn(total),
-                        ),
-                        if (!subscribed)
-                          FilledButton(
-                              style: FilledButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: const Color(0xFF1A428A)),
-                              onPressed: packages,
-                              child: const Text('اشترك واقبل')),
-                      ]),
-                    ),
+                    _buildLockedBanner(context, total),
                     if (subscribed) ..._buildChildren(),
                   ],
                 )),
           ),
         ));
+  }
+
+  Future<void> _openPackages(BuildContext context) async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const SellerPackageScreen()));
+    onRefresh?.call();
+  }
+
+  Widget _buildLockedBanner(BuildContext context, double total) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+          color: const Color(0xFF1A428A),
+          borderRadius: BorderRadius.circular(12)),
+      child: Row(children: [
+        const Icon(Icons.lock_outline, color: Colors.white, size: 20),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _buildTotalColumn(total),
+        ),
+        if (!subscribed)
+          FilledButton(
+              style: FilledButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF1A428A)),
+              onPressed: () => _openPackages(context),
+              child: const Text('اشترك واقبل')),
+      ]),
+    );
   }
 
   Padding _buildPadding() {

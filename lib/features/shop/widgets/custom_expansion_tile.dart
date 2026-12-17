@@ -650,7 +650,6 @@ class _CustomExpansionTileState extends State<CustomExpansionTile> with SingleTi
 
 
   Widget _buildChildren(BuildContext context, Widget? child) {
-    final ThemeData theme = Theme.of(context);
     final ExpansionTileThemeData customExpansionTileTheme = ExpansionTileTheme.of(context);
     final Color backgroundColor = _backgroundColor.value ?? customExpansionTileTheme.backgroundColor ?? Colors.transparent;
     final ShapeBorder customExpansionTileBorder = _border.value ?? const Border(
@@ -658,48 +657,15 @@ class _CustomExpansionTileState extends State<CustomExpansionTile> with SingleTi
       bottom: BorderSide(color: Colors.transparent),
     );
     final Clip clipBehavior = widget.clipBehavior ?? customExpansionTileTheme.clipBehavior ?? Clip.antiAlias;
-    final MaterialLocalizations localizations = MaterialLocalizations.of(context);
-    final String onTapHint = _isExpanded
-        ? localizations.expansionTileExpandedTapHint
-        : localizations.expansionTileCollapsedTapHint;
-    String? semanticsHint;
-    switch (theme.platform) {
-      case TargetPlatform.iOS:
-      case TargetPlatform.macOS:
-        semanticsHint = _isExpanded
-            ? '${localizations.collapsedHint}\n ${localizations.expansionTileExpandedHint}'
-            : '${localizations.expandedHint}\n ${localizations.expansionTileCollapsedHint}';
-      case TargetPlatform.android:
-      case TargetPlatform.fuchsia:
-      case TargetPlatform.linux:
-      case TargetPlatform.windows:
-        break;
-    }
 
     final Decoration decoration = ShapeDecoration(
       color: backgroundColor,
       shape: customExpansionTileBorder,
     );
 
-    final Widget tile = Padding(
-      padding: decoration.padding,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Semantics(
-            hint: semanticsHint,
-            onTapHint: onTapHint,
-            child:  _buildShowTrailingIconInkWell(context),
-          ),
-          _buildExpandedAlignmentClipRect(customExpansionTileTheme, child),
-        ],
-      ),
-    );
+    final Widget tile = _buildTileContent(context, customExpansionTileTheme, decoration.padding, child);
 
-    final bool isShapeProvided = widget.shape != null || customExpansionTileTheme.shape != null
-        || widget.collapsedShape != null || customExpansionTileTheme.collapsedShape != null;
-
-    if (isShapeProvided) {
+    if (_hasCustomShape(customExpansionTileTheme)) {
       return _buildClipBehaviorMaterial(clipBehavior, backgroundColor, customExpansionTileBorder, tile);
     }
 
@@ -707,6 +673,55 @@ class _CustomExpansionTileState extends State<CustomExpansionTile> with SingleTi
       decoration: decoration,
       child: tile,
     );
+  }
+
+  String? _resolveSemanticsHint(TargetPlatform platform, MaterialLocalizations localizations) {
+    switch (platform) {
+      case TargetPlatform.iOS:
+      case TargetPlatform.macOS:
+        return _isExpanded
+            ? '${localizations.collapsedHint}\n ${localizations.expansionTileExpandedHint}'
+            : '${localizations.expandedHint}\n ${localizations.expansionTileCollapsedHint}';
+      case TargetPlatform.android:
+      case TargetPlatform.fuchsia:
+      case TargetPlatform.linux:
+      case TargetPlatform.windows:
+        return null;
+    }
+  }
+
+  Widget _buildTileContent(
+    BuildContext context,
+    ExpansionTileThemeData customExpansionTileTheme,
+    EdgeInsetsGeometry padding,
+    Widget? child,
+  ) {
+    final ThemeData theme = Theme.of(context);
+    final MaterialLocalizations localizations = MaterialLocalizations.of(context);
+    final String onTapHint = _isExpanded
+        ? localizations.expansionTileExpandedTapHint
+        : localizations.expansionTileCollapsedTapHint;
+    final String? semanticsHint = _resolveSemanticsHint(theme.platform, localizations);
+
+    return Padding(
+      padding: padding,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Semantics(
+            hint: semanticsHint,
+            onTapHint: onTapHint,
+            child: _buildShowTrailingIconInkWell(context),
+          ),
+          _buildExpandedAlignmentClipRect(customExpansionTileTheme, child),
+        ],
+      ),
+    );
+  }
+
+  bool _hasCustomShape(ExpansionTileThemeData customExpansionTileTheme) {
+    return widget.shape != null || customExpansionTileTheme.shape != null
+        || widget.collapsedShape != null || customExpansionTileTheme.collapsedShape != null;
   }
 
   Material _buildClipBehaviorMaterial(Clip clipBehavior, Color backgroundColor, ShapeBorder customExpansionTileBorder, Widget tile) {

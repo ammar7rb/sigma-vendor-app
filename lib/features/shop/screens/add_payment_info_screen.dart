@@ -81,167 +81,178 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    List<String> paymentMethodList = [];
-
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('add_new_payment_info', context)),
       body: Consumer<ShopController>(
         builder: (context, shopInfo, child) {
-          paymentMethodList = [];
-          paymentMethodList.addAll(shopInfo.withdrawalMethodModel!.data!.map((method) => method.methodName!));
+          final List<String> paymentMethodList = shopInfo.withdrawalMethodModel!.data!
+              .map((method) => method.methodName!)
+              .toList();
 
           return Column(
             children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeSmall),
-                  child: SingleChildScrollView (
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-
-                              const SizedBox(height: Dimensions.paddingSizeDefault),
-                              _buildMethodNameCustomTextFieldWidget(context),
-
-                              DropdownDecoratorWidget(
-                                child: DropdownButton<String>(
-                                  icon: const Icon(Icons.keyboard_arrow_down_outlined),
-                                  borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
-                                  hint: _buildSelectPaymentMethodText(shopInfo, context),
-                                  items: paymentMethodList.map((String value) => _handleDropdownMenuItemMap(value)).toList(),
-                                  onChanged: (val) {
-                                    shopInfo.setSelectedPaymentMethod(val ?? '');
-                                  },
-                                  isExpanded: true,
-                                  underline: const SizedBox(),
-                                ),
-                              ),
-                              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-
-                              _buildPaymentStatusTitledBorder(context, shopInfo),
-
-
-                              if(shopInfo.paymentMethodFields.isNotEmpty)
-                              const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                              _buildFormUpdateListView(shopInfo),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-          
-              Container(height: 60,
-                color: Theme.of(context).cardColor,
-                child: Consumer<ShopController>(
-                  builder: (context, shopProvider, _) {
-                    return Padding(padding: const  EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-                      child: Row(
-                        children: [
-                          _buildResetExpanded(context),
-                          const SizedBox(width: Dimensions.paddingSizeSmall),
-          
-                          Expanded(
-                            child: shopProvider.isLoading ?
-                            const Center(child: CircularProgressIndicator()) :
-                            CustomButtonWidget(
-                              btnTxt: widget.formUpdate ? getTranslated('update', context) : getTranslated('save', context),
-                              onTap: () {
-
-
-                                Map<String, dynamic> methodInfo = <String, dynamic>{};
-
-                                bool isMethodFieldEmpty = false;
-
-                                for(MethodFields methodField in shopProvider.paymentMethodFields) {
-                                  if(methodField.inputType == 'date') {
-                                    if(methodField.dateTime  == null) {
-                                      isMethodFieldEmpty = true;
-                                      break;
-                                    }
-                                    methodInfo.addAll({methodField.inputName ?? '' : methodField.dateTime.toString().split(' ').first});
-                                  } else if(methodField.inputType == 'phone') {
-                                    if((methodField.textEditingController?.text ?? '').isEmpty || (methodField.countryCode ?? '').isEmpty) {
-                                      isMethodFieldEmpty = true;
-                                      break;
-                                    }
-                                    methodInfo.addAll({methodField.inputName ?? '' : (methodField.countryCode ?? '') + (methodField.textEditingController?.text ?? '')});
-                                  } else {
-                                    if((methodField.textEditingController?.text ?? '').isEmpty) {
-                                      isMethodFieldEmpty = true;
-                                      break;
-                                    }
-                                    methodInfo.addAll({methodField.inputName ?? '' : methodField.textEditingController?.text ?? ''});
-                                  }
-                                }
-
-
-
-                                if(_methodNameController.text.trim().isEmpty) {
-                                  showCustomSnackBarWidget(getTranslated('method_mame_is_empty', context), context, isError: false, sanckBarType: SnackBarType.warning);
-                                } else if (shopInfo.selectedPaymentMethod == '') {
-                                  showCustomSnackBarWidget(getTranslated('please_select_payment_method', context), context, isError: false, sanckBarType: SnackBarType.warning);
-                                } else if (isMethodFieldEmpty) {
-                                  showCustomSnackBarWidget(getTranslated('check_all_method_field_is_empty', context), context, isError: false, sanckBarType: SnackBarType.warning);
-                                } else {
-                                  WithdrawAddModel  withdrawAddModel = WithdrawAddModel(
-                                    withdrawMethodId: shopProvider.getPaymentMethodId(shopProvider.selectedPaymentMethod ?? ''),
-                                    methodName: _methodNameController.text,
-                                    isActive: (shopProvider.selectedPaymentStatus ?? false) ? 1 : 0,
-                                    methodInfo: methodInfo
-                                  );
-
-                                  if(!widget.formUpdate) {
-                                    shopProvider.addPaymentInfo(context, withdrawAddModel).then((value) {
-                                      if(value.response?.statusCode == 200){
-                                        if(Provider.of<ShopController>(Get.context!, listen: false).shopModel?.setupGuideApp != null && Provider.of<ShopController>(Get.context!, listen: false).shopModel?.setupGuideApp?['withdraw_setup'] != 1) {
-                                          Provider.of<ShopController>(Get.context!, listen: false).updateTutorialFlow('payment_information');
-                                          Provider.of<ShopController>(Get.context!, listen: false).updateSetupGuideApp('payment_information', 1);
-                                        }
-                                        Navigator.of(Get.context!).pop();
-                                      }
-                                    });
-                                  } else {
-                                    withdrawAddModel.id = widget.paymentInfoData!.id;
-                                    shopProvider.addPaymentInfo(context, withdrawAddModel, isUpdate : true).then((value) {
-                                      if(value.response?.statusCode == 200){
-                                        if(Provider.of<ShopController>(Get.context!, listen: false).shopModel?.setupGuideApp != null && Provider.of<ShopController>(Get.context!, listen: false).shopModel?.setupGuideApp?['payment_information'] != 1) {
-                                          Provider.of<ShopController>(Get.context!, listen: false).updateTutorialFlow('payment_information');
-                                          Provider.of<ShopController>(Get.context!, listen: false).updateSetupGuideApp('payment_information', 1);
-                                        }
-                                        Navigator.of(Get.context!).pop();
-                                      }
-                                    });
-                                  }
-
-                                }
-                              }
-                            ),
-                          )
-                        ],
-                      ),
-                    );
-                  }
-                )
-              )
+              _buildFormSection(context, shopInfo, paymentMethodList),
+              _buildBottomActionBar(context, shopInfo),
             ],
           );
         }
       ),
     );
+  }
+
+  Widget _buildFormSection(BuildContext context, ShopController shopInfo, List<String> paymentMethodList) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeSmall),
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor,
+                  borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.max,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: Dimensions.paddingSizeDefault),
+                    _buildMethodNameCustomTextFieldWidget(context),
+                    _buildPaymentMethodDropdown(context, shopInfo, paymentMethodList),
+                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                    _buildPaymentStatusTitledBorder(context, shopInfo),
+                    if(shopInfo.paymentMethodFields.isNotEmpty)
+                      const SizedBox(height: Dimensions.paddingSizeDefault),
+                    _buildFormUpdateListView(shopInfo),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPaymentMethodDropdown(BuildContext context, ShopController shopInfo, List<String> paymentMethodList) {
+    return DropdownDecoratorWidget(
+      child: DropdownButton<String>(
+        icon: const Icon(Icons.keyboard_arrow_down_outlined),
+        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
+        hint: _buildSelectPaymentMethodText(shopInfo, context),
+        items: paymentMethodList.map((String value) => _handleDropdownMenuItemMap(value)).toList(),
+        onChanged: (val) {
+          shopInfo.setSelectedPaymentMethod(val ?? '');
+        },
+        isExpanded: true,
+        underline: const SizedBox(),
+      ),
+    );
+  }
+
+  Widget _buildBottomActionBar(BuildContext context, ShopController shopInfo) {
+    return Container(
+      height: 60,
+      color: Theme.of(context).cardColor,
+      child: Consumer<ShopController>(
+        builder: (context, shopProvider, _) => _buildBottomActionButtons(context, shopInfo, shopProvider),
+      ),
+    );
+  }
+
+  Widget _buildBottomActionButtons(BuildContext context, ShopController shopInfo, ShopController shopProvider) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
+      child: Row(
+        children: [
+          _buildResetExpanded(context),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+          Expanded(
+            child: shopProvider.isLoading ?
+            const Center(child: CircularProgressIndicator()) :
+            CustomButtonWidget(
+              btnTxt: widget.formUpdate ? getTranslated('update', context) : getTranslated('save', context),
+              onTap: () => _handleSavePaymentInfo(context, shopInfo, shopProvider),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  ({Map<String, dynamic> methodInfo, bool hasEmptyField}) _collectMethodInfo(ShopController shopProvider) {
+    final Map<String, dynamic> methodInfo = <String, dynamic>{};
+    bool isMethodFieldEmpty = false;
+
+    for (MethodFields methodField in shopProvider.paymentMethodFields) {
+      if (methodField.inputType == 'date') {
+        if (methodField.dateTime == null) {
+          isMethodFieldEmpty = true;
+          break;
+        }
+        methodInfo.addAll({methodField.inputName ?? '': methodField.dateTime.toString().split(' ').first});
+      } else if (methodField.inputType == 'phone') {
+        if ((methodField.textEditingController?.text ?? '').isEmpty || (methodField.countryCode ?? '').isEmpty) {
+          isMethodFieldEmpty = true;
+          break;
+        }
+        methodInfo.addAll({methodField.inputName ?? '': (methodField.countryCode ?? '') + (methodField.textEditingController?.text ?? '')});
+      } else {
+        if ((methodField.textEditingController?.text ?? '').isEmpty) {
+          isMethodFieldEmpty = true;
+          break;
+        }
+        methodInfo.addAll({methodField.inputName ?? '': methodField.textEditingController?.text ?? ''});
+      }
+    }
+    return (methodInfo: methodInfo, hasEmptyField: isMethodFieldEmpty);
+  }
+
+  void _handleSavePaymentInfo(BuildContext context, ShopController shopInfo, ShopController shopProvider) {
+    final collected = _collectMethodInfo(shopProvider);
+
+    if (_methodNameController.text.trim().isEmpty) {
+      showCustomSnackBarWidget(getTranslated('method_mame_is_empty', context), context, isError: false, sanckBarType: SnackBarType.warning);
+    } else if (shopInfo.selectedPaymentMethod == '') {
+      showCustomSnackBarWidget(getTranslated('please_select_payment_method', context), context, isError: false, sanckBarType: SnackBarType.warning);
+    } else if (collected.hasEmptyField) {
+      showCustomSnackBarWidget(getTranslated('check_all_method_field_is_empty', context), context, isError: false, sanckBarType: SnackBarType.warning);
+    } else {
+      final WithdrawAddModel withdrawAddModel = WithdrawAddModel(
+        withdrawMethodId: shopProvider.getPaymentMethodId(shopProvider.selectedPaymentMethod ?? ''),
+        methodName: _methodNameController.text,
+        isActive: (shopProvider.selectedPaymentStatus ?? false) ? 1 : 0,
+        methodInfo: collected.methodInfo,
+      );
+      _submitPaymentInfo(context, shopProvider, withdrawAddModel);
+    }
+  }
+
+  void _submitPaymentInfo(BuildContext context, ShopController shopProvider, WithdrawAddModel withdrawAddModel) {
+    if (!widget.formUpdate) {
+      shopProvider.addPaymentInfo(context, withdrawAddModel).then((value) {
+        if (value.response?.statusCode == 200) {
+          _onPaymentInfoSaved('withdraw_setup');
+        }
+      });
+    } else {
+      withdrawAddModel.id = widget.paymentInfoData!.id;
+      shopProvider.addPaymentInfo(context, withdrawAddModel, isUpdate: true).then((value) {
+        if (value.response?.statusCode == 200) {
+          _onPaymentInfoSaved('payment_information');
+        }
+      });
+    }
+  }
+
+  void _onPaymentInfoSaved(String setupGuideKey) {
+    final controller = Provider.of<ShopController>(Get.context!, listen: false);
+    if (controller.shopModel?.setupGuideApp != null && controller.shopModel?.setupGuideApp?[setupGuideKey] != 1) {
+      controller.updateTutorialFlow('payment_information');
+      controller.updateSetupGuideApp('payment_information', 1);
+    }
+    Navigator.of(Get.context!).pop();
   }
 
   Text _buildSelectPaymentMethodText(ShopController shopInfo, BuildContext context) {
@@ -311,7 +322,7 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
       itemCount: shopInfo.paymentMethodFields.length,
       itemBuilder: (context, index){
         if(!widget.formUpdate && shopInfo.paymentMethodFields[index].inputType == 'phone' && shopInfo.paymentMethodFields[index].countryCode == null) {
-          shopInfo.setMethodCountryCode(index, '+20');
+          shopInfo.paymentMethodFields[index].countryCode = '+20';
         }
         return shopInfo.paymentMethodFields[index].inputType != 'date' ?  CustomTextFieldWidget(
           formProduct: true,

@@ -80,92 +80,79 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Consumer<ShopController>(
-        builder: (context, shopController, child) {
-          return Column(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeSmall),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        _buildContainer(context),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                        Container(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                          decoration: BoxDecoration(
-                              color: Theme.of(context).cardColor,
-                              borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(getTranslated('business_tin', context) ?? '',
-                                  style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
-                              ),
-                              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                              Text(getTranslated('here_you_can_configure_the_settings', context) ?? '',
-                                  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeDefault)
-                              ),
-
-
-                              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                              _buildTaxpayerIdentificationNumberCustomTextFieldWidget(context),
-                              const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-                              // InkWell(
-                              //   onTap: () {
-                              //     print(shopController.tinExpireDate);
-                              //   },
-                              //   child: Text('${shopController.tinExpireDate}')
-                              // ),
-
-                              _buildExpireDateTitledBorder(context, shopController),
-                              const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-                              Text(getTranslated('tin_certificate', context) ?? '',
-                                  style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
-                              ),
-                              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                              Text(getTranslated('tin_file_size', context) ?? '',
-                                  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeDefault)
-                              ),
-                              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                              _buildShopControllerDottedBorder(shopController, context),
-                              const SizedBox(height: Dimensions.paddingSizeDefault),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-
-              Container(height: 60,
-                color: Theme.of(context).cardColor,
-                child: _buildResetConsumer(shopController)
-              )
-
-
-
-            ],
-          );
-        }
+        builder: (context, shopController, child) => _buildBody(context, shopController),
       ),
-
-
     );
+  }
+
+  Widget _buildBody(BuildContext context, ShopController shopController) {
+    return Column(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeSmall),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  _buildContainer(context),
+                  const SizedBox(height: Dimensions.paddingSizeSmall),
+                  _buildBusinessTinCard(context, shopController),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Container(
+          height: 60,
+          color: Theme.of(context).cardColor,
+          child: _buildResetConsumer(shopController),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBusinessTinCard(BuildContext context, ShopController shopController) {
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.max,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(getTranslated('business_tin', context) ?? '',
+            style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
+          ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Text(getTranslated('here_you_can_configure_the_settings', context) ?? '',
+            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeDefault)
+          ),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          _buildTaxpayerIdentificationNumberCustomTextFieldWidget(context),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+          _buildExpireDateTitledBorder(context, shopController),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+          ..._buildTinCertificateChildren(context, shopController),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildTinCertificateChildren(BuildContext context, ShopController shopController) {
+    return [
+      Text(getTranslated('tin_certificate', context) ?? '',
+        style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
+      ),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+      Text(getTranslated('tin_file_size', context) ?? '',
+        style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeDefault)
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildShopControllerDottedBorder(shopController, context),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+    ];
   }
 
   Container _buildContainer(BuildContext context) {

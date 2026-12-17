@@ -122,98 +122,66 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBarWidget(
-        title: getTranslated('edit_shop',context),
-
+        title: getTranslated('edit_shop', context),
       ),
       key: _scaffoldKey,
       body: Consumer<ShopController>(
         builder: (context, shop, child) {
-          final model = shop.shopModel;
-          if (model != null && !identical(model, _loadedShop)) {
-            _loadedShop = model;
-            _shopNameController.text = model.name ?? '';
-            _contactNumberController.text = _localEgyptianMobile(model.contact ?? '');
-            _addressController.text = model.address ?? '';
-          }
+          _syncControllersFromShop(shop.shopModel);
 
           return Consumer<AuthController>(
-            builder: (context, authProvider, _) {
-              return Column(children: [
-
-                  Expanded(child: Container(
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(Dimensions.paddingSizeDefault),
-                        topRight: Radius.circular(Dimensions.paddingSizeDefault))
-                    ),
-
-                    child: ListView(
-                      physics: const BouncingScrollPhysics(), children: [
-
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                      _buildConsumer(),
-
-
-                      // Padding(
-                      //   padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                      //   child: GuidelineWarningWidget(
-                      //     guidelineStatus: GuidelineStatus.warning,
-                      //     content: RichText(
-                      //       text: TextSpan(
-                      //         style: DefaultTextStyle.of(context).style.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
-                      //         children: <InlineSpan>[
-                      //           TextSpan(text: getTranslated('your_shop_is_currently', context) ?? ''),
-                      //           TextSpan(
-                      //             text: getTranslated('shop_availability_status', context) ?? '',
-                      //             style: const TextStyle(fontWeight: FontWeight.bold),
-                      //           ),
-                      //           TextSpan(text: getTranslated('is_turned_off', context) ?? ''),
-                      //         ],
-                      //       ),
-                      //       textAlign: TextAlign.justify,
-                      //     ),
-                      //     showCrossButton: false,
-                      //   ),
-                      // ),
-
-                      _buildContainer(context),
-
-
-
-
-
-
-                      _buildShopContainer(context, shop, authProvider),
-
-
-
-
-
-
-
-                      if(Provider.of<SplashController>(context, listen: false).configModel?.activeTheme == "theme_aster")
-                          _buildImageSizeColumn(context, authProvider, shop),
-
-
-                      if(Provider.of<SplashController>(context, listen: false).configModel?.activeTheme == "theme_fashion")
-                        _buildOfferBannerColumn(context, authProvider, shop),
-                        ],
-                      ),
-                    ),
-                  ),
-
-
-                  SizedBox(height: 60,
-                    child: _buildResetConsumer()
-                  )
-
-                ],
-
-              );
-            }
+            builder: (context, authProvider, _) => _buildShopUpdateBody(context, shop, authProvider),
           );
         },
       ),
+    );
+  }
+
+  void _syncControllersFromShop(ShopModel? model) {
+    if (model != null && !identical(model, _loadedShop)) {
+      _loadedShop = model;
+      _shopNameController.text = model.name ?? '';
+      _contactNumberController.text = _localEgyptianMobile(model.contact ?? '');
+      _addressController.text = model.address ?? '';
+    }
+  }
+
+  Widget _buildShopUpdateBody(BuildContext context, ShopController shop, AuthController authProvider) {
+    return Column(
+      children: [
+        Expanded(
+          child: Container(
+            decoration: const BoxDecoration(
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(Dimensions.paddingSizeDefault),
+                topRight: Radius.circular(Dimensions.paddingSizeDefault)
+              )
+            ),
+            child: _buildShopFormList(context, shop, authProvider),
+          ),
+        ),
+        SizedBox(
+          height: 60,
+          child: _buildResetConsumer(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildShopFormList(BuildContext context, ShopController shop, AuthController authProvider) {
+    final activeTheme = Provider.of<SplashController>(context, listen: false).configModel?.activeTheme;
+    return ListView(
+      physics: const BouncingScrollPhysics(),
+      children: [
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _buildConsumer(),
+        _buildContainer(context),
+        _buildShopContainer(context, shop, authProvider),
+        if (activeTheme == "theme_aster")
+          _buildImageSizeColumn(context, authProvider, shop),
+        if (activeTheme == "theme_fashion")
+          _buildOfferBannerColumn(context, authProvider, shop),
+      ],
     );
   }
 
