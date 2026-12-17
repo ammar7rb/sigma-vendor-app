@@ -23,16 +23,14 @@ class _ItemCartWidgetState extends State<ItemCartWidget> {
   final DebounceHelper _debounce = DebounceHelper(milliseconds: 500);
 
   @override
-  Widget build(BuildContext context) {
-    double? price;
-    if (widget.cartModel?.variation != null) {
-      price = widget.cartModel?.variation?.price;
-    } else if (widget.cartModel?.varientKey != null) {
-      price = widget.cartModel?.digitalVariationPrice;
-    } else {
-      price = widget.cartModel?.price;
-    }
+  void dispose() {
+    _debounce.dispose();
+    super.dispose();
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    final double? price = _resolveItemPrice();
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
@@ -40,55 +38,70 @@ class _ItemCartWidgetState extends State<ItemCartWidget> {
         key: UniqueKey(),
         direction: DismissDirection.endToStart,
         background: _buildDeleteContainer(context),
-        onDismissed: (DismissDirection direction) {
-          Provider.of<CartController>(context, listen: false).removeFromCart(widget.index!);
-          widget.onChanged();
-          Provider.of<CartController>(context, listen: false).getTaxAmount();
-        },
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            // borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            boxShadow: [
-              BoxShadow(
-                color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                spreadRadius: 1, blurRadius: 5, offset: const Offset(0, 2)
-              )
-            ]
+        onDismissed: (DismissDirection direction) => _removeCartItem(context),
+        child: _buildItemCard(context, price),
+      ),
+    );
+  }
+
+  double? _resolveItemPrice() {
+    if (widget.cartModel?.variation != null) {
+      return widget.cartModel?.variation?.price;
+    } else if (widget.cartModel?.varientKey != null) {
+      return widget.cartModel?.digitalVariationPrice;
+    } else {
+      return widget.cartModel?.price;
+    }
+  }
+
+  void _removeCartItem(BuildContext context) {
+    Provider.of<CartController>(context, listen: false).removeFromCart(widget.index!);
+    widget.onChanged();
+    Provider.of<CartController>(context, listen: false).getTaxAmount();
+  }
+
+  Widget _buildItemCard(BuildContext context, double? price) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        // borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        boxShadow: [
+          BoxShadow(
+            color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+            spreadRadius: 1, blurRadius: 5, offset: const Offset(0, 2)
+          )
+        ]
+      ),
+      padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildCartModelContainer(context),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+          _buildItemDetailsColumn(context, price),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildItemDetailsColumn(BuildContext context, double? price) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          _buildCartModelRow(context),
+          const SizedBox(height: 4),
+          Text(
+            PriceConverter.convertPrice(context, price!),
+            style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: Theme.of(context).textTheme.bodyLarge?.color
+            ),
           ),
-          padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildCartModelContainer(context),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    _buildCartModelRow(context),
-                    const SizedBox(height: 4),
-
-
-                    Text(
-                      PriceConverter.convertPrice(context, price!),
-                      style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                        color: Theme.of(context).textTheme.bodyLarge?.color
-                      ),
-                    ),
-
-                    const SizedBox(height: 4),
-
-                    _buildTaxIncludedRow(),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+          const SizedBox(height: 4),
+          _buildTaxIncludedRow(),
+        ],
       ),
     );
   }

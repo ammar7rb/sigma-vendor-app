@@ -37,68 +37,59 @@ class InvoiceDialogWidget extends StatelessWidget {
       padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
       child: Column(
         children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-              boxShadow: const [BoxShadow(color: Colors.black12, spreadRadius: 0, blurRadius: 5)],
-            ),
-            width: MediaQuery.of(context).size.width - ((View.of(context).physicalSize.width - 700) * 0.4),
-            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-            child: Screenshot(
-              controller: screenshotController,
-              child: Column(
-
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildFontSizeCenter(fontSize),
-                  _buildFontSizeCenter2(fontSize),
-                  //Divider(color: Theme.of(context).textTheme.bodyLarge!.color, thickness: 1),
-                  const SizedBox(height: 15),
-                  _buildInvoiceRow(context, fontSize),
-                  _buildFontSizeRow(fontSize),
-                  Divider(color: Theme.of(context).textTheme.bodyLarge!.color, thickness: 1),
-                  _buildProductInfoRow(context, fontSize),
-                  Divider(color: Theme.of(context).textTheme.bodyLarge!.color, thickness: 1),
-                  _buildNoDataFoundColumn(fontSize, context),
-                  Divider(color: Theme.of(context).textTheme.bodyLarge!.color, thickness: 1),
-                  _buildSubtotalRow(context, fontSize, splashProvider),
-                  _buildProductDiscountRow(context, fontSize),
-                  _buildCouponDiscountRow(context, fontSize),
-                  _buildExtraDiscountRow(context, fontSize),
-                  _buildTaxRow(context, fontSize),
-                  Divider(color: Theme.of(context).textTheme.bodyLarge!.color, thickness: 1),
-                  _buildTotalRow(context, fontSize),
-                  // Row(
-                  //   children: [
-                  //     Expanded(
-                  //       flex: 6,
-                  //       child: Text(
-                  //           getTranslated('change', context)!,
-                  //           style: robotoRegular.copyWith(fontSize: fontSize)
-                  //       ),
-                  //     ),
-                  //     Expanded(
-                  //       flex: 6,
-                  //       child: Text(
-                  //         '${invoice!.orderAmount! - total! - discountProduct!}',
-                  //         textAlign: TextAlign.right,
-                  //       ),
-                  //     ),
-                  //   ],
-                  // ),
-                  const SizedBox(height: 10),
-                  Divider(color: Theme.of(context).textTheme.bodyLarge!.color, thickness: 1),
-                  _buildThankYouCenter(context, fontSize),
-
-                  const SizedBox(height: 20),
-                ],
-              ),
-            ),
-          )
+          _buildInvoiceCard(context, fontSize, splashProvider),
         ],
       ),
     );
+  }
+
+  Widget _buildInvoiceCard(BuildContext context, double fontSize, SplashController splashProvider) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+        boxShadow: const [BoxShadow(color: Colors.black12, spreadRadius: 0, blurRadius: 5)],
+      ),
+      width: MediaQuery.of(context).size.width - ((View.of(context).physicalSize.width - 700) * 0.4),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      child: Screenshot(
+        controller: screenshotController,
+        child: _buildInvoiceContent(context, fontSize, splashProvider),
+      ),
+    );
+  }
+
+  Widget _buildInvoiceContent(BuildContext context, double fontSize, SplashController splashProvider) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildFontSizeCenter(fontSize),
+        _buildFontSizeCenter2(fontSize),
+        const SizedBox(height: 15),
+        _buildInvoiceRow(context, fontSize),
+        _buildFontSizeRow(fontSize),
+        _buildDivider(context),
+        _buildProductInfoRow(context, fontSize),
+        _buildDivider(context),
+        _buildNoDataFoundColumn(fontSize, context),
+        _buildDivider(context),
+        _buildSubtotalRow(context, fontSize, splashProvider),
+        _buildProductDiscountRow(context, fontSize),
+        _buildCouponDiscountRow(context, fontSize),
+        _buildExtraDiscountRow(context, fontSize),
+        _buildTaxRow(context, fontSize),
+        _buildDivider(context),
+        _buildTotalRow(context, fontSize),
+        const SizedBox(height: 10),
+        _buildDivider(context),
+        _buildThankYouCenter(context, fontSize),
+        const SizedBox(height: 20),
+      ],
+    );
+  }
+
+  Divider _buildDivider(BuildContext context) {
+    return Divider(color: Theme.of(context).textTheme.bodyLarge!.color, thickness: 1);
   }
 
   Center _buildFontSizeCenter(double fontSize) {
