@@ -283,8 +283,30 @@ class AddProductImageController extends ChangeNotifier {
 
   List<String> imagesWithoutColor = [];
   ProductImagesModel? productImagesModel;
+  int _productImageRequestSerial = 0;
+  String? _latestProductImageId;
+  bool _disposed = false;
+
+  void invalidatePendingProductImageRequests() {
+    _productImageRequestSerial++;
+    _latestProductImageId = null;
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    invalidatePendingProductImageRequests();
+    super.dispose();
+  }
+
+  bool _isCurrentProductImageRequest(int serial, String id) =>
+      !_disposed &&
+      serial == _productImageRequestSerial &&
+      _latestProductImageId == id;
 
   Future<void> getProductImage(String id, {bool isStorePreviousImage = false, bool isUpdate = true}) async {
+    final requestSerial = ++_productImageRequestSerial;
+    _latestProductImageId = id;
     imagesWithoutColor = [];
     productReturnImageList = [];
     colorImageObject = [];
@@ -296,6 +318,7 @@ class AddProductImageController extends ChangeNotifier {
       notifyListeners();
     }
     ApiResponse apiResponse = await shopServiceInterface.getProductImage(id);
+    if (!_isCurrentProductImageRequest(requestSerial, id)) return;
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       imagesWithoutColor = [];
       productReturnImageList = [];

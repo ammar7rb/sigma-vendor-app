@@ -17,6 +17,7 @@ import 'package:sixvalley_vendor_app/features/addProduct/controllers/variation_c
 import 'package:sixvalley_vendor_app/features/addProduct/domain/models/add_product_model.dart';
 import 'package:sixvalley_vendor_app/features/addProduct/domain/models/edt_product_model.dart';
 import 'package:sixvalley_vendor_app/features/addProduct/domain/models/product_general_info_data_model.dart';
+import 'package:sixvalley_vendor_app/features/addProduct/domain/product_image_load_scheduler.dart';
 import 'package:sixvalley_vendor_app/features/addProduct/widgets/add_product_section_widget.dart';
 import 'package:sixvalley_vendor_app/features/ai/controllers/ai_controller.dart';
 import 'package:sixvalley_vendor_app/features/ai/widgets/ai_generator_bottom_sheet.dart';
@@ -70,6 +71,8 @@ class AddProductScreenState extends State<AddProductScreen>
   FocusNode _publishingFocus = FocusNode();
   FocusNode _authorFocus = FocusNode();
   final ScrollController _scrollController = ScrollController();
+  final ProductImageLoadScheduler _imageLoadScheduler =
+      ProductImageLoadScheduler();
   double optionHeight = 0;
   late List<int?> brandIds;
   final TextEditingController _brandNameController = TextEditingController();
@@ -106,33 +109,16 @@ class AddProductScreenState extends State<AddProductScreen>
   }
 
   ProductGeneralInfoData getCurrentFormData() {
-    CategoryController categoryController =
+    final categoryController =
         Provider.of<CategoryController>(context, listen: false);
-    ProductController productController =
+    final productController =
         Provider.of<ProductController>(context, listen: false);
-    AddProductController resProvider =
+    final resProvider =
         Provider.of<AddProductController>(context, listen: false);
-
-    final selectedBrandIndex = productController.brandIndex;
-    final selectedBrandId = selectedBrandIndex != null &&
-            selectedBrandIndex >= 0 &&
-            selectedBrandIndex < brandIds.length
-        ? brandIds[selectedBrandIndex]
-        : null;
-
+    final selectedBrandId = _selectedBrandId(productController);
     return ProductGeneralInfoData(
-      categoryId: categoryController.categoryIndex == -2
-          ? 'other'
-          : categoryController.categoryIndex != 0
-              ? categoryController
-                  .categoryList![categoryController.categoryIndex! - 1].id
-                  .toString()
-              : '-1',
-      subCategoryId: categoryController.subCategoryIndex != 0
-          ? categoryController
-              .subCategoryList![categoryController.subCategoryIndex! - 1].id
-              .toString()
-          : "-1",
+      categoryId: _selectedCategoryId(categoryController),
+      subCategoryId: _selectedSubCategoryId(categoryController),
       subSubCategoryId: "-1",
       brandId: selectedBrandId != null && selectedBrandId > 0
           ? selectedBrandId.toString()
@@ -150,99 +136,124 @@ class AddProductScreenState extends State<AddProductScreen>
     );
   }
 
+  int? _selectedBrandId(ProductController productController) {
+    final selectedBrandIndex = productController.brandIndex;
+    return selectedBrandIndex != null &&
+            selectedBrandIndex >= 0 &&
+            selectedBrandIndex < brandIds.length
+        ? brandIds[selectedBrandIndex]
+        : null;
+  }
+
+  String _selectedCategoryId(CategoryController categoryController) {
+    if (categoryController.categoryIndex == -2) return 'other';
+    return categoryController.categoryIndex != 0
+        ? categoryController
+            .categoryList![categoryController.categoryIndex! - 1].id
+            .toString()
+        : '-1';
+  }
+
+  String _selectedSubCategoryId(CategoryController categoryController) {
+    return categoryController.subCategoryIndex != 0
+        ? categoryController
+            .subCategoryList![categoryController.subCategoryIndex! - 1].id
+            .toString()
+        : "-1";
+  }
+
   @override
   void initState() {
     super.initState();
     _update = widget.product != null;
-
-    AddProductController addProductController =
+    final addProductController =
         Provider.of<AddProductController>(context, listen: false);
     addProductController.initializeProductSpecifications(widget.product);
+    final imageController =
+        Provider.of<AddProductImageController>(context, listen: false);
+    imageController.colorImageObject = [];
+    imageController.productReturnImageList = [];
+    _initializeTabsAndControllers();
+    if (widget.product != null) {
+      _initializeExistingProduct(addProductController);
+    } else {
+      _initializeNewProduct();
+    }
+    _load();
+    _initializeDigitalLists();
+    _initializeAi();
+  }
 
-    Provider.of<AddProductImageController>(context, listen: false)
-        .colorImageObject = [];
-    Provider.of<AddProductImageController>(context, listen: false)
-        .productReturnImageList = [];
-
+  void _initializeTabsAndControllers() {
     // Seller product copy is entered in Arabic only. The backend translation
     // payload is preserved for compatibility, while the seller sees one clear
     // source-of-truth field instead of duplicated language tabs.
     _tabController = TabController(length: 1, initialIndex: 0, vsync: this);
     _tabController?.addListener(() {});
-
     Provider.of<CategoryController>(context, listen: false).removeCategory();
     Provider.of<AddProductController>(context, listen: false)
         .setSelectedPageIndex(0, isUpdate: false);
-
     length = 1;
     Provider.of<VariationController>(context, listen: false).initColorCode();
-    if (widget.product != null) {
-      unitValue = widget.product!.unit;
-      unitValue = widget.product!.unit;
-      Provider.of<AddProductController>(context, listen: false)
-          .productCode
-          .text = widget.product!.code ?? '123456';
-      Provider.of<AddProductController>(context, listen: false)
-          .getEditProduct(context, widget.product!.id);
-      Provider.of<AddProductController>(context, listen: false)
-          .setValueForUnit(widget.product!.unit.toString());
-      Provider.of<AddProductController>(context, listen: false)
-          .setProductTypeIndex(0, false);
-      Provider.of<DigitalProductController>(context, listen: false)
-          .setDigitalProductTypeIndex(
-              widget.product!.digitalProductType == "ready_after_sell" ? 0 : 1,
-              false);
-      // Digital products are not exposed by the seller flow.
-      Provider.of<SplashController>(context, listen: false).getColorList();
-      _loadData();
-      addProductController.youtubeLinkController.text =
-          widget.product?.videoUrl ?? '';
-    } else {
-      Provider.of<AddProductController>(context, listen: false)
-          .productCode
-          .text = _generateSKU();
-      Provider.of<AddProductController>(context, listen: false)
-          .setValueForUnit('pc');
-      Provider.of<VariationController>(context, listen: false)
-          .setCurrentStock('1');
-      Provider.of<AddProductController>(context, listen: false)
-          .getTitleAndDescriptionList(
-              Provider.of<SplashController>(context, listen: false)
-                  .configModel!
-                  .languageList!,
-              null);
-      Provider.of<AddProductController>(context, listen: false)
-          .emptyDigitalProductData();
-      Provider.of<AddProductImageController>(context, listen: false)
-          .removeProductImage();
-    }
+  }
 
-    _load();
+  void _initializeExistingProduct(AddProductController addProductController) {
+    final product = widget.product!;
+    unitValue = product.unit;
+    addProductController.productCode.text = product.code ?? '123456';
+    addProductController.getEditProduct(context, product.id);
+    addProductController.setValueForUnit(product.unit.toString());
+    addProductController.setProductTypeIndex(0, false);
+    Provider.of<DigitalProductController>(context, listen: false)
+        .setDigitalProductTypeIndex(
+            product.digitalProductType == "ready_after_sell" ? 0 : 1, false);
+    // Digital products are not exposed by the seller flow.
+    Provider.of<SplashController>(context, listen: false).getColorList();
+    _loadData();
+    addProductController.youtubeLinkController.text =
+        product.videoUrl ?? '';
+  }
 
-    if (Provider.of<DigitalProductController>(context, listen: false)
-        .authorsList!
-        .isNotEmpty) {
-      for (var author
-          in Provider.of<DigitalProductController>(context, listen: false)
-              .authorsList!) {
+  void _initializeNewProduct() {
+    Provider.of<AddProductController>(context, listen: false)
+        .productCode
+        .text = _generateSKU();
+    Provider.of<AddProductController>(context, listen: false)
+        .setValueForUnit('pc');
+    Provider.of<VariationController>(context, listen: false)
+        .setCurrentStock('1');
+    Provider.of<AddProductController>(context, listen: false)
+        .getTitleAndDescriptionList(
+            Provider.of<SplashController>(context, listen: false)
+                .configModel!
+                .languageList!,
+            null);
+    Provider.of<AddProductController>(context, listen: false)
+        .emptyDigitalProductData();
+    Provider.of<AddProductImageController>(context, listen: false)
+        .removeProductImage();
+  }
+
+  void _initializeDigitalLists() {
+    final digitalProductController =
+        Provider.of<DigitalProductController>(context, listen: false);
+    if (digitalProductController.authorsList!.isNotEmpty) {
+      for (var author in digitalProductController.authorsList!) {
         authors.add(author.name!);
       }
     }
-
-    if (Provider.of<DigitalProductController>(context, listen: false)
-        .publishingHouseList!
-        .isNotEmpty) {
-      for (var author
-          in Provider.of<DigitalProductController>(context, listen: false)
-              .publishingHouseList!) {
+    if (digitalProductController.publishingHouseList!.isNotEmpty) {
+      for (var author in digitalProductController.publishingHouseList!) {
         publishingHouses.add(author.name!);
       }
     }
+  }
+
+  void _initializeAi() {
     Provider.of<AiController>(Get.context!, listen: false)
         .setRequestType(false, willUpdate: false);
     Provider.of<TutorialController>(Get.context!, listen: false)
         .setVisibility(false, isUpdate: false);
-
     if (Provider.of<SplashController>(context, listen: false)
             .configModel
             ?.isAiFeatureActive ==
@@ -253,7 +264,26 @@ class AddProductScreenState extends State<AddProductScreen>
   }
 
   @override
+  void didUpdateWidget(covariant AddProductScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.product?.id != widget.product?.id) {
+      _invalidateProductImages();
+    }
+  }
+
+  void _invalidateProductImages() {
+    _imageLoadScheduler.cancel();
+    try {
+      Provider.of<AddProductImageController>(context, listen: false)
+          .invalidatePendingProductImageRequests();
+    } catch (_) {
+      // The image controller may already be removed during teardown.
+    }
+  }
+
+  @override
   void dispose() {
+    _invalidateProductImages();
     _tabController?.dispose();
     _brandNameController.dispose();
     _publishingFocus.dispose();
@@ -263,6 +293,8 @@ class AddProductScreenState extends State<AddProductScreen>
   }
 
   Future<void> _loadData() async {
+    final product = widget.product;
+    final productId = product?.id;
     String languageCode =
         Provider.of<LocalizationController>(context, listen: false)
                     .locale
@@ -275,18 +307,29 @@ class AddProductScreenState extends State<AddProductScreen>
                 .toLowerCase();
 
     await Provider.of<VariationController>(context, listen: false)
-        .getAttributeList(context, widget.product, languageCode);
-    Provider.of<VariationController>(Get.context!, listen: false)
-        .generateVariantTypes(Get.context!, widget.product);
+        .getAttributeList(context, product, languageCode);
+    if (!mounted || widget.product?.id != productId) return;
+    Provider.of<VariationController>(context, listen: false)
+        .generateVariantTypes(context, widget.product);
     _callGetImages();
   }
 
   Future<void> _callGetImages() async {
-    Future.delayed(const Duration(milliseconds: 800), () async {
-      Provider.of<AddProductImageController>(Get.context!, listen: false)
-          .getProductImage(widget.product!.id.toString(),
-              isStorePreviousImage: true, isUpdate: true);
-    });
+    final productId = widget.product?.id;
+    if (productId == null) return;
+    _imageLoadScheduler.schedule(
+      productId: productId,
+      delay: const Duration(milliseconds: 800),
+      isActive: () => mounted && widget.product?.id == productId,
+      load: (id) async {
+        if (!mounted || widget.product?.id != id) return;
+        final imageController =
+            Provider.of<AddProductImageController>(context, listen: false);
+        if (!mounted || widget.product?.id != id) return;
+        await imageController.getProductImage(id.toString(),
+            isStorePreviousImage: true, isUpdate: true);
+      },
+    );
   }
 
   Future<void> _selectProductDate(
