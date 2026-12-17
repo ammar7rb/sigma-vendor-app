@@ -1,3 +1,4 @@
+import 'package:sixvalley_vendor_app/data/session_token_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sixvalley_vendor_app/data/datasource/remote/dio/dio_client.dart';
 import 'package:sixvalley_vendor_app/data/datasource/remote/exception/api_error_handler.dart';
@@ -52,7 +53,7 @@ class BankInfoRepository implements BankInfoRepositoryInterface{
 
   @override
   String getBankToken() {
-    return sharedPreferences!.getString(AppConstants.token) ?? "";
+    return SessionTokenStore.of(sharedPreferences!).current ?? "";
   }
 
   @override

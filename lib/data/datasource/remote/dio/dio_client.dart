@@ -1,3 +1,4 @@
+import 'package:sixvalley_vendor_app/data/session_token_store.dart';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,7 +26,7 @@ class DioClient {
         required this.loggingInterceptor,
         required this.sharedPreferences,
       }) {
-    token = sharedPreferences.getString(AppConstants.token);
+    token = SessionTokenStore.of(sharedPreferences).current;
     dio = dioC ?? Dio();
     dio!
       ..options.baseUrl = baseUrl

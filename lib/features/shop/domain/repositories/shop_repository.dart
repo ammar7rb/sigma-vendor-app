@@ -1,3 +1,4 @@
+import 'package:sixvalley_vendor_app/data/session_token_store.dart';
 
 import 'dart:io';
 
@@ -31,7 +32,8 @@ class ShopRepository implements ShopRepositoryInterface{
   @override
   Future<http.StreamedResponse> updateShop(ShopModel userInfoModel,  File? file, XFile? shopBanner, XFile? secondaryBanner, XFile? offerBanner,
       {String? minimumOrderAmount, String? freeDeliveryStatus, String? freeDeliveryOverAmount,  String? taxIdentificationNumber, String? tinExpireDate, String? stockLimit, XFile? tinCertificate}) async {
-    final token = sharedPreferences?.getString(AppConstants.token)?.trim();
+    final preferences = sharedPreferences;
+    final token = preferences == null ? null : SessionTokenStore.of(preferences).current;
     if (token == null || token.isEmpty || token == 'null') {
       throw StateError('Shop update requires an authenticated vendor');
     }

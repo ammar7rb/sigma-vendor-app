@@ -1,3 +1,4 @@
+import 'package:sixvalley_vendor_app/data/session_token_store.dart';
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -111,19 +112,16 @@ class AuthRepository implements AuthRepositoryInterface{
 
   @override
   Future<void> saveUserToken(String token) async {
-    dioClient!.token = token;
-    dioClient!.dio!.options.headers = {'Content-Type': 'application/json; charset=UTF-8', 'Authorization': 'Bearer $token'};
-
-    try {
-      await sharedPreferences!.setString(AppConstants.token, token);
-    } catch (e) {
-      rethrow;
-    }
+    final store = SessionTokenStore.of(sharedPreferences!);
+    await store.save(token, publish: (value) {
+      dioClient!.token = value;
+      dioClient!.dio!.options.headers['Authorization'] = 'Bearer $value';
+    });
   }
 
   @override
   String getUserToken() {
-    return sharedPreferences!.getString(AppConstants.token) ?? "";
+    return SessionTokenStore.of(sharedPreferences!).current ?? "";
   }
 
   @override
@@ -134,10 +132,11 @@ class AuthRepository implements AuthRepositoryInterface{
 
   @override
   Future<bool> clearSharedData() async {
-    dioClient?.token = null;
-    dioClient?.dio?.options.headers
-        .removeWhere((key, _) => key.toLowerCase() == 'authorization');
-    final tokenRemoved = await sharedPreferences!.remove(AppConstants.token);
+    await SessionTokenStore.of(sharedPreferences!).clear(revoke: () {
+      dioClient?.token = null;
+      dioClient?.dio?.options.headers
+          .removeWhere((key, _) => key.toLowerCase() == 'authorization');
+    });
     await sharedPreferences!.remove(AppConstants.userPassword);
     if (!kIsWeb) {
       for (final topic in [AppConstants.topic, AppConstants.maintenanceModeTopic]) {
@@ -148,7 +147,7 @@ class AuthRepository implements AuthRepositoryInterface{
         }
       }
     }
-    return tokenRemoved;
+    return true;
   }
 
   @override
