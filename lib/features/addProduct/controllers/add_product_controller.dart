@@ -60,6 +60,20 @@ class AddProductController extends ChangeNotifier {
 
   EditProductModel? _editProduct;
   EditProductModel? get editProduct => _editProduct;
+  int _editProductRequestSerial = 0;
+  Object? _editProductOwner;
+  bool _disposed = false;
+
+  void invalidatePendingEditProductRequest({Object? owner}) {
+    if (owner != null &&
+        _editProductOwner != null &&
+        _editProductOwner != owner) {
+      return;
+    }
+    _editProductRequestSerial++;
+    _editProductOwner = null;
+    _editProduct = null;
+  }
   int get discountTypeIndex => _discountTypeIndex;
   int get taxTypeIndex => _taxTypeIndex;
   String get imagePreviewSelectedType => _imagePreviewSelectedType;
@@ -129,6 +143,8 @@ class AddProductController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    _editProductRequestSerial++;
     unitPriceController.dispose();
     discountController.dispose();
     shippingCostController.dispose();
@@ -260,25 +276,55 @@ class AddProductController extends ChangeNotifier {
   }
 
   ///Move to Add Product Directory
-  Future<void> getEditProduct(BuildContext context, int? id) async {
+  Future<void> getEditProduct(BuildContext context, int? id,
+      {Object? owner}) async {
+    final requestSerial = ++_editProductRequestSerial;
+    _editProductOwner = owner;
     _editProduct = null;
-    ApiResponse response = await shopServiceInterface.getEditProduct(id);
+    final ApiResponse response = await shopServiceInterface.getEditProduct(id);
+    if (requestSerial != _editProductRequestSerial) return;
     if (response.response != null && response.response!.statusCode == 200) {
-      _editProduct = EditProductModel.fromJson(response.response!.data);
-      if (_editProduct?.seoInfo != null) {
-        convertSeoInfoToMetaSeoInfo(_editProduct!.seoInfo!);
+      final data = response.response!.data;
+      if (data is! Map) {
+        _editProduct = null;
+        if (!_disposed) {
+          ApiChecker.checkApi(ApiResponse.withError(
+              getTranslated('vendor_save_error', Get.context!) ??
+                  'Could not complete operation'));
+          notifyListeners();
+        }
+        return;
       }
-
-      getTitleAndDescriptionList(
-          Provider.of<SplashController>(Get.context!, listen: false)
-              .configModel!
-              .languageList!,
-          _editProduct);
-      Provider.of<DigitalProductController>(Get.context!, listen: false)
-          .initDigitalProductVariation(_editProduct!);
+      try {
+        final model = EditProductModel.fromJson(Map<String, dynamic>.from(data));
+        if (requestSerial != _editProductRequestSerial) return;
+        _editProduct = model;
+        if (_editProduct?.seoInfo != null) {
+          convertSeoInfoToMetaSeoInfo(_editProduct!.seoInfo!);
+        }
+        getTitleAndDescriptionList(
+            Provider.of<SplashController>(Get.context!, listen: false)
+                .configModel!
+                .languageList!,
+            _editProduct);
+        Provider.of<DigitalProductController>(Get.context!, listen: false)
+            .initDigitalProductVariation(_editProduct!);
+      } catch (_) {
+        if (requestSerial != _editProductRequestSerial) return;
+        _editProduct = null;
+        if (!_disposed) {
+          ApiChecker.checkApi(ApiResponse.withError(
+              getTranslated('vendor_save_error', Get.context!) ??
+                  'Could not complete operation'));
+          notifyListeners();
+        }
+        return;
+      }
     } else {
+      if (requestSerial != _editProductRequestSerial) return;
       ApiChecker.checkApi(response);
     }
+    if (requestSerial != _editProductRequestSerial || _disposed) return;
     notifyListeners();
   }
 
@@ -857,6 +903,13 @@ class AddProductController extends ChangeNotifier {
     required String shippingCost,
     required bool isUpdate,
   }) {
+    if (variationController.hasAttributeLoadError) {
+      showCustomSnackBarWidget(
+          variationController.attributeLoadError ?? 'Could not load attributes',
+          context,
+          sanckBarType: SnackBarType.warning);
+      return false;
+    }
     bool digitalProductVariationEmpty = false;
     bool isFileEmpty = false;
     bool isPriceEmpty = false;

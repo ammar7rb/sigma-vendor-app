@@ -72,7 +72,9 @@ class AddProductScreenState extends State<AddProductScreen>
   FocusNode _authorFocus = FocusNode();
   final ScrollController _scrollController = ScrollController();
   final ProductEditorImageLoader _imageLoader = ProductEditorImageLoader();
+  final Object _editRequestOwner = Object();
   AddProductImageController? _imageController;
+  AddProductController? _addProductController;
   int _loadSerial = 0;
   bool _initialized = false;
   double optionHeight = 0;
@@ -193,6 +195,8 @@ class AddProductScreenState extends State<AddProductScreen>
     final controller =
         Provider.of<AddProductImageController>(context, listen: false);
     _imageController = controller;
+    _addProductController =
+        Provider.of<AddProductController>(context, listen: false);
     _imageLoader.attach(controller: controller, isMounted: () => mounted);
   }
 
@@ -212,8 +216,11 @@ class AddProductScreenState extends State<AddProductScreen>
 
   void _initializeForProduct() {
     _update = widget.product != null;
+    _imageLoader.loadForProduct(null, notify: false);
     final addProductController =
-        Provider.of<AddProductController>(context, listen: false);
+        _addProductController ?? Provider.of<AddProductController>(context, listen: false);
+    addProductController.invalidatePendingEditProductRequest(
+        owner: _editRequestOwner);
     addProductController.initializeProductSpecifications(widget.product);
     _imageController?.colorImageObject = [];
     _imageController?.productReturnImageList = [];
@@ -246,7 +253,8 @@ class AddProductScreenState extends State<AddProductScreen>
     final product = widget.product!;
     unitValue = product.unit;
     addProductController.productCode.text = product.code ?? '123456';
-    addProductController.getEditProduct(context, product.id);
+    addProductController.getEditProduct(context, product.id,
+        owner: _editRequestOwner);
     addProductController.setValueForUnit(product.unit.toString());
     addProductController.setProductTypeIndex(0, false);
     Provider.of<DigitalProductController>(context, listen: false)
@@ -311,9 +319,10 @@ class AddProductScreenState extends State<AddProductScreen>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.product?.id != widget.product?.id) {
       _loadSerial++;
-      _imageLoader.loadForProduct(widget.product?.id, notify: false);
       if (_initialized && mounted) {
         _initializeForProduct();
+      } else {
+        _imageLoader.loadForProduct(widget.product?.id, notify: false);
       }
     }
   }
@@ -321,6 +330,8 @@ class AddProductScreenState extends State<AddProductScreen>
   @override
   void dispose() {
     _loadSerial++;
+    _addProductController?.invalidatePendingEditProductRequest(
+        owner: _editRequestOwner);
     _imageLoader.dispose();
     _tabController?.dispose();
     _brandNameController.dispose();

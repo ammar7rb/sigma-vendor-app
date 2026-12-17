@@ -49,8 +49,10 @@ class AddProductImageController extends ChangeNotifier {
   int totalSelectedImages = 0;
 
 
-  bool _isLoading = false;
-  bool get isLoading => _isLoading;
+  final Set<Object> _activeOperations = {};
+  bool get isLoading => _activeOperations.isNotEmpty;
+  void _beginOperation(Object token) => _activeOperations.add(token);
+  void _endOperation(Object token) => _activeOperations.remove(token);
   List<Map<String, dynamic>>? productReturnImageList  = [];
   List<String> imagesWithColorForUpdate = [];
 
@@ -172,33 +174,59 @@ class AddProductImageController extends ChangeNotifier {
 
     bool isColorVariationActive = Provider.of<VariationController>(context, listen: false).attributeList![0].active;
 
-    _setLoading(true, 'upload');
+    final operation = Object();
+    _beginOperation(operation);
     notifyListeners();
-
-    ApiResponse response;
     try {
-      response = await shopServiceInterface.addImage(context, imageForUpload, isColorVariationActive);
-    } catch (_) {
-      _setLoading(false, 'upload');
-      notifyListeners();
-      if (context.mounted) showCustomSnackBarWidget(getTranslated('image_upload_failed', context), context);
-      return false;
+      ApiResponse response;
+      try {
+        response = await shopServiceInterface.addImage(context, imageForUpload, isColorVariationActive);
+      } catch (_) {
+        if (context.mounted) showCustomSnackBarWidget(getTranslated('image_upload_failed', context), context);
+        return false;
+      }
+      if (context.mounted) {
+        return await _handleProductImageUploadResponse(
+            context, response, callback,
+            update: update,
+            index: index,
+            isColorVariationActive: isColorVariationActive);
+      }
+      return await _handleProductImageUploadResponse(
+          null, response, callback,
+          update: update,
+          index: index,
+          isColorVariationActive: isColorVariationActive);
+    } finally {
+      _endOperation(operation);
+      if (!_disposed) notifyListeners();
     }
+  }
 
-
+  Future<bool> _handleProductImageUploadResponse(
+    BuildContext? context,
+    ApiResponse response,
+    Function callback, {
+    required bool update,
+    required int? index,
+    required bool isColorVariationActive,
+  }) async {
     if(response.response != null && response.response!.statusCode == 200) {
       totalUploaded ++;
-      _setLoading(false, 'upload');
       dynamic decoded;
       try {
         decoded = response.response!.data is String
             ? jsonDecode(response.response!.data) : response.response!.data;
       } catch (_) {
-        if (context.mounted) showCustomSnackBarWidget(getTranslated('image_upload_failed', context), context);
+        if (context != null && context.mounted) {
+          showCustomSnackBarWidget(getTranslated('image_upload_failed', context), context);
+        }
         return false;
       }
       if (decoded is! Map) {
-        if (context.mounted) showCustomSnackBarWidget(getTranslated('image_upload_failed', context), context);
+        if (context != null && context.mounted) {
+          showCustomSnackBarWidget(getTranslated('image_upload_failed', context), context);
+        }
         return false;
       }
       Map map = decoded;
@@ -251,11 +279,8 @@ class AddProductImageController extends ChangeNotifier {
       notifyListeners();
       return true;
     }else {
-      _setLoading(false, 'upload');
-      ApiChecker.
-      checkApi( response);
+      ApiChecker.checkApi( response);
       showCustomSnackBarWidget(getTranslated('image_upload_failed', Get.context!), Get.context!);
-      notifyListeners();
       return false;
     }
   }
@@ -286,13 +311,8 @@ class AddProductImageController extends ChangeNotifier {
   int _productImageRequestSerial = 0;
   String? _latestProductImageId;
   Object? _latestProductImageOwner;
-  String? _activeLoadingSource;
+  Object? _latestProductImageOperation;
   bool _disposed = false;
-
-  void _setLoading(bool value, String source) {
-    _isLoading = value;
-    _activeLoadingSource = value ? source : null;
-  }
 
   void invalidatePendingProductImageRequests(
       {Object? owner, bool notify = true}) {
@@ -304,9 +324,10 @@ class AddProductImageController extends ChangeNotifier {
     _productImageRequestSerial++;
     _latestProductImageId = null;
     _latestProductImageOwner = null;
-    if (_activeLoadingSource == 'productImage') {
-      _isLoading = false;
-      _activeLoadingSource = null;
+    final operation = _latestProductImageOperation;
+    _latestProductImageOperation = null;
+    if (operation != null) {
+      _endOperation(operation);
       if (notify && !_disposed) notifyListeners();
     }
   }
@@ -317,8 +338,8 @@ class AddProductImageController extends ChangeNotifier {
     _productImageRequestSerial++;
     _latestProductImageId = null;
     _latestProductImageOwner = null;
-    _isLoading = false;
-    _activeLoadingSource = null;
+    _latestProductImageOperation = null;
+    _activeOperations.clear();
     super.dispose();
   }
 
@@ -329,6 +350,10 @@ class AddProductImageController extends ChangeNotifier {
 
   Future<void> getProductImage(String id, {bool isStorePreviousImage = false, bool isUpdate = true, Object? owner}) async {
     final requestSerial = ++_productImageRequestSerial;
+    final previousOperation = _latestProductImageOperation;
+    if (previousOperation != null) _endOperation(previousOperation);
+    final operation = Object();
+    _latestProductImageOperation = operation;
     _latestProductImageId = id;
     _latestProductImageOwner = owner;
     imagesWithoutColor = [];
@@ -337,7 +362,7 @@ class AddProductImageController extends ChangeNotifier {
     imagesWithColorForUpdate =[];
     imageKeysWithColor = [];
     imageKeysWithoutColor = [];
-    _setLoading(true, 'productImage');
+    _beginOperation(operation);
     if(isUpdate) {
       notifyListeners();
     }
@@ -348,7 +373,6 @@ class AddProductImageController extends ChangeNotifier {
       productReturnImageList = [];
       imagesWithColorForUpdate =[];
       colorImageObject.clear();
-      _setLoading(false, 'productImage');
       productImagesModel = ProductImagesModel.fromJson(apiResponse.response?.data);
 
       if(productImagesModel!.colorImage!.isNotEmpty) {
@@ -428,10 +452,13 @@ class AddProductImageController extends ChangeNotifier {
       productReturnImageList?.addAll(keyList);
 
     } else {
-      _setLoading(false, 'productImage');
       ApiChecker.checkApi(apiResponse);
     }
-    notifyListeners();
+    _endOperation(operation);
+    if (identical(_latestProductImageOperation, operation)) {
+      _latestProductImageOperation = null;
+    }
+    if (!_disposed) notifyListeners();
   }
 
   void setStringImage(int index, String image, String colorCode, {String? path}) {
@@ -539,22 +566,24 @@ class AddProductImageController extends ChangeNotifier {
 
     debugPrint('-------is delete-----$isImageDeleted');
     if (isImageDeleted) {
-      _isLoading = true;
+      final operation = Object();
+      _beginOperation(operation);
       notifyListeners();
+      try {
+        // Perform image deletion
+        await Future.forEach(imagesWithColor, (element) async {
+          String? imgColor = element.color?.replaceAll('#', '');
 
-      // Perform image deletion
-      await Future.forEach(imagesWithColor, (element) async {
-        String? imgColor = element.color?.replaceAll('#', '');
+          int i = previousColorImage.indexWhere((v) => v.color == imgColor);
 
-        int i = previousColorImage.indexWhere((v) => v.color == imgColor);
-
-        if (i != -1 && previousColorImage[i].imageName?.key != null && element.image != null) {
-          _deletedColorImageList.add(previousColorImage[i]);
-        }
-      });
-
-      _isLoading = false;
-      notifyListeners();
+          if (i != -1 && previousColorImage[i].imageName?.key != null && element.image != null) {
+            _deletedColorImageList.add(previousColorImage[i]);
+          }
+        });
+      } finally {
+        _endOperation(operation);
+        if (!_disposed) notifyListeners();
+      }
     }
   }
 

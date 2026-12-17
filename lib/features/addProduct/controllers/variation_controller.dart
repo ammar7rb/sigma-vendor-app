@@ -16,6 +16,7 @@ import 'package:sixvalley_vendor_app/features/ai/domain/models/ai_variation_mode
 import 'package:sixvalley_vendor_app/features/product/domain/models/product_model.dart';
 import 'package:sixvalley_vendor_app/helper/api_checker.dart';
 import 'package:sixvalley_vendor_app/helper/price_converter.dart';
+import 'package:sixvalley_vendor_app/localization/language_constrants.dart';
 import 'package:sixvalley_vendor_app/main.dart';
 
 class VariationController extends ChangeNotifier {
@@ -43,69 +44,100 @@ class VariationController extends ChangeNotifier {
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
-
+  String? _attributeLoadError;
+  String? get attributeLoadError => _attributeLoadError;
+  bool get hasAttributeLoadError => _attributeLoadError != null;
 
   int _attributeRequestSerial = 0;
 
   Future<void> getAttributeList(BuildContext context, Product? product, String language) async {
     final requestSerial = ++_attributeRequestSerial;
-    _attributeList = null;
-    _totalVariationQuantity = 0;
-    _selectedColor = [];
-    _variantTypeList = [];
-
+    final previousAttributeList = _attributeList;
+    final previousVariantTypeList = _variantTypeList;
+    final previousTotalQuantity = _totalVariationQuantity;
+    final previousSelectedColor = _selectedColor;
+    final previousColorCodeList = _colorCodeList;
     _isLoading = true;
-
-    Provider.of<AddProductImageController>(Get.context!, listen: false).removeProductImage();
-    Provider.of<AddProductController>(context,listen: false).resetDiscountTypeIndex();
-
-    ApiResponse response = await addProductServiceInterface.getAttributeList(language);
-    if (requestSerial != _attributeRequestSerial) return;
-
-    if (response.response != null || response.response!.statusCode != 200) {
-
-
+    _attributeLoadError = null;
+    notifyListeners();
+    try {
+      Provider.of<AddProductImageController>(Get.context!, listen: false).removeProductImage();
+      Provider.of<AddProductController>(context, listen: false).resetDiscountTypeIndex();
+      final ApiResponse response = await addProductServiceInterface.getAttributeList(language);
+      if (requestSerial != _attributeRequestSerial) return;
+      final attributes = _validAttributes(response);
+      if (attributes == null) {
+        _restoreAttributeData(previousAttributeList, previousVariantTypeList,
+            previousTotalQuantity, previousSelectedColor, previousColorCodeList);
+        _failAttributeLoad(response);
+        return;
+      }
       _attributeList = _initializeAttributeList();
-
       Provider.of<AddProductImageController>(Get.context!, listen: false).emptyWithColorImage();
-
-      List<Map<String, dynamic>> attributes = response.response!.data.cast<Map<String, dynamic>>();
-
-      attributes.sort((a, b) {
-        return b['name'].toString().compareTo(a['name'].toString());
-      });
-      for (var attribute in attributes) {
+      attributes.sort((a, b) => b['name'].toString().compareTo(a['name'].toString()));
+      for (final attribute in attributes) {
         _addAttribute(attribute, product);
       }
-
-      // color variation logic
-      List<int> colors = [];
-      int addColor = 0;
       _colorCodeList = [];
-
-      if (product != null && _attributeList != null && _attributeList!.isNotEmpty) {
-        if(addColor==0) {
-          addColor++;
-          if ( product.colors != null && product.colors!.isNotEmpty) {
-            Future.delayed(Duration.zero, () async {
-              if (requestSerial != _attributeRequestSerial) return;
-              Provider.of<VariationController>(Get.context!, listen: false).setAttribute();
-              Provider.of<VariationController>(Get.context!, listen: false).attributeList![0].variants = [];
-            });
-          }
-          for (int index = 0; index < product.colors!.length; index++) {
-            colors.add(index);
-            Future.delayed(Duration.zero, () async {
-              if (requestSerial != _attributeRequestSerial) return;
-              addVariant(Get.context!, 0, product.colors![index].name, product, false);
-              addColorCode(product.colors![index].code, index: index);
-            });
-          }
+      if (product != null && _attributeList!.isNotEmpty) {
+        if (product.colors != null && product.colors!.isNotEmpty) {
+          Future.delayed(Duration.zero, () async {
+            if (requestSerial != _attributeRequestSerial) return;
+            Provider.of<VariationController>(Get.context!, listen: false).setAttribute();
+            Provider.of<VariationController>(Get.context!, listen: false).attributeList![0].variants = [];
+          });
+        }
+        for (int index = 0; index < product.colors!.length; index++) {
+          Future.delayed(Duration.zero, () async {
+            if (requestSerial != _attributeRequestSerial) return;
+            addVariant(Get.context!, 0, product.colors![index].name, product, false);
+            addColorCode(product.colors![index].code, index: index);
+          });
         }
       }
-
       _isLoading = false;
+      _attributeLoadError = null;
+      notifyListeners();
+    } catch (_) {
+      if (requestSerial != _attributeRequestSerial) return;
+      _restoreAttributeData(previousAttributeList, previousVariantTypeList,
+          previousTotalQuantity, previousSelectedColor, previousColorCodeList);
+      _failAttributeLoad(null);
+    }
+  }
 
+  List<Map<String, dynamic>>? _validAttributes(ApiResponse response) {
+    final httpResponse = response.response;
+    if (httpResponse == null || httpResponse.statusCode != 200) return null;
+    final raw = httpResponse.data;
+    if (raw is! List) return null;
+    final attributes = <Map<String, dynamic>>[];
+    for (final item in raw) {
+      if (item is! Map) return null;
+      attributes.add(Map<String, dynamic>.from(item));
+    }
+    return attributes;
+  }
+
+  void _restoreAttributeData(
+      List<AttributeModel>? attributes,
+      List<VariantTypeModel> variantTypes,
+      int totalQuantity,
+      List<int> selectedColor,
+      List<String?> colorCodes) {
+    _attributeList = attributes;
+    _variantTypeList = variantTypes;
+    _totalVariationQuantity = totalQuantity;
+    _selectedColor = selectedColor;
+    _colorCodeList = colorCodes;
+  }
+
+  void _failAttributeLoad(ApiResponse? response) {
+    _isLoading = false;
+    _attributeLoadError =
+        getTranslated('vendor_save_error', Get.context!) ?? 'Could not complete operation';
+    if (response == null) {
+      ApiChecker.checkApi(ApiResponse.withError(_attributeLoadError));
     } else {
       ApiChecker.checkApi(response);
     }
