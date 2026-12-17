@@ -10,7 +10,7 @@ void main() {
             'lib/features/addProduct/screens/add_product_next_screen.dart')
         .readAsStringSync();
     final addDispose = addProduct.substring(addProduct.indexOf('void dispose()'),
-        addProduct.indexOf('Future<void> _loadData()'));
+        addProduct.indexOf('Future<void> _callGetImages()'));
     expect(addDispose, contains('_tabController?.dispose()'));
     final nextDispose = next.substring(
         next.indexOf('void dispose()'), next.indexOf('void initState()'));
