@@ -70,100 +70,157 @@ class _SellerShippingAssignmentWidgetState
         child: Padding(
             padding: const EdgeInsets.all(16),
             child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              _buildTaskAltRow(context, completed),
-              const SizedBox(height: 12),
-              line('shipping_party',
-                  tr(company ? 'company_shipping' : 'seller_shipping')),
-              line(
-                  'finance_shipping_due',
-                  PriceConverter.convertPrice(
-                      context,
-                      double.tryParse(
-                              '${data['seller_entitlement'] ?? data['seller_cost']}') ??
-                          0)),
-              line('expected_delivery_date',
-                  date(data['expected_delivery_date'])),
-              line('sales_due_date', date(data['sales_due_at'])),
-              if (data['tracking_number'] != null)
-                line('tracking_id', '${data['tracking_number']}'),
-              if ('${data['instructions'] ?? ''}'.isNotEmpty)
-                Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text('${data['instructions']}')),
-              Text(tr('vendor_fulfillment_cta'), style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 12),
-              _buildActionInProgressSingleChildScrollView(controller, needsResponse, nextStatuses, completed),
-              if (needsResponse && !terminal) ...[
-                const Divider(),
-                Text(tr('seller_journey_accept_terms')),
-                line('seller_journey_response_due', date(response['due_at'])),
-                _buildActionInProgressWrap(controller),
-              ],
-              if (completed)
-                _buildShade700Padding(),
-              if (!company && !terminal && !needsResponse && nextStatuses.contains('delivered')) ..._buildActionInProgressChildren(context, controller),
-              if (company)
-                Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                        tr('company_manages_shipping_status_after_packaging'))),
-              const Divider(),
-              Text(tr('seller_journey_proof_history'),
-                  style: Theme.of(context).textTheme.titleSmall),
-              if (controller.proofError != null)
-                TextButton.icon(
-                    onPressed: () =>
-                        controller.getOrderDetails('${widget.order.id}'),
-                    icon: const Icon(Icons.refresh),
-                    label: Text(tr(controller.proofError!))),
-              if (controller.shippingProofs.isEmpty &&
-                  controller.proofError == null)
-                Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(tr('finance_empty'))),
-              for (final item in controller.shippingProofs)
-                ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.description_outlined),
-                    title: Text(
-                        '${item['original_name'] ?? tr('seller_journey_delivery_proof')}'),
-                    subtitle: Text(
-                        '${tr('${item['shipping_status']}')} • ${date(item['created_at'])}\n${item['note'] ?? ''}${item['review_note'] == null ? '' : '\n${item['review_note']}'}'),
-                    trailing: IconButton(
-                        tooltip: tr('seller_journey_open_proof'),
-                        onPressed:
-                            opening ? null : () => open(controller, item),
-                        icon: const Icon(Icons.open_in_new))),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppDesign.warning,
-                    side: const BorderSide(color: AppDesign.warning),
-                    backgroundColor: AppDesign.warning.withValues(alpha: .07),
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppDesign.radiusMedium),
-                    ),
-                  ),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => SellerShippingSupportScreen(
-                        orderId: widget.order.id!,
-                        shippingEntitlement: double.tryParse(
-                                '${data['seller_entitlement'] ?? data['seller_cost']}') ??
-                            0,
-                      ),
-                    ),
-                  ),
-                  icon: const Icon(Icons.report_problem_outlined),
-                  label: Text(tr('shipping_due_support_action')),
-                ),
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: _buildCardChildren(context, controller, data, response, needsResponse: needsResponse, company: company, completed: completed, nextStatuses: nextStatuses, terminal: terminal))));
+  }
+
+  List<Widget> _buildCardChildren(
+    BuildContext context,
+    OrderDetailsController controller,
+    Map<String, dynamic> data,
+    Map<dynamic, dynamic> response, {
+    required bool needsResponse,
+    required bool company,
+    required bool completed,
+    required List<String> nextStatuses,
+    required bool terminal,
+  }) {
+    return [
+      _buildTaskAltRow(context, completed),
+      const SizedBox(height: 12),
+      ..._buildAssignmentDetailLines(context, data, company),
+      Text(tr('vendor_fulfillment_cta'), style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 12),
+      _buildActionInProgressSingleChildScrollView(controller, needsResponse, nextStatuses, completed),
+      ..._buildResponseSection(controller, response, needsResponse: needsResponse, terminal: terminal),
+      if (completed)
+        _buildShade700Padding(),
+      ..._buildDeliveryProofSection(context, controller, company: company, terminal: terminal, needsResponse: needsResponse, nextStatuses: nextStatuses),
+      ..._buildProofHistorySection(context, controller),
+      ..._buildSupportActionSection(context, data),
+    ];
+  }
+
+  List<Widget> _buildAssignmentDetailLines(
+      BuildContext context, Map<String, dynamic> data, bool company) {
+    return [
+      line('shipping_party',
+          tr(company ? 'company_shipping' : 'seller_shipping')),
+      line(
+          'finance_shipping_due',
+          PriceConverter.convertPrice(
+              context,
+              double.tryParse(
+                      '${data['seller_entitlement'] ?? data['seller_cost']}') ??
+                  0)),
+      line('expected_delivery_date',
+          date(data['expected_delivery_date'])),
+      line('sales_due_date', date(data['sales_due_at'])),
+      if (data['tracking_number'] != null)
+        line('tracking_id', '${data['tracking_number']}'),
+      if ('${data['instructions'] ?? ''}'.isNotEmpty)
+        Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text('${data['instructions']}')),
+    ];
+  }
+
+  List<Widget> _buildResponseSection(
+    OrderDetailsController controller,
+    Map<dynamic, dynamic> response, {
+    required bool needsResponse,
+    required bool terminal,
+  }) {
+    if (!(needsResponse && !terminal)) return const [];
+    return [
+      const Divider(),
+      Text(tr('seller_journey_accept_terms')),
+      line('seller_journey_response_due', date(response['due_at'])),
+      _buildActionInProgressWrap(controller),
+    ];
+  }
+
+  List<Widget> _buildDeliveryProofSection(
+    BuildContext context,
+    OrderDetailsController controller, {
+    required bool company,
+    required bool terminal,
+    required bool needsResponse,
+    required List<String> nextStatuses,
+  }) {
+    return [
+      if (!company && !terminal && !needsResponse && nextStatuses.contains('delivered'))
+        ..._buildActionInProgressChildren(context, controller),
+      if (company)
+        Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+                tr('company_manages_shipping_status_after_packaging'))),
+    ];
+  }
+
+  List<Widget> _buildProofHistorySection(BuildContext context, OrderDetailsController controller) {
+    return [
+      const Divider(),
+      Text(tr('seller_journey_proof_history'),
+          style: Theme.of(context).textTheme.titleSmall),
+      if (controller.proofError != null)
+        TextButton.icon(
+            onPressed: () =>
+                controller.getOrderDetails('${widget.order.id}'),
+            icon: const Icon(Icons.refresh),
+            label: Text(tr(controller.proofError!))),
+      if (controller.shippingProofs.isEmpty &&
+          controller.proofError == null)
+        Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(tr('finance_empty'))),
+      for (final item in controller.shippingProofs)
+        ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.description_outlined),
+            title: Text(
+                '${item['original_name'] ?? tr('seller_journey_delivery_proof')}'),
+            subtitle: Text(
+                '${tr('${item['shipping_status']}')} • ${date(item['created_at'])}\n${item['note'] ?? ''}${item['review_note'] == null ? '' : '\n${item['review_note']}'}'),
+            trailing: IconButton(
+                tooltip: tr('seller_journey_open_proof'),
+                onPressed:
+                    opening ? null : () => open(controller, item),
+                icon: const Icon(Icons.open_in_new))),
+    ];
+  }
+
+  List<Widget> _buildSupportActionSection(BuildContext context, Map<String, dynamic> data) {
+    return [
+      const SizedBox(height: 12),
+      SizedBox(
+        width: double.infinity,
+        child: OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppDesign.warning,
+            side: const BorderSide(color: AppDesign.warning),
+            backgroundColor: AppDesign.warning.withValues(alpha: .07),
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            shape: RoundedRectangleBorder(
+              borderRadius:
+                  BorderRadius.circular(AppDesign.radiusMedium),
+            ),
+          ),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => SellerShippingSupportScreen(
+                orderId: widget.order.id!,
+                shippingEntitlement: double.tryParse(
+                        '${data['seller_entitlement'] ?? data['seller_cost']}') ??
+                    0,
               ),
-            ])));
+            ),
+          ),
+          icon: const Icon(Icons.report_problem_outlined),
+          label: Text(tr('shipping_due_support_action')),
+        ),
+      ),
+    ];
   }
 
   Wrap _buildActionInProgressWrap(OrderDetailsController controller) {
@@ -361,36 +418,8 @@ class _SellerShippingAssignmentWidgetState
   }
 
   Future<void> reject(OrderDetailsController controller) async {
-    final reason = TextEditingController();
-    final form = GlobalKey<FormState>();
     final result = await showDialog<String>(
-        context: context,
-        builder: (context) => AlertDialog(
-                title: Text(tr('seller_journey_reject')),
-                content: Form(
-                    key: form,
-                    child: TextFormField(
-                        controller: reason,
-                        maxLines: 3,
-                        maxLength: 5000,
-                        decoration: InputDecoration(
-                            labelText: tr('seller_journey_rejection_reason')),
-                        validator: (v) => (v ?? '').trim().isEmpty
-                            ? tr('seller_journey_rejection_reason')
-                            : null)),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(tr('cancel'))),
-                  FilledButton(
-                      onPressed: () {
-                        if (form.currentState!.validate()) {
-                          Navigator.pop(context, reason.text.trim());
-                        }
-                      },
-                      child: Text(tr('submit')))
-                ]));
-    reason.dispose();
+        context: context, builder: (context) => const _RejectReasonDialog());
     if (result != null && mounted) await respond(controller, 'reject', result);
   }
 
@@ -408,5 +437,54 @@ class _SellerShippingAssignmentWidgetState
     } finally {
       if (mounted) setState(() => opening = false);
     }
+  }
+}
+
+class _RejectReasonDialog extends StatefulWidget {
+  const _RejectReasonDialog();
+
+  @override
+  State<_RejectReasonDialog> createState() => _RejectReasonDialogState();
+}
+
+class _RejectReasonDialogState extends State<_RejectReasonDialog> {
+  final reason = TextEditingController();
+  final form = GlobalKey<FormState>();
+
+  String tr(String key) => getTranslated(key, context) ?? key;
+
+  @override
+  void dispose() {
+    reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+        title: Text(tr('seller_journey_reject')),
+        content: Form(
+            key: form,
+            child: TextFormField(
+                controller: reason,
+                maxLines: 3,
+                maxLength: 5000,
+                decoration: InputDecoration(
+                    labelText: tr('seller_journey_rejection_reason')),
+                validator: (v) => (v ?? '').trim().isEmpty
+                    ? tr('seller_journey_rejection_reason')
+                    : null)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(tr('cancel'))),
+          FilledButton(
+              onPressed: () {
+                if (form.currentState!.validate()) {
+                  Navigator.pop(context, reason.text.trim());
+                }
+              },
+              child: Text(tr('submit')))
+        ]);
   }
 }

@@ -74,27 +74,7 @@ class VariationController extends ChangeNotifier {
       }
       _attributeList = _initializeAttributeList();
       Provider.of<AddProductImageController>(Get.context!, listen: false).emptyWithColorImage();
-      attributes.sort((a, b) => b['name'].toString().compareTo(a['name'].toString()));
-      for (final attribute in attributes) {
-        _addAttribute(attribute, product);
-      }
-      _colorCodeList = [];
-      if (product != null && _attributeList!.isNotEmpty) {
-        if (product.colors != null && product.colors!.isNotEmpty) {
-          Future.delayed(Duration.zero, () async {
-            if (requestSerial != _attributeRequestSerial) return;
-            Provider.of<VariationController>(Get.context!, listen: false).setAttribute();
-            Provider.of<VariationController>(Get.context!, listen: false).attributeList![0].variants = [];
-          });
-        }
-        for (int index = 0; index < product.colors!.length; index++) {
-          Future.delayed(Duration.zero, () async {
-            if (requestSerial != _attributeRequestSerial) return;
-            addVariant(Get.context!, 0, product.colors![index].name, product, false);
-            addColorCode(product.colors![index].code, index: index);
-          });
-        }
-      }
+      _populateLoadedAttributes(attributes, product, requestSerial);
       _isLoading = false;
       _attributeLoadError = null;
       notifyListeners();
@@ -103,6 +83,30 @@ class VariationController extends ChangeNotifier {
       _restoreAttributeData(previousAttributeList, previousVariantTypeList,
           previousTotalQuantity, previousSelectedColor, previousColorCodeList);
       _failAttributeLoad(null);
+    }
+  }
+
+  void _populateLoadedAttributes(List<Map<String, dynamic>> attributes, Product? product, int requestSerial) {
+    attributes.sort((a, b) => b['name'].toString().compareTo(a['name'].toString()));
+    for (final attribute in attributes) {
+      _addAttribute(attribute, product);
+    }
+    _colorCodeList = [];
+    if (product != null && _attributeList!.isNotEmpty) {
+      if (product.colors != null && product.colors!.isNotEmpty) {
+        Future.delayed(Duration.zero, () async {
+          if (requestSerial != _attributeRequestSerial) return;
+          Provider.of<VariationController>(Get.context!, listen: false).setAttribute();
+          Provider.of<VariationController>(Get.context!, listen: false).attributeList![0].variants = [];
+        });
+      }
+      for (int index = 0; index < product.colors!.length; index++) {
+        Future.delayed(Duration.zero, () async {
+          if (requestSerial != _attributeRequestSerial) return;
+          addVariant(Get.context!, 0, product.colors![index].name, product, false);
+          addColorCode(product.colors![index].code, index: index);
+        });
+      }
     }
   }
 
@@ -285,52 +289,50 @@ class VariationController extends ChangeNotifier {
       for(int j=0; j<mainList.length; j++) {
         value = value + (value.isEmpty ? '' : '-') + mainList[j][indexList[j]]!.trim();
       }
-      if(product != null && genereateVariation == null) {
-        double? price = 0;
-        int? quantity = 0;
-        for(Variation variation in product.variation!) {
-          if(variation.type == value) {
-            price = variation.price;
-            quantity = variation.qty;
-            break;
-          }
-        }
-        _variantTypeList.add(VariantTypeModel(
-          variantType: value, controller: TextEditingController(text: price! > 0 ? PriceConverter.convertPriceWithoutSymbol(context,price) : ''), node: FocusNode(),
-          qtyController: TextEditingController(text: quantity.toString()), qtyNode: FocusNode(),
-        ));
-      } else {
-        if (genereateVariation != null) {
-          for(GenereateVariation gVariation in genereateVariation) {
-            if(value == gVariation.option) {
-              _variantTypeList.add(VariantTypeModel(variantType: value, controller: TextEditingController(text: gVariation.price.toString()), node: FocusNode(),qtyController: TextEditingController(text: gVariation.stock.toString()),qtyNode: FocusNode()));
-            }
-          }
-        } else {
-          _variantTypeList.add(VariantTypeModel(variantType: value,
-            controller: TextEditingController(text: Provider.of<AddProductController>(context,listen: false).unitPriceController.text), node: FocusNode(),
-            qtyController: TextEditingController(text: '1'),qtyNode: FocusNode())
-          );
+      _addVariantTypeForValue(context, value, product, genereateVariation);
+      _advanceVariantIndex(indexList, mainList);
+    }
+    debugPrint('-----------gen----${_variantTypeList.length}');
+  }
+
+  void _addVariantTypeForValue(BuildContext context, String value, Product? product, List<GenereateVariation>? genereateVariation) {
+    if(product != null && genereateVariation == null) {
+      double? price = 0;
+      int? quantity = 0;
+      for(Variation variation in product.variation!) {
+        if(variation.type == value) {
+          price = variation.price;
+          quantity = variation.qty;
+          break;
         }
       }
-
-      for(int j=0; j<mainList.length; j++) {
-        if(indexList[indexList.length-(1+j)] < mainList[mainList.length-(1+j)].length-1) {
-          indexList[indexList.length-(1+j)] = indexList[indexList.length-(1+j)] + 1;
-          break;
-        }else {
-          indexList[indexList.length-(1+j)] = 0;
+      _variantTypeList.add(VariantTypeModel(
+        variantType: value, controller: TextEditingController(text: price! > 0 ? PriceConverter.convertPriceWithoutSymbol(context,price) : ''), node: FocusNode(),
+        qtyController: TextEditingController(text: quantity.toString()), qtyNode: FocusNode(),
+      ));
+    } else if (genereateVariation != null) {
+      for(GenereateVariation gVariation in genereateVariation) {
+        if(value == gVariation.option) {
+          _variantTypeList.add(VariantTypeModel(variantType: value, controller: TextEditingController(text: gVariation.price.toString()), node: FocusNode(),qtyController: TextEditingController(text: gVariation.stock.toString()),qtyNode: FocusNode()));
         }
+      }
+    } else {
+      _variantTypeList.add(VariantTypeModel(variantType: value,
+        controller: TextEditingController(text: Provider.of<AddProductController>(context,listen: false).unitPriceController.text), node: FocusNode(),
+        qtyController: TextEditingController(text: '1'),qtyNode: FocusNode())
+      );
+    }
+  }
+
+  void _advanceVariantIndex(List<int> indexList, List<List<String?>> mainList) {
+    for(int j=0; j<mainList.length; j++) {
+      if(indexList[indexList.length-(1+j)] < mainList[mainList.length-(1+j)].length-1) {
+        indexList[indexList.length-(1+j)] = indexList[indexList.length-(1+j)] + 1;
+        break;
+      }else {
+        indexList[indexList.length-(1+j)] = 0;
       }
     }
-    // if(_variantTypeList.isNotEmpty){
-    //   for(int i=0; i<_variantTypeList.length; i++){
-    //     int qty = int.tryParse(_variantTypeList[i].qtyController.text) ?? 0;
-    //     _variationTotalQuantity = _variationTotalQuantity + qty;
-    //   }
-    // }
-    debugPrint('-----------gen----${_variantTypeList.length}');
-    // debugPrint("====TotalVariationCount=====>${_variationTotalQuantity}");
   }
 
 
@@ -362,56 +364,8 @@ class VariationController extends ChangeNotifier {
     int totalQuantity = 0;
 
     if (_variantTypeList.isNotEmpty) {
-      List<int?> idList = [];
-      List<String?> nameList = [];
-
-      // Process attribute list
-      for (var attributeModel in _attributeList!) {
-        if (attributeModel.active) {
-          if (attributeModel.attribute.id != 0) {
-            idList.add(attributeModel.attribute.id);
-            nameList.add(attributeModel.attribute.name);
-          }
-
-          // Collect variant strings
-          List<String?> variantString = [];
-          for (var variant in attributeModel.variants) {
-            variantString.add(variant);
-          }
-
-          // Add variant strings to fields
-          fields.addAll(<String, dynamic>{
-            'choice_options_${attributeModel.attribute.id}': variantString
-          });
-        }
-      }
-
-      // Add choice attributes, choice numbers, and choice names to fields
-      fields.addAll(<String, dynamic>{
-        'choice_attributes': jsonEncode(idList),
-        'choice_no': jsonEncode(idList),
-        'choice': jsonEncode(nameList),
-      });
-
-      // Process variant type list
-      for (int index = 0; index < _variantTypeList.length; index++) {
-        fields.addAll(<String, dynamic>{
-          'price_${_variantTypeList[index].variantType}': PriceConverter
-              .systemCurrencyToDefaultCurrency(
-              double.parse(_variantTypeList[index].controller.text), context),
-        });
-        fields.addAll(<String, dynamic>{
-          'qty_${_variantTypeList[index].variantType}':
-          int.parse(_variantTypeList[index].qtyController.text),
-        });
-        fields.addAll(<String, dynamic>{
-          'sku_${_variantTypeList[index].variantType}':
-          "sku_${_variantTypeList[index].variantType}",
-        });
-
-        // Update total quantity
-        totalQuantity += int.parse(_variantTypeList[index].qtyController.text);
-      }
+      _addChoiceAttributeFields(fields);
+      totalQuantity = _addVariantTypeFields(context, fields);
 
       // Debug print total quantity
       if (kDebugMode) {
@@ -420,6 +374,65 @@ class VariationController extends ChangeNotifier {
     }
 
     return fields;
+  }
+
+  void _addChoiceAttributeFields(Map<String, dynamic> fields) {
+    List<int?> idList = [];
+    List<String?> nameList = [];
+
+    // Process attribute list
+    for (var attributeModel in _attributeList!) {
+      if (attributeModel.active) {
+        if (attributeModel.attribute.id != 0) {
+          idList.add(attributeModel.attribute.id);
+          nameList.add(attributeModel.attribute.name);
+        }
+
+        // Collect variant strings
+        List<String?> variantString = [];
+        for (var variant in attributeModel.variants) {
+          variantString.add(variant);
+        }
+
+        // Add variant strings to fields
+        fields.addAll(<String, dynamic>{
+          'choice_options_${attributeModel.attribute.id}': variantString
+        });
+      }
+    }
+
+    // Add choice attributes, choice numbers, and choice names to fields
+    fields.addAll(<String, dynamic>{
+      'choice_attributes': jsonEncode(idList),
+      'choice_no': jsonEncode(idList),
+      'choice': jsonEncode(nameList),
+    });
+  }
+
+  int _addVariantTypeFields(
+      BuildContext context, Map<String, dynamic> fields) {
+    int totalQuantity = 0;
+
+    // Process variant type list
+    for (int index = 0; index < _variantTypeList.length; index++) {
+      fields.addAll(<String, dynamic>{
+        'price_${_variantTypeList[index].variantType}': PriceConverter
+            .systemCurrencyToDefaultCurrency(
+            double.parse(_variantTypeList[index].controller.text), context),
+      });
+      fields.addAll(<String, dynamic>{
+        'qty_${_variantTypeList[index].variantType}':
+        int.parse(_variantTypeList[index].qtyController.text),
+      });
+      fields.addAll(<String, dynamic>{
+        'sku_${_variantTypeList[index].variantType}':
+        "sku_${_variantTypeList[index].variantType}",
+      });
+
+      // Update total quantity
+      totalQuantity += int.parse(_variantTypeList[index].qtyController.text);
+    }
+    return totalQuantity;
   }
 
 void onClearColorVariations(AddProductModel addProduct) {

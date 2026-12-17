@@ -58,57 +58,72 @@ class AddProductImageController extends ChangeNotifier {
 
   void pickImage(bool isLogo,bool isMeta, bool isRemove, int? index, {bool update = false, bool isAddProduct = false}) async {
     if(isRemove) {
-      totalSelectedImages--;
-      _selectedLogoFile = null;
-      _selectedCoverFile = null;
-      _selectedMetaImageFile = null;
-      _selectedCoveredImageFile = null;
-      _productImage = [];
-      imagesWithColor =[];
-      withoutColor =[];
+      _resetPickedImages();
     }else {
-
       totalSelectedImages ++;
       if (isLogo) {
-        _selectedLogoFile =  await ImageValidationHelper.validateAndPickImage(
-          source: ImageSource.gallery,
-          context: Get.context!,
-        );
-
-        if(_selectedLogoFile != null) {
-          thumbnailImageModel = ImageModel(type: 'thumbnail', color: '', image: _selectedLogoFile);
-          if(isAddProduct){
-            metaImageModel = ImageModel(type: 'meta', color: '', image: _selectedLogoFile);
-            _selectedMetaImageFile = selectedLogoFile;
-          }
-        }
+        await _pickLogoImage(isAddProduct: isAddProduct);
       } else if(isMeta) {
-        _selectedMetaImageFile =  await ImageValidationHelper.validateAndPickImage(
-          source: ImageSource.gallery,
-          context: Get.context!,
-        );
-
-        if(_selectedMetaImageFile != null) {
-          metaImageModel = ImageModel(type: 'meta', color: '', image: _selectedMetaImageFile);
-        }
+        await _pickMetaImage();
       } else {
-        _selectedCoveredImageFile = await ImageValidationHelper.validateAndPickImage(
-          source: ImageSource.gallery,
-          context: Get.context!
-        );
-
-        if (_selectedCoveredImageFile != null && index != null) {
-          if(update) {
-            totalSelectedImages --;
-          }
-          imagesWithColor[index].image =  _selectedCoveredImageFile;
-          imagesWithColor[index].type =  'product';
-        } else if(_selectedCoveredImageFile != null) {
-          withoutColor.add(ImageModel(image: _selectedCoveredImageFile, type: 'product',color: ''));
-        }
+        await _pickCoveredImage(index, update: update);
       }
     }
     notifyListeners();
+  }
+
+  void _resetPickedImages() {
+    totalSelectedImages--;
+    _selectedLogoFile = null;
+    _selectedCoverFile = null;
+    _selectedMetaImageFile = null;
+    _selectedCoveredImageFile = null;
+    _productImage = [];
+    imagesWithColor =[];
+    withoutColor =[];
+  }
+
+  Future<void> _pickLogoImage({required bool isAddProduct}) async {
+    _selectedLogoFile = await ImageValidationHelper.validateAndPickImage(
+      source: ImageSource.gallery,
+      context: Get.context!,
+    );
+
+    if(_selectedLogoFile != null) {
+      thumbnailImageModel = ImageModel(type: 'thumbnail', color: '', image: _selectedLogoFile);
+      if(isAddProduct){
+        metaImageModel = ImageModel(type: 'meta', color: '', image: _selectedLogoFile);
+        _selectedMetaImageFile = selectedLogoFile;
+      }
+    }
+  }
+
+  Future<void> _pickMetaImage() async {
+    _selectedMetaImageFile = await ImageValidationHelper.validateAndPickImage(
+      source: ImageSource.gallery,
+      context: Get.context!,
+    );
+
+    if(_selectedMetaImageFile != null) {
+      metaImageModel = ImageModel(type: 'meta', color: '', image: _selectedMetaImageFile);
+    }
+  }
+
+  Future<void> _pickCoveredImage(int? index, {required bool update}) async {
+    _selectedCoveredImageFile = await ImageValidationHelper.validateAndPickImage(
+      source: ImageSource.gallery,
+      context: Get.context!
+    );
+
+    if (_selectedCoveredImageFile != null && index != null) {
+      if(update) {
+        totalSelectedImages --;
+      }
+      imagesWithColor[index].image = _selectedCoveredImageFile;
+      imagesWithColor[index].type = 'product';
+    } else if(_selectedCoveredImageFile != null) {
+      withoutColor.add(ImageModel(image: _selectedCoveredImageFile, type: 'product',color: ''));
+    }
   }
 
   Future<void> pickAdditionalImages({
@@ -121,11 +136,7 @@ class AddProductImageController extends ChangeNotifier {
     final needsThumbnail = _selectedLogoFile == null && !hasExistingThumbnail;
 
     if (availableSlots <= 0 && !needsThumbnail) {
-      showCustomSnackBarWidget(
-        '${getTranslated('can_not_select_more_than', Get.context!)} $maxCount',
-        Get.context!,
-        sanckBarType: SnackBarType.warning,
-      );
+      _showMaxImagesWarning(maxCount);
       return;
     }
 
@@ -140,31 +151,43 @@ class AddProductImageController extends ChangeNotifier {
     // One step for up to 6 photos: the first becomes the product thumbnail
     // when none is set yet, the rest fill the additional slots (max 5).
     if (needsThumbnail) {
-      final first = selectedImages.removeAt(0);
-      _selectedLogoFile = first;
-      thumbnailImageModel = ImageModel(type: 'thumbnail', color: '', image: first);
-      if (_selectedMetaImageFile == null) {
-        _selectedMetaImageFile = first;
-        metaImageModel = ImageModel(type: 'meta', color: '', image: first);
-      }
-      totalSelectedImages++;
+      _setThumbnailFromSelectedImages(selectedImages);
     }
 
     final imagesToAdd = selectedImages.take(availableSlots < 0 ? 0 : availableSlots).toList();
+    _appendAdditionalProductImages(imagesToAdd);
+
+    if (selectedImages.length > imagesToAdd.length) {
+      _showMaxImagesWarning(maxCount);
+    }
+
+    notifyListeners();
+  }
+
+  void _setThumbnailFromSelectedImages(List<XFile> selectedImages) {
+    final first = selectedImages.removeAt(0);
+    _selectedLogoFile = first;
+    thumbnailImageModel = ImageModel(type: 'thumbnail', color: '', image: first);
+    if (_selectedMetaImageFile == null) {
+      _selectedMetaImageFile = first;
+      metaImageModel = ImageModel(type: 'meta', color: '', image: first);
+    }
+    totalSelectedImages++;
+  }
+
+  void _appendAdditionalProductImages(List<XFile> imagesToAdd) {
     withoutColor.addAll(imagesToAdd.map(
       (image) => ImageModel(image: image, type: 'product', color: ''),
     ));
     totalSelectedImages += imagesToAdd.length;
+  }
 
-    if (selectedImages.length > imagesToAdd.length) {
-      showCustomSnackBarWidget(
-        '${getTranslated('can_not_select_more_than', Get.context!)} $maxCount',
-        Get.context!,
-        sanckBarType: SnackBarType.warning,
-      );
-    }
-
-    notifyListeners();
+  void _showMaxImagesWarning(int maxCount) {
+    showCustomSnackBarWidget(
+      '${getTranslated('can_not_select_more_than', Get.context!)} $maxCount',
+      Get.context!,
+      sanckBarType: SnackBarType.warning,
+    );
   }
 
 
@@ -352,29 +375,33 @@ class AddProductImageController extends ChangeNotifier {
         colorImage['color'] != null &&
         index != null &&
         index < imagesWithColorForUpdate.length) {
-      final previousColor = colorImage['color'];
-      final imageIndex =
-          colorImageObject.indexWhere((v) => v.color == previousColor);
-      if (imageIndex != -1) {
-        colorImageObject[imageIndex] = ColorImage(
-          color: previousColor,
-          imageName: ImageFullUrl(key: name),
-          storage: map['storage'],
-        );
-      } else if (imagesWithColor
-              .indexWhere((v) => v.color == previousColor) ==
-          -1) {
-        colorImageObject.add(ColorImage(
-          color: previousColor,
-          imageName: ImageFullUrl(key: name),
-          storage: map['storage'],
-        ));
-      }
+      _upsertUpdatedColorImage(colorImage['color'], name, map['storage']);
     } else {
       colorImageObject.add(ColorImage(
         color: colorImage is Map ? colorImage['color'] : null,
         imageName: ImageFullUrl(key: name),
         storage: map['storage'],
+      ));
+    }
+  }
+
+  void _upsertUpdatedColorImage(
+      dynamic previousColor, String? name, dynamic storage) {
+    final imageIndex =
+        colorImageObject.indexWhere((v) => v.color == previousColor);
+    if (imageIndex != -1) {
+      colorImageObject[imageIndex] = ColorImage(
+        color: previousColor,
+        imageName: ImageFullUrl(key: name),
+        storage: storage,
+      );
+    } else if (imagesWithColor
+            .indexWhere((v) => v.color == previousColor) ==
+        -1) {
+      colorImageObject.add(ColorImage(
+        color: previousColor,
+        imageName: ImageFullUrl(key: name),
+        storage: storage,
       ));
     }
   }
@@ -857,6 +884,26 @@ class AddProductImageController extends ChangeNotifier {
       return;
     }
 
+    bool isImageDeleted = _hasColoredImageMarkedForDeletion();
+
+    // If an image is marked for deletion, update state and delete images
+
+    debugPrint('-------is delete-----$isImageDeleted');
+    if (isImageDeleted) {
+      final operation = Object();
+      _beginOperation(operation);
+      notifyListeners();
+      try {
+        // Perform image deletion
+        await Future.forEach(imagesWithColor, _collectDeletedColorImage);
+      } finally {
+        _endOperation(operation);
+        if (!_disposed) notifyListeners();
+      }
+    }
+  }
+
+  bool _hasColoredImageMarkedForDeletion() {
     bool isImageDeleted = false;
 
     // Iterate over withColor list
@@ -871,36 +918,23 @@ class AddProductImageController extends ChangeNotifier {
         isImageDeleted = true;
       }
     }
+    return isImageDeleted;
+  }
 
-    // If an image is marked for deletion, update state and delete images
+  Future<void> _collectDeletedColorImage(ImageModel element) async {
+    String? imgColor = element.color?.replaceAll('#', '');
 
-    debugPrint('-------is delete-----$isImageDeleted');
-    if (isImageDeleted) {
-      final operation = Object();
-      _beginOperation(operation);
-      notifyListeners();
-      try {
-        // Perform image deletion
-        await Future.forEach(imagesWithColor, (element) async {
-          String? imgColor = element.color?.replaceAll('#', '');
+    int i = previousColorImage.indexWhere((v) => v.color == imgColor);
 
-          int i = previousColorImage.indexWhere((v) => v.color == imgColor);
-
-          if (i != -1 && previousColorImage[i].imageName?.key != null && element.image != null) {
-            _deletedColorImageList.add(previousColorImage[i]);
-          }
-        });
-      } finally {
-        _endOperation(operation);
-        if (!_disposed) notifyListeners();
-      }
+    if (i != -1 && previousColorImage[i].imageName?.key != null && element.image != null) {
+      _deletedColorImageList.add(previousColorImage[i]);
     }
   }
 
-
   Future<void> onDeleteColorImages(Product product) async {
     if(_deletedColorImageList.isNotEmpty){
-      await Future.forEach(_deletedColorImageList, (image) async {
+      final colorImages = List<ColorImage>.from(_deletedColorImageList);
+      await Future.forEach(colorImages, (image) async {
         await deleteProductImage(product.id.toString(), image.imageName!.key!, null, isCheckError: true);
 
       });

@@ -170,6 +170,13 @@ class DigitalProductController extends ChangeNotifier {
     _variationFileList = [];
     _isDigitalVariationLoading = [];
 
+    _initializeEditDigitalVariations(editProduct);
+    _applyEditDigitalExtensions(editProduct);
+    _fillEditVariantKeys();
+    _applyEditDigitalVariationFiles(editProduct);
+  }
+
+  void _initializeEditDigitalVariations(EditProductModel editProduct) {
     if(editProduct.digitalProductFileTypes != null) {
       for(int i=0; i< editProduct.digitalProductFileTypes!.length; i++) {
         _digitalVariationExtension.add([]);
@@ -180,7 +187,9 @@ class DigitalProductController extends ChangeNotifier {
         _selectedDigitalVariation.add(ProductHelper.capitalizeFirstLetter(editProduct.digitalProductFileTypes![i]));
       }
     }
+  }
 
+  void _applyEditDigitalExtensions(EditProductModel editProduct) {
     if(editProduct.digitalProductExtensions != null){
       editProduct.digitalProductExtensions!.forEach((key, value) {
         for(int i=0; i<_selectedDigitalVariation.length; i++){
@@ -190,15 +199,18 @@ class DigitalProductController extends ChangeNotifier {
         }
       });
     }
+  }
 
-
+  void _fillEditVariantKeys() {
     for (int i=0; i<_selectedDigitalVariation.length; i++) {
       for(int index = 0; index < _digitalVariationExtension[i].length; index++) {
         String ext = ProductHelper.removeSpacesAndLowercase(_digitalVariationExtension[i][index]);
         editVariantKeys[i].add('${_selectedDigitalVariation[i].toLowerCase()}-$ext');
       }
     }
+  }
 
+  void _applyEditDigitalVariationFiles(EditProductModel editProduct) {
     for (int i=0; i<_selectedDigitalVariation.length; i++) {
       for(int index = 0; index < editVariantKeys[i].length; index++) {
         for(int j=0; j < editProduct.digitalVariation!.length;  j++) {
@@ -235,14 +247,26 @@ class DigitalProductController extends ChangeNotifier {
 
     digitalvariationModel.variationKeys?.addAll(_digitalVariationExtension);
 
+    _populateDigitalVariantKeys(digitalvariationModel);
+    _populateDigitalVariantFileMaps(digitalvariationModel);
+
+    digitalvariationModel.digitalProductPreview = _digitalProductPreview;
+    digitalvariationModel.authors!.addAll(_selectedAuthors);
+    digitalvariationModel.publishingHouse!.addAll(_selectedPublishingHouse);
+
+    return digitalvariationModel;
+  }
+
+  void _populateDigitalVariantKeys(DigitalVariationModel digitalvariationModel) {
     for (int i=0; i<digitalvariationModel.variationType!.length; i++) {
       for(int index = 0; index < _digitalVariationExtension[i].length; index++) {
         String ext = ProductHelper.removeSpacesAndLowercase(_digitalVariationExtension[i][index]);
         digitalvariationModel.digitalVariantKey?.add('${digitalvariationModel.variationType![i]}_$ext');
       }
     }
+  }
 
-
+  void _populateDigitalVariantFileMaps(DigitalVariationModel digitalvariationModel) {
     int count = -1;
     for (int i=0; i<digitalvariationModel.variationType!.length; i++) {
       for(int index = 0; index < _variationFileList[i].length; index++) {
@@ -276,12 +300,6 @@ class DigitalProductController extends ChangeNotifier {
         );
       }
     }
-
-    digitalvariationModel.digitalProductPreview = _digitalProductPreview;
-    digitalvariationModel.authors!.addAll(_selectedAuthors);
-    digitalvariationModel.publishingHouse!.addAll(_selectedPublishingHouse);
-
-    return digitalvariationModel;
   }
 
   Future<void> deleteDigitalVariationFile(int productId, int index, int subIndex) async {
@@ -346,14 +364,18 @@ class DigitalProductController extends ChangeNotifier {
   }
 
 
-  void pickFileForDigitalProduct (int index, int subIndex) async{
-
+  List<String> _disallowedDigitalExtensions() {
     List<String> disallowedExtensions = [];
     disallowedExtensions.addAll(AppConstants.disallowedExtensions);
 
     if(AppConstants.demo) {
       disallowedExtensions.addAll(['zip']);
     }
+    return disallowedExtensions;
+  }
+
+  Future<FilePickerResult?> _pickValidatedCustomFile() async {
+    List<String> disallowedExtensions = _disallowedDigitalExtensions();
 
     FilePickerResult? result = await FilePicker.pickFiles(
       type: FileType.custom,
@@ -373,20 +395,35 @@ class DigitalProductController extends ChangeNotifier {
     if(hasInvalidFile) {
       showCustomSnackBarWidget('${getTranslated('invalid_file_type', Get.context!)} ', Get.context!, sanckBarType: SnackBarType.error);
     }
+    return result;
+  }
+
+  Future<XFile> _materializePickedDigitalFile(FilePickerResult result) async {
+    Uint8List? imageBytes = result.files.first.bytes;
+    File? file = await File(result.files.first.path!).writeAsBytes(imageBytes!);
+
+    return XFile(file.path);
+  }
+
+  bool _isOverDigitalFileSizeLimit(double sizeInMB, ConfigModel? configModel) {
+    if(sizeInMB >  (configModel?.systemImageFileUploadMaxSize ??  AppConstants.fileImageMaxLimit)) {
+      showCustomSnackBarWidget('${getTranslated('maximum_image_size', Get.context!)} ${(configModel?.systemImageFileUploadMaxSize ??  AppConstants.fileImageMaxLimit)}MB', Get.context!, sanckBarType: SnackBarType.warning);
+      return true;
+    }
+    return false;
+  }
+
+  void pickFileForDigitalProduct (int index, int subIndex) async{
+    FilePickerResult? result = await _pickValidatedCustomFile();
 
     if(result != null) {
-      Uint8List? imageBytes = result.files.first.bytes;
-      File? file = await File(result.files.first.path!).writeAsBytes(imageBytes!);
-
-      XFile xFile =  XFile(file.path);
+      XFile xFile = await _materializePickedDigitalFile(result);
 
       double fileSizeInMB = await ImageValidationHelper.getImageSizeFromXFile(xFile);
 
       ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
 
-      if(fileSizeInMB >  (configModel?.systemImageFileUploadMaxSize ??  AppConstants.fileImageMaxLimit)) {
-        showCustomSnackBarWidget('${getTranslated('maximum_image_size', Get.context!)} ${(configModel?.systemImageFileUploadMaxSize ??  AppConstants.fileImageMaxLimit)}MB', Get.context!, sanckBarType: SnackBarType.warning);
-      } else {
+      if(!_isOverDigitalFileSizeLimit(fileSizeInMB, configModel)) {
         _variationFileList[index][subIndex].file = xFile;
         PlatformFile? fileNamed = result.files.first;
         _variationFileList[index][subIndex].fileName = fileNamed.name;
@@ -413,45 +450,14 @@ class DigitalProductController extends ChangeNotifier {
 
 
   void pickFileDigitalProductPreview () async {
-
-    List<String> disallowedExtensions = [];
-    disallowedExtensions.addAll(AppConstants.disallowedExtensions);
-
-    if(AppConstants.demo) {
-      disallowedExtensions.addAll(['zip']);
-    }
-
-    FilePickerResult? result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      withReadStream: true,
-      withData: true,
-    );
-
-    bool hasInvalidFile = false;
+    FilePickerResult? result = await _pickValidatedCustomFile();
 
     if(result != null) {
-      if (disallowedExtensions.contains(result.files.first.extension?.toLowerCase())) {
-        hasInvalidFile = true;
-        result = null;
-      }
-    }
-
-    if(hasInvalidFile) {
-      showCustomSnackBarWidget('${getTranslated('invalid_file_type', Get.context!)} ', Get.context!, sanckBarType: SnackBarType.error);
-    }
-
-
-    if(result != null) {
-      Uint8List? imageBytes = result.files.first.bytes;
-      File? file = await File(result.files.first.path!).writeAsBytes(imageBytes!);
-
-      XFile xFile =  XFile(file.path);
+      XFile xFile = await _materializePickedDigitalFile(result);
       double value =  await ImageValidationHelper.getImageSizeFromXFile(xFile);
       ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
 
-      if(value > (configModel?.systemImageFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)) {
-        showCustomSnackBarWidget('${getTranslated('maximum_image_size', Get.context!)} ${(configModel?.systemImageFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)}MB', Get.context!, sanckBarType: SnackBarType.warning);
-      } else {
+      if(!_isOverDigitalFileSizeLimit(value, configModel)) {
         _digitalProductPreview = xFile;
       }
     }
