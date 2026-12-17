@@ -211,77 +211,87 @@ class AddProductImageController extends ChangeNotifier {
     required int? index,
     required bool isColorVariationActive,
   }) async {
-    if(response.response != null && response.response!.statusCode == 200) {
-      totalUploaded ++;
-      dynamic decoded;
-      try {
-        decoded = response.response!.data is String
-            ? jsonDecode(response.response!.data) : response.response!.data;
-      } catch (_) {
-        if (context != null && context.mounted) {
-          showCustomSnackBarWidget(getTranslated('image_upload_failed', context), context);
-        }
-        return false;
-      }
-      if (decoded is! Map) {
-        if (context != null && context.mounted) {
-          showCustomSnackBarWidget(getTranslated('image_upload_failed', context), context);
-        }
-        return false;
-      }
-      Map map = decoded;
-
-
-      String? name = map["image_name"];
-      String? type = map["type"];
-      if(type == 'product'){
-        if(map["image_name"] != null && map["image_name"] != "null"){
-          productReturnImageList?.add({
-            "image_name" : name,
-            "storage" : map['storage'] ?? "public",
-          });
-        }
-
-        if(isColorVariationActive){
-
-          if(update && map["color_image"]['color'] != null && index != null && (index < imagesWithColorForUpdate.length )){
-
-
-            String? previousColor = map["color_image"]['color'];
-
-            int imageIndex = colorImageObject.indexWhere((v) => v.color == previousColor);
-
-            if(imageIndex != -1) {
-              colorImageObject[imageIndex] = ColorImage(
-                color: previousColor,
-                imageName: ImageFullUrl(key: name),
-                storage: map['storage'],
-              );
-            }else {
-              int i = imagesWithColor.indexWhere((v) => v.color == previousColor);
-              ///if previous color remove form previous screen and add new that time it will return -1
-              if(i == -1) {
-                colorImageObject.add(ColorImage(
-                  color: previousColor,
-                  imageName: ImageFullUrl(key: name),
-                  storage: map['storage'],
-                ));
-              }
-            }
-
-          }else{
-            colorImageObject.add(ColorImage(color:  map['color_image'] != null ? map['color_image']['color'] : null, imageName: ImageFullUrl(key: name), storage: map['storage']));
-          }
-        }
-      }
-
-      callback(true, name, type, map['color_image'] != null ? map['color_image']['color'] : null);
-      notifyListeners();
-      return true;
-    }else {
-      ApiChecker.checkApi( response);
-      showCustomSnackBarWidget(getTranslated('image_upload_failed', Get.context!), Get.context!);
+    if (response.response == null || response.response!.statusCode != 200) {
+      ApiChecker.checkApi(response);
+      showCustomSnackBarWidget(
+          getTranslated('image_upload_failed', Get.context!), Get.context!);
       return false;
+    }
+    totalUploaded++;
+    final map = _decodeUploadedImageMap(response);
+    if (map == null) {
+      if (context != null && context.mounted) {
+        showCustomSnackBarWidget(
+            getTranslated('image_upload_failed', context), context);
+      }
+      return false;
+    }
+    final name = map["image_name"];
+    final type = map["type"];
+    _applyUploadedImageMap(map, name: name, type: type, update: update,
+        index: index, isColorVariationActive: isColorVariationActive);
+    callback(true, name, type,
+        map['color_image'] != null ? map['color_image']['color'] : null);
+    notifyListeners();
+    return true;
+  }
+
+  Map<String, dynamic>? _decodeUploadedImageMap(ApiResponse response) {
+    try {
+      final decoded = response.response!.data is String
+          ? jsonDecode(response.response!.data)
+          : response.response!.data;
+      return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _applyUploadedImageMap(
+    Map<String, dynamic> map, {
+    required String? name,
+    required String? type,
+    required bool update,
+    required int? index,
+    required bool isColorVariationActive,
+  }) {
+    if (type != 'product') return;
+    if (map["image_name"] != null && map["image_name"] != "null") {
+      productReturnImageList?.add({
+        "image_name": name,
+        "storage": map['storage'] ?? "public",
+      });
+    }
+    if (!isColorVariationActive) return;
+    if (update &&
+        map["color_image"] != null &&
+        map["color_image"]['color'] != null &&
+        index != null &&
+        index < imagesWithColorForUpdate.length) {
+      final previousColor = map["color_image"]['color'];
+      final imageIndex =
+          colorImageObject.indexWhere((v) => v.color == previousColor);
+      if (imageIndex != -1) {
+        colorImageObject[imageIndex] = ColorImage(
+          color: previousColor,
+          imageName: ImageFullUrl(key: name),
+          storage: map['storage'],
+        );
+      } else if (imagesWithColor
+              .indexWhere((v) => v.color == previousColor) ==
+          -1) {
+        colorImageObject.add(ColorImage(
+          color: previousColor,
+          imageName: ImageFullUrl(key: name),
+          storage: map['storage'],
+        ));
+      }
+    } else {
+      colorImageObject.add(ColorImage(
+        color: map['color_image'] != null ? map['color_image']['color'] : null,
+        imageName: ImageFullUrl(key: name),
+        storage: map['storage'],
+      ));
     }
   }
 

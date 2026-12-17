@@ -284,48 +284,46 @@ class AddProductController extends ChangeNotifier {
     final ApiResponse response = await shopServiceInterface.getEditProduct(id);
     if (requestSerial != _editProductRequestSerial) return;
     if (response.response != null && response.response!.statusCode == 200) {
-      final data = response.response!.data;
-      if (data is! Map) {
-        _editProduct = null;
-        if (!_disposed) {
-          ApiChecker.checkApi(ApiResponse.withError(
-              getTranslated('vendor_save_error', Get.context!) ??
-                  'Could not complete operation'));
-          notifyListeners();
-        }
-        return;
-      }
-      try {
-        final model = EditProductModel.fromJson(Map<String, dynamic>.from(data));
-        if (requestSerial != _editProductRequestSerial) return;
-        _editProduct = model;
-        if (_editProduct?.seoInfo != null) {
-          convertSeoInfoToMetaSeoInfo(_editProduct!.seoInfo!);
-        }
-        getTitleAndDescriptionList(
-            Provider.of<SplashController>(Get.context!, listen: false)
-                .configModel!
-                .languageList!,
-            _editProduct);
-        Provider.of<DigitalProductController>(Get.context!, listen: false)
-            .initDigitalProductVariation(_editProduct!);
-      } catch (_) {
-        if (requestSerial != _editProductRequestSerial) return;
-        _editProduct = null;
-        if (!_disposed) {
-          ApiChecker.checkApi(ApiResponse.withError(
-              getTranslated('vendor_save_error', Get.context!) ??
-                  'Could not complete operation'));
-          notifyListeners();
-        }
-        return;
-      }
+      _applyEditProductData(requestSerial, response.response!.data);
     } else {
-      if (requestSerial != _editProductRequestSerial) return;
       ApiChecker.checkApi(response);
     }
     if (requestSerial != _editProductRequestSerial || _disposed) return;
     notifyListeners();
+  }
+
+  void _applyEditProductData(int requestSerial, dynamic data) {
+    if (data is! Map) {
+      _editProduct = null;
+      _reportEditProductError();
+      return;
+    }
+    try {
+      final model = EditProductModel.fromJson(Map<String, dynamic>.from(data));
+      if (requestSerial != _editProductRequestSerial) return;
+      _editProduct = model;
+      if (model.seoInfo != null) {
+        convertSeoInfoToMetaSeoInfo(model.seoInfo!);
+      }
+      getTitleAndDescriptionList(
+          Provider.of<SplashController>(Get.context!, listen: false)
+              .configModel!
+              .languageList!,
+          model);
+      Provider.of<DigitalProductController>(Get.context!, listen: false)
+          .initDigitalProductVariation(model);
+    } catch (_) {
+      if (requestSerial != _editProductRequestSerial) return;
+      _editProduct = null;
+      _reportEditProductError();
+    }
+  }
+
+  void _reportEditProductError() {
+    if (_disposed) return;
+    ApiChecker.checkApi(ApiResponse.withError(
+        getTranslated('vendor_save_error', Get.context!) ??
+            'Could not complete operation'));
   }
 
   void convertSeoInfoToMetaSeoInfo(SeoInfo seoInfo) {
