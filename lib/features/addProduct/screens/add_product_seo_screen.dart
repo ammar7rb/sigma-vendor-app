@@ -140,32 +140,14 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
           .resetMetaSeoInfo();
     }
 
-    if ((Provider.of<AiController>(context, listen: false)
-                .generalSetupModel
-                ?.data
-                ?.searchTags ??
-            [])
-        .isNotEmpty) {
-      for (int i = 0;
-          i <
-              (Provider.of<AiController>(context, listen: false)
-                          .generalSetupModel
-                          ?.data
-                          ?.searchTags ??
-                      [])
-                  .length;
-          i++) {
-        if (!tagList.contains(Provider.of<AiController>(context, listen: false)
-                .generalSetupModel
-                ?.data
-                ?.searchTags ??
-            '')) {
-          tagList.add(Provider.of<AiController>(context, listen: false)
-                  .generalSetupModel
-                  ?.data
-                  ?.searchTags?[i] ??
-              '');
-        }
+    final searchTags = Provider.of<AiController>(context, listen: false)
+            .generalSetupModel
+            ?.data
+            ?.searchTags ??
+        const <String>[];
+    for (final tag in searchTags) {
+      if (tag.isNotEmpty && !tagList.contains(tag)) {
+        tagList.add(tag);
       }
     }
 
@@ -207,7 +189,6 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-
     return PopScope(
       canPop: Navigator.canPop(context),
       onPopInvokedWithResult: (didPop, result) async {
@@ -215,451 +196,281 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
             .setSelectedPageIndex(1, isUpdate: true);
       },
       child: Scaffold(
-        // appBar: CustomAppBarWidget(title:  widget.product != null ?
-        // getTranslated('update_product', context):
-        // getTranslated('add_product', context),
-        // onBackPressed: () {
-        //   Navigator.pop(context);
-        //   Provider.of<AddProductController>(context,listen: false).setSelectedPageIndex(1, isUpdate: true);},
-        // ),
-
-        body: SafeArea(child: Consumer<VariationController>(
-            builder: (context, variationController, child) {
-          return Consumer<AddProductController>(
-            builder: (context, resProvider, child) {
-              return Column(
+        body: SafeArea(
+          child: Consumer<VariationController>(
+            builder: (context, variationController, _) =>
+                Consumer<AddProductController>(
+              builder: (context, resProvider, _) => Column(
                 children: [
                   Expanded(
-                    child: _buildVariationControllerSingleChildScrollView(variationController, context),
+                    child: _buildVariationControllerSingleChildScrollView(
+                        variationController, context),
                   ),
-                  Consumer<AddProductController>(
-                      builder: (context, resProvider, _) {
-                    return Consumer<AiController>(
-                        builder: (context, aiController, _) {
-                      return Consumer<AddProductImageController>(
-                          builder: (context, addProductImageController, _) {
-                        return Container(
-                          height: 80,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: Dimensions.paddingSizeDefault),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            boxShadow: [
-                              BoxShadow(
-                                  color: Colors.grey[
-                                      Provider.of<ThemeController>(context)
-                                              .darkTheme
-                                          ? 800
-                                          : 200]!,
-                                  spreadRadius: 0.5,
-                                  blurRadius: 0.3)
-                            ],
-                          ),
-                          child: aiController.addProductMetaScreenLoading
-                              ? _buildAiIsGeneratingProductDetailsContainer(context)
-                              : !resProvider.isLoading &&
-                                      !addProductImageController.isLoading
-                                  ? Row(
-                                      children: [
-                                        Expanded(
-                                            child: _buildGoBackInkWell(resProvider, context)),
-                                        const SizedBox(
-                                            width: Dimensions.paddingSizeSmall),
-                                        Expanded(
-                                          child: CustomButtonWidget(
-                                              btnTxt: _update
-                                                  ? getTranslated(
-                                                      'update', context)
-                                                  : getTranslated(
-                                                      'seller_product_save',
-                                                      context),
-                                              buttonHeight: 55,
-                                              onTap: () async {
-                                                final digitalProductController =
-                                                    Provider.of<
-                                                            DigitalProductController>(
-                                                        Get.context!,
-                                                        listen: false);
-                                                final categoryController =
-                                                    Provider.of<
-                                                            CategoryController>(
-                                                        Get.context!,
-                                                        listen: false);
-
-                                                resProvider.initUpload();
-                                                String? unit = widget.unit;
-                                                if (unit == null ||
-                                                    unit.isEmpty ||
-                                                    unit == 'select_unit') {
-                                                  unit = null;
-                                                }
-                                                String? brandId =
-                                                    widget.brandyId;
-                                                String productCode = resProvider
-                                                    .productCode.text;
-                                                bool isColorImageEmpty = false;
-
-                                                // The seller owns one Arabic
-                                                // source of truth for product
-                                                // content in Sigma.
-                                                final titleList = <String>[
-                                                  resProvider
-                                                      .titleControllerList
-                                                      .first
-                                                      .text
-                                                      .trim(),
-                                                ];
-                                                final descriptionList =
-                                                    <String>[
-                                                  resProvider
-                                                      .descriptionControllerList
-                                                      .first
-                                                      .text
-                                                      .trim(),
-                                                ];
-
-                                                if (addProductImageController
-                                                    .imagesWithColor
-                                                    .isNotEmpty) {
-                                                  for (int i = 0;
-                                                      i <
-                                                          addProductImageController
-                                                              .imagesWithColor
-                                                              .length;
-                                                      i++) {
-                                                    if (!_update &&
-                                                        addProductImageController
-                                                                .imagesWithColor[
-                                                                    i]
-                                                                .image ==
-                                                            null &&
-                                                        !isColorImageEmpty) {
-                                                      isColorImageEmpty = true;
-                                                    } else if (_update &&
-                                                        addProductImageController
-                                                                .imagesWithColor[
-                                                                    i]
-                                                                .colorImage
-                                                                ?.imageName ==
-                                                            null &&
-                                                        !isColorImageEmpty) {
-                                                      isColorImageEmpty = true;
-                                                    }
-                                                  }
-                                                }
-
-                                                CategoryController
-                                                    categoryControllerr =
-                                                    Provider.of<
-                                                            CategoryController>(
-                                                        context,
-                                                        listen: false);
-                                                final taxController = Provider
-                                                    .of<AddProductTaxController>(
-                                                        context,
-                                                        listen: false);
-                                                final imageController = Provider
-                                                    .of<AddProductImageController>(
-                                                        context,
-                                                        listen: false);
-                                                final configModel = Provider.of<
-                                                            SplashController>(
-                                                        context,
-                                                        listen: false)
-                                                    .configModel;
-
-                                                bool? isValidateProduct;
-                                                bool? isValidVariation;
-
-                                                isValidateProduct = resProvider
-                                                    .validateGeneralInfo(
-                                                  context,
-                                                  categoryController:
-                                                      categoryControllerr,
-                                                  imageController:
-                                                      addProductImageController,
-                                                  existingProduct:
-                                                      widget.product,
-                                                  youtubeLink: resProvider
-                                                      .youtubeLinkController
-                                                      .text
-                                                      .trim(),
-                                                );
-
-                                                if (isValidateProduct) {
-                                                  isValidVariation = resProvider
-                                                      .validateVariations(
-                                                    context,
-                                                    digitalProductController:
-                                                        digitalProductController,
-                                                    variationController:
-                                                        variationController,
-                                                    taxController:
-                                                        taxController,
-                                                    imageController:
-                                                        imageController,
-                                                    configModel: configModel,
-                                                    unitPrice: resProvider
-                                                        .unitPriceController
-                                                        .text
-                                                        .trim(),
-                                                    currentStock:
-                                                        variationController
-                                                            .totalQuantityController
-                                                            .text
-                                                            .trim(),
-                                                    orderQuantity: resProvider
-                                                        .minimumOrderQuantityController
-                                                        .text
-                                                        .trim(),
-                                                    shippingCost: resProvider
-                                                        .shippingCostController
-                                                        .text
-                                                        .trim(),
-                                                    isUpdate:
-                                                        widget.product != null,
-                                                  );
-                                                }
-
-                                                if (!isValidateProduct) {
-                                                  widget.onTabChanged(0);
-                                                } else if (!(isValidVariation ??
-                                                    false)) {
-                                                  widget.onTabChanged(1);
-                                                } else if (!_update &&
-                                                    !variationController
-                                                        .attributeList![0]
-                                                        .active &&
-                                                    imageController
-                                                        .withoutColor.isEmpty) {
-                                                  showCustomSnackBarWidget(
-                                                      getTranslated(
-                                                          'upload_product_image',
-                                                          context),
-                                                      context,
-                                                      sanckBarType:
-                                                          SnackBarType.warning);
-                                                  widget.onTabChanged(0);
-                                                } else if (_update &&
-                                                    !variationController
-                                                        .attributeList![0]
-                                                        .active &&
-                                                    (widget.product
-                                                                ?.imagesFullUrl ??
-                                                            [])
-                                                        .isEmpty &&
-                                                    imageController
-                                                        .withoutColor.isEmpty) {
-                                                  showCustomSnackBarWidget(
-                                                      getTranslated(
-                                                          'upload_product_image',
-                                                          context),
-                                                      context,
-                                                      sanckBarType:
-                                                          SnackBarType.warning);
-                                                  widget.onTabChanged(0);
-                                                } else {
-                                                  if (Provider.of<ShopController>(
-                                                                  context,
-                                                                  listen: false)
-                                                              .shopModel
-                                                              ?.setupGuideApp !=
-                                                          null &&
-                                                      Provider.of<ShopController>(
-                                                                      context,
-                                                                      listen: false)
-                                                                  .shopModel
-                                                                  ?.setupGuideApp?[
-                                                              'add_new_product'] !=
-                                                          1) {
-                                                    Provider.of<ShopController>(
-                                                            context,
-                                                            listen: false)
-                                                        .updateTutorialFlow(
-                                                            'add_new_product');
-                                                    Provider.of<ShopController>(
-                                                            context,
-                                                            listen: false)
-                                                        .updateSetupGuideApp(
-                                                            'add_new_product',
-                                                            1);
-                                                  }
-                                                  _addProduct =
-                                                      AddProductModel();
-                                                  _addProduct!.slotId =
-                                                      widget.slotId;
-                                                  _addProduct!
-                                                          .slotReservationToken =
-                                                      widget
-                                                          .slotReservationToken;
-                                                  _addProduct!.titleList =
-                                                      titleList;
-                                                  _addProduct!.descriptionList =
-                                                      descriptionList;
-                                                  _addProduct!.videoUrl = null;
-                                                  _addProduct!.brandName =
-                                                      widget.brandName;
-                                                  _product!.taxIds = widget.tax;
-                                                  _product!
-                                                      .taxModel = resProvider
-                                                              .taxTypeIndex ==
-                                                          0
-                                                      ? 'include'
-                                                      : 'exclude';
-                                                  _product!.unitPrice =
-                                                      PriceConverter
-                                                          .systemCurrencyToDefaultCurrency(
-                                                              double.parse(widget
-                                                                  .unitPrice!),
-                                                              context);
-                                                  _product!.discount = 0;
-                                                  _product!.productType =
-                                                      'physical';
-                                                  _product!.unit = unit;
-                                                  _product!.code = productCode;
-                                                  _product!.shippingCost = 0;
-                                                  _product!
-                                                      .multiplyWithQuantity = 0;
-                                                  final parsedBrandId =
-                                                      int.tryParse(
-                                                          brandId ?? '');
-                                                  _product!.brandId =
-                                                      parsedBrandId != null &&
-                                                              parsedBrandId > 0
-                                                          ? parsedBrandId
-                                                          : null;
-                                                  _product!.metaTitle = null;
-                                                  _product!.metaDescription =
-                                                      null;
-                                                  _product!.currentStock =
-                                                      int.parse(
-                                                          widget.currentStock!);
-                                                  _product!.minimumOrderQty =
-                                                      int.parse(widget
-                                                          .minimumOrderQuantity!);
-                                                  _product!.metaTitle = null;
-                                                  _product!.metaDescription =
-                                                      null;
-                                                  _product!.discountType =
-                                                      'percent';
-                                                  _product!.digitalProductType =
-                                                      Provider.of<DigitalProductController>(
-                                                                      Get
-                                                                          .context!,
-                                                                      listen:
-                                                                          false)
-                                                                  .digitalProductTypeIndex ==
-                                                              0
-                                                          ? 'ready_after_sell'
-                                                          : 'ready_product';
-                                                  _product!.saleUnitType =
-                                                      resProvider.saleUnitType;
-                                                  _product!
-                                                      .piecesPerUnit = resProvider
-                                                              .saleUnitType ==
-                                                          'package'
-                                                      ? int.tryParse(resProvider
-                                                          .piecesPerUnitController
-                                                          .text
-                                                          .trim())
-                                                      : null;
-                                                  _product!.length =
-                                                      double.tryParse(
-                                                          resProvider
-                                                              .lengthController
-                                                              .text
-                                                              .trim());
-                                                  _product!.width =
-                                                      double.tryParse(
-                                                          resProvider
-                                                              .widthController
-                                                              .text
-                                                              .trim());
-                                                  _product!.height =
-                                                      double.tryParse(
-                                                          resProvider
-                                                              .heightController
-                                                              .text
-                                                              .trim());
-                                                  _product!.dimensionUnit =
-                                                      resProvider.dimensionUnit;
-                                                  _product!.weight =
-                                                      double.tryParse(
-                                                          resProvider
-                                                              .weightController
-                                                              .text
-                                                              .trim());
-                                                  _product!.weightUnit =
-                                                      resProvider.weightUnit;
-                                                  _product!
-                                                          .noProductionExpiryDates =
-                                                      resProvider
-                                                          .noProductionExpiryDates;
-                                                  _product!.productionDate =
-                                                      resProvider
-                                                          .productionDateController
-                                                          .text
-                                                          .trim();
-                                                  _product!.expiryDate =
-                                                      resProvider
-                                                          .expiryDateController
-                                                          .text
-                                                          .trim();
-                                                  _product!.categoryIds = [];
-                                                  _product!.categoryIds!.add(
-                                                      CategoryIds(
-                                                          id: widget
-                                                              .categoryId));
-
-                                                  if (categoryController
-                                                          .subCategoryIndex !=
-                                                      0) {
-                                                    _product!.categoryIds!.add(
-                                                        CategoryIds(
-                                                            id: widget
-                                                                .subCategoryId));
-                                                  }
-
-                                                  _addProduct!.colorCodeList =
-                                                      [];
-                                                  _addProduct!.colorCodeList!
-                                                      .addAll(
-                                                          variationController
-                                                              .colorCodeList);
-
-                                                  _addProduct!.languageList = [
-                                                    'ar'
-                                                  ];
-
-                                                }
-
-                                                if (context.mounted) {
-                                                  await resProvider.addProduct(
-                                                      context,
-                                                      _product!,
-                                                      _addProduct!,
-                                                      thumbnailImage,
-                                                      metaImage,
-                                                      !_update,
-                                                      tagList);
-                                                }
-                                              }),
-                                        )
-                                      ],
-                                    )
-                                  : const Center(
-                                      child: CircularProgressIndicator()),
-                        );
-                      });
-                    });
-                  }),
+                  _buildBottomSubmitBar(
+                      context, resProvider, variationController),
                 ],
-              );
-            },
-          );
-        })),
+              ),
+            ),
+          ),
+        ),
       ),
     );
+  }
+
+  Widget _buildBottomSubmitBar(
+    BuildContext context,
+    AddProductController resProvider,
+    VariationController variationController,
+  ) {
+    return Consumer<AiController>(
+      builder: (context, aiController, _) =>
+          Consumer<AddProductImageController>(
+        builder: (context, imageController, _) => Container(
+          height: 80,
+          padding: const EdgeInsets.symmetric(
+              horizontal: Dimensions.paddingSizeDefault),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey[
+                    Provider.of<ThemeController>(context).darkTheme
+                        ? 800
+                        : 200]!,
+                spreadRadius: 0.5,
+                blurRadius: 0.3,
+              ),
+            ],
+          ),
+          child: _buildSubmitBarContent(
+              context, resProvider, variationController, aiController, imageController),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSubmitBarContent(
+    BuildContext context,
+    AddProductController resProvider,
+    VariationController variationController,
+    AiController aiController,
+    AddProductImageController imageController,
+  ) {
+    if (aiController.addProductMetaScreenLoading) {
+      return _buildAiIsGeneratingProductDetailsContainer(context);
+    }
+    if (resProvider.isLoading || imageController.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return Row(
+      children: [
+        Expanded(child: _buildGoBackInkWell(resProvider, context)),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        Expanded(
+          child: CustomButtonWidget(
+            btnTxt: _update
+                ? getTranslated('update', context)
+                : getTranslated('seller_product_save', context),
+            buttonHeight: 55,
+            onTap: () => _handleSubmitProduct(
+                context, resProvider, variationController, imageController),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _handleSubmitProduct(
+    BuildContext context,
+    AddProductController resProvider,
+    VariationController variationController,
+    AddProductImageController imageController,
+  ) async {
+    if (resProvider.isLoading || imageController.isLoading) return;
+    resProvider.initUpload();
+    if (!_validateBeforeSubmit(
+        context, resProvider, variationController, imageController)) {
+      return;
+    }
+    _syncShopSetupGuide(context);
+    _populateProductForSubmission(context, resProvider, variationController);
+    if (context.mounted) {
+      await resProvider.addProduct(
+        context,
+        _product!,
+        _addProduct!,
+        thumbnailImage,
+        metaImage,
+        !_update,
+        tagList,
+      );
+    }
+  }
+
+  bool _validateBeforeSubmit(
+    BuildContext context,
+    AddProductController resProvider,
+    VariationController variationController,
+    AddProductImageController imageController,
+  ) {
+    final categoryCtrl = Provider.of<CategoryController>(context, listen: false);
+    final digitalCtrl =
+        Provider.of<DigitalProductController>(context, listen: false);
+    final taxCtrl = Provider.of<AddProductTaxController>(context, listen: false);
+    final configModel =
+        Provider.of<SplashController>(context, listen: false).configModel;
+    final isGeneralValid = resProvider.validateGeneralInfo(
+      context,
+      categoryController: categoryCtrl,
+      imageController: imageController,
+      existingProduct: widget.product,
+      youtubeLink: resProvider.youtubeLinkController.text.trim(),
+    );
+    if (!isGeneralValid) {
+      widget.onTabChanged(0);
+      return false;
+    }
+    final isVariationValid = resProvider.validateVariations(
+      context,
+      digitalProductController: digitalCtrl,
+      variationController: variationController,
+      taxController: taxCtrl,
+      imageController: imageController,
+      configModel: configModel,
+      unitPrice: resProvider.unitPriceController.text.trim(),
+      currentStock: variationController.totalQuantityController.text.trim(),
+      orderQuantity: resProvider.minimumOrderQuantityController.text.trim(),
+      shippingCost: resProvider.shippingCostController.text.trim(),
+      isUpdate: widget.product != null,
+    );
+    if (!isVariationValid) {
+      widget.onTabChanged(1);
+      return false;
+    }
+    if (_hasMissingRequiredImages(variationController, imageController)) {
+      showCustomSnackBarWidget(
+        getTranslated('upload_product_image', context),
+        context,
+        sanckBarType: SnackBarType.warning,
+      );
+      widget.onTabChanged(0);
+      return false;
+    }
+    return true;
+  }
+
+  bool _hasMissingRequiredImages(
+    VariationController variationController,
+    AddProductImageController imageController,
+  ) {
+    final colorActive = (variationController.attributeList?.isNotEmpty ?? false) &&
+        variationController.attributeList!.first.active;
+    if (colorActive || imageController.withoutColor.isNotEmpty) return false;
+    if (!_update) return true;
+    return (widget.product?.imagesFullUrl ?? const []).isEmpty &&
+        imageController.imagesWithoutColor.isEmpty;
+  }
+
+  void _syncShopSetupGuide(BuildContext context) {
+    final shopController = Provider.of<ShopController>(context, listen: false);
+    final guide = shopController.shopModel?.setupGuideApp;
+    if (guide != null && guide['add_new_product'] != 1) {
+      shopController.updateTutorialFlow('add_new_product');
+      shopController.updateSetupGuideApp('add_new_product', 1);
+    }
+  }
+
+  void _populateProductForSubmission(
+    BuildContext context,
+    AddProductController resProvider,
+    VariationController variationController,
+  ) {
+    final titleList = <String>[
+      resProvider.titleControllerList.first.text.trim(),
+    ];
+    final descriptionList = <String>[
+      resProvider.descriptionControllerList.first.text.trim(),
+    ];
+    final unit = (widget.unit == null ||
+            widget.unit!.isEmpty ||
+            widget.unit == 'select_unit')
+        ? null
+        : widget.unit;
+    final parsedBrandId = int.tryParse(widget.brandyId ?? '');
+    final parsedUnitPrice = double.tryParse(
+            (widget.unitPrice ?? resProvider.unitPriceController.text).trim()) ??
+        0;
+    final stockText = (widget.currentStock ?? '').trim();
+    final minQtyText = (widget.minimumOrderQuantity ?? '').trim();
+    _addProduct = AddProductModel()
+      ..slotId = widget.slotId
+      ..slotReservationToken = widget.slotReservationToken
+      ..titleList = titleList
+      ..descriptionList = descriptionList
+      ..videoUrl = null
+      ..brandName = widget.brandName
+      ..colorCodeList = List<String?>.from(variationController.colorCodeList)
+      ..languageList = ['ar'];
+    _populateProductFields(
+      context,
+      resProvider,
+      unit: unit,
+      parsedBrandId: parsedBrandId,
+      parsedUnitPrice: parsedUnitPrice,
+      parsedStock: stockText.isEmpty ? 999999 : (int.tryParse(stockText) ?? 999999),
+      parsedMinQty: int.tryParse(minQtyText) ?? 1,
+    );
+  }
+
+  void _populateProductFields(
+    BuildContext context,
+    AddProductController resProvider, {
+    required String? unit,
+    required int? parsedBrandId,
+    required double parsedUnitPrice,
+    required int parsedStock,
+    required int parsedMinQty,
+  }) {
+    final digitalCtrl =
+        Provider.of<DigitalProductController>(context, listen: false);
+    final categoryCtrl = Provider.of<CategoryController>(context, listen: false);
+    _product!
+      ..taxIds = widget.tax
+      ..taxModel = resProvider.taxTypeIndex == 0 ? 'include' : 'exclude'
+      ..unitPrice = PriceConverter.systemCurrencyToDefaultCurrency(
+          parsedUnitPrice, context)
+      ..discount = 0
+      ..productType = 'physical'
+      ..unit = unit
+      ..code = resProvider.productCode.text
+      ..shippingCost = 0
+      ..multiplyWithQuantity = 0
+      ..brandId = (parsedBrandId != null && parsedBrandId > 0) ? parsedBrandId : null
+      ..metaTitle = null
+      ..metaDescription = null
+      ..currentStock = parsedStock
+      ..minimumOrderQty = parsedMinQty
+      ..discountType = 'percent'
+      ..digitalProductType =
+          digitalCtrl.digitalProductTypeIndex == 0 ? 'ready_after_sell' : 'ready_product'
+      ..saleUnitType = resProvider.saleUnitType
+      ..piecesPerUnit = resProvider.saleUnitType == 'package'
+          ? int.tryParse(resProvider.piecesPerUnitController.text.trim())
+          : null
+      ..length = double.tryParse(resProvider.lengthController.text.trim())
+      ..width = double.tryParse(resProvider.widthController.text.trim())
+      ..height = double.tryParse(resProvider.heightController.text.trim())
+      ..dimensionUnit = resProvider.dimensionUnit
+      ..weight = double.tryParse(resProvider.weightController.text.trim())
+      ..weightUnit = resProvider.weightUnit
+      ..noProductionExpiryDates = resProvider.noProductionExpiryDates
+      ..productionDate = resProvider.productionDateController.text.trim()
+      ..expiryDate = resProvider.expiryDateController.text.trim()
+      ..categoryIds = [
+        CategoryIds(id: widget.categoryId),
+        if (categoryCtrl.subCategoryIndex != 0)
+          CategoryIds(id: widget.subCategoryId),
+      ];
   }
 
   SingleChildScrollView _buildVariationControllerSingleChildScrollView(VariationController variationController, BuildContext context) {

@@ -19,83 +19,126 @@ class NotificationController with ChangeNotifier{
 
   bool _isAuctionNotificationLoading = false;
   bool get isAuctionNotificationLoading => _isAuctionNotificationLoading;
+  int _notificationSerial = 0;
+  int _auctionSerial = 0;
+  bool _disposed = false;
 
+  @override
+  void dispose() {
+    _disposed = true;
+    _notificationSerial++;
+    _auctionSerial++;
+    super.dispose();
+  }
 
-  Future<void> getNotificationList(int offset) async{
-    ApiResponse apiResponse = await notificationServiceInterface.getNotificationList(offset);
-    if(apiResponse.response?.statusCode == 200) {
-      if(offset == 1){
-        notificationModel = NotificationItemModel.fromJson(apiResponse.response?.data);
-      }else{
-        notificationModel?.notification?.addAll(NotificationItemModel.fromJson(apiResponse.response?.data).notification!);
-        notificationModel?.offset = NotificationItemModel.fromJson(apiResponse.response?.data).offset;
-        notificationModel?.totalSize = NotificationItemModel.fromJson(apiResponse.response?.data).totalSize;
+  void _safeNotify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  Future<void> getNotificationList(int offset) async {
+    final serial = ++_notificationSerial;
+    try {
+      final ApiResponse apiResponse =
+          await notificationServiceInterface.getNotificationList(offset);
+      if (_disposed || serial != _notificationSerial) return;
+      if (apiResponse.response?.statusCode == 200 &&
+          apiResponse.response?.data is Map) {
+        final parsed = NotificationItemModel.fromJson(
+            Map<String, dynamic>.from(apiResponse.response!.data));
+        if (offset == 1) {
+          notificationModel = parsed;
+        } else {
+          notificationModel?.notification?.addAll(parsed.notification ?? const []);
+          notificationModel?.offset = parsed.offset;
+          notificationModel?.totalSize = parsed.totalSize;
+        }
+      } else {
+        ApiChecker.checkApi(apiResponse);
       }
-    }else{
-      ApiChecker.checkApi( apiResponse);
+    } catch (_) {
+      if (!_disposed && serial == _notificationSerial) {
+        ApiChecker.checkApi(ApiResponse.withError('Notification load failed'));
+      }
+    } finally {
+      if (!_disposed && serial == _notificationSerial) _safeNotify();
     }
-    notifyListeners();
   }
 
   Future<void> getAuctionNotificationList(int offset, {int limit = 10}) async {
+    final serial = ++_auctionSerial;
     if (offset == 1) {
       _auctionNotificationModel = null;
       _isAuctionNotificationLoading = true;
-      notifyListeners();
+      _safeNotify();
     }
-
-    ApiResponse apiResponse = await notificationServiceInterface
-        .getAuctionNotificationList(limit: limit, offset: offset);
-
-    if (apiResponse.response?.statusCode == 200) {
-      if (offset == 1) {
-        _auctionNotificationModel =
-            AuctionNotificationListModel.fromJson(apiResponse.response!.data);
+    try {
+      final ApiResponse apiResponse = await notificationServiceInterface
+          .getAuctionNotificationList(limit: limit, offset: offset);
+      if (_disposed || serial != _auctionSerial) return;
+      if (apiResponse.response?.statusCode == 200 &&
+          apiResponse.response?.data is Map) {
+        final parsed = AuctionNotificationListModel.fromJson(
+            Map<String, dynamic>.from(apiResponse.response!.data));
+        if (offset == 1) {
+          _auctionNotificationModel = parsed;
+        } else {
+          _auctionNotificationModel?.notifications
+              ?.addAll(parsed.notifications ?? const []);
+          _auctionNotificationModel?.offset = parsed.offset;
+          _auctionNotificationModel?.totalSize = parsed.totalSize;
+        }
       } else {
-        final newData =
-            AuctionNotificationListModel.fromJson(apiResponse.response!.data);
-        _auctionNotificationModel?.notifications?.addAll(newData.notifications ?? []);
-        _auctionNotificationModel?.offset = newData.offset;
-        _auctionNotificationModel?.totalSize = newData.totalSize;
+        ApiChecker.checkApi(apiResponse);
       }
-    } else {
-      ApiChecker.checkApi(apiResponse);
+    } catch (_) {
+      if (!_disposed && serial == _auctionSerial) {
+        ApiChecker.checkApi(
+            ApiResponse.withError('Auction notification load failed'));
+      }
+    } finally {
+      if (!_disposed && serial == _auctionSerial) {
+        _isAuctionNotificationLoading = false;
+        _safeNotify();
+      }
     }
-
-    _isAuctionNotificationLoading = false;
-    notifyListeners();
   }
 
   Future<void> markAuctionNotificationSeen({int? id}) async {
-    ApiResponse apiResponse =
+    final ApiResponse apiResponse =
         await notificationServiceInterface.markAuctionNotificationSeen(id: id);
-
+    if (_disposed) return;
     if (apiResponse.response?.statusCode == 200) {
       final data = apiResponse.response!.data;
-
       if (id != null) {
-        try {
-          _auctionNotificationModel?.notifications
-              ?.firstWhere((n) => n.id == id)
-              .isRead = true;
-        } catch (_) {}
+        final list = _auctionNotificationModel?.notifications;
+        if (list != null) {
+          for (final item in list) {
+            if (item.id == id) {
+              item.isRead = true;
+              break;
+            }
+          }
+        }
       }
-
-      final unreadCount = int.tryParse('${data['unread_count']}');
-      if (unreadCount != null && _auctionNotificationModel != null) {
-        _auctionNotificationModel!.newNotification = unreadCount;
+      if (data is Map) {
+        final unreadCount = int.tryParse('${data['unread_count']}');
+        if (unreadCount != null && _auctionNotificationModel != null) {
+          _auctionNotificationModel!.newNotification = unreadCount;
+        }
       }
     } else {
       ApiChecker.checkApi(apiResponse);
     }
-    notifyListeners();
+    _safeNotify();
   }
 
-  Future<void> seenNotification(int id) async{
-    ResponseModel responseModel = await notificationServiceInterface.seenNotification(id);
-    if(responseModel.isSuccess){
-      getNotificationList(1);
+  Future<void> seenNotification(int id) async {
+    final ResponseModel responseModel =
+        await notificationServiceInterface.seenNotification(id);
+    if (_disposed) return;
+    if (responseModel.isSuccess) {
+      await getNotificationList(1);
     }
-    notifyListeners();
+    _safeNotify();
   }
 }

@@ -77,11 +77,16 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
         'withdrawals_page': withdrawalsPage
       });
       if (mounted) {
+        if (r.data is! Map) {
+          throw const FormatException('Invalid seller balance payload');
+        }
         setState(() {
           data = Map<String, dynamic>.from(r.data);
           error = null;
           final methods = data!['withdrawal_methods'] as List? ?? [];
-          if (!methods.any((m) => m['id'] == methodId)) methodId = null;
+          if (!methods.any((m) => m is Map && m['id'] == methodId)) {
+            methodId = null;
+          }
         });
       }
     } catch (e) {

@@ -91,11 +91,11 @@ class Order {
   Map<String, dynamic>? shippingAssignment;
 
   Order({
-    int? id,
+    this.id,
     int? customerId,
     String? customerType,
     String? paymentStatus,
-    String? orderStatus,
+    this.orderStatus,
     String? paymentMethod,
     String? transactionRef,
     double? orderAmount,
@@ -136,11 +136,9 @@ class Order {
     double? editReturnAmount,
     double? initOrderAmount,
   }) {
-    id = id;
     _customerId = customerId;
     _customerType = customerType;
     _paymentStatus = paymentStatus;
-    orderStatus = orderStatus;
     _paymentMethod = paymentMethod;
     _transactionRef = transactionRef;
     _orderAmount = orderAmount;

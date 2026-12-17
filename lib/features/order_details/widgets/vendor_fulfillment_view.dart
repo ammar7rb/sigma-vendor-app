@@ -32,6 +32,7 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
   // cost of placing each restricted portion in a space.
   bool? subscribed;
   final Map<Object?, Map<String, dynamic>> quotes = {};
+  int _accessSerial = 0;
 
   @override
   void initState() {
@@ -46,33 +47,39 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
   }
 
   Future<void> loadAccess() async {
-    final summary = widget.order['fulfillment_eligibility'] as Map;
-    if (summary['has_restrictions'] != true) return;
+    final summary = widget.order['fulfillment_eligibility'];
+    if (summary is! Map || summary['has_restrictions'] != true) return;
+    final serial = ++_accessSerial;
     final client = VendorWorkspace.instance.client;
     var active = false;
     try {
       final response =
           await client.get(AppConstants.sellerDashboardOverviewUri);
-      active =
-          response.data['account_overview']?['subscription']?['active'] == true;
+      final data = response.data;
+      active = data is Map &&
+          data['account_overview'] is Map &&
+          (data['account_overview']['subscription'] is Map) &&
+          data['account_overview']['subscription']['active'] == true;
     } catch (error) {
-      message(error);
+      if (serial == _accessSerial) message(error);
     }
     final found = <Object?, Map<String, dynamic>>{};
     if (active) {
       for (final portion in summary['portions'] as List? ?? []) {
-        if (portion['can_request_unlock'] != true) continue;
+        if (portion is! Map || portion['can_request_unlock'] != true) continue;
         try {
           final response = await client.get(
               '/api/v3/seller/fulfillment-requests/${portion['id']}/unlock-quote');
-          found[portion['id']] =
-              Map<String, dynamic>.from(response.data['quote']);
+          if (response.data is Map && response.data['quote'] is Map) {
+            found[portion['id']] =
+                Map<String, dynamic>.from(response.data['quote']);
+          }
         } catch (_) {
           // The button still works and shows the server's reason on tap.
         }
       }
     }
-    if (!mounted) return;
+    if (!mounted || serial != _accessSerial) return;
     setState(() {
       subscribed = active;
       quotes
@@ -131,6 +138,10 @@ class _VendorFulfillmentViewState extends State<VendorFulfillmentView> {
         final response = await VendorWorkspace.instance.client.get(
           '/api/v3/seller/fulfillment-requests/${portion['id']}/unlock-quote',
         );
+        if (response.data is! Map || response.data['quote'] is! Map) {
+          throw const _ProofInputException(
+              'تعذر قراءة عرض فك التقييد؛ حدّث التفاصيل وحاول مجددًا.');
+        }
         final quote = Map<String, dynamic>.from(response.data['quote']);
         if (quote['already_unlocked'] == true) {
           await widget.onRefresh();
