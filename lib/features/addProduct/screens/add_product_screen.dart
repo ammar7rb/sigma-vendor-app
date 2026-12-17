@@ -95,9 +95,7 @@ class AddProductScreenState extends State<AddProductScreen>
         Provider.of<AddProductTaxController>(context, listen: false);
     final localization =
         Provider.of<LocalizationController>(context, listen: false);
-    final languageCode = localization.locale.countryCode == 'US'
-        ? 'en'
-        : localization.locale.countryCode!.toLowerCase();
+    final languageCode = _productLanguageCode(localization);
     categoryController.resetCategory();
     taxController.getTaxVatList();
     await splashController.getColorList();
@@ -115,13 +113,23 @@ class AddProductScreenState extends State<AddProductScreen>
     await productController.getBrandList(context, languageCode);
     if (!mounted) return;
     if (!_isCurrentLoad(loadSerial, productId)) return;
+    _applyDefaultBrandSelection(productController, product);
+    if (!_isCurrentLoad(loadSerial, productId)) return;
+    if (productId != null) _callGetImages();
+  }
+
+  String _productLanguageCode(LocalizationController localization) =>
+      localization.locale.countryCode == 'US'
+          ? 'en'
+          : localization.locale.countryCode!.toLowerCase();
+
+  void _applyDefaultBrandSelection(
+      ProductController productController, Product? product) {
     if (_update && product?.brandId == null) {
       productController.setBrandIndex(1, false);
     } else if (!_update) {
       productController.setBrandIndex(0, false);
     }
-    if (!_isCurrentLoad(loadSerial, productId)) return;
-    if (productId != null) _callGetImages();
   }
 
   bool _isCurrentLoad(int serial, int? productId) =>
