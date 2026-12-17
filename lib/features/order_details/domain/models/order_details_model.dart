@@ -238,16 +238,9 @@ class ProductDetails {
     _createdAt = createdAt;
     _updatedAt = updatedAt;
     _thumbnailFullUrl = thumbnailFullUrl;
-    if (digitalProductType != null) {
-      _digitalProductType = digitalProductType;
-    }
-    if (digitalFileReady != null) {
-      _digitalFileReady = digitalFileReady;
-    }
-
-    if (digitalVariation != null) {
-      _digitalVariation = digitalVariation;
-    }
+    _digitalProductType = digitalProductType;
+    _digitalFileReady = digitalFileReady;
+    _digitalVariation = digitalVariation;
     digitalFileReadyFullUrl;
 
     _clearanceSale = clearanceSale;
@@ -707,7 +700,9 @@ class OrderEditHistory {
         : 0;
     orderReturnPaymentStatus = json['order_return_payment_status'];
     orderReturnPaymentMethod = json['order_return_payment_method'];
-    orderReturnPaymentInfo = json['order_return_payment_info'];
+    orderReturnPaymentInfo = json['order_return_payment_info'] != null
+        ? OfflinePaymentsEdit.fromJson(json['order_return_payment_info'])
+        : null;
     orderReturnTransactionRef = json['order_return_transaction_ref'];
     orderReturnPaymentNote = json['order_return_payment_note'];
     createdAt = json['created_at'];
@@ -715,7 +710,7 @@ class OrderEditHistory {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['id'] = id;
     data['u_id'] = uId;
     data['order_id'] = orderId;
@@ -797,10 +792,10 @@ class EditOrderPaymentHistoryModel {
       editedUserId: json['edited_user_id'],
       editedUserName: json['edited_user_name'],
       orderAmount: json['order_amount'] != null
-          ? (json['order_amount'] as num).toDouble()
+          ? double.tryParse(json['order_amount'].toString())
           : null,
       orderDueAmount: json['order_due_amount'] != null
-          ? (json['order_due_amount'] as num).toDouble()
+          ? double.tryParse(json['order_due_amount'].toString())
           : null,
       orderDuePaymentStatus: json['order_due_payment_status'],
       orderDuePaymentInfo: json['order_due_payment_info'] != null
@@ -810,7 +805,7 @@ class EditOrderPaymentHistoryModel {
       orderDueTransactionRef: json['order_due_transaction_ref'],
       orderDuePaymentNote: json['order_due_payment_note'],
       orderReturnAmount: json['order_return_amount'] != null
-          ? (json['order_return_amount'] as num).toDouble()
+          ? double.tryParse(json['order_return_amount'].toString())
           : null,
       orderReturnPaymentStatus: json['order_return_payment_status'],
       orderReturnPaymentMethod: json['order_return_payment_method'],

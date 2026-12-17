@@ -117,30 +117,7 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
   @override
   Future<ApiResponse> uploadAfterSellDigitalProduct(
       File? filePath, String token, String orderId) async {
-    http.MultipartRequest request = http.MultipartRequest(
-        'POST',
-        Uri.parse(
-            '${AppConstants.baseUrl}${AppConstants.digitalProductUploadAfterSell}'));
-    request.headers.addAll(<String, String>{'Authorization': 'Bearer $token'});
-    if (kDebugMode) {
-      print('Order attachment selected');
-    }
-    if (filePath != null) {
-      Uint8List list = await filePath.readAsBytes();
-      var part = http.MultipartFile('digital_file_after_sell',
-          filePath.readAsBytes().asStream(), list.length,
-          filename: basename(filePath.path));
-      request.files.add(part);
-    }
-
-    Map<String, String> fields = {};
-    fields.addAll(<String, String>{'order_id': orderId, '_method': 'put'});
-
-    request.fields.addAll(fields);
-    if (kDebugMode) {
-      print('Order details repository request prepared');
-    }
-
+    final request = await _buildDigitalUploadRequest(filePath, token, orderId);
     http.StreamedResponse response = await request.send();
     var res = await http.Response.fromStream(response);
     if (kDebugMode) {
@@ -156,6 +133,31 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
     }
+  }
+
+  Future<http.MultipartRequest> _buildDigitalUploadRequest(
+      File? filePath, String token, String orderId) async {
+    http.MultipartRequest request = http.MultipartRequest(
+        'POST',
+        Uri.parse(
+            '${AppConstants.baseUrl}${AppConstants.digitalProductUploadAfterSell}'));
+    request.headers.addAll(<String, String>{'Authorization': 'Bearer $token'});
+    if (kDebugMode) {
+      print('Order attachment selected');
+    }
+    if (filePath != null) {
+      Uint8List list = await filePath.readAsBytes();
+      var part = http.MultipartFile('digital_file_after_sell',
+          filePath.readAsBytes().asStream(), list.length,
+          filename: basename(filePath.path));
+      request.files.add(part);
+    }
+    request.fields
+        .addAll(<String, String>{'order_id': orderId, '_method': 'put'});
+    if (kDebugMode) {
+      print('Order details repository request prepared');
+    }
+    return request;
   }
 
   @override

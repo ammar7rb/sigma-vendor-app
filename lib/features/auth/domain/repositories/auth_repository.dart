@@ -181,35 +181,11 @@ class AuthRepository implements AuthRepositoryInterface{
   @override
   Future<ApiResponse> registration(XFile? profileImage, XFile? shopLogo, XFile? shopBanner, XFile? secondaryBanner, RegisterModel registerModel) async {
     http.MultipartRequest request = http.MultipartRequest('POST', Uri.parse('${AppConstants.baseUrl}${AppConstants.registration}'));
-    if(profileImage != null) {
-      Uint8List list = await profileImage.readAsBytes();
-      var part = http.MultipartFile('image', profileImage.readAsBytes().asStream(), list.length, filename: basename(profileImage.path));
-      request.files.add(part);
-    } if(shopLogo != null) {
-      Uint8List list = await shopLogo.readAsBytes();
-      var part = http.MultipartFile('logo', shopLogo.readAsBytes().asStream(), list.length, filename: basename(shopLogo.path));
-      request.files.add(part);
-    } if(shopBanner != null) {
-      Uint8List list = await shopBanner.readAsBytes();
-      var part = http.MultipartFile('banner', shopBanner.readAsBytes().asStream(), list.length, filename: basename(shopBanner.path));
-      request.files.add(part);
-    }if(secondaryBanner != null) {
-      Uint8List list = await secondaryBanner.readAsBytes();
-      var part = http.MultipartFile('bottom_banner', secondaryBanner.readAsBytes().asStream(), list.length, filename: basename(secondaryBanner.path));
-      request.files.add(part);
-    }
-    final email = registerModel.email?.trim();
-    final fields = <String, String>{
-      'phone': registerModel.phone!,
-      if (email != null && email.isNotEmpty) 'email': email,
-      'password': registerModel.password!,
-      'confirm_password': registerModel.confirmPassword!,
-    };
-    for (var index = 0; index < registerModel.policyVersionIds.length; index++) {
-      fields['policy_version_ids[$index]'] = registerModel.policyVersionIds[index].toString();
-    }
-
-    request.fields.addAll(fields);
+    await _addRegistrationFile(request, 'image', profileImage);
+    await _addRegistrationFile(request, 'logo', shopLogo);
+    await _addRegistrationFile(request, 'banner', shopBanner);
+    await _addRegistrationFile(request, 'bottom_banner', secondaryBanner);
+    request.fields.addAll(_registrationFields(registerModel));
     http.StreamedResponse response = await request.send().timeout(const Duration(seconds: 30));
     var res = await http.Response.fromStream(response);
     try {
@@ -220,6 +196,29 @@ class AuthRepository implements AuthRepositoryInterface{
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
 
     }
+  }
+
+  Future<void> _addRegistrationFile(http.MultipartRequest request, String field, XFile? file) async {
+    if (file == null) {
+      return;
+    }
+    Uint8List list = await file.readAsBytes();
+    var part = http.MultipartFile(field, file.readAsBytes().asStream(), list.length, filename: basename(file.path));
+    request.files.add(part);
+  }
+
+  Map<String, String> _registrationFields(RegisterModel registerModel) {
+    final email = registerModel.email?.trim();
+    final fields = <String, String>{
+      'phone': registerModel.phone!,
+      if (email != null && email.isNotEmpty) 'email': email,
+      'password': registerModel.password!,
+      'confirm_password': registerModel.confirmPassword!,
+    };
+    for (var index = 0; index < registerModel.policyVersionIds.length; index++) {
+      fields['policy_version_ids[$index]'] = registerModel.policyVersionIds[index].toString();
+    }
+    return fields;
   }
 
   @override

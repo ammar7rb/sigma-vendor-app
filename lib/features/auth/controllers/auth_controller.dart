@@ -322,24 +322,7 @@ class AuthController with ChangeNotifier {
     }
 
     if (response.response?.statusCode == 200) {
-      firstNameController.clear();
-      lastNameController.clear();
-      phoneController.clear();
-      emailController.clear();
-      passwordController.clear();
-      confirmPasswordController.clear();
-      shopNameController.clear();
-      shopAddressController.clear();
-      _sellerProfileImage = null;
-      _shopLogo = null;
-      _shopBanner = null;
-      secondaryBanner = null;
-      Provider.of<ShopController>(Get.context!, listen: false).clearShopModel();
-      showCustomSnackBarWidget(
-          getTranslated("you_are_successfully_registered", Get.context!),
-          Get.context!,
-          isError: false,
-          sanckBarType: SnackBarType.success);
+      _handleRegistrationSuccess();
     } else {
       showCustomSnackBarWidget(
         _registrationErrorMessage(response),
@@ -350,6 +333,31 @@ class AuthController with ChangeNotifier {
     _isLoading = false;
     notifyListeners();
     return response;
+  }
+
+  void _handleRegistrationSuccess() {
+    _clearRegistrationFields();
+    Provider.of<ShopController>(Get.context!, listen: false).clearShopModel();
+    showCustomSnackBarWidget(
+        getTranslated("you_are_successfully_registered", Get.context!),
+        Get.context!,
+        isError: false,
+        sanckBarType: SnackBarType.success);
+  }
+
+  void _clearRegistrationFields() {
+    firstNameController.clear();
+    lastNameController.clear();
+    phoneController.clear();
+    emailController.clear();
+    passwordController.clear();
+    confirmPasswordController.clear();
+    shopNameController.clear();
+    shopAddressController.clear();
+    _sellerProfileImage = null;
+    _shopLogo = null;
+    _shopBanner = null;
+    secondaryBanner = null;
   }
 
   String _registrationErrorMessage(ApiResponse response) {
@@ -385,7 +393,6 @@ class AuthController with ChangeNotifier {
 
   Future<void> loadRequiredRegistrationPolicies() async {
     _registrationPoliciesLoaded = false;
-    notifyListeners();
     try {
       final response = await authServiceInterface.requiredRegistrationPolicies()
           as ApiResponse;
@@ -412,7 +419,9 @@ class AuthController with ChangeNotifier {
   Future<ApiResponse> acceptRegistrationPolicies(
       String registrationReference) async {
     final ids = _requiredRegistrationPolicies
-        .map((policy) => policy['id'] as int)
+        .map((policy) => policy['id'] is int
+            ? policy['id'] as int
+            : int.tryParse('${policy['id']}') ?? 0)
         .toList();
     return await authServiceInterface.acceptRegistrationPolicies(
         registrationReference, ids) as ApiResponse;
@@ -481,18 +490,7 @@ class AuthController with ChangeNotifier {
   }
 
   void emptyRegistrationData({bool isUpdate = false}) {
-    firstNameController.clear();
-    lastNameController.clear();
-    phoneController.clear();
-    emailController.clear();
-    passwordController.clear();
-    confirmPasswordController.clear();
-    shopNameController.clear();
-    shopAddressController.clear();
-    _sellerProfileImage = null;
-    _shopLogo = null;
-    _shopBanner = null;
-    secondaryBanner = null;
+    _clearRegistrationFields();
     if (isUpdate) {
       notifyListeners();
     }
@@ -517,7 +515,7 @@ class AuthController with ChangeNotifier {
     if (pass.contains(RegExp(r'[ .!@#$&*~^%]'))) {
       _spatialCheck = true;
     }
-    if (pass.contains(RegExp(r'[\d+]'))) {
+    if (pass.contains(RegExp(r'\d'))) {
       _numberCheck = true;
     }
     if (isUpdate) {

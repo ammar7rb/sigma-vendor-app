@@ -66,7 +66,7 @@ class CartController extends ChangeNotifier{
   final TextEditingController _extraDiscountController = TextEditingController();
   TextEditingController get extraDiscountController => _extraDiscountController;
 
-  double _returnToCustomerAmount = 0 ;
+  final double _returnToCustomerAmount = 0;
   double get returnToCustomerAmount => _returnToCustomerAmount;
 
   double? _couponCodeAmount = 0;
@@ -141,12 +141,7 @@ class CartController extends ChangeNotifier{
 
     _amount = 0;
 
-    if(_currentCartModel != null) {
-      _currentCartModel?.couponAmount = 0;
-      _currentCartModel?.extraDiscount = 0;
-      _extraDiscountController.text = '';
-      _extraDiscountAmount = 0;
-    }
+    _resetCartDiscount();
 
 
     bool exists = _currentCartModel!.cart!.any((cart) {
@@ -222,51 +217,62 @@ class CartController extends ChangeNotifier{
 
 
   void setQuantity(BuildContext context, bool isIncrement, int? index, {bool showToaster = false}) {
+    _resetCartDiscount();
+
+    if (isIncrement) {
+      _incrementCartQuantity(context, index!, showToaster);
+    } else {
+      _decrementCartQuantity(context, index!);
+    }
+    notifyListeners();
+  }
+
+  void _resetCartDiscount() {
     if(_currentCartModel != null) {
       _currentCartModel?.couponAmount = 0;
       _currentCartModel?.extraDiscount = 0;
       _extraDiscountController.text = '';
       _extraDiscountAmount = 0;
     }
+  }
 
-    if (isIncrement) {
-      if(_currentCartModel!.cart![index!].product!.currentStock! > _currentCartModel!.cart![index].quantity! && _currentCartModel!.cart![index].product!.productType == 'physical')
-      {
-        _amount = 0;
-        _currentCartModel!.cart![index].quantity = _currentCartModel!.cart![index].quantity! + 1;
-
-        calculateTotalAmount();
-        if(showToaster){
-          showCustomSnackBarWidget(getTranslated('quantity_updated', context), context, isToaster: true, isError: false);
-        }
-
-      }else if(_currentCartModel!.cart![index].product!.productType == 'digital')
-      {
-        _amount = 0;
-        _currentCartModel!.cart![index].quantity = _currentCartModel!.cart![index].quantity! + 1;
-
-        if(showToaster){
-          showCustomSnackBarWidget(getTranslated('quantity_updated', context), context, isToaster: true, isError: false);
-        }
-
-        calculateTotalAmount();
-      }else{
-        showCustomSnackBarWidget(getTranslated('stock_out', context), context, isToaster: true);
-      }
-    } else {
+  void _incrementCartQuantity(BuildContext context, int index, bool showToaster) {
+    final cart = _currentCartModel!.cart!;
+    final product = cart[index].product!;
+    if(product.currentStock! > cart[index].quantity! && product.productType == 'physical') {
       _amount = 0;
-      if(_currentCartModel!.cart![index!].quantity! > 1){
-        showCustomSnackBarWidget(getTranslated('quantity_updated', context), context, isToaster: true, isError: false);
-        _currentCartModel!.cart![index].quantity = _currentCartModel!.cart![index].quantity! - 1;
-
-        calculateTotalAmount();
-      }else{
-        showCustomSnackBarWidget(getTranslated('minimum_quantity_1', context), context, isToaster: true);
-
-        calculateTotalAmount();
+      cart[index].quantity = cart[index].quantity! + 1;
+      calculateTotalAmount();
+      if(showToaster){
+        _showQuantityUpdated(context);
       }
+    }else if(product.productType == 'digital') {
+      _amount = 0;
+      cart[index].quantity = cart[index].quantity! + 1;
+      if(showToaster){
+        _showQuantityUpdated(context);
+      }
+      calculateTotalAmount();
+    }else{
+      showCustomSnackBarWidget(getTranslated('stock_out', context), context, isToaster: true);
     }
-    notifyListeners();
+  }
+
+  void _decrementCartQuantity(BuildContext context, int index) {
+    _amount = 0;
+    final cart = _currentCartModel!.cart!;
+    if(cart[index].quantity! > 1){
+      _showQuantityUpdated(context);
+      cart[index].quantity = cart[index].quantity! - 1;
+      calculateTotalAmount();
+    }else{
+      showCustomSnackBarWidget(getTranslated('minimum_quantity_1', context), context, isToaster: true);
+      calculateTotalAmount();
+    }
+  }
+
+  void _showQuantityUpdated(BuildContext context) {
+    showCustomSnackBarWidget(getTranslated('quantity_updated', context), context, isToaster: true, isError: false);
   }
 
   void removeFromCart(int index) {
@@ -282,12 +288,7 @@ class CartController extends ChangeNotifier{
 
     _amount -= cartItemPrice;
 
-    if(_currentCartModel != null) {
-      _currentCartModel!.couponAmount = 0;
-      _currentCartModel!.extraDiscount = 0;
-      _extraDiscountController.text = '';
-      _extraDiscountAmount = 0;
-    }
+    _resetCartDiscount();
     _currentCartModel!.cart!.removeAt(index);
     _couponCodeAmount = 0;
     notifyListeners();
@@ -394,39 +395,43 @@ class CartController extends ChangeNotifier{
     if(response.response?.statusCode == 200 && response.response?.data['checkProductTypeForWalkingCustomer'] == true) {
       showCustomSnackBarWidget(response.response?.data['message'], Get.context!, isToaster: true, isError: false, sanckBarType: SnackBarType.error);
       _isLoading = false;
-    } else if(response.response!.statusCode == 200) {
+    } else if(response.response?.statusCode == 200) {
       _isLoading = false;
-      _couponCodeAmount = 0;
-      _productDiscount = 0;
-      _customerBalance = 0;
-      _customerWalletController.clear();
-      Provider.of<OrderController>(Get.context!, listen: false).getOrderList(Get.context!, 1,'all', null);
-      showCustomSnackBarWidget(getTranslated('order_placed_successfully', Get.context!), Get.context!, isToaster: true, isError: false);
-      _extraDiscountAmount = 0;
-      _extraDiscountController.text = '';
-      _extraDiscountAmount = 0;
-      _amount = 0;
-      _collectedCashController.clear();
-
-      _extraDiscountAmount = 0;
-
-      resetUserCard();
-      saveCardData();
-
-      _isUpdatePaidAmount = true;
-      Provider.of<CustomerController>(Get.context!, listen: false).setCustomerInfo( 0,  'Walk-In Customer', '', true, 0);
-      searchCustomerController.text = 'Walk-In Customer';
-      if(_customerIds.isNotEmpty) {
-        _amount = 0;
-
-      }
-      Navigator.push(Get.context!, MaterialPageRoute(builder: (_)=> InVoiceScreen(orderId: response.response!.data['order_id'])));
-
+      _handleOrderPlaced(response);
     }else{
+      _isLoading = false;
       ApiChecker.checkApi( response);
     }
     notifyListeners();
     return response;
+  }
+
+  void _handleOrderPlaced(ApiResponse response) {
+    _couponCodeAmount = 0;
+    _productDiscount = 0;
+    _customerBalance = 0;
+    _customerWalletController.clear();
+    Provider.of<OrderController>(Get.context!, listen: false).getOrderList(Get.context!, 1,'all', null);
+    showCustomSnackBarWidget(getTranslated('order_placed_successfully', Get.context!), Get.context!, isToaster: true, isError: false);
+    _extraDiscountAmount = 0;
+    _extraDiscountController.text = '';
+    _extraDiscountAmount = 0;
+    _amount = 0;
+    _collectedCashController.clear();
+
+    _extraDiscountAmount = 0;
+
+    resetUserCard();
+    saveCardData();
+
+    _isUpdatePaidAmount = true;
+    Provider.of<CustomerController>(Get.context!, listen: false).setCustomerInfo( 0,  'Walk-In Customer', '', true, 0);
+    searchCustomerController.text = 'Walk-In Customer';
+    if(_customerIds.isNotEmpty) {
+      _amount = 0;
+
+    }
+    Navigator.push(Get.context!, MaterialPageRoute(builder: (_)=> InVoiceScreen(orderId: response.response!.data['order_id'])));
   }
 
 
@@ -507,7 +512,7 @@ class CartController extends ChangeNotifier{
   }
 
   bool isUserExists(int userId) {
-    for (int i = 1; i < _customerCartList.length; i++) {
+    for (int i = 0; i < _customerCartList.length; i++) {
       if (_customerCartList[i].userId == userId) {
         return true;
       }
@@ -609,6 +614,7 @@ class CartController extends ChangeNotifier{
   @override
   void dispose() {
     _invoiceGeneration++;
+    _debounce.dispose();
     _collectedCashController.dispose();
     _customerWalletController.dispose();
     _extraDiscountController.dispose();

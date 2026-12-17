@@ -47,6 +47,7 @@ class _PasswordSupportScreenState extends State<PasswordSupportScreen> {
     try {
       _token = await _storage.read(key: _storageKey);
       if (_token != null) await _load();
+      if (!mounted) return;
       _timer = Timer.periodic(const Duration(seconds: 4), (_) {
         if (_ticket != null) _load();
       });
@@ -94,27 +95,8 @@ class _PasswordSupportScreenState extends State<PasswordSupportScreen> {
       _error = null;
     });
     try {
-      if (_token == null) {
-        final random = Random.secure();
-        final newToken = List.generate(32,
-                (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'))
-            .join();
-        await _storage.write(key: _storageKey, value: newToken);
-        _token = newToken;
-      }
-      final formData = FormData.fromMap({
-        if (_ticket == null) ...{
-          'name': _name.text.trim(),
-          if (_email.text.trim().isNotEmpty) 'email': _email.text.trim(),
-          'mobile_number': EgyptPhoneHelper.toInternational(_phone.text)
-        },
-        'message': _ticket == null
-            ? tr('password_reset_auto_message')
-            : _message.text.trim(),
-        for (int i = 0; i < _files.length; i++)
-          'attachments[$i]': await MultipartFile.fromFile(_files[i].path!,
-              filename: _files[i].name),
-      });
+      await _ensureSupportToken();
+      final formData = await _buildSendFormData();
       final response = await _api.post(
           _ticket == null ? _url : '$_url/messages',
           options: _options,
@@ -130,6 +112,32 @@ class _PasswordSupportScreenState extends State<PasswordSupportScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _ensureSupportToken() async {
+    if (_token != null) return;
+    final random = Random.secure();
+    final newToken = List.generate(32,
+            (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'))
+        .join();
+    await _storage.write(key: _storageKey, value: newToken);
+    _token = newToken;
+  }
+
+  Future<FormData> _buildSendFormData() async {
+    return FormData.fromMap({
+      if (_ticket == null) ...{
+        'name': _name.text.trim(),
+        if (_email.text.trim().isNotEmpty) 'email': _email.text.trim(),
+        'mobile_number': EgyptPhoneHelper.toInternational(_phone.text)
+      },
+      'message': _ticket == null
+          ? tr('password_reset_auto_message')
+          : _message.text.trim(),
+      for (int i = 0; i < _files.length; i++)
+        'attachments[$i]': await MultipartFile.fromFile(_files[i].path!,
+            filename: _files[i].name),
+    });
   }
 
   Future<void> _pickFiles() async {

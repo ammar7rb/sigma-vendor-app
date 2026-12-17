@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:sixvalley_vendor_app/data/model/response/base/api_response.dart';
 import 'package:sixvalley_vendor_app/features/auth/controllers/auth_controller.dart';
 import 'package:sixvalley_vendor_app/features/auth/domain/models/register_model.dart';
 import 'package:sixvalley_vendor_app/features/auth/screens/seller_registration_verification_screen.dart';
@@ -46,7 +47,22 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   void _submit(AuthController auth) {
     final phone = EgyptPhoneHelper.normalizeLocal(auth.phoneController.text);
-    final errors = <String, String?>{
+    final errors = _validateRegistration(auth, phone);
+    setState(() => _errors
+      ..clear()
+      ..addAll(errors));
+    if (!auth.registrationPoliciesLoaded) {
+      _warning('registration_policies_loading', 'جاري تحميل السياسات');
+    } else if (errors.values.any((e) => e != null)) {
+      return;
+    } else {
+      _register(auth, phone);
+    }
+  }
+
+  Map<String, String?> _validateRegistration(
+      AuthController auth, String phone) {
+    return <String, String?>{
       'phone': !EgyptPhoneHelper.isValidLocal(phone)
           ? _t('رقم موبايل مصري غير صحيح', 'Enter a valid Egyptian mobile')
           : null,
@@ -58,66 +74,64 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               ? _t('كلمتا المرور غير متطابقتين', 'Passwords do not match')
               : null,
     };
-    setState(() => _errors
-      ..clear()
-      ..addAll(errors));
-    if (!auth.registrationPoliciesLoaded) {
-      _warning('registration_policies_loading', 'جاري تحميل السياسات');
-    } else if (errors.values.any((e) => e != null)) {
+  }
+
+  void _register(AuthController auth, String phone) {
+    final model = RegisterModel(
+      phone: EgyptPhoneHelper.toInternational(phone),
+      password: auth.passwordController.text,
+      confirmPassword: auth.confirmPasswordController.text,
+      policyVersionIds: auth.requiredRegistrationPolicies
+          .map((p) => int.tryParse(p['id'].toString()) ?? 0)
+          .where((id) => id > 0)
+          .toList(),
+    );
+    auth.registration(Get.context!, model).then((response) async {
+      await _handleRegistrationResponse(auth, response, phone);
+    }).catchError((_) {
+      if (mounted) {
+        _warning('registration_failed_try_again',
+            'تعذر إنشاء الحساب. راجع البيانات وحاول مرة أخرى.');
+      }
+    });
+  }
+
+  Future<void> _handleRegistrationResponse(
+      AuthController auth, ApiResponse response, String phone) async {
+    if (response.response?.statusCode != 200 || !mounted) return;
+    dynamic raw = response.response!.data;
+    if (raw is String) raw = jsonDecode(raw);
+    final data = Map<String, dynamic>.from(raw as Map);
+    final reference = '${data['registration_reference'] ?? ''}'.trim();
+    if (reference.isEmpty) {
+      _warning('registration_failed_try_again',
+          'تم إنشاء الحساب لكن تعذر بدء التحقق. حاول تسجيل الدخول.');
       return;
-    } else {
-      final model = RegisterModel(
-        phone: EgyptPhoneHelper.toInternational(phone),
-        password: auth.passwordController.text,
-        confirmPassword: auth.confirmPasswordController.text,
-        policyVersionIds: auth.requiredRegistrationPolicies
-            .map((p) => int.tryParse(p['id'].toString()) ?? 0)
-            .where((id) => id > 0)
-            .toList(),
-      );
-      auth.registration(Get.context!, model).then((response) async {
-        if (response.response?.statusCode == 200 && mounted) {
-          dynamic raw = response.response!.data;
-          if (raw is String) raw = jsonDecode(raw);
-          final data = Map<String, dynamic>.from(raw as Map);
-          final reference = '${data['registration_reference'] ?? ''}'.trim();
-          if (reference.isEmpty) {
-            _warning('registration_failed_try_again',
-                'تم إنشاء الحساب لكن تعذر بدء التحقق. حاول تسجيل الدخول.');
-            return;
-          }
-          await auth.saveRegistrationReference(reference);
-          if (data['token'] is String) await auth.saveUserToken(data['token']);
-          if (!mounted) return;
-          final otpRequired =
-              data['eligibility']?['verification']?['otp_required'] == true;
-          if (!otpRequired) {
-            Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const DashboardScreen()),
-                (route) => false);
-            return;
-          }
-          Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => SellerRegistrationVerificationScreen(
-                        registrationReference: reference,
-                        mobileNumber: EgyptPhoneHelper.toInternational(phone),
-                        otpRequired: otpRequired,
-                        resendAfter: data['otp']?['resend_after'] as int? ?? 0,
-                        supportTicketRequired: data['eligibility']
-                                ?['verification']?['support_ticket_required'] ==
-                            true,
-                      )));
-        }
-      }).catchError((_) {
-        if (mounted) {
-          _warning('registration_failed_try_again',
-              'تعذر إنشاء الحساب. راجع البيانات وحاول مرة أخرى.');
-        }
-      });
     }
+    await auth.saveRegistrationReference(reference);
+    if (data['token'] is String) await auth.saveUserToken(data['token']);
+    if (!mounted) return;
+    final otpRequired =
+        data['eligibility']?['verification']?['otp_required'] == true;
+    if (!otpRequired) {
+      Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const DashboardScreen()),
+          (route) => false);
+      return;
+    }
+    Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+            builder: (_) => SellerRegistrationVerificationScreen(
+                  registrationReference: reference,
+                  mobileNumber: EgyptPhoneHelper.toInternational(phone),
+                  otpRequired: otpRequired,
+                  resendAfter: data['otp']?['resend_after'] as int? ?? 0,
+                  supportTicketRequired: data['eligibility']
+                          ?['verification']?['support_ticket_required'] ==
+                      true,
+                )));
   }
 
   void _warning(String key, String fallback) =>
@@ -148,91 +162,109 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     return SellerAuthPage(
       appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
       child: Consumer<AuthController>(builder: (context, auth, _) {
-        final phone =
-            EgyptPhoneHelper.normalizeLocal(auth.phoneController.text);
-        final phoneOk = EgyptPhoneHelper.isValidLocal(phone);
-        final confirmOk = auth.confirmPasswordController.text.isNotEmpty &&
-            auth.confirmPasswordController.text == auth.passwordController.text;
-        final isRtl = Directionality.of(context) == TextDirection.rtl;
-        final dialCode = _buildThemeCenter(theme);
-        final verifiedIcon = phoneOk
-            ? const Icon(Icons.check_circle_rounded, color: Color(0xFF0E8F7E))
-            : null;
-        final policies = _displayPolicies(auth);
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: AutofillGroup(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SellerAuthHeader(
-                        compact: true,
-                        title: _t('إنشاء حساب تاجر', 'Create a vendor account'),
-                        subtitle: ''),
-                    const SizedBox(height: 22),
-                    _buildRequestFocusTextField(auth, isRtl, verifiedIcon, dialCode),
-                    const SizedBox(height: 14),
-                    _buildLockOutlineRoundedTextField(auth),
-                    const SizedBox(height: 14),
-                    _buildLockResetRoundedTextField(auth, confirmOk),
-                    const SizedBox(height: 14),
-                    if (policies.isNotEmpty)
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 6,
-                        children: [
-                          Text(
-                              _t('بإنشاء الحساب توافق على',
-                                  'By creating an account you accept'),
-                              style: theme.textTheme.bodySmall),
-                          for (final policy in policies)
-                            Semantics(
-                              button: true,
-                              link: true,
-                              label: '${policy['title']}',
-                              child: InkWell(
-                                onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                        builder: (_) =>
-                                            RegistrationPolicyScreen(
-                                              title: '${policy['title'] ?? ''}',
-                                              content:
-                                                  '${policy['content'] ?? ''}',
-                                              version:
-                                                  '${policy['version'] ?? ''}',
-                                            ))),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 6, horizontal: 2),
-                                  child: Text('${policy['title'] ?? ''}',
-                                      style: TextStyle(
-                                          fontSize: 12.5,
-                                          color: theme.primaryColor,
-                                          fontWeight: FontWeight.w700,
-                                          decoration:
-                                              TextDecoration.underline)),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    const SizedBox(height: 14),
-                    _buildAuthFilledButton(auth),
-                    const SizedBox(height: 6),
-                    TextButton(
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        child: Text(_t('لديك حساب؟ تسجيل الدخول',
-                            'Have an account? Sign in'))),
-                  ],
-                ),
-              ),
+        return _buildForm(context, auth, theme);
+      }),
+    );
+  }
+
+  Widget _buildForm(
+      BuildContext context, AuthController auth, ThemeData theme) {
+    final phone = EgyptPhoneHelper.normalizeLocal(auth.phoneController.text);
+    final phoneOk = EgyptPhoneHelper.isValidLocal(phone);
+    final confirmOk = auth.confirmPasswordController.text.isNotEmpty &&
+        auth.confirmPasswordController.text == auth.passwordController.text;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final dialCode = _buildThemeCenter(theme);
+    final verifiedIcon = phoneOk
+        ? const Icon(Icons.check_circle_rounded, color: Color(0xFF0E8F7E))
+        : null;
+    final policies = _displayPolicies(auth);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: AutofillGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: _buildFormChildren(context, auth, theme, isRtl,
+                  verifiedIcon, dialCode, confirmOk, policies),
             ),
           ),
-        );
-      }),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildFormChildren(
+      BuildContext context,
+      AuthController auth,
+      ThemeData theme,
+      bool isRtl,
+      Icon? verifiedIcon,
+      Center dialCode,
+      bool confirmOk,
+      List<Map<String, dynamic>> policies) {
+    return [
+      SellerAuthHeader(
+          compact: true,
+          title: _t('إنشاء حساب تاجر', 'Create a vendor account'),
+          subtitle: ''),
+      const SizedBox(height: 22),
+      _buildRequestFocusTextField(auth, isRtl, verifiedIcon, dialCode),
+      const SizedBox(height: 14),
+      _buildLockOutlineRoundedTextField(auth),
+      const SizedBox(height: 14),
+      _buildLockResetRoundedTextField(auth, confirmOk),
+      const SizedBox(height: 14),
+      if (policies.isNotEmpty) _buildPoliciesWrap(context, theme, policies),
+      const SizedBox(height: 14),
+      _buildAuthFilledButton(auth),
+      const SizedBox(height: 6),
+      TextButton(
+          onPressed: () => Navigator.of(context).maybePop(),
+          child: Text(
+              _t('لديك حساب؟ تسجيل الدخول', 'Have an account? Sign in'))),
+    ];
+  }
+
+  Widget _buildPoliciesWrap(BuildContext context, ThemeData theme,
+      List<Map<String, dynamic>> policies) {
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 6,
+      children: [
+        Text(_t('بإنشاء الحساب توافق على', 'By creating an account you accept'),
+            style: theme.textTheme.bodySmall),
+        for (final policy in policies)
+          _buildPolicyLink(context, theme, policy),
+      ],
+    );
+  }
+
+  Widget _buildPolicyLink(
+      BuildContext context, ThemeData theme, Map<String, dynamic> policy) {
+    return Semantics(
+      button: true,
+      link: true,
+      label: '${policy['title']}',
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => RegistrationPolicyScreen(
+                  title: '${policy['title'] ?? ''}',
+                  content: '${policy['content'] ?? ''}',
+                  version: '${policy['version'] ?? ''}',
+                ))),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+          child: Text('${policy['title'] ?? ''}',
+              style: TextStyle(
+                  fontSize: 12.5,
+                  color: theme.primaryColor,
+                  fontWeight: FontWeight.w700,
+                  decoration: TextDecoration.underline)),
+        ),
+      ),
     );
   }
 
