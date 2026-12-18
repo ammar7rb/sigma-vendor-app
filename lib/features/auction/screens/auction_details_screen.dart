@@ -64,7 +64,6 @@ class _AuctionDetailsScreenState extends State<AuctionDetailsScreen> {
   Widget build(BuildContext context) {
     final auctionController = Provider.of<AuctionProductController>(context);
     final detailsProduct = auctionController.auctionProductDetailsModel?.product;
-    final String auctionIdText = '${detailsProduct?.id ?? widget.auctionProduct?.id ?? ''}';
     final bool isPurchaseComplete = AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.purchaseComplete;
     final bool isUpcoming = AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '') == AuctionStatus.upcoming;
 
@@ -72,36 +71,54 @@ class _AuctionDetailsScreenState extends State<AuctionDetailsScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) => _handleFromNotificationPopInvokedWithResult(context, didPop),
       child: Scaffold(
-        appBar: CustomAppBarWidget(
-          title: selectedTab == 0
-              ? (getTranslated('auction_details', context) ?? "")
-              : '${getTranslated('auction_id', context)} #$auctionIdText',
-          onBackPressed: () {
-            if(widget.fromNotification) {
-              Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()), (route) => false);
-            } else {
-              Navigator.of(context).pop();
-            }
-          },
-          isAction: isPurchaseComplete || isUpcoming,
-          isFilter: isPurchaseComplete || isUpcoming,
-          widget: isPurchaseComplete
-            ? _buildDownloadInvoiceGestureDetector(auctionController, detailsProduct)
-            : isUpcoming
-              ? _buildToggleStatusWidget(context, auctionController, detailsProduct)
-              : null),
-
-          bottomNavigationBar: selectedTab == 0 && auctionController.auctionProductDetailsModel?.product != null
-            && (AuctionStatus.fromString(detailsProduct?.approvalStatus ?? '') == AuctionStatus.pending
-               || AuctionStatus.fromString(detailsProduct?.approvalStatus ?? '') == AuctionStatus.rejected
-               || AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '').isCanceled)
-          ? _buildEditContainer(context, detailsProduct, auctionController) : const SizedBox(),
-
-
+        appBar: _buildAppBar(context, auctionController, detailsProduct, isPurchaseComplete, isUpcoming),
+        bottomNavigationBar: _buildBottomNavigationBar(context, detailsProduct, auctionController),
         body: _buildGetAuctionProductDetailsRefreshIndicator(context, detailsProduct, auctionController),
-
       )
     );
+  }
+
+  CustomAppBarWidget _buildAppBar(
+    BuildContext context,
+    AuctionProductController auctionController,
+    AuctionDetailsProduct? detailsProduct,
+    bool isPurchaseComplete,
+    bool isUpcoming,
+  ) {
+    final String auctionIdText = '${detailsProduct?.id ?? widget.auctionProduct?.id ?? ''}';
+    return CustomAppBarWidget(
+      title: selectedTab == 0
+          ? (getTranslated('auction_details', context) ?? "")
+          : '${getTranslated('auction_id', context)} #$auctionIdText',
+      onBackPressed: () {
+        if (widget.fromNotification) {
+          Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()), (route) => false);
+        } else {
+          Navigator.of(context).pop();
+        }
+      },
+      isAction: isPurchaseComplete || isUpcoming,
+      isFilter: isPurchaseComplete || isUpcoming,
+      widget: isPurchaseComplete
+        ? _buildDownloadInvoiceGestureDetector(auctionController, detailsProduct)
+        : isUpcoming
+          ? _buildToggleStatusWidget(context, auctionController, detailsProduct)
+          : null,
+    );
+  }
+
+  Widget _buildBottomNavigationBar(
+    BuildContext context,
+    AuctionDetailsProduct? detailsProduct,
+    AuctionProductController auctionController,
+  ) {
+    final bool showEdit = selectedTab == 0 && auctionController.auctionProductDetailsModel?.product != null
+        && (AuctionStatus.fromString(detailsProduct?.approvalStatus ?? '') == AuctionStatus.pending
+            || AuctionStatus.fromString(detailsProduct?.approvalStatus ?? '') == AuctionStatus.rejected
+            || AuctionStatus.fromString(detailsProduct?.auctionStatus ?? '').isCanceled);
+    return showEdit
+        ? _buildEditContainer(context, detailsProduct, auctionController)
+        : const SizedBox();
   }
 
   Future<void> _handleFromNotificationPopInvokedWithResult(BuildContext context, bool didPop) async {
@@ -378,18 +395,11 @@ class ProductDetailsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    final String statusText = (detailsProduct?.auctionStatus ?? detailsProduct?.approvalStatus ??  detailsProduct?.status ?? 'pending').toString();
+    final String statusText = (detailsProduct?.auctionStatus ?? detailsProduct?.approvalStatus ?? detailsProduct?.status ?? 'pending').toString();
     final AuctionStatus statusEnum = AuctionStatus.fromString(statusText);
-
-    final List<String> taxList = (detailsProduct?.taxVats ?? [])
-        .where((tv) => tv.tax != null)
-        .map((tv) => '${tv.tax!.name ?? ''} (${tv.tax!.taxRate?.toStringAsFixed(0) ?? '0'}%)')
-        .toList();
-
+    final List<String> taxList = _taxList();
     final List<String> imageUrls = _imageUrls();
     final String description = detailsProduct?.details ?? 'No description';
-
     final splashController = Provider.of<SplashController>(context, listen: false);
     final double entryFeePercentage = splashController.configModel?.auctionEntryFeeAmount ?? 0.0;
     final double entryFee = (entryFeePercentage / 100) * (detailsProduct?.startingPrice ?? 0);
@@ -397,45 +407,44 @@ class ProductDetailsTab extends StatelessWidget {
     return SingleChildScrollView(
       child: Column(
         children: [
-
           AuctionStatusWidget(
             auctionId: '${detailsProduct?.id ?? ''}',
             status: statusEnum,
           ),
           const SizedBox(height: Dimensions.paddingSizeSmall),
-
           _buildEntryFeeAuctionProductCardWidget(entryFee, imageUrls),
           const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          if(detailsProduct?.rejectedNote != null  && detailsProduct!.rejectedNote!.isNotEmpty)...[
-            NoteWidget(note: detailsProduct?.rejectedNote ?? ''),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-          ],
-
-          if(detailsProduct?.auctionDetails?.endTime != null && (DateTime.tryParse(detailsProduct!.auctionDetails!.endTime!)?.toLocal().isAfter(DateTime.now()) ?? false))..._buildAuctionDurationCardWidgetChildren(),
-
-
-          _buildDescriptionAuctionProductDetailsWidget(description),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          _buildProductInfoInfoSectionWidget(context, taxList),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          _buildShippingChargeReturnPolicyInfoSectionWidget(context),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          if((detailsProduct?.metaImageFullUrl?.path != null && detailsProduct!.metaImageFullUrl!.path!.isNotEmpty))..._buildProductSeoMetaDataWidgetChildren(),
-
-
-          if(detailsProduct?.videoUrl != null && detailsProduct!.videoUrl!.isNotEmpty)..._buildProductVideoCardWidgetChildren(),
-
-          _buildAuctionTimelineWidget(),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
+          ..._buildExtraChildren(context, taxList, description),
         ],
       ),
     );
+  }
+
+  List<String> _taxList() {
+    return (detailsProduct?.taxVats ?? [])
+        .where((tv) => tv.tax != null)
+        .map((tv) => '${tv.tax!.name ?? ''} (${tv.tax!.taxRate?.toStringAsFixed(0) ?? '0'}%)')
+        .toList();
+  }
+
+  List<Widget> _buildExtraChildren(BuildContext context, List<String> taxList, String description) {
+    return [
+      if (detailsProduct?.rejectedNote != null && detailsProduct!.rejectedNote!.isNotEmpty) ...[
+        NoteWidget(note: detailsProduct?.rejectedNote ?? ''),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+      if (detailsProduct?.auctionDetails?.endTime != null && (DateTime.tryParse(detailsProduct!.auctionDetails!.endTime!)?.toLocal().isAfter(DateTime.now()) ?? false)) ..._buildAuctionDurationCardWidgetChildren(),
+      _buildDescriptionAuctionProductDetailsWidget(description),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildProductInfoInfoSectionWidget(context, taxList),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildShippingChargeReturnPolicyInfoSectionWidget(context),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      if (detailsProduct?.metaImageFullUrl?.path != null && detailsProduct!.metaImageFullUrl!.path!.isNotEmpty) ..._buildProductSeoMetaDataWidgetChildren(),
+      if (detailsProduct?.videoUrl != null && detailsProduct!.videoUrl!.isNotEmpty) ..._buildProductVideoCardWidgetChildren(),
+      _buildAuctionTimelineWidget(),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+    ];
   }
 
   AuctionProductCardWidget _buildEntryFeeAuctionProductCardWidget(double entryFee, List<String> imageUrls) {

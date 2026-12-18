@@ -36,6 +36,16 @@ import 'package:sixvalley_vendor_app/utill/styles.dart';
 
 import '../../../main.dart';
 
+typedef _BiddingStatusFlags = ({
+  bool isLive,
+  bool isReadyToClaim,
+  bool isReadyToDelivery,
+  bool isUnsold,
+  bool isPurchaseComplete,
+  bool isDelivered,
+  bool isOnTheWay,
+});
+
 class BiddingDetailsScreen extends StatefulWidget {
   final bool fromNotification;
   final AuctionDetailsProduct? detailsProduct;
@@ -136,158 +146,175 @@ class _BiddingDetailsScreenState extends State<BiddingDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-
-    final isLive = AuctionStatus.fromLabel(_detailsProduct?.auctionStatus ?? '').isLive;
-    final isReadyToClaim = AuctionStatus.fromLabel(_detailsProduct?.auctionStatus ?? '').isReadyToClaim;
-    final isReadyToDelivery = AuctionStatus.fromLabel(_detailsProduct?.deliveryStatus ?? '').isReadyToDelivery;
-    final isUnsold = AuctionStatus.fromLabel(_detailsProduct?.auctionStatus ?? '').isUnsold;
-    final isPurchaseComplete = AuctionStatus.fromLabel(_detailsProduct?.auctionStatus ?? '').isPurchaseComplete;
-    final isDelivered = AuctionStatus.fromLabel(_detailsProduct?.deliveryStatus ?? '').isDelivered;
-    final isOnTheWay = AuctionStatus.fromLabel(_detailsProduct?.deliveryStatus ?? '').isOnTheWay;
-
-
+    final flags = _resolveStatusFlags();
     return PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) => _handleFromNotificationPopInvokedWithResult(context, didPop),
         child: Scaffold(
-          bottomNavigationBar: isUnsold ? _buildSafeArea(context) : null,
+          bottomNavigationBar: flags.isUnsold ? _buildSafeArea(context) : null,
           body: SingleChildScrollView(
             child: Column(
               children: [
-
-                if (isUnsold) ...[
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  const AuctionEndedBanner(),
-                ],
-
-
-
-                if (isDelivered) const SizedBox(height: Dimensions.paddingSizeSmall),
-                if (isDelivered) Consumer<AuctionProductController>(
-                  builder: (context, controller, child) {
-                    final bool isCOD = controller.auctionProductDetailsModel?.deliveredPayout?.claimPaymentMethod == 'cash_on_delivery';
-                    final payout = controller.auctionProductDetailsModel?.deliveredPayout;
-                    final withdrawInfo = controller.auctionProductDetailsModel?.auctionWithdrawInfo;
-                    final withdraw = withdrawInfo?.withdraw;
-                    final breakdown = withdrawInfo?.breakdown ?? payout?.breakdown;
-                    
-                    return WithdrawalCardWidget(
-                      state: _getWithdrawState(withdraw),
-                      amount: isCOD ? payout?.breakdown?.commissionAmount ?? 0 : breakdown?.vendorReceivable ?? 0,
-                      withdrawInfo: withdraw?.withdrawalMethodFields,
-                      adminNote: withdraw?.transactionNote,
-                      claimPaymentMethod: payout?.claimPaymentMethod,
-                      adminCommissionGiven: _detailsProduct?.adminCommissionGiven ?? false,
-                      onPayNowPressed: () async {
-                        final controller = Provider.of<AuctionProductController>(context, listen: false);
-                        controller.setOfflineChecked('', notify: false);
-                        
-                        await showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (c) => const PaymentMethodBottomSheetWidget(onlyDigital: true),
-                        );
-                        
-                        String paymentMethod = '';
-                        Map<String, dynamic> methodInformations = {};
-                        String paymentNote = '';
-                        
-                        if (controller.isWalletChecked) {
-                          paymentMethod = 'wallet';
-                        } else if (controller.isOfflineChecked) {
-                          paymentMethod = 'offline_payment';
-                          
-                          final paymentByController = TextEditingController();
-                          final transactionIdController = TextEditingController();
-                          final paymentNoteController = TextEditingController();
-                          
-                          bool submitOffline = await showDialog(
-                            context: context,
-                            builder: (ctx) => _buildPaymentByControllerOfflinePaymentDialogWidget(paymentByController, transactionIdController, paymentNoteController, ctx),
-                          ) ?? false;
-
-                          if (!submitOffline) return;
-                          
-                          methodInformations = {
-                            'payment_by': paymentByController.text,
-                            'transaction_id': transactionIdController.text,
-                          };
-                          paymentNote = paymentNoteController.text;
-                          
-                        } else if (controller.paymentMethodIndex != null && controller.paymentMethodIndex != -1 && controller.selectedPaymentMethod != null && controller.selectedPaymentMethod!.isNotEmpty) {
-                          paymentMethod = controller.selectedPaymentMethod!;
-                        }
-                        
-                        if (paymentMethod.isEmpty) return; 
-                        
-                        Map<String, dynamic> requestData = {
-                          'payment_method': paymentMethod,
-                        };
-                        
-                        if (paymentMethod == 'offline_payment') {
-                          requestData['payment_note'] = paymentNote;
-                          requestData['method_informations'] = methodInformations;
-                        }
-                        
-                        String? redirectLink = await controller.payCommission(_detailsProduct!.id!, requestData);
-                        if (redirectLink != null) {
-                          if (redirectLink.isNotEmpty) {
-                            Navigator.push(context, MaterialPageRoute(
-                              builder: (_) => AuctionDigitalPaymentScreen(url: redirectLink)
-                            )).then((_) {
-                              _refreshProductDetails();
-                            });
-                          } else {
-                            showCustomSnackBarWidget(getTranslated('commission_paid_successfully', Get.context!), Get.context!, isError: false);
-                            _refreshProductDetails();
-                          }
-                        }
-                      },
-                      onWithdrawPressed: () => _handleShowModalBottomSheetWithdrawPressed(breakdown, context),
-                      onEditPressed: () => _handleShowModalBottomSheetEditPressed(context, withdraw, breakdown),
-                    );
-                  },
-                ),
-
-
-                if (isReadyToDelivery || isPurchaseComplete || isDelivered || isOnTheWay) const SizedBox(height: Dimensions.paddingSizeSmall),
-                if (isReadyToDelivery && _detailsProduct?.id != null || isPurchaseComplete || isOnTheWay || isDelivered)
-                  _buildAuctionProductDetailsModelConsumer(),
-
-
-                if ((isReadyToDelivery || isOnTheWay || isDelivered) && _detailsProduct != null) const SizedBox(height: Dimensions.paddingSizeSmall),
-                if ((isReadyToDelivery || isOnTheWay || isDelivered)  && _detailsProduct != null)
-                   BillingInfoWidget(product: _detailsProduct!),
-
-
-                if (isLive || isReadyToClaim || isReadyToDelivery || isUnsold || isPurchaseComplete || isOnTheWay) const SizedBox(height: Dimensions.paddingSizeSmall),
-                if (isLive || isReadyToClaim || isReadyToDelivery || isUnsold || isPurchaseComplete || isOnTheWay) _buildBiddingInfoInfoSectionWidget(context),
-
-
-
-                if (isLive || isReadyToClaim || isReadyToDelivery || isUnsold || isPurchaseComplete || isOnTheWay || isDelivered) const SizedBox(height: Dimensions.paddingSizeSmall),
-                if (isLive || isReadyToClaim || isReadyToDelivery || isUnsold ||isPurchaseComplete || isOnTheWay || isDelivered) _buildAuctionInsightsInfoSectionWidget(context),
-
-
-                _buildPaymentInfoBuilder(),
-
-                if (isReadyToDelivery || isOnTheWay || isDelivered) const SizedBox(height: Dimensions.paddingSizeSmall),
-                if (isReadyToDelivery || isOnTheWay || isDelivered) _buildRefreshProductDetailsAddressWidget(context),
-
-                if (isReadyToDelivery || isOnTheWay || isDelivered) const SizedBox(height: Dimensions.paddingSizeSmall),
-                if (isReadyToDelivery || isOnTheWay || isDelivered) _buildUploadTrackingUrlWidget(context),
-
-                if (isLive || isReadyToClaim || isReadyToDelivery || isPurchaseComplete ) const SizedBox(height: Dimensions.paddingSizeSmall),
-                if (_detailsProduct?.winner != null) _buildAuctionWinnerWidget(context),
-                if (isReadyToClaim || isReadyToDelivery || isPurchaseComplete) const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                if (isLive || isReadyToClaim || isReadyToDelivery || isUnsold || isPurchaseComplete || isOnTheWay)
-                  _buildIsBidListLoadingConsumer(),
+                ..._buildSummarySections(context, flags),
+                ..._buildFulfillmentSections(context, flags),
               ],
             ),
           ),
         ));
+  }
+
+  _BiddingStatusFlags _resolveStatusFlags() {
+    final auctionStatus = _detailsProduct?.auctionStatus ?? '';
+    final deliveryStatus = _detailsProduct?.deliveryStatus ?? '';
+    return (
+      isLive: AuctionStatus.fromLabel(auctionStatus).isLive,
+      isReadyToClaim: AuctionStatus.fromLabel(auctionStatus).isReadyToClaim,
+      isReadyToDelivery: AuctionStatus.fromLabel(deliveryStatus).isReadyToDelivery,
+      isUnsold: AuctionStatus.fromLabel(auctionStatus).isUnsold,
+      isPurchaseComplete: AuctionStatus.fromLabel(auctionStatus).isPurchaseComplete,
+      isDelivered: AuctionStatus.fromLabel(deliveryStatus).isDelivered,
+      isOnTheWay: AuctionStatus.fromLabel(deliveryStatus).isOnTheWay,
+    );
+  }
+
+  List<Widget> _buildSummarySections(BuildContext context, _BiddingStatusFlags flags) {
+    final showBiddingInfo = flags.isLive || flags.isReadyToClaim || flags.isReadyToDelivery || flags.isUnsold || flags.isPurchaseComplete || flags.isOnTheWay;
+    final showInsights = showBiddingInfo || flags.isDelivered;
+    final showDeliveryInfo = flags.isReadyToDelivery || flags.isOnTheWay || flags.isDelivered;
+    return [
+      if (flags.isUnsold) ...[
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        const AuctionEndedBanner(),
+      ],
+      if (flags.isDelivered) const SizedBox(height: Dimensions.paddingSizeSmall),
+      if (flags.isDelivered) _buildDeliveredWithdrawalConsumer(),
+      if (flags.isReadyToDelivery || flags.isPurchaseComplete || flags.isDelivered || flags.isOnTheWay) const SizedBox(height: Dimensions.paddingSizeSmall),
+      if (flags.isReadyToDelivery && _detailsProduct?.id != null || flags.isPurchaseComplete || flags.isOnTheWay || flags.isDelivered)
+        _buildAuctionProductDetailsModelConsumer(),
+      if (showDeliveryInfo && _detailsProduct != null) const SizedBox(height: Dimensions.paddingSizeSmall),
+      if (showDeliveryInfo && _detailsProduct != null) BillingInfoWidget(product: _detailsProduct!),
+      if (showBiddingInfo) const SizedBox(height: Dimensions.paddingSizeSmall),
+      if (showBiddingInfo) _buildBiddingInfoInfoSectionWidget(context),
+      if (showInsights) const SizedBox(height: Dimensions.paddingSizeSmall),
+      if (showInsights) _buildAuctionInsightsInfoSectionWidget(context),
+    ];
+  }
+
+  List<Widget> _buildFulfillmentSections(BuildContext context, _BiddingStatusFlags flags) {
+    final showDeliveryInfo = flags.isReadyToDelivery || flags.isOnTheWay || flags.isDelivered;
+    final showBidList = flags.isLive || flags.isReadyToClaim || flags.isReadyToDelivery || flags.isUnsold || flags.isPurchaseComplete || flags.isOnTheWay;
+    return [
+      _buildPaymentInfoBuilder(),
+      if (showDeliveryInfo) const SizedBox(height: Dimensions.paddingSizeSmall),
+      if (showDeliveryInfo) _buildRefreshProductDetailsAddressWidget(context),
+      if (showDeliveryInfo) const SizedBox(height: Dimensions.paddingSizeSmall),
+      if (showDeliveryInfo) _buildUploadTrackingUrlWidget(context),
+      if (flags.isLive || flags.isReadyToClaim || flags.isReadyToDelivery || flags.isPurchaseComplete) const SizedBox(height: Dimensions.paddingSizeSmall),
+      if (_detailsProduct?.winner != null) _buildAuctionWinnerWidget(context),
+      if (flags.isReadyToClaim || flags.isReadyToDelivery || flags.isPurchaseComplete) const SizedBox(height: Dimensions.paddingSizeSmall),
+      if (showBidList) _buildIsBidListLoadingConsumer(),
+    ];
+  }
+
+  Consumer<AuctionProductController> _buildDeliveredWithdrawalConsumer() {
+    return Consumer<AuctionProductController>(
+      builder: (context, controller, child) => _buildDeliveredWithdrawalCard(context, controller),
+    );
+  }
+
+  WithdrawalCardWidget _buildDeliveredWithdrawalCard(BuildContext context, AuctionProductController controller) {
+    final bool isCOD = controller.auctionProductDetailsModel?.deliveredPayout?.claimPaymentMethod == 'cash_on_delivery';
+    final payout = controller.auctionProductDetailsModel?.deliveredPayout;
+    final withdrawInfo = controller.auctionProductDetailsModel?.auctionWithdrawInfo;
+    final withdraw = withdrawInfo?.withdraw;
+    final breakdown = withdrawInfo?.breakdown ?? payout?.breakdown;
+    return WithdrawalCardWidget(
+      state: _getWithdrawState(withdraw),
+      amount: isCOD ? payout?.breakdown?.commissionAmount ?? 0 : breakdown?.vendorReceivable ?? 0,
+      withdrawInfo: withdraw?.withdrawalMethodFields,
+      adminNote: withdraw?.transactionNote,
+      claimPaymentMethod: payout?.claimPaymentMethod,
+      adminCommissionGiven: _detailsProduct?.adminCommissionGiven ?? false,
+      onPayNowPressed: () => _handlePayNowPressed(context),
+      onWithdrawPressed: () => _handleShowModalBottomSheetWithdrawPressed(breakdown, context),
+      onEditPressed: () => _handleShowModalBottomSheetEditPressed(context, withdraw, breakdown),
+    );
+  }
+
+  Future<void> _handlePayNowPressed(BuildContext context) async {
+    final productId = _detailsProduct?.id;
+    if (productId == null) return;
+    final controller = Provider.of<AuctionProductController>(context, listen: false);
+    controller.setOfflineChecked('', notify: false);
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (c) => const PaymentMethodBottomSheetWidget(onlyDigital: true),
+    );
+    if (!mounted || !context.mounted) return;
+    final requestData = await _collectPaymentRequest(context, controller);
+    if (requestData == null) return;
+    final redirectLink = await controller.payCommission(productId, requestData);
+    if (redirectLink == null || !mounted || !context.mounted) return;
+    if (redirectLink.isNotEmpty) {
+      Navigator.push(context, MaterialPageRoute(
+        builder: (_) => AuctionDigitalPaymentScreen(url: redirectLink)
+      )).then((_) {
+        _refreshProductDetails();
+      });
+    } else {
+      showCustomSnackBarWidget(getTranslated('commission_paid_successfully', Get.context!), Get.context!, isError: false);
+      _refreshProductDetails();
+    }
+  }
+
+  Future<Map<String, dynamic>?> _collectPaymentRequest(BuildContext context, AuctionProductController controller) async {
+    String paymentMethod = '';
+    Map<String, dynamic> methodInformations = {};
+    String paymentNote = '';
+    if (controller.isWalletChecked) {
+      paymentMethod = 'wallet';
+    } else if (controller.isOfflineChecked) {
+      final offline = await _collectOfflinePayment(context);
+      if (offline == null) return null;
+      paymentMethod = 'offline_payment';
+      methodInformations = offline.methodInformations;
+      paymentNote = offline.paymentNote;
+    } else if (controller.paymentMethodIndex != null && controller.paymentMethodIndex != -1 && controller.selectedPaymentMethod != null && controller.selectedPaymentMethod!.isNotEmpty) {
+      paymentMethod = controller.selectedPaymentMethod!;
+    }
+    if (paymentMethod.isEmpty) return null;
+    final Map<String, dynamic> requestData = {'payment_method': paymentMethod};
+    if (paymentMethod == 'offline_payment') {
+      requestData['payment_note'] = paymentNote;
+      requestData['method_informations'] = methodInformations;
+    }
+    return requestData;
+  }
+
+  Future<({Map<String, dynamic> methodInformations, String paymentNote})?> _collectOfflinePayment(BuildContext context) async {
+    final paymentByController = TextEditingController();
+    final transactionIdController = TextEditingController();
+    final paymentNoteController = TextEditingController();
+    try {
+      final bool submitOffline = await showDialog(
+        context: context,
+        builder: (ctx) => _buildPaymentByControllerOfflinePaymentDialogWidget(paymentByController, transactionIdController, paymentNoteController, ctx),
+      ) ?? false;
+      if (!submitOffline) return null;
+      return (
+        methodInformations: {
+          'payment_by': paymentByController.text,
+          'transaction_id': transactionIdController.text,
+        },
+        paymentNote: paymentNoteController.text,
+      );
+    } finally {
+      paymentByController.dispose();
+      transactionIdController.dispose();
+      paymentNoteController.dispose();
+    }
   }
 
   Future<void> _handleFromNotificationPopInvokedWithResult(BuildContext context, bool didPop) async {

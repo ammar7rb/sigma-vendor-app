@@ -19,6 +19,21 @@ import '../../../../main.dart';
 
 enum AddAuctionFromPage { auctionList, auctionRequest, biddingDetails }
 
+typedef _SeoSubmissionPayload = ({
+  String? metaIndex,
+  String? metaNoFollow,
+  String? metaNoImageIndex,
+  String? metaNoArchive,
+  String? metaNoSnippet,
+  String? metaMaxSnippet,
+  String? metaMaxSnippetValue,
+  String? metaMaxVideoPreview,
+  String? metaMaxVideoPreviewValue,
+  String? metaMaxImagePreview,
+  String? metaMaxImagePreviewValue,
+  String? metaImage,
+});
+
 class AddAuctionProductTabView extends StatefulWidget {
   final AddAuctionFromPage? fromPage;
   final AuctionProduct? auctionProduct;
@@ -70,7 +85,17 @@ class _AddAuctionProductTabViewState extends State<AddAuctionProductTabView>
 
     if (state == null) return;
 
-    final bool isValid = controller.validateGeneralInfo(
+    if (_isGeneralInfoValid(controller, imageController, state)) {
+      _tabController.animateTo(1);
+    }
+  }
+
+  bool _isGeneralInfoValid(
+    AddAuctionProductController controller,
+    AddAuctionProductMediaController imageController,
+    AddAuctionProductScreenState state,
+  ) {
+    return controller.validateGeneralInfo(
       context,
       nameController: state.titleControllerList,
       descriptionController: state.descriptionControllerList,
@@ -86,10 +111,6 @@ class _AddAuctionProductTabViewState extends State<AddAuctionProductTabView>
       videoLinkController: state.videoLinkController,
       videoUploadType: state.videoUploadType,
     );
-
-    if (isValid) {
-      _tabController.animateTo(1);
-    }
   }
 
   void _onAuctionInfoNext() {
@@ -98,7 +119,13 @@ class _AddAuctionProductTabViewState extends State<AddAuctionProductTabView>
 
     if (state == null) return;
 
-    final bool isValid = controller.validateAuctionInfo(
+    if (_isAuctionInfoValid(controller, state)) {
+      _tabController.animateTo(2);
+    }
+  }
+
+  bool _isAuctionInfoValid(AddAuctionProductController controller, AuctionInfoScreenState state) {
+    return controller.validateAuctionInfo(
       context,
       startPriceController: state.startPriceController,
       minimumIncrementController: state.minimumIncrementController,
@@ -107,10 +134,6 @@ class _AddAuctionProductTabViewState extends State<AddAuctionProductTabView>
       startTime: state.selectedStartTime,
       endTime: state.selectedEndTime,
     );
-
-    if (isValid) {
-      _tabController.animateTo(2);
-    }
   }
 
   Widget _destinationPage() {
@@ -124,103 +147,106 @@ class _AddAuctionProductTabViewState extends State<AddAuctionProductTabView>
     }
   }
 
-  void _onSubmit()  async {
+  void _onSubmit() async {
     final controller = Provider.of<AddAuctionProductController>(context, listen: false);
     if (controller.isLoading) return;
-
     final imageController = Provider.of<AddAuctionProductMediaController>(context, listen: false);
-
     final generalState = _generalInfoKey.currentState;
     final auctionState = _auctionInfoKey.currentState;
     final seoState = _seoKey.currentState;
-
     if (generalState == null) {
       _tabController.animateTo(0);
       return;
     }
-
     if (auctionState == null) {
       _tabController.animateTo(1);
       return;
     }
-
-    final isGeneralValid = controller.validateGeneralInfo(
-      context,
-      nameController: generalState.titleControllerList,
-      descriptionController: generalState.descriptionControllerList,
-      selectedProductType: generalState.selectedProductType,
-      selectedCategory: generalState.selectedCategory,
-      selectedBrand: generalState.selectedBrand,
-      selectedItemCondition: generalState.selectedItemCondition,
-      shippingFeeController: generalState.shippingFeeController,
-      returnPolicyController: generalState.returnPolicyController,
-      thumbnailFile: imageController.thumbnailFile,
-      additionalImages: imageController.productImages,
-      auctionProduct: widget.auctionProduct,
-      videoLinkController: generalState.videoLinkController,
-      videoUploadType: generalState.videoUploadType,
-    );
-
-    if (!isGeneralValid) {
-      _tabController.animateTo(0);
+    final invalidTab = _validateBeforeSubmit(controller, imageController, generalState, auctionState);
+    if (invalidTab != null) {
+      _tabController.animateTo(invalidTab);
       return;
     }
-
-    final isAuctionValid = controller.validateAuctionInfo(
-      context,
-      startPriceController: auctionState.startPriceController,
-      minimumIncrementController: auctionState.minimumIncrementController,
-      maximumDecrementController: auctionState.maximumDecrementController,
-      selectedVatTaxRate: auctionState.selectedVatTaxes,
-      startTime: auctionState.selectedStartTime,
-      endTime: auctionState.selectedEndTime,
+    final seo = _resolveSeoPayload(controller);
+    final languageList = _resolveLanguageList();
+    final tagsCsv = _resolveTagsCsv(auctionState);
+    final response = await _submitAuctionProduct(
+      controller,
+      generalState,
+      auctionState,
+      seoState,
+      languageList: languageList,
+      tags: tagsCsv,
+      seo: seo,
     );
-
-    if (!isAuctionValid) {
-      _tabController.animateTo(1);
-      return;
+    if (!mounted) return;
+    if (response != null && _isSubmitSuccessful(response)) {
+      _navigateToDestination();
     }
+  }
 
-    // All valid — proceed with submission
+  int? _validateBeforeSubmit(
+    AddAuctionProductController controller,
+    AddAuctionProductMediaController imageController,
+    AddAuctionProductScreenState generalState,
+    AuctionInfoScreenState auctionState,
+  ) {
+    if (!_isGeneralInfoValid(controller, imageController, generalState)) return 0;
+    if (!_isAuctionInfoValid(controller, auctionState)) return 1;
+    return null;
+  }
 
-    final auctionController = Provider.of<AddAuctionProductController>(context, listen: false);
+  _SeoSubmissionPayload _resolveSeoPayload(AddAuctionProductController auctionController) {
+    return (
+      metaIndex: auctionController.seoMetaIndex,
+      metaNoFollow: auctionController.seoMetaNoFollow ?? '0',
+      metaNoImageIndex: auctionController.seoMetaNoImageIndex ?? '0',
+      metaNoArchive: auctionController.seoMetaNoArchive ?? '0',
+      metaNoSnippet: auctionController.seoMetaNoSnippet ?? '0',
+      metaMaxSnippet: auctionController.seoMetaMaxSnippet ?? '0',
+      metaMaxSnippetValue: auctionController.seoMetaMaxSnippetValue,
+      metaMaxVideoPreview: auctionController.seoMetaMaxVideoPreview ?? '0',
+      metaMaxVideoPreviewValue: auctionController.seoMetaMaxVideoPreviewValue,
+      metaMaxImagePreview: auctionController.seoMetaMaxImagePreview ?? '0',
+      metaMaxImagePreviewValue: auctionController.seoMetaMaxImagePreviewValue,
+      metaImage: auctionController.seoMetaImage,
+    );
+  }
 
-    // Read SEO values from controller (kept in sync by the SEO screen)
-    String? metaIndex = auctionController.seoMetaIndex;
-    String? metaNoFollow = auctionController.seoMetaNoFollow ?? '0';
-    String? metaNoImageIndex = auctionController.seoMetaNoImageIndex ?? '0';
-    String? metaNoArchive = auctionController.seoMetaNoArchive ?? '0';
-    String? metaNoSnippet = auctionController.seoMetaNoSnippet ?? '0';
-
-    String? metaMaxSnippet = auctionController.seoMetaMaxSnippet ?? '0';
-    String? metaMaxSnippetValue = auctionController.seoMetaMaxSnippetValue;
-
-    String? metaMaxVideoPreview = auctionController.seoMetaMaxVideoPreview ?? '0';
-    String? metaMaxVideoPreviewValue = auctionController.seoMetaMaxVideoPreviewValue;
-
-    String? metaMaxImagePreview = auctionController.seoMetaMaxImagePreview ?? '0';
-    String? metaMaxImagePreviewValue = auctionController.seoMetaMaxImagePreviewValue;
-
-    String? metaImage = auctionController.seoMetaImage;
-
+  String? _resolveCurrencyCode() {
     final splashProvider = Provider.of<SplashController>(context, listen: false);
-    final String? currentCurrencyCode = splashProvider.myCurrency?.code;
+    return splashProvider.myCurrency?.code;
+  }
 
+  List<String> _resolveLanguageList() {
+    final splashProvider = Provider.of<SplashController>(context, listen: false);
     List<String> languageList = [];
     final splashConfig = splashProvider.configModel;
-    if(splashConfig?.languageList != null && splashConfig!.languageList!.isNotEmpty){
-      for(final lan in splashConfig.languageList!) {
+    if (splashConfig?.languageList != null && splashConfig!.languageList!.isNotEmpty) {
+      for (final lan in splashConfig.languageList!) {
         languageList.add(lan.code ?? '');
       }
     } else {
       languageList = ['en'];
     }
+    return languageList;
+  }
 
-    // Collect search tags as a comma-separated string for the store/update endpoint.
+  String? _resolveTagsCsv(AuctionInfoScreenState auctionState) {
     final List<String> tagList = auctionState.auctionTagsController.getTags ?? const [];
-    final String? tagsCsv = tagList.isEmpty ? null : tagList.join(', ');
+    return tagList.isEmpty ? null : tagList.join(', ');
+  }
 
-    ApiResponse? response = await controller.addAuctionProduct(
+  Future<ApiResponse?> _submitAuctionProduct(
+    AddAuctionProductController controller,
+    AddAuctionProductScreenState generalState,
+    AuctionInfoScreenState auctionState,
+    AddAuctionProductSeoScreenState? seoState, {
+    required _SeoSubmissionPayload seo,
+    required List<String> languageList,
+    required String? tags,
+  }) async {
+    return controller.addAuctionProduct(
       context,
       nameController: generalState.titleControllerList,
       descriptionController: generalState.descriptionControllerList,
@@ -241,38 +267,35 @@ class _AddAuctionProductTabViewState extends State<AddAuctionProductTabView>
       metaTitleController: seoState?.metaTitleController ?? TextEditingController(),
       metaDescriptionController: seoState?.metaDescriptionController ?? TextEditingController(),
       languageList: languageList,
-
-      metaIndex: metaIndex,
-      metaNoFollow: metaNoFollow,
-      metaNoImageIndex: metaNoImageIndex,
-      metaNoArchive: metaNoArchive,
-      metaNoSnippet: metaNoSnippet,
-      metaMaxSnippet: metaMaxSnippet,
-      metaMaxSnippetValue: metaMaxSnippetValue,
-      metaMaxVideoPreview: metaMaxVideoPreview,
-      metaMaxVideoPreviewValue: metaMaxVideoPreviewValue,
-      metaMaxImagePreview: metaMaxImagePreview,
-      metaMaxImagePreviewValue: metaMaxImagePreviewValue,
-      metaImage: metaImage,
-      update: widget.auctionProduct != null,
-      auctionId: widget.auctionProduct?.id,
-      currentCurrencyCode: currentCurrencyCode,
-      tags: tagsCsv,
+      metaIndex: seo.metaIndex,
+      metaNoFollow: seo.metaNoFollow, metaNoImageIndex: seo.metaNoImageIndex,
+      metaNoArchive: seo.metaNoArchive, metaNoSnippet: seo.metaNoSnippet,
+      metaMaxSnippet: seo.metaMaxSnippet, metaMaxSnippetValue: seo.metaMaxSnippetValue,
+      metaMaxVideoPreview: seo.metaMaxVideoPreview, metaMaxVideoPreviewValue: seo.metaMaxVideoPreviewValue,
+      metaMaxImagePreview: seo.metaMaxImagePreview, metaMaxImagePreviewValue: seo.metaMaxImagePreviewValue,
+      metaImage: seo.metaImage,
+      update: widget.auctionProduct != null, auctionId: widget.auctionProduct?.id,
+      currentCurrencyCode: _resolveCurrencyCode(),
+      tags: tags,
       isRelaunch: widget.isRelaunch,
     );
+  }
 
-
-    if (response != null && response.response?.statusCode == 200) {
-      Navigator.pushAndRemoveUntil(
-        Get.context!,
-        MaterialPageRoute(builder: (_) => _destinationPage()),
-        (route) => false,
-      );
+  bool _isSubmitSuccessful(ApiResponse? response) {
+    if (response?.response?.statusCode != 200) return false;
+    final data = response?.response?.data;
+    if (data is Map && data.containsKey('errors') && data['errors'] is List) {
+      return (data['errors'] as List).isEmpty;
     }
+    return true;
+  }
 
-
-
-
+  void _navigateToDestination() {
+    Navigator.pushAndRemoveUntil(
+      Get.context!,
+      MaterialPageRoute(builder: (_) => _destinationPage()),
+      (route) => false,
+    );
   }
 
   @override

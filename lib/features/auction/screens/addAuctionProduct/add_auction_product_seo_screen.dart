@@ -5,6 +5,7 @@ import 'package:sixvalley_vendor_app/common/basewidgets/custom_snackbar_widget.d
 import 'package:sixvalley_vendor_app/features/auction/controllers/add_auction_product_contoller.dart';
 import 'package:sixvalley_vendor_app/features/auction/controllers/add_auction_product_media_controller.dart';
 import 'package:sixvalley_vendor_app/features/auction/controllers/auction_ai_controller.dart';
+import 'package:sixvalley_vendor_app/features/auction/domain/models/auctionAi/auction_ai_seo_model.dart';
 import 'package:sixvalley_vendor_app/features/auction/widgets/product_seo_widget.dart';
 import 'package:sixvalley_vendor_app/features/auction/widgets/seo_setup_widget.dart';
 import 'package:sixvalley_vendor_app/features/splash/controllers/splash_controller.dart';
@@ -64,6 +65,8 @@ class AddAuctionProductSeoScreen extends StatefulWidget {
 
 class AddAuctionProductSeoScreenState extends State<AddAuctionProductSeoScreen> with TickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   TabController? _tabController;
+  int _pendingSeoAiRequests = 0;
+  bool _disposed = false;
   final TextEditingController metaTitleController = TextEditingController();
   final TextEditingController metaDescriptionController = TextEditingController();
 
@@ -93,90 +96,82 @@ class AddAuctionProductSeoScreenState extends State<AddAuctionProductSeoScreen> 
       initialIndex: 0,
       vsync: this,
     );
-    _loadData();
-
-    // Sync controllers to AddAuctionProductController so parent can read values reliably
     final auctionController = Provider.of<AddAuctionProductController>(context, listen: false);
+    _applyInitialLocalFields();
+    _addSeoControllerListeners(auctionController);
 
-    // Prefill initial meta values if passed (title/description)
+    final aiController = Provider.of<AuctionAiController>(context, listen: false);
+    final requestTypeImage = aiController.requestTypeImage;
+    if (!requestTypeImage) {
+      aiController.setRequestType(false, willUpdate: false);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _syncInitialSeoFields(auctionController);
+      if (requestTypeImage) _loadData();
+    });
+  }
+
+  bool _isInitialFlagActive(String? value, [String? keyword]) {
+    return value == '1' || (keyword != null && value == keyword) || value?.toLowerCase() == 'true';
+  }
+
+  void _applyInitialLocalFields() {
+    _applyInitialTextFields();
+    _applyInitialIndexAndFlagFields();
+    _applyInitialValueFields();
+  }
+
+  void _applyInitialTextFields() {
     if (widget.initialMetaTitle != null && widget.initialMetaTitle!.isNotEmpty) {
       metaTitleController.text = widget.initialMetaTitle!;
-      auctionController.updateSeoFields(metaTitle: widget.initialMetaTitle);
     }
     if (widget.initialMetaDescription != null && widget.initialMetaDescription!.isNotEmpty) {
       metaDescriptionController.text = widget.initialMetaDescription!;
-      auctionController.updateSeoFields(metaDescription: widget.initialMetaDescription);
     }
+  }
 
-    // Prefill dynamic meta values from constructor if provided
+  void _applyInitialIndexAndFlagFields() {
     if (widget.initialMetaIndex != null) {
       metaIndex = widget.initialMetaIndex;
-      auctionController.updateSeoFields(metaIndex: widget.initialMetaIndex);
     }
-
     if (widget.initialMetaNoFollow != null) {
-      // Accept 'nofollow', '1', or 'true' as indicators the flag is active
-      metaNoFollow = widget.initialMetaNoFollow == 'nofollow' || widget.initialMetaNoFollow == '1' || widget.initialMetaNoFollow?.toLowerCase() == 'true';
-      // Normalize to 'nofollow' when active, otherwise '0'
-      auctionController.updateSeoFields(metaNoFollow: metaNoFollow ? 'nofollow' : '0');
+      metaNoFollow = _isInitialFlagActive(widget.initialMetaNoFollow, 'nofollow');
     }
-
     if (widget.initialMetaNoArchive != null) {
-      // Accept 'noarchive', '1', or 'true' as indicators the flag is active
-      metaNoArchive = widget.initialMetaNoArchive == '1' || widget.initialMetaNoArchive == 'noarchive' || widget.initialMetaNoArchive?.toLowerCase() == 'true';
-      // Normalize to '1' when active, otherwise '0'
-      auctionController.updateSeoFields(metaNoArchive: metaNoArchive ? '1' : '0');
+      metaNoArchive = _isInitialFlagActive(widget.initialMetaNoArchive, 'noarchive');
     }
-
     if (widget.initialMetaNoImageIndex != null) {
-      // Accept 'noimageindex', '1', or 'true' as active
-      metaNoImageIndex = widget.initialMetaNoImageIndex == '1' || widget.initialMetaNoImageIndex == 'noimageindex' || widget.initialMetaNoImageIndex?.toLowerCase() == 'true';
-      auctionController.updateSeoFields(metaNoImageIndex: metaNoImageIndex ? '1' : '0');
+      metaNoImageIndex = _isInitialFlagActive(widget.initialMetaNoImageIndex, 'noimageindex');
     }
-
     if (widget.initialMetaNoSnippet != null) {
-      // Accept 'nosnippet', '1', or 'true' as active
-      metaNoSnippet = widget.initialMetaNoSnippet == '1' || widget.initialMetaNoSnippet == 'nosnippet' || widget.initialMetaNoSnippet?.toLowerCase() == 'true';
-      auctionController.updateSeoFields(metaNoSnippet: metaNoSnippet ? '1' : '0');
+      metaNoSnippet = _isInitialFlagActive(widget.initialMetaNoSnippet, 'nosnippet');
     }
-
     if (widget.initialMetaMaxSnippet != null) {
-      metaMaxSnippet = widget.initialMetaMaxSnippet == '1' || widget.initialMetaMaxSnippet?.toLowerCase() == 'true';
-      auctionController.updateSeoFields(metaMaxSnippet: metaMaxSnippet ? '1' : '0');
+      metaMaxSnippet = _isInitialFlagActive(widget.initialMetaMaxSnippet);
     }
+  }
 
+  void _applyInitialValueFields() {
     if (widget.initialMetaMaxSnippetValue != null) {
       metaMaxSnippetValueController.text = widget.initialMetaMaxSnippetValue!;
-      auctionController.updateSeoFields(metaMaxSnippetValue: widget.initialMetaMaxSnippetValue);
     }
-
     if (widget.initialMetaMaxVideoPreview != null) {
-      metaMaxVideoPreview = widget.initialMetaMaxVideoPreview == '1' || widget.initialMetaMaxVideoPreview?.toLowerCase() == 'true';
-      auctionController.updateSeoFields(metaMaxVideoPreview: metaMaxVideoPreview ? '1' : '0');
+      metaMaxVideoPreview = _isInitialFlagActive(widget.initialMetaMaxVideoPreview);
     }
-
     if (widget.initialMetaMaxVideoPreviewValue != null) {
       metaMaxVideoPreviewValueController.text = widget.initialMetaMaxVideoPreviewValue!;
-      auctionController.updateSeoFields(metaMaxVideoPreviewValue: widget.initialMetaMaxVideoPreviewValue);
     }
-
     if (widget.initialMetaMaxImagePreview != null) {
-      metaMaxImagePreview = widget.initialMetaMaxImagePreview == '1' || widget.initialMetaMaxImagePreview?.toLowerCase() == 'true';
-      auctionController.updateSeoFields(metaMaxImagePreview: metaMaxImagePreview ? '1' : '0');
+      metaMaxImagePreview = _isInitialFlagActive(widget.initialMetaMaxImagePreview);
     }
-
     if (widget.initialMetaMaxImagePreviewValue != null) {
       final stored = widget.initialMetaMaxImagePreviewValue ?? '';
       metaMaxImagePreviewValue = ['0', '1', '2'].contains(stored) ? stored : '2';
-      auctionController.updateSeoFields(metaMaxImagePreviewValue: metaMaxImagePreviewValue);
     }
+  }
 
-    if (widget.initialMetaImage != null) {
-      // We don't directly set any image widget here (mediaController handles files), but forward the existing image url to the controller
-      auctionController.updateSeoFields(metaImage: widget.initialMetaImage);
-    }
-
-    // Listeners for title/description and value controllers
+  void _addSeoControllerListeners(AddAuctionProductController auctionController) {
     metaTitleController.addListener(() {
       auctionController.updateSeoFields(metaTitle: metaTitleController.text);
     });
@@ -191,13 +186,77 @@ class AddAuctionProductSeoScreenState extends State<AddAuctionProductSeoScreen> 
     });
   }
 
-  @override
-  void dispose() {
-    _tabController?.dispose();
+  void _syncInitialSeoFields(AddAuctionProductController auctionController) {
+    _syncInitialTextFieldValues(auctionController);
+    _syncInitialIndexAndFlagValues(auctionController);
+    _syncInitialValueAndPreviewFields(auctionController);
+  }
+
+  void _syncInitialTextFieldValues(AddAuctionProductController auctionController) {
+    if (widget.initialMetaTitle != null && widget.initialMetaTitle!.isNotEmpty) {
+      auctionController.updateSeoFields(metaTitle: widget.initialMetaTitle);
+    }
+    if (widget.initialMetaDescription != null && widget.initialMetaDescription!.isNotEmpty) {
+      auctionController.updateSeoFields(metaDescription: widget.initialMetaDescription);
+    }
+  }
+
+  void _syncInitialIndexAndFlagValues(AddAuctionProductController auctionController) {
+    if (widget.initialMetaIndex != null) {
+      auctionController.updateSeoFields(metaIndex: widget.initialMetaIndex);
+    }
+    if (widget.initialMetaNoFollow != null) {
+      auctionController.updateSeoFields(metaNoFollow: metaNoFollow ? 'nofollow' : '0');
+    }
+    if (widget.initialMetaNoArchive != null) {
+      auctionController.updateSeoFields(metaNoArchive: metaNoArchive ? '1' : '0');
+    }
+    if (widget.initialMetaNoImageIndex != null) {
+      auctionController.updateSeoFields(metaNoImageIndex: metaNoImageIndex ? '1' : '0');
+    }
+    if (widget.initialMetaNoSnippet != null) {
+      auctionController.updateSeoFields(metaNoSnippet: metaNoSnippet ? '1' : '0');
+    }
+    if (widget.initialMetaMaxSnippet != null) {
+      auctionController.updateSeoFields(metaMaxSnippet: metaMaxSnippet ? '1' : '0');
+    }
+  }
+
+  void _syncInitialValueAndPreviewFields(AddAuctionProductController auctionController) {
+    if (widget.initialMetaMaxSnippetValue != null) {
+      auctionController.updateSeoFields(metaMaxSnippetValue: widget.initialMetaMaxSnippetValue);
+    }
+    if (widget.initialMetaMaxVideoPreview != null) {
+      auctionController.updateSeoFields(metaMaxVideoPreview: metaMaxVideoPreview ? '1' : '0');
+    }
+    if (widget.initialMetaMaxVideoPreviewValue != null) {
+      auctionController.updateSeoFields(metaMaxVideoPreviewValue: widget.initialMetaMaxVideoPreviewValue);
+    }
+    if (widget.initialMetaMaxImagePreview != null) {
+      auctionController.updateSeoFields(metaMaxImagePreview: metaMaxImagePreview ? '1' : '0');
+    }
+    if (widget.initialMetaMaxImagePreviewValue != null) {
+      auctionController.updateSeoFields(metaMaxImagePreviewValue: metaMaxImagePreviewValue);
+    }
+    if (widget.initialMetaImage != null) {
+      auctionController.updateSeoFields(metaImage: widget.initialMetaImage);
+    }
+  }
+
+  void _disposeTextControllers() {
     metaTitleController.dispose();
     metaDescriptionController.dispose();
     metaMaxSnippetValueController.dispose();
     metaMaxVideoPreviewValueController.dispose();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _tabController?.dispose();
+    if (_pendingSeoAiRequests == 0) {
+      _disposeTextControllers();
+    }
     super.dispose();
   }
 
@@ -212,16 +271,30 @@ class AddAuctionProductSeoScreenState extends State<AddAuctionProductSeoScreen> 
     final description = widget.getProductDescription?.call() ?? '';
 
     if (aiController.requestTypeImage) {
+      await _requestAiSeo(title, description, formInit: true);
+    }
+    aiController.setRequestType(false, willUpdate: false);
+  }
+
+  Future<void> _requestAiSeo(String title, String description, {bool formInit = false}) async {
+    final aiController = Provider.of<AuctionAiController>(context, listen: false);
+    _pendingSeoAiRequests++;
+    try {
       await aiController.generateMetaSeoSetup(
         title: title,
         description: description,
         seoTitleController: metaTitleController,
         seoDescriptionController: metaDescriptionController,
-        formInit: true,
+        formInit: formInit,
       );
-      _applyAiSeoFields(aiController);
+    } finally {
+      _pendingSeoAiRequests--;
+      if (_disposed && _pendingSeoAiRequests == 0) {
+        _disposeTextControllers();
+      }
     }
-    aiController.setRequestType(false, willUpdate: false);
+    if (!mounted) return;
+    _applyAiSeoFields(aiController);
   }
 
 
@@ -232,88 +305,119 @@ class AddAuctionProductSeoScreenState extends State<AddAuctionProductSeoScreen> 
     final bool aiEnabled = Provider.of<SplashController>(context, listen: false).configModel?.isAiFeatureActive == 1;
 
     return Consumer<AuctionAiController>(
-      builder: (context, aiController, _) {
-        return Scaffold(
-          body: Column(crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+      builder: (context, aiController, _) => _buildScreen(context, mediaController, aiController, aiEnabled),
+    );
+  }
 
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-
-                      _buildMediaControllerProductSeoWidget(mediaController, aiController, aiEnabled),
-                      const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                      SeoSetupWidget(
-                        onAiTap: aiEnabled ? _onSeoAiTap : null,
-                        isAiGenerating: aiController.metaSeoLoading,
-
-                        // pass dynamic values and callbacks
-                        metaIndex: metaIndex,
-                        onMetaIndexChanged: (val) {
-                          setState(() => metaIndex = val);
-                          Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaIndex: val);
-                        },
-                        metaNoFollow: metaNoFollow,
-                        onMetaNoFollowChanged: (val) {
-                          setState(() => metaNoFollow = val == true);
-                          Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaNoFollow: val == true ? 'nofollow' : '0');
-                        },
-                        metaNoArchive: metaNoArchive,
-                        onMetaNoArchiveChanged: (val) {
-                          setState(() => metaNoArchive = val == true);
-                          Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaNoArchive: val == true ? '1' : '0');
-                        },
-                        metaNoImageIndex: metaNoImageIndex,
-                        onMetaNoImageIndexChanged: (val) {
-                          setState(() => metaNoImageIndex = val == true);
-                          Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaNoImageIndex: val == true ? '1' : '0');
-                        },
-                        metaNoSnippet: metaNoSnippet,
-                        onMetaNoSnippetChanged: (val) {
-                          setState(() => metaNoSnippet = val == true);
-                          Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaNoSnippet: val == true ? '1' : '0');
-                        },
-
-                        metaMaxSnippet: metaMaxSnippet,
-                        onMetaMaxSnippetChanged: (val) {
-                          setState(() => metaMaxSnippet = val);
-                          Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaMaxSnippet: val ? '1' : '0');
-                        },
-                        metaMaxSnippetValueController: metaMaxSnippetValueController,
-
-                        metaMaxVideoPreview: metaMaxVideoPreview,
-                        onMetaMaxVideoPreviewChanged: (val) {
-                          setState(() => metaMaxVideoPreview = val);
-                          Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaMaxVideoPreview: val ? '1' : '0');
-                        },
-                        metaMaxVideoPreviewValueController: metaMaxVideoPreviewValueController,
-
-                        metaMaxImagePreview: metaMaxImagePreview,
-                        onMetaMaxImagePreviewChanged: (val) {
-                          setState(() => metaMaxImagePreview = val);
-                          Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaMaxImagePreview: val ? '1' : '0');
-                        },
-                        metaMaxImagePreviewValue: metaMaxImagePreviewValue,
-                        onMetaMaxImagePreviewValueChanged: (val) => _handleUpdateSeoFieldsMetaMaxImagePreviewValueChanged(val, context),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              Consumer2<ThemeController, AddAuctionProductController>(
-                builder: (context, themeController, auctionController, _) {
-                  return _buildThemeControllerContainer(context, themeController, aiController, auctionController);
-                },
-              ),
-            ],
+  Scaffold _buildScreen(
+    BuildContext context,
+    AddAuctionProductMediaController mediaController,
+    AuctionAiController aiController,
+    bool aiEnabled,
+  ) {
+    return Scaffold(
+      body: Column(crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          Expanded(
+            child: SingleChildScrollView(
+              child: _buildSeoContent(context, mediaController, aiController, aiEnabled),
+            ),
           ),
-        );
+          _buildBottomSection(aiController),
+        ],
+      ),
+    );
+  }
+
+  Column _buildSeoContent(
+    BuildContext context,
+    AddAuctionProductMediaController mediaController,
+    AuctionAiController aiController,
+    bool aiEnabled,
+  ) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildMediaControllerProductSeoWidget(mediaController, aiController, aiEnabled),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+        _buildSeoSetupWidget(context, aiController, aiEnabled),
+      ],
+    );
+  }
+
+  Consumer2<ThemeController, AddAuctionProductController> _buildBottomSection(AuctionAiController aiController) {
+    return Consumer2<ThemeController, AddAuctionProductController>(
+      builder: (context, themeController, auctionController, _) {
+        return _buildThemeControllerContainer(context, themeController, aiController, auctionController);
       },
     );
+  }
+
+  SeoSetupWidget _buildSeoSetupWidget(BuildContext context, AuctionAiController aiController, bool aiEnabled) {
+    return SeoSetupWidget(
+      onAiTap: aiEnabled ? _onSeoAiTap : null,
+      isAiGenerating: aiController.metaSeoLoading,
+      metaIndex: metaIndex,
+      onMetaIndexChanged: _onMetaIndexChanged,
+      metaNoFollow: metaNoFollow,
+      onMetaNoFollowChanged: _onMetaNoFollowChanged,
+      metaNoArchive: metaNoArchive,
+      onMetaNoArchiveChanged: _onMetaNoArchiveChanged,
+      metaNoImageIndex: metaNoImageIndex,
+      onMetaNoImageIndexChanged: _onMetaNoImageIndexChanged,
+      metaNoSnippet: metaNoSnippet,
+      onMetaNoSnippetChanged: _onMetaNoSnippetChanged,
+      metaMaxSnippet: metaMaxSnippet,
+      onMetaMaxSnippetChanged: _onMetaMaxSnippetChanged,
+      metaMaxSnippetValueController: metaMaxSnippetValueController,
+      metaMaxVideoPreview: metaMaxVideoPreview,
+      onMetaMaxVideoPreviewChanged: _onMetaMaxVideoPreviewChanged,
+      metaMaxVideoPreviewValueController: metaMaxVideoPreviewValueController,
+      metaMaxImagePreview: metaMaxImagePreview,
+      onMetaMaxImagePreviewChanged: _onMetaMaxImagePreviewChanged,
+      metaMaxImagePreviewValue: metaMaxImagePreviewValue,
+      onMetaMaxImagePreviewValueChanged: (val) => _handleUpdateSeoFieldsMetaMaxImagePreviewValueChanged(val, context),
+    );
+  }
+
+  void _onMetaIndexChanged(String? val) {
+    setState(() => metaIndex = val);
+    Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaIndex: val);
+  }
+
+  void _onMetaNoFollowChanged(bool? val) {
+    setState(() => metaNoFollow = val == true);
+    Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaNoFollow: val == true ? 'nofollow' : '0');
+  }
+
+  void _onMetaNoArchiveChanged(bool? val) {
+    setState(() => metaNoArchive = val == true);
+    Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaNoArchive: val == true ? '1' : '0');
+  }
+
+  void _onMetaNoImageIndexChanged(bool? val) {
+    setState(() => metaNoImageIndex = val == true);
+    Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaNoImageIndex: val == true ? '1' : '0');
+  }
+
+  void _onMetaNoSnippetChanged(bool? val) {
+    setState(() => metaNoSnippet = val == true);
+    Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaNoSnippet: val == true ? '1' : '0');
+  }
+
+  void _onMetaMaxSnippetChanged(bool val) {
+    setState(() => metaMaxSnippet = val);
+    Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaMaxSnippet: val ? '1' : '0');
+  }
+
+  void _onMetaMaxVideoPreviewChanged(bool val) {
+    setState(() => metaMaxVideoPreview = val);
+    Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaMaxVideoPreview: val ? '1' : '0');
+  }
+
+  void _onMetaMaxImagePreviewChanged(bool val) {
+    setState(() => metaMaxImagePreview = val);
+    Provider.of<AddAuctionProductController>(context, listen: false).updateSeoFields(metaMaxImagePreview: val ? '1' : '0');
   }
 
   void _handleUpdateSeoFieldsMetaMaxImagePreviewValueChanged(String? val, BuildContext context) {
@@ -435,68 +539,65 @@ class AddAuctionProductSeoScreenState extends State<AddAuctionProductSeoScreen> 
   }
 
   void _applyAiSeoFields(AuctionAiController aiController) {
+    if (!mounted) return;
     final seoData = aiController.metaSeoInfo?.data?.data;
     if (seoData == null) return;
-
     final auctionController = Provider.of<AddAuctionProductController>(context, listen: false);
-
     setState(() {
-      if (seoData.metaIndex != null && seoData.metaIndex!.isNotEmpty) {
-        metaIndex = seoData.metaIndex;
-        auctionController.updateSeoFields(metaIndex: seoData.metaIndex);
-      }
-
-      if (seoData.metaNoFollow != null) {
-        metaNoFollow = seoData.metaNoFollow == 1;
-        auctionController.updateSeoFields(metaNoFollow: metaNoFollow ? 'nofollow' : '0');
-      }
-
-      if (seoData.metaNoArchive != null) {
-        metaNoArchive = seoData.metaNoArchive == 1;
-        auctionController.updateSeoFields(metaNoArchive: metaNoArchive ? '1' : '0');
-      }
-
-      if (seoData.metaNoImageIndex != null) {
-        metaNoImageIndex = seoData.metaNoImageIndex == 1;
-        auctionController.updateSeoFields(metaNoImageIndex: metaNoImageIndex ? '1' : '0');
-      }
-
-      if (seoData.metaNoSnippet != null) {
-        metaNoSnippet = seoData.metaNoSnippet == 1;
-        auctionController.updateSeoFields(metaNoSnippet: metaNoSnippet ? '1' : '0');
-      }
-
-      if (seoData.metaMaxSnippet != null) {
-        metaMaxSnippet = seoData.metaMaxSnippet == 1;
-        auctionController.updateSeoFields(metaMaxSnippet: metaMaxSnippet ? '1' : '0');
-      }
-
-      if (seoData.metaMaxSnippetValue != null) {
-        metaMaxSnippetValueController.text = seoData.metaMaxSnippetValue.toString();
-        auctionController.updateSeoFields(metaMaxSnippetValue: seoData.metaMaxSnippetValue.toString());
-      }
-
-      if (seoData.metaMaxVideoPreview != null) {
-        metaMaxVideoPreview = seoData.metaMaxVideoPreview == 1;
-        auctionController.updateSeoFields(metaMaxVideoPreview: metaMaxVideoPreview ? '1' : '0');
-      }
-
-      if (seoData.metaMaxVideoPreviewValue != null) {
-        metaMaxVideoPreviewValueController.text = seoData.metaMaxVideoPreviewValue.toString();
-        auctionController.updateSeoFields(metaMaxVideoPreviewValue: seoData.metaMaxVideoPreviewValue.toString());
-      }
-
-      if (seoData.metaMaxImagePreview != null) {
-        metaMaxImagePreview = seoData.metaMaxImagePreview == 1;
-        auctionController.updateSeoFields(metaMaxImagePreview: metaMaxImagePreview ? '1' : '0');
-      }
-
-      if (seoData.metaMaxImagePreviewValue != null && seoData.metaMaxImagePreviewValue!.isNotEmpty) {
-        final aiVal = seoData.metaMaxImagePreviewValue!;
-        metaMaxImagePreviewValue = ['0', '1', '2'].contains(aiVal) ? aiVal : '2';
-        auctionController.updateSeoFields(metaMaxImagePreviewValue: metaMaxImagePreviewValue);
-      }
+      _applyAiSeoIndexAndFlags(seoData, auctionController);
+      _applyAiSeoPreviewFields(seoData, auctionController);
     });
+  }
+
+  void _applyAiSeoIndexAndFlags(AuctionSEO seoData, AddAuctionProductController auctionController) {
+    if (seoData.metaIndex != null && seoData.metaIndex!.isNotEmpty) {
+      metaIndex = seoData.metaIndex;
+      auctionController.updateSeoFields(metaIndex: seoData.metaIndex);
+    }
+    if (seoData.metaNoFollow != null) {
+      metaNoFollow = seoData.metaNoFollow == 1;
+      auctionController.updateSeoFields(metaNoFollow: metaNoFollow ? 'nofollow' : '0');
+    }
+    if (seoData.metaNoArchive != null) {
+      metaNoArchive = seoData.metaNoArchive == 1;
+      auctionController.updateSeoFields(metaNoArchive: metaNoArchive ? '1' : '0');
+    }
+    if (seoData.metaNoImageIndex != null) {
+      metaNoImageIndex = seoData.metaNoImageIndex == 1;
+      auctionController.updateSeoFields(metaNoImageIndex: metaNoImageIndex ? '1' : '0');
+    }
+    if (seoData.metaNoSnippet != null) {
+      metaNoSnippet = seoData.metaNoSnippet == 1;
+      auctionController.updateSeoFields(metaNoSnippet: metaNoSnippet ? '1' : '0');
+    }
+    if (seoData.metaMaxSnippet != null) {
+      metaMaxSnippet = seoData.metaMaxSnippet == 1;
+      auctionController.updateSeoFields(metaMaxSnippet: metaMaxSnippet ? '1' : '0');
+    }
+  }
+
+  void _applyAiSeoPreviewFields(AuctionSEO seoData, AddAuctionProductController auctionController) {
+    if (seoData.metaMaxSnippetValue != null) {
+      metaMaxSnippetValueController.text = seoData.metaMaxSnippetValue.toString();
+      auctionController.updateSeoFields(metaMaxSnippetValue: seoData.metaMaxSnippetValue.toString());
+    }
+    if (seoData.metaMaxVideoPreview != null) {
+      metaMaxVideoPreview = seoData.metaMaxVideoPreview == 1;
+      auctionController.updateSeoFields(metaMaxVideoPreview: metaMaxVideoPreview ? '1' : '0');
+    }
+    if (seoData.metaMaxVideoPreviewValue != null) {
+      metaMaxVideoPreviewValueController.text = seoData.metaMaxVideoPreviewValue.toString();
+      auctionController.updateSeoFields(metaMaxVideoPreviewValue: seoData.metaMaxVideoPreviewValue.toString());
+    }
+    if (seoData.metaMaxImagePreview != null) {
+      metaMaxImagePreview = seoData.metaMaxImagePreview == 1;
+      auctionController.updateSeoFields(metaMaxImagePreview: metaMaxImagePreview ? '1' : '0');
+    }
+    if (seoData.metaMaxImagePreviewValue != null && seoData.metaMaxImagePreviewValue!.isNotEmpty) {
+      final aiVal = seoData.metaMaxImagePreviewValue!;
+      metaMaxImagePreviewValue = ['0', '1', '2'].contains(aiVal) ? aiVal : '2';
+      auctionController.updateSeoFields(metaMaxImagePreviewValue: metaMaxImagePreviewValue);
+    }
   }
 
   Future<void> _onSeoAiTap() async {
@@ -512,14 +613,7 @@ class AddAuctionProductSeoScreenState extends State<AddAuctionProductSeoScreen> 
       return;
     }
 
-    final aiController = Provider.of<AuctionAiController>(context, listen: false);
-    await aiController.generateMetaSeoSetup(
-      title: title,
-      description: description,
-      seoTitleController: metaTitleController,
-      seoDescriptionController: metaDescriptionController,
-    );
-    _applyAiSeoFields(aiController);
+    await _requestAiSeo(title, description);
   }
 
 }

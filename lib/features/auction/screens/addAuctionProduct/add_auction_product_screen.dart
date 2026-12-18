@@ -16,6 +16,7 @@ import 'package:sixvalley_vendor_app/features/auction/widgets/product_additional
 import 'package:sixvalley_vendor_app/features/product/controllers/category_controller.dart';
 import 'package:sixvalley_vendor_app/features/product/controllers/product_controller.dart';
 import 'package:sixvalley_vendor_app/features/splash/controllers/splash_controller.dart';
+import 'package:sixvalley_vendor_app/features/splash/domain/models/config_model.dart' show Language;
 import 'package:sixvalley_vendor_app/localization/controllers/localization_controller.dart';
 import 'package:sixvalley_vendor_app/localization/language_constrants.dart';
 import 'package:sixvalley_vendor_app/theme/controllers/theme_controller.dart';
@@ -94,80 +95,83 @@ class AddAuctionProductScreenState extends State<AddAuctionProductScreen> with T
     descriptionControllerList = List.generate(languages.length, (index) => TextEditingController());
 
     if (widget.auctionProduct != null) {
-      if (titleControllerList.isNotEmpty) titleControllerList[0].text = widget.auctionProduct!.name ?? '';
-      if (descriptionControllerList.isNotEmpty) descriptionControllerList[0].text = widget.auctionProduct!.details ?? '';
-      if (widget.auctionProduct!.translations != null && widget.auctionProduct!.translations!.isNotEmpty) {
-        for (var t in widget.auctionProduct!.translations!) {
-          final idx = languages.indexWhere((lan) => lan.code == (t.locale ?? ''));
-          if (idx >= 0 && idx < titleControllerList.length && t.key == 'name') {
-            titleControllerList[idx].text = t.value ?? titleControllerList[idx].text;
-          }
-          if (idx >= 0 && idx < descriptionControllerList.length && t.key == 'description') {
-            descriptionControllerList[idx].text = t.value ?? descriptionControllerList[idx].text;
-          }
-        }
-      }
-
-      shippingFeeController.text = widget.auctionProduct!.shippingFee?.toString() ?? '';
-      returnPolicyController.text = widget.auctionProduct!.returnPolicy ?? '';
-
-      videoLinkController.text = widget.auctionProduct!.youtubeVideoUrl ??
-          widget.auctionProduct!.videoUrl ?? '';
-
-      if (widget.auctionProduct!.videoProvider == 'custom_video') {
-        _videoUploadType = VideoUploadType.file;
-      } else {
-        _videoUploadType = VideoUploadType.link;
-      }
-
-      selectedProductType = (widget.auctionProduct!.productType != null && widget.auctionProduct!.productType!.isNotEmpty)
-          ? (widget.auctionProduct!.productType!.toLowerCase() == 'physical' ? 'Physical' : widget.auctionProduct!.productType)
-          : selectedProductType;
-
-      String? serverValue = widget.auctionProduct!.itemCondition;
-      if (serverValue != null) {
-        String? itemConditionKey;
-        if (itemConditionMap.containsKey(serverValue)) {
-          itemConditionKey = serverValue;
-        } else {
-          final entry = itemConditionMap.entries.firstWhere(
-            (e) => e.value == serverValue,
-            orElse: () => const MapEntry('', ''),
-          );
-          if (entry.key.isNotEmpty) {
-            itemConditionKey = entry.key;
-          } else {
-            final normalized = serverValue.replaceAll(' ', '_');
-            if (itemConditionMap.containsKey(normalized)) {
-              itemConditionKey = normalized;
-            }
-          }
-        }
-        selectedItemCondition = itemConditionKey;
-      }
-
+      _prefillFromAuctionProduct(languages, widget.auctionProduct!);
     }
 
+    _scheduleInitialLoads();
+    _initializeAiListener();
+    Provider.of<AddProductTaxController>(context, listen: false).getTaxVatList();
+  }
+
+  void _prefillFromAuctionProduct(List<Language> languages, AuctionProduct product) {
+    if (titleControllerList.isNotEmpty) titleControllerList[0].text = product.name ?? '';
+    if (descriptionControllerList.isNotEmpty) descriptionControllerList[0].text = product.details ?? '';
+    _prefillTranslationControllers(languages, product.translations);
+
+    shippingFeeController.text = product.shippingFee?.toString() ?? '';
+    returnPolicyController.text = product.returnPolicy ?? '';
+    videoLinkController.text = product.youtubeVideoUrl ?? product.videoUrl ?? '';
+
+    _videoUploadType = product.videoProvider == 'custom_video'
+        ? VideoUploadType.file
+        : VideoUploadType.link;
+
+    selectedProductType = (product.productType != null && product.productType!.isNotEmpty)
+        ? (product.productType!.toLowerCase() == 'physical' ? 'Physical' : product.productType)
+        : selectedProductType;
+    selectedItemCondition = _resolveInitialItemCondition(product.itemCondition);
+  }
+
+  void _prefillTranslationControllers(List<Language> languages, List<Translations>? translations) {
+    if (translations == null || translations.isEmpty) return;
+    for (var t in translations) {
+      final idx = languages.indexWhere((lan) => lan.code == (t.locale ?? ''));
+      if (idx >= 0 && idx < titleControllerList.length && t.key == 'name') {
+        titleControllerList[idx].text = t.value ?? titleControllerList[idx].text;
+      }
+      if (idx >= 0 && idx < descriptionControllerList.length && t.key == 'description') {
+        descriptionControllerList[idx].text = t.value ?? descriptionControllerList[idx].text;
+      }
+    }
+  }
+
+  String? _resolveInitialItemCondition(String? serverValue) {
+    if (serverValue == null) return null;
+    if (itemConditionMap.containsKey(serverValue)) {
+      return serverValue;
+    }
+    final entry = itemConditionMap.entries.firstWhere(
+      (e) => e.value == serverValue,
+      orElse: () => const MapEntry('', ''),
+    );
+    if (entry.key.isNotEmpty) return entry.key;
+    final normalized = serverValue.replaceAll(' ', '_');
+    if (itemConditionMap.containsKey(normalized)) return normalized;
+    return null;
+  }
+
+  void _scheduleInitialLoads() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       Provider.of<AddAuctionProductMediaController>(context, listen: false)
           .loadFromAuctionProduct(widget.auctionProduct, isUpdate: true);
     });
+    if (widget.auctionProduct?.id != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Provider.of<AuctionProductController>(context, listen: false)
+            .getAuctionProductForEdit(widget.auctionProduct!.id!)
+            .then((_) => _populateTranslationControllers());
+      });
+    }
+  }
 
+  void _initializeAiListener() {
     _aiController = Provider.of<AuctionAiController>(context, listen: false);
     _aiController!.setRequestType(false, willUpdate: false);
     _aiController!.addListener(_applyImageDrivenSetup);
-
     if (Provider.of<SplashController>(context, listen: false).configModel?.isAiFeatureActive == 1) {
       Provider.of<AuctionAiController>(context, listen: false).generateLimitCheck();
-    }
-    Provider.of<AddProductTaxController>(context, listen: false).getTaxVatList();
-
-    if (widget.auctionProduct?.id != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        Provider.of<AuctionProductController>(context, listen: false)
-            .getAuctionProductForEdit(widget.auctionProduct!.id!).then((_) => _populateTranslationControllers());
-      });
     }
   }
 
@@ -540,6 +544,7 @@ class AddAuctionProductScreenState extends State<AddAuctionProductScreen> with T
   }
 
   void _applyShippingResult() {
+    if (!mounted) return;
     final aiController = Provider.of<AuctionAiController>(context, listen: false);
     final data = aiController.shippingSetupModel?.data?.auctionAiShippingData;
     if (data == null) return;
@@ -570,6 +575,7 @@ class AddAuctionProductScreenState extends State<AddAuctionProductScreen> with T
   }
 
   void _applyGeneralSetupResult() {
+    if (!mounted) return;
     final aiController = Provider.of<AuctionAiController>(context, listen: false);
     final model = aiController.generalSetupModel;
     if (model == null) return;
@@ -579,47 +585,57 @@ class AddAuctionProductScreenState extends State<AddAuctionProductScreen> with T
 
   void _applyGeneralSetupModel(AuctionGeneralSetupModel? model) {
     if (model == null) return;
+    final data = model.auctionGeneralSetupModel?.data;
     setState(() {
-      if (model.auctionGeneralSetupModel?.data?.productType != null) {
-        final suggested = model.auctionGeneralSetupModel?.data?.productType == 'physical' ? 'Physical' : model.auctionGeneralSetupModel?.data?.productType == 'digital' ? 'Digital' : null;
-        if (suggested != null && productTypeList.contains(suggested)) {
-          selectedProductType = suggested;
-        }
-      }
-
-      final categoryController = Provider.of<CategoryController>(context, listen: false);
-      if (model.auctionGeneralSetupModel?.data?.categoryId != null && categoryController.categoryList != null) {
-        final matchedCategory = categoryController.categoryList!.where((c) => c.id.toString() == model.auctionGeneralSetupModel?.data?.categoryId.toString()).firstOrNull;
-        if (matchedCategory != null) {
-          selectedCategory = matchedCategory.name;
-        }
-      }
-
-      final productController = Provider.of<ProductController>(context, listen: false);
-      if (model.auctionGeneralSetupModel?.data?.brandId != null && productController.brandList != null) {
-        final matchedBrand = productController.brandList!.where((b) => b.id == model.auctionGeneralSetupModel?.data?.brandId).firstOrNull;
-        if (matchedBrand != null) {
-          selectedBrand = matchedBrand.name;
-        }
-      }
-
-      if (model.auctionGeneralSetupModel?.data?.itemCondition != null) {
-        String aiValue = model.auctionGeneralSetupModel!.data!.itemCondition!;
-        String? itemConditionKey;
-
-        if (itemConditionMap.containsKey(aiValue)) {
-          itemConditionKey = aiValue;
-        } else {
-          final entry = itemConditionMap.entries.firstWhere(
-            (e) => e.value == aiValue,
-            orElse: () => const MapEntry('', ''),
-          );
-          if (entry.key.isNotEmpty) itemConditionKey = entry.key;
-        }
-        if (itemConditionKey != null) selectedItemCondition = itemConditionKey;
-      }
-
+      _applySetupProductType(data?.productType);
+      _applySetupCategory(data?.categoryId);
+      _applySetupBrand(data?.brandId);
+      _applySetupItemCondition(data?.itemCondition);
     });
+  }
+
+  void _applySetupProductType(String? productType) {
+    if (productType != null) {
+      final suggested = productType == 'physical' ? 'Physical' : productType == 'digital' ? 'Digital' : null;
+      if (suggested != null && productTypeList.contains(suggested)) {
+        selectedProductType = suggested;
+      }
+    }
+  }
+
+  void _applySetupCategory(int? categoryId) {
+    final categoryController = Provider.of<CategoryController>(context, listen: false);
+    if (categoryId != null && categoryController.categoryList != null) {
+      final matchedCategory = categoryController.categoryList!.where((c) => c.id.toString() == categoryId.toString()).firstOrNull;
+      if (matchedCategory != null) {
+        selectedCategory = matchedCategory.name;
+      }
+    }
+  }
+
+  void _applySetupBrand(int? brandId) {
+    final productController = Provider.of<ProductController>(context, listen: false);
+    if (brandId != null && productController.brandList != null) {
+      final matchedBrand = productController.brandList!.where((b) => b.id == brandId).firstOrNull;
+      if (matchedBrand != null) {
+        selectedBrand = matchedBrand.name;
+      }
+    }
+  }
+
+  void _applySetupItemCondition(String? aiValue) {
+    if (aiValue == null) return;
+    String? itemConditionKey;
+    if (itemConditionMap.containsKey(aiValue)) {
+      itemConditionKey = aiValue;
+    } else {
+      final entry = itemConditionMap.entries.firstWhere(
+        (e) => e.value == aiValue,
+        orElse: () => const MapEntry('', ''),
+      );
+      if (entry.key.isNotEmpty) itemConditionKey = entry.key;
+    }
+    if (itemConditionKey != null) selectedItemCondition = itemConditionKey;
   }
 
 }

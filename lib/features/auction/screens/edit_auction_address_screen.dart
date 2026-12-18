@@ -101,62 +101,52 @@ class _EditAuctionAddressScreenState extends State<EditAuctionAddressScreen> {
       appBar: CustomAppBarWidget(title: getTranslated('update_address', context)),
       body: Column(
         children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                  Text(getTranslated('contact_person_name', context)!, style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  _buildEnterContactPersonNameCustomTextFieldWidget(context),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                  Text(getTranslated('contact_person_number', context)!,
-                      style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  _buildEnterContactPersonNumberCustomTextFieldWidget(context),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                  Text(getTranslated('email', context) ?? 'Email',
-                      style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  _buildEmailCustomTextFieldWidget(context),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                  Text(getTranslated('city', context)!,
-                      style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  _buildCityCustomTextFieldWidget(context),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                  Text(getTranslated('zip', context)!,
-                      style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  _buildZipCustomTextFieldWidget(context),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                  Text(getTranslated('country', context) ?? 'Country',
-                      style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  _buildCountryCustomTextFieldWidget(context),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                  Text(getTranslated('delivery_address', context) ?? 'Address',
-                      style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  _buildAddressLineCustomTextFieldWidget(context),
-                ],
-              ),
-            ),
-          ),
-
+          Expanded(child: _buildAddressForm(context)),
           _buildUpdateAddressConsumer(),
         ],
       ),
     );
+  }
+
+  SingleChildScrollView _buildAddressForm(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: _buildAddressFormChildren(context),
+      ),
+    );
+  }
+
+  List<Widget> _buildAddressFormChildren(BuildContext context) {
+    return [
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      ..._buildAddressFieldSection(
+          context, getTranslated('contact_person_name', context)!, _buildEnterContactPersonNameCustomTextFieldWidget(context)),
+      ..._buildAddressFieldSection(
+          context, getTranslated('contact_person_number', context)!, _buildEnterContactPersonNumberCustomTextFieldWidget(context)),
+      ..._buildAddressFieldSection(
+          context, getTranslated('email', context) ?? 'Email', _buildEmailCustomTextFieldWidget(context)),
+      ..._buildAddressFieldSection(
+          context, getTranslated('city', context)!, _buildCityCustomTextFieldWidget(context)),
+      ..._buildAddressFieldSection(
+          context, getTranslated('zip', context)!, _buildZipCustomTextFieldWidget(context)),
+      ..._buildAddressFieldSection(
+          context, getTranslated('country', context) ?? 'Country', _buildCountryCustomTextFieldWidget(context)),
+      ..._buildAddressFieldSection(
+          context, getTranslated('delivery_address', context) ?? 'Address', _buildAddressLineCustomTextFieldWidget(context),
+          addBottomSpacing: false),
+    ];
+  }
+
+  List<Widget> _buildAddressFieldSection(
+      BuildContext context, String label, Widget field, {bool addBottomSpacing = true}) {
+    return [
+      Text(label, style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      field,
+      if (addBottomSpacing) const SizedBox(height: Dimensions.paddingSizeDefault),
+    ];
   }
 
   CustomTextFieldWidget _buildZipCustomTextFieldWidget(BuildContext context) {
