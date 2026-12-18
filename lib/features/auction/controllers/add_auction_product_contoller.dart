@@ -95,76 +95,38 @@ class AddAuctionProductController extends ChangeNotifier {
         VideoUploadType videoUploadType = VideoUploadType.link,
       }) {
     if (nameController.isNotEmpty && nameController[0].text.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_enter_product_name', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+      return _showWarning(context, 'please_enter_product_name');
     }
-
     if (descriptionController.isNotEmpty && descriptionController[0].text.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_input_all_des', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+      return _showWarning(context, 'please_input_all_des');
     }
-
-    if (selectedProductType == null || selectedProductType.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_select_product_type', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+    if (!_isNonEmpty(selectedProductType)) {
+      return _showWarning(context, 'please_select_product_type');
     }
-
-    if (selectedCategory == null || selectedCategory.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('select_a_category', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+    if (!_isNonEmpty(selectedCategory)) {
+      return _showWarning(context, 'select_a_category');
     }
-
-    if (selectedBrand == null || selectedBrand.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_select_brand', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+    if (!_isNonEmpty(selectedBrand)) {
+      return _showWarning(context, 'please_select_brand');
     }
-
-    if (selectedItemCondition == null || selectedItemCondition.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_select_item_condition', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+    if (!_isNonEmpty(selectedItemCondition)) {
+      return _showWarning(context, 'please_select_item_condition');
     }
-
     if (shippingFeeController.text.trim().isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_shipping_cost', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+      return _showWarning(context, 'enter_shipping_cost');
     }
-
     if (returnPolicyController.text.trim().isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_enter_return_policy', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+      return _showWarning(context, 'please_enter_return_policy');
     }
-
-    bool hasThumbnail = thumbnailFile != null;
-    if (auctionProduct != null) {
-      final bool hasExistingThumbnail = auctionProduct.thumbnailFullUrl?.path?.trim().isNotEmpty ?? false;
-      hasThumbnail = hasExistingThumbnail || thumbnailFile != null;
+    if (!_hasThumbnail(thumbnailFile, auctionProduct)) {
+      return _showWarning(context, 'upload_thumbnail_image');
     }
-
-    if (!hasThumbnail) {
-      showCustomSnackBarWidget(getTranslated('upload_thumbnail_image', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+    if (!_hasAdditionalImages(additionalImages, auctionProduct)) {
+      return _showWarning(context, 'upload_product_image');
     }
-
-    bool hasAdditionalImage = additionalImages.isNotEmpty;
-    if (auctionProduct != null) {
-      final bool hasExistingAdditionalImage =
-          auctionProduct.additionalImageFullUrls?.any((image) => image.path?.trim().isNotEmpty ?? false) ?? false;
-      hasAdditionalImage = hasExistingAdditionalImage || additionalImages.isNotEmpty;
+    if (!_isValidVideoLink(videoLinkController, videoUploadType)) {
+      return _showWarning(context, 'provide_embedded_link');
     }
-
-    if (!hasAdditionalImage) {
-      showCustomSnackBarWidget(getTranslated('upload_product_image', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-
-    if (videoUploadType == VideoUploadType.link) {
-      final videoLink = videoLinkController.text.trim();
-      if (videoLink.isNotEmpty && !videoLink.contains('youtube.com/embed/')) {
-        showCustomSnackBarWidget(getTranslated('provide_embedded_link', context), context, sanckBarType: SnackBarType.warning);
-        return false;
-      }
-    }
-
     return true;
   }
 
@@ -177,64 +139,30 @@ class AddAuctionProductController extends ChangeNotifier {
         required DateTime? startTime,
         required DateTime? endTime,
       }) {
-    if (startPriceController.text.trim().isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_enter_start_price', context), context, sanckBarType: SnackBarType.warning);
+    if (!_validatePositiveNumber(context, startPriceController, 'please_enter_start_price', 'please_enter_valid_start_price')) {
       return false;
     }
-
-    final double? startPrice = double.tryParse(startPriceController.text.trim());
-    if (startPrice == null || startPrice <= 0) {
-      showCustomSnackBarWidget(getTranslated('please_enter_valid_start_price', context), context,sanckBarType: SnackBarType.warning);
+    if (!_validatePositiveNumber(context, minimumIncrementController, 'please_enter_minimum_increment', 'please_enter_valid_minimum_increment')) {
       return false;
     }
-
-    if (minimumIncrementController.text.trim().isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_enter_minimum_increment', context), context, sanckBarType: SnackBarType.warning);
+    if (!_validatePositiveNumber(context, maximumDecrementController, 'please_enter_maximum_decrement', 'please_enter_valid_maximum_decrement')) {
       return false;
     }
-
-    final double? minIncrement = double.tryParse(minimumIncrementController.text.trim());
-    if (minIncrement == null || minIncrement <= 0) {
-      showCustomSnackBarWidget(getTranslated('please_enter_valid_minimum_increment', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-
-    if (maximumDecrementController.text.trim().isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_enter_maximum_decrement', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-
-    final double? maxDecrement = double.tryParse(maximumDecrementController.text.trim());
-    if (maxDecrement == null || maxDecrement <= 0) {
-      showCustomSnackBarWidget(getTranslated('please_enter_valid_maximum_decrement', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-
     if (selectedVatTaxRate == null || selectedVatTaxRate.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_add_your_product_tax', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+      return _showWarning(context, 'please_add_your_product_tax');
     }
-
     if (startTime == null) {
-      showCustomSnackBarWidget(getTranslated('please_select_start_time', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+      return _showWarning(context, 'please_select_start_time');
     }
-
     if (endTime == null) {
-      showCustomSnackBarWidget(getTranslated('please_select_end_time', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+      return _showWarning(context, 'please_select_end_time');
     }
-
     if (!endTime.isAfter(startTime)) {
-      showCustomSnackBarWidget(getTranslated('end_time_must_be_after_start_time', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+      return _showWarning(context, 'end_time_must_be_after_start_time');
     }
-
     if (startTime.isBefore(DateTime.now())) {
-      showCustomSnackBarWidget(getTranslated('start_time_must_be_in_future', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+      return _showWarning(context, 'start_time_must_be_in_future');
     }
-
     return true;
   }
 
@@ -244,15 +172,11 @@ class AddAuctionProductController extends ChangeNotifier {
         required TextEditingController metaDescriptionController,
       }) {
     if (metaTitleController.text.trim().isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_enter_meta_title', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+      return _showWarning(context, 'please_enter_meta_title');
     }
-
     if (metaDescriptionController.text.trim().isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_enter_meta_description', context), context, sanckBarType: SnackBarType.warning);
-      return false;
+      return _showWarning(context, 'please_enter_meta_description');
     }
-
     return true;
   }
 
@@ -299,186 +223,540 @@ class AddAuctionProductController extends ChangeNotifier {
     String? tags,
     bool isRelaunch = false,
    }) async {
-     _isLoading = true;
-     notifyListeners();
+    _isLoading = true;
+    notifyListeners();
 
     final mediaController = Provider.of<AddAuctionProductMediaController>(context, listen: false);
-    final categoryController = Provider.of<CategoryController>(context, listen: false);
-    final productController = Provider.of<ProductController>(context, listen: false);
-
-    // Resolve category ID from name
-    int categoryId = 0;
-    if (selectedCategory != null && categoryController.categoryList != null) {
-      final matched = categoryController.categoryList!.where((c) => c.name == selectedCategory).firstOrNull;
-      if (matched != null) {
-        categoryId = matched.id ?? 0;
-      }
+    final _AuctionSubmission? submission = _buildSubmission(
+      context, mediaController: mediaController,
+      nameController: nameController, descriptionController: descriptionController,
+      languageList: languageList, selectedCategory: selectedCategory,
+      selectedBrand: selectedBrand, selectedProductType: selectedProductType,
+      selectedItemCondition: selectedItemCondition,
+      shippingFeeController: shippingFeeController, returnPolicyController: returnPolicyController,
+      videoLinkController: videoLinkController, videoUploadType: videoUploadType,
+      startPriceController: startPriceController,
+      minimumIncrementController: minimumIncrementController,
+      maximumDecrementController: maximumDecrementController,
+      selectedVatTax: selectedVatTax, startTime: startTime, endTime: endTime,
+      metaTitleController: metaTitleController, metaDescriptionController: metaDescriptionController,
+      update: update, auctionId: auctionId,
+      metaIndex: metaIndex, metaNoFollow: metaNoFollow,
+      metaNoImageIndex: metaNoImageIndex, metaNoArchive: metaNoArchive,
+      metaNoSnippet: metaNoSnippet, metaMaxSnippet: metaMaxSnippet,
+      metaMaxSnippetValue: metaMaxSnippetValue,
+      metaMaxVideoPreview: metaMaxVideoPreview, metaMaxVideoPreviewValue: metaMaxVideoPreviewValue,
+      metaMaxImagePreview: metaMaxImagePreview, metaMaxImagePreviewValue: metaMaxImagePreviewValue,
+      metaImage: metaImage, currentCurrencyCode: currentCurrencyCode, tags: tags,
+      isRelaunch: isRelaunch,
+    );
+    if (submission == null) {
+      _finishLoading();
+      return null;
     }
+    return _trySubmitAuctionRequest(
+      submission,
+      isRelaunch: isRelaunch,
+      mediaController: mediaController,
+    );
+  }
 
-    // Resolve brand ID from name
-    int? brandId;
-    if (selectedBrand != null && productController.brandList != null) {
-      final matched = productController.brandList!.where((b) => b.name == selectedBrand).firstOrNull;
-      if (matched != null) {
-        brandId = matched.id;
-      }
+  bool _showWarning(BuildContext context, String messageKey) {
+    showCustomSnackBarWidget(getTranslated(messageKey, context), context, sanckBarType: SnackBarType.warning);
+    return false;
+  }
+
+  bool _isNonEmpty(String? value) => value != null && value.isNotEmpty;
+
+  String? _nonEmptyTrimmedOrNull(String? value) {
+    final String trimmed = value?.trim() ?? '';
+    return trimmed.isNotEmpty ? trimmed : null;
+  }
+
+  double? _parsePrice(TextEditingController controller) =>
+      double.tryParse(controller.text.trim());
+
+  bool _validatePositiveNumber(
+      BuildContext context, TextEditingController controller, String emptyKey, String invalidKey) {
+    if (controller.text.trim().isEmpty) {
+      return _showWarning(context, emptyKey);
     }
+    final double? value = double.tryParse(controller.text.trim());
+    if (value == null || value <= 0) {
+      return _showWarning(context, invalidKey);
+    }
+    return true;
+  }
 
+  bool _hasThumbnail(XFile? thumbnailFile, AuctionProduct? auctionProduct) {
+    if (thumbnailFile != null) return true;
+    if (auctionProduct == null) return false;
+    return auctionProduct.thumbnailFullUrl?.path?.trim().isNotEmpty ?? false;
+  }
 
-    List<String> titleList = [];
-    List<String> descriptionList = [];
+  bool _hasAdditionalImages(List<dynamic> additionalImages, AuctionProduct? auctionProduct) {
+    if (additionalImages.isNotEmpty) return true;
+    if (auctionProduct == null) return false;
+    return auctionProduct.additionalImageFullUrls
+            ?.any((image) => image.path?.trim().isNotEmpty ?? false) ??
+        false;
+  }
 
-    for(TextEditingController textEditingController in nameController) {
+  bool _isValidVideoLink(TextEditingController videoLinkController, VideoUploadType videoUploadType) {
+    if (videoUploadType != VideoUploadType.link) return true;
+    final String videoLink = videoLinkController.text.trim();
+    return videoLink.isEmpty || videoLink.contains('youtube.com/embed/');
+  }
+
+  String? _missingCreateMediaKey(XFile? thumbnail, List<XFile> images) {
+    if (thumbnail == null) return 'upload_thumbnail_image';
+    if (images.isEmpty) return 'upload_product_image';
+    return null;
+  }
+
+  int _resolveCategoryId(CategoryController categoryController, String? selectedCategory) {
+    if (selectedCategory == null || categoryController.categoryList == null) return 0;
+    final matched = categoryController.categoryList!.where((c) => c.name == selectedCategory).firstOrNull;
+    return matched?.id ?? 0;
+  }
+
+  int? _resolveBrandId(ProductController productController, String? selectedBrand) {
+    if (selectedBrand == null || productController.brandList == null) return null;
+    final matched = productController.brandList!.where((b) => b.name == selectedBrand).firstOrNull;
+    return matched?.id;
+  }
+
+  AddAuctionProductModel _buildAuctionModel({
+    required List<TextEditingController> nameController,
+    required List<TextEditingController> descriptionController,
+    required List<String> languageList,
+    required TextEditingController videoLinkController,
+    required VideoUploadType videoUploadType,
+  }) {
+    final List<String> titleList = [];
+    final List<String> descriptionList = [];
+    for (final TextEditingController textEditingController in nameController) {
       titleList.add(textEditingController.text.trim());
     }
-    for (var description in descriptionController) {
+    for (final description in descriptionController) {
       descriptionList.add(description.text.trim());
     }
-
-    // Build the model — videoType always reflects the selected radio button
     final String selectedVideoType = videoUploadType == VideoUploadType.link ? 'youtube_link' : 'custom_video';
-    AddAuctionProductModel addAuctionModel = AddAuctionProductModel(
+    final String videoText = videoLinkController.text.trim();
+    return AddAuctionProductModel(
       titleList: titleList,
       descriptionList: descriptionList,
       languageList: languageList,
-      videoUrl: videoLinkController.text.trim().isNotEmpty ? videoLinkController.text.trim() : null,
+      videoUrl: videoText.isNotEmpty ? videoText : null,
       videoType: selectedVideoType,
     );
+  }
 
-    // Format dates
+  ({String startTime, String endTime, int duration}) _formatAuctionTimeline(DateTime? startTime, DateTime? endTime) {
     final DateFormat formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
-    final String startTimeStr = formatter.format(startTime!);
-    final String endTimeStr = formatter.format(endTime!);
+    final String start = formatter.format(startTime!);
+    final String end = formatter.format(endTime!);
+    final int days = endTime.difference(startTime).inDays;
+    return (startTime: start, endTime: end, duration: days > 0 ? days : 1);
+  }
 
-    // Calculate duration in days
-    final int duration = endTime.difference(startTime).inDays;
-
-    // Tax IDs
-    List<int>? taxIds;
-    if (selectedVatTax != null && selectedVatTax.isNotEmpty) {
-      taxIds = [];
-      for (var tax in selectedVatTax) {
-        if (tax.id != null) {
-          taxIds.add(tax.id!);
-        }
+  List<int>? _collectTaxIds(List<TaxVatModel>? selectedVatTax) {
+    if (selectedVatTax == null || selectedVatTax.isEmpty) return null;
+    final List<int> taxIds = [];
+    for (final tax in selectedVatTax) {
+      if (tax.id != null) {
+        taxIds.add(tax.id!);
       }
     }
+    return taxIds;
+  }
 
+  String? _resolveYoutubeVideo(
+      String? videoType, TextEditingController videoLinkController, bool isUpdateRequest) {
+    final String link = videoLinkController.text.trim();
+    if ((videoType == 'youtube_link' || isUpdateRequest) && link.isNotEmpty) {
+      return link;
+    }
+    return null;
+  }
 
+  XFile? _resolveCustomerVideo(String? videoType, AddAuctionProductMediaController mediaController) {
+    if (videoType == 'custom_video' && mediaController.pickedMediaFile != null) {
+      return mediaController.pickedMediaFile!.file;
+    }
+    return null;
+  }
 
-    // Thumbnail and images
-    XFile? thumbnail = mediaController.thumbnailFile;
-    List<XFile> images = mediaController.productImages;
-
-    // For create operations thumbnail and images are required. For updates keep existing media if not provided.
+  _AuctionMedia? _resolveCreateMedia(
+    BuildContext context, {
+    required AddAuctionProductMediaController mediaController,
+    required String? videoType,
+    required TextEditingController videoLinkController,
+    required bool update,
+    required int? auctionId,
+    required String? metaImage,
+  }) {
+    final XFile? thumbnail = mediaController.thumbnailFile;
+    final List<XFile> images = mediaController.productImages;
     final bool isUpdateRequest = update || auctionId != null;
     if (!isUpdateRequest) {
-      if (thumbnail == null) {
-        showCustomSnackBarWidget(getTranslated('upload_thumbnail_image', context), context, sanckBarType: SnackBarType.warning);
-        _isLoading = false;
-        notifyListeners();
-        return null;
-      }
-
-      if (images.isEmpty) {
-        showCustomSnackBarWidget(getTranslated('upload_product_image', context), context, sanckBarType: SnackBarType.warning);
-        _isLoading = false;
-        notifyListeners();
+      final String? missingMediaKey = _missingCreateMediaKey(thumbnail, images);
+      if (missingMediaKey != null) {
+        showCustomSnackBarWidget(getTranslated(missingMediaKey, context), context, sanckBarType: SnackBarType.warning);
         return null;
       }
     }
+    return _AuctionMedia(
+      thumbnail: thumbnail,
+      images: images.isNotEmpty ? images : null,
+      youtubeVideo: _resolveYoutubeVideo(videoType, videoLinkController, isUpdateRequest),
+      customerVideo: _resolveCustomerVideo(videoType, mediaController),
+      metaImageFile: mediaController.metaImageFile,
+      metaImage: mediaController.metaImageFile?.path ?? metaImage,
+      isUpdateRequest: isUpdateRequest,
+      retainedImages: isUpdateRequest ? mediaController.retainedImageNames : null,
+    );
+  }
 
-    // Customer video
-    XFile? customerVideo;
-    String? videoType = addAuctionModel.videoType;
-    if (videoType == 'custom_video' && mediaController.pickedMediaFile != null) {
-      customerVideo = mediaController.pickedMediaFile!.file;
-    }
+  _AuctionSubmission? _buildSubmission(
+    BuildContext context, {
+    required AddAuctionProductMediaController mediaController,
+    required List<TextEditingController> nameController,
+    required List<TextEditingController> descriptionController,
+    required List<String> languageList,
+    required String? selectedCategory,
+    required String? selectedBrand,
+    required String? selectedProductType,
+    required String? selectedItemCondition,
+    required TextEditingController shippingFeeController,
+    required TextEditingController returnPolicyController,
+    required TextEditingController videoLinkController,
+    VideoUploadType videoUploadType = VideoUploadType.link,
+    required TextEditingController startPriceController,
+    required TextEditingController minimumIncrementController,
+    required TextEditingController maximumDecrementController,
+    required List<TaxVatModel>? selectedVatTax,
+    required DateTime? startTime,
+    required DateTime? endTime,
+    required TextEditingController metaTitleController,
+    required TextEditingController metaDescriptionController,
+    String? metaIndex,
+    String? metaNoFollow,
+    String? metaNoImageIndex,
+    String? metaNoArchive,
+    String? metaNoSnippet,
+    String? metaMaxSnippet,
+    String? metaMaxSnippetValue,
+    String? metaMaxVideoPreview,
+    String? metaMaxVideoPreviewValue,
+    String? metaMaxImagePreview,
+    String? metaMaxImagePreviewValue,
+    String? metaImage,
+    bool update = false,
+    int? auctionId,
+    String? currentCurrencyCode,
+    String? tags,
+    bool isRelaunch = false,
+  }) {
+    final _AuctionCore? core = _buildAuctionCore(
+      context,
+      mediaController: mediaController,
+      nameController: nameController, descriptionController: descriptionController,
+      languageList: languageList, videoLinkController: videoLinkController,
+      videoUploadType: videoUploadType,
+      selectedCategory: selectedCategory, selectedBrand: selectedBrand,
+      selectedProductType: selectedProductType, selectedItemCondition: selectedItemCondition,
+      shippingFeeController: shippingFeeController, returnPolicyController: returnPolicyController,
+      startPriceController: startPriceController,
+      minimumIncrementController: minimumIncrementController,
+      maximumDecrementController: maximumDecrementController,
+      selectedVatTax: selectedVatTax, startTime: startTime, endTime: endTime,
+      metaTitleController: metaTitleController, metaDescriptionController: metaDescriptionController,
+      update: update, auctionId: auctionId, metaImage: metaImage,
+    );
+    if (core == null) return null;
+    return _AuctionSubmission(
+      core: core,
+      metaIndex: metaIndex, metaNoFollow: metaNoFollow,
+      metaNoImageIndex: metaNoImageIndex, metaNoArchive: metaNoArchive,
+      metaNoSnippet: metaNoSnippet, metaMaxSnippet: metaMaxSnippet,
+      metaMaxSnippetValue: metaMaxSnippetValue,
+      metaMaxVideoPreview: metaMaxVideoPreview, metaMaxVideoPreviewValue: metaMaxVideoPreviewValue,
+      metaMaxImagePreview: metaMaxImagePreview, metaMaxImagePreviewValue: metaMaxImagePreviewValue,
+      currentCurrencyCode: currentCurrencyCode, tags: tags, isRelaunch: isRelaunch,
+    );
+  }
 
-    // Prefer meta image file picked from media controller when available. This ensures the multipart uploader
-    // receives a valid local file path instead of relying solely on a string stored earlier in the SEO controller.
-    final String? metaImageToSend = mediaController.metaImageFile?.path ?? metaImage;
+  _AuctionCore? _buildAuctionCore(
+    BuildContext context, {
+    required AddAuctionProductMediaController mediaController,
+    required List<TextEditingController> nameController,
+    required List<TextEditingController> descriptionController,
+    required List<String> languageList,
+    required String? selectedCategory,
+    required String? selectedBrand,
+    required String? selectedProductType,
+    required String? selectedItemCondition,
+    required TextEditingController shippingFeeController,
+    required TextEditingController returnPolicyController,
+    required TextEditingController videoLinkController,
+    VideoUploadType videoUploadType = VideoUploadType.link,
+    required TextEditingController startPriceController,
+    required TextEditingController minimumIncrementController,
+    required TextEditingController maximumDecrementController,
+    required List<TaxVatModel>? selectedVatTax,
+    required DateTime? startTime,
+    required DateTime? endTime,
+    required TextEditingController metaTitleController,
+    required TextEditingController metaDescriptionController,
+    required bool update,
+    required int? auctionId,
+    required String? metaImage,
+  }) {
+    final AddAuctionProductModel model = _buildAuctionModel(
+      nameController: nameController, descriptionController: descriptionController,
+      languageList: languageList, videoLinkController: videoLinkController,
+      videoUploadType: videoUploadType,
+    );
+    final CategoryController categoryController = Provider.of<CategoryController>(context, listen: false);
+    final ProductController productController = Provider.of<ProductController>(context, listen: false);
+    final _AuctionMedia? media = _resolveCreateMedia(
+      context, mediaController: mediaController,
+      videoType: model.videoType, videoLinkController: videoLinkController,
+      update: update, auctionId: auctionId, metaImage: metaImage,
+    );
+    if (media == null) return null;
+    final timeline = _formatAuctionTimeline(startTime, endTime);
+    return _AuctionCore(
+      model: model,
+      categoryId: _resolveCategoryId(categoryController, selectedCategory),
+      brandId: _resolveBrandId(productController, selectedBrand),
+      productType: selectedProductType?.toLowerCase() ?? 'physical',
+      itemCondition: _nonEmptyTrimmedOrNull(selectedItemCondition) ?? '',
+      startingPrice: _parsePrice(startPriceController) ?? 0,
+      minimumIncrementAmount: _parsePrice(minimumIncrementController) ?? 0,
+      maximumDecrementAmount: _parsePrice(maximumDecrementController) ?? 0,
+      startTime: timeline.startTime, endTime: timeline.endTime, duration: timeline.duration,
+      shippingFee: _parsePrice(shippingFeeController) ?? 0,
+      returnPolicy: returnPolicyController.text.trim(),
+      thumbnail: media.thumbnail, images: media.images,
+      videoType: model.videoType, youtubeVideo: media.youtubeVideo,
+      customerVideo: media.customerVideo, taxIds: _collectTaxIds(selectedVatTax),
+      metaTitle: _nonEmptyTrimmedOrNull(metaTitleController.text),
+      metaDescription: _nonEmptyTrimmedOrNull(metaDescriptionController.text),
+      metaImageFile: media.metaImageFile, metaImage: media.metaImage,
+      isUpdateRequest: media.isUpdateRequest, retainedImages: media.retainedImages,
+      update: update, auctionId: auctionId,
+    );
+  }
 
+  Future<ApiResponse?> _trySubmitAuctionRequest(
+    _AuctionSubmission submission, {
+    required bool isRelaunch,
+    required AddAuctionProductMediaController mediaController,
+  }) async {
     ApiResponse? response;
-
     try {
-      response = await addAuctionProductServiceInterface.addAuctionProduct(
-        addAuctionProduct: addAuctionModel,
-        categoryId: categoryId,
-        brandId: brandId,
-        productType: selectedProductType?.toLowerCase() ?? 'physical',
-        itemCondition: selectedItemCondition?.trim().isNotEmpty == true ? selectedItemCondition!.trim() : '',
-        entryFee: 0,
-        startingPrice: double.tryParse(startPriceController.text.trim()) ?? 0,
-        minimumIncrementAmount: double.tryParse(minimumIncrementController.text.trim()) ?? 0,
-        maximumDecrementAmount: double.tryParse(maximumDecrementController.text.trim()) ?? 0,
-        startTime: startTimeStr,
-        endTime: endTimeStr,
-        duration: duration > 0 ? duration : 1,
-        status: 1,
-        shippingFee: double.tryParse(shippingFeeController.text.trim()) ?? 0,
-        returnPolicy: returnPolicyController.text.trim(),
-        thumbnail: thumbnail,
-        images: images.isNotEmpty ? images : null,
-        videoType: videoType,
-        youtubeVideo: (videoType == 'youtube_link' || isUpdateRequest) && videoLinkController.text.trim().isNotEmpty ? videoLinkController.text.trim() : null,
-        customerVideo: customerVideo,
-        taxIds: taxIds,
-        metaTitle: metaTitleController.text.trim().isNotEmpty ? metaTitleController.text.trim() : null,
-        metaDescription: metaDescriptionController.text.trim().isNotEmpty ? metaDescriptionController.text.trim() : null,
-
-        // Forward SEO fields received by controller
-        metaIndex: metaIndex,
-        metaNoFollow: metaNoFollow,
-        metaNoImageIndex: metaNoImageIndex,
-        metaNoArchive: metaNoArchive,
-        metaNoSnippet: metaNoSnippet,
-        metaMaxSnippet: metaMaxSnippet,
-        metaMaxSnippetValue: metaMaxSnippetValue,
-        metaMaxVideoPreview: metaMaxVideoPreview,
-        metaMaxVideoPreviewValue: metaMaxVideoPreviewValue,
-        metaMaxImagePreview: metaMaxImagePreview,
-        metaMaxImagePreviewValue: metaMaxImagePreviewValue,
-        metaImageFile: mediaController.metaImageFile,
-        metaImage: metaImageToSend,
-        update: update,
-        auctionId: auctionId,
-        retainedImages: isUpdateRequest ? mediaController.retainedImageNames : null,
-        currentCurrencyCode: currentCurrencyCode,
-        tags: tags,
+      response = await _sendAddAuctionRequest(submission);
+      await _handleAddAuctionResponse(
+        response,
         isRelaunch: isRelaunch,
+        mediaController: mediaController,
       );
-
-      if (response?.response != null && response!.response!.statusCode == 200) {
-        dynamic responseData = response.response?.data;
-        if (responseData is Map && responseData.containsKey('errors')) {
-          List errors = responseData['errors'] ?? [];
-          if (errors.isNotEmpty) {
-            String errorMessage = errors[0]['message'] ?? 'Error occurred';
-            _isLoading = false;
-            notifyListeners();
-            showCustomSnackBarWidget(errorMessage, Get.context!, isError: true, sanckBarType: SnackBarType.error);
-            return response;
-          }
-        }
-        _isLoading = false;
-        notifyListeners();
-        mediaController.reset();
-        showCustomSnackBarWidget(getTranslated(isRelaunch ? 'auction_relaunched_successfully' : 'product_added_successfully', Get.context!), Get.context!, isError: false);
-      } else {
-        _isLoading = false;
-        notifyListeners();
-        ApiChecker.checkApi(response!);
-      }
     } catch (e) {
-      _isLoading = false;
-      notifyListeners();
-      showCustomSnackBarWidget(getTranslated('product_add_failed', Get.context!), Get.context!, sanckBarType: SnackBarType.error);
+      _showAddAuctionFailure();
     }
-
     return response;
   }
 
+  Future<dynamic> _sendAddAuctionRequest(_AuctionSubmission submission) {
+    final _AuctionCore c = submission.core;
+    return addAuctionProductServiceInterface.addAuctionProduct(
+      addAuctionProduct: c.model,
+      categoryId: c.categoryId, brandId: c.brandId,
+      productType: c.productType, itemCondition: c.itemCondition,
+      entryFee: 0,
+      startingPrice: c.startingPrice,
+      minimumIncrementAmount: c.minimumIncrementAmount,
+      maximumDecrementAmount: c.maximumDecrementAmount,
+      startTime: c.startTime, endTime: c.endTime, duration: c.duration,
+      status: 1,
+      shippingFee: c.shippingFee, returnPolicy: c.returnPolicy,
+      thumbnail: c.thumbnail, images: c.images,
+      videoType: c.videoType, youtubeVideo: c.youtubeVideo,
+      customerVideo: c.customerVideo, taxIds: c.taxIds,
+      metaTitle: c.metaTitle, metaDescription: c.metaDescription,
+      metaIndex: submission.metaIndex, metaNoFollow: submission.metaNoFollow,
+      metaNoImageIndex: submission.metaNoImageIndex, metaNoArchive: submission.metaNoArchive,
+      metaNoSnippet: submission.metaNoSnippet, metaMaxSnippet: submission.metaMaxSnippet,
+      metaMaxSnippetValue: submission.metaMaxSnippetValue,
+      metaMaxVideoPreview: submission.metaMaxVideoPreview,
+      metaMaxVideoPreviewValue: submission.metaMaxVideoPreviewValue,
+      metaMaxImagePreview: submission.metaMaxImagePreview,
+      metaMaxImagePreviewValue: submission.metaMaxImagePreviewValue,
+      metaImageFile: c.metaImageFile, metaImage: c.metaImage,
+      update: c.update, auctionId: c.auctionId,
+      retainedImages: c.retainedImages,
+      currentCurrencyCode: submission.currentCurrencyCode,
+      tags: submission.tags,
+      isRelaunch: submission.isRelaunch,
+    );
+  }
 
+  Future<void> _handleAddAuctionResponse(
+    ApiResponse? response, {
+    required bool isRelaunch,
+    required AddAuctionProductMediaController mediaController,
+  }) async {
+    if (response?.response != null && response!.response!.statusCode == 200) {
+      dynamic responseData = response.response?.data;
+      if (responseData is Map && responseData.containsKey('errors')) {
+        List errors = responseData['errors'] ?? [];
+        if (errors.isNotEmpty) {
+          String errorMessage = errors[0]['message'] ?? 'Error occurred';
+          _finishLoading();
+          showCustomSnackBarWidget(errorMessage, Get.context!, isError: true, sanckBarType: SnackBarType.error);
+          return;
+        }
+      }
+      _finishLoading();
+      mediaController.reset();
+      showCustomSnackBarWidget(
+        getTranslated(isRelaunch ? 'auction_relaunched_successfully' : 'product_added_successfully', Get.context!),
+        Get.context!,
+        isError: false,
+      );
+    } else {
+      _finishLoading();
+      ApiChecker.checkApi(response!);
+    }
+  }
 
+  void _finishLoading() {
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  void _showAddAuctionFailure() {
+    _finishLoading();
+    showCustomSnackBarWidget(getTranslated('product_add_failed', Get.context!), Get.context!, sanckBarType: SnackBarType.error);
+  }
+}
+
+class _AuctionMedia {
+  const _AuctionMedia({
+    required this.thumbnail,
+    required this.images,
+    required this.youtubeVideo,
+    required this.customerVideo,
+    required this.metaImageFile,
+    required this.metaImage,
+    required this.isUpdateRequest,
+    required this.retainedImages,
+  });
+
+  final XFile? thumbnail;
+  final List<XFile>? images;
+  final String? youtubeVideo;
+  final XFile? customerVideo;
+  final XFile? metaImageFile;
+  final String? metaImage;
+  final bool isUpdateRequest;
+  final List<String>? retainedImages;
+}
+
+class _AuctionCore {
+  const _AuctionCore({
+    required this.model,
+    required this.categoryId,
+    required this.brandId,
+    required this.productType,
+    required this.itemCondition,
+    required this.startingPrice,
+    required this.minimumIncrementAmount,
+    required this.maximumDecrementAmount,
+    required this.startTime,
+    required this.endTime,
+    required this.duration,
+    required this.shippingFee,
+    required this.returnPolicy,
+    required this.thumbnail,
+    required this.images,
+    required this.videoType,
+    required this.youtubeVideo,
+    required this.customerVideo,
+    required this.taxIds,
+    required this.metaTitle,
+    required this.metaDescription,
+    required this.metaImageFile,
+    required this.metaImage,
+    required this.isUpdateRequest,
+    required this.retainedImages,
+    required this.update,
+    required this.auctionId,
+  });
+
+  final AddAuctionProductModel model;
+  final int categoryId;
+  final int? brandId;
+  final String productType;
+  final String itemCondition;
+  final double startingPrice;
+  final double minimumIncrementAmount;
+  final double maximumDecrementAmount;
+  final String startTime;
+  final String endTime;
+  final int duration;
+  final double shippingFee;
+  final String returnPolicy;
+  final XFile? thumbnail;
+  final List<XFile>? images;
+  final String? videoType;
+  final String? youtubeVideo;
+  final XFile? customerVideo;
+  final List<int>? taxIds;
+  final String? metaTitle;
+  final String? metaDescription;
+  final XFile? metaImageFile;
+  final String? metaImage;
+  final bool isUpdateRequest;
+  final List<String>? retainedImages;
+  final bool update;
+  final int? auctionId;
+}
+
+class _AuctionSubmission {
+  const _AuctionSubmission({
+    required this.core,
+    this.metaIndex,
+    this.metaNoFollow,
+    this.metaNoImageIndex,
+    this.metaNoArchive,
+    this.metaNoSnippet,
+    this.metaMaxSnippet,
+    this.metaMaxSnippetValue,
+    this.metaMaxVideoPreview,
+    this.metaMaxVideoPreviewValue,
+    this.metaMaxImagePreview,
+    this.metaMaxImagePreviewValue,
+    this.currentCurrencyCode,
+    this.tags,
+    this.isRelaunch = false,
+  });
+
+  final _AuctionCore core;
+  final String? metaIndex;
+  final String? metaNoFollow;
+  final String? metaNoImageIndex;
+  final String? metaNoArchive;
+  final String? metaNoSnippet;
+  final String? metaMaxSnippet;
+  final String? metaMaxSnippetValue;
+  final String? metaMaxVideoPreview;
+  final String? metaMaxVideoPreviewValue;
+  final String? metaMaxImagePreview;
+  final String? metaMaxImagePreviewValue;
+  final String? currentCurrencyCode;
+  final String? tags;
+  final bool isRelaunch;
 }

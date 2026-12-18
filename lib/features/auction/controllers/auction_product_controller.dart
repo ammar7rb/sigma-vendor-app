@@ -159,22 +159,14 @@ class AuctionProductController extends ChangeNotifier {
     if (reload || offset == 1) {
       _auctionListModel = null;
       _isAuctionListLoading = true;
-      if(isUpdate) {
+      if (isUpdate) {
         notifyListeners();
       }
     }
 
-    final AuctionFilterParams tabFilter = filterParamsForTab(tabIndex);
+    final Map<String, dynamic> extraParams = _buildAuctionListParams(tabIndex, auctionStatus);
 
-    final Map<String, dynamic> extraParams = tabFilter.toQueryParams()..remove('search');
-
-    if (auctionStatus.isNotEmpty) extraParams.remove('auction_status');
-
-    if (auctionStatus.isEmpty && !extraParams.containsKey('active_status')) {
-      extraParams['active_status'] = ['active'];
-    }
-
-    ApiResponse apiResponse = await auctionProductServiceInterface.getAuctionList(
+    final ApiResponse apiResponse = await auctionProductServiceInterface.getAuctionList(
       offset: offset,
       auctionStatus: auctionStatus,
       search: search,
@@ -182,14 +174,7 @@ class AuctionProductController extends ChangeNotifier {
     );
 
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      if (offset == 1) {
-        _auctionListModel = AuctionProductListModel.fromJson(apiResponse.response!.data);
-      } else {
-        final newData = AuctionProductListModel.fromJson(apiResponse.response!.data);
-        _auctionListModel?.products?.addAll(newData.products ?? []);
-        _auctionListModel?.offset = newData.offset;
-        _auctionListModel?.totalSize = newData.totalSize;
-      }
+      _applyAuctionListResponse(apiResponse, offset);
     } else {
       ApiChecker.checkApi(apiResponse);
     }
@@ -198,62 +183,92 @@ class AuctionProductController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Map<String, dynamic> _buildAuctionListParams(int tabIndex, String auctionStatus) {
+    final AuctionFilterParams tabFilter = filterParamsForTab(tabIndex);
+    final Map<String, dynamic> extraParams = tabFilter.toQueryParams()..remove('search');
+    if (auctionStatus.isNotEmpty) {
+      extraParams.remove('auction_status');
+    }
+    if (auctionStatus.isEmpty && !extraParams.containsKey('active_status')) {
+      extraParams['active_status'] = ['active'];
+    }
+    return extraParams;
+  }
+
+  void _applyAuctionListResponse(ApiResponse apiResponse, int offset) {
+    if (offset == 1) {
+      _auctionListModel = AuctionProductListModel.fromJson(apiResponse.response!.data);
+    } else {
+      final newData = AuctionProductListModel.fromJson(apiResponse.response!.data);
+      _auctionListModel?.products?.addAll(newData.products ?? []);
+      _auctionListModel?.offset = newData.offset;
+      _auctionListModel?.totalSize = newData.totalSize;
+    }
+  }
+
   Future<void> getAuctionProductList(String approvalStatus, int offset, {bool reload = false, bool isUpdate = true}) async {
-    if (approvalStatus == 'pending') {
-      if (reload || offset == 1) {
+    final bool isPending = approvalStatus == 'pending';
+    if (reload || offset == 1) {
+      if (isPending) {
         _pendingModel = null;
         _isPendingLoading = true;
-        if(isUpdate) {
-          notifyListeners();
-        }
-      }
-    } else {
-      if (reload || offset == 1) {
+      } else {
         _rejectedModel = null;
         _isRejectedLoading = true;
-        if(isUpdate) {
-          notifyListeners();
-        }
+      }
+      if (isUpdate) {
+        notifyListeners();
       }
     }
 
-    ApiResponse apiResponse = await auctionProductServiceInterface.getAuctionProductList(
+    final ApiResponse apiResponse = await auctionProductServiceInterface.getAuctionProductList(
       offset: offset,
       approvalStatus: approvalStatus,
     );
 
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      if (approvalStatus == 'pending') {
-        if (offset == 1) {
-          _pendingModel = AuctionProductListModel.fromJson(apiResponse.response!.data);
-        } else {
-          _pendingModel?.products?.addAll(
-            AuctionProductListModel.fromJson(apiResponse.response!.data).products ?? [],
-          );
-          _pendingModel?.offset = AuctionProductListModel.fromJson(apiResponse.response!.data).offset;
-          _pendingModel?.totalSize = AuctionProductListModel.fromJson(apiResponse.response!.data).totalSize;
-        }
-        _isPendingLoading = false;
-      } else {
-        if (offset == 1) {
-          _rejectedModel = AuctionProductListModel.fromJson(apiResponse.response!.data);
-        } else {
-          _rejectedModel?.products?.addAll(AuctionProductListModel.fromJson(apiResponse.response!.data).products ?? []);
-          _rejectedModel?.offset = AuctionProductListModel.fromJson(apiResponse.response!.data).offset;
-          _rejectedModel?.totalSize = AuctionProductListModel.fromJson(apiResponse.response!.data).totalSize;
-        }
-        _isRejectedLoading = false;
-      }
+      _applyAuctionRequestListResponse(apiResponse, isPending: isPending, offset: offset);
     } else {
-      if (approvalStatus == 'pending') {
-        _isPendingLoading = false;
-      } else {
-        _isRejectedLoading = false;
-      }
+      _setAuctionRequestLoading(isPending, false);
       ApiChecker.checkApi(apiResponse);
     }
 
     notifyListeners();
+  }
+
+  void _applyAuctionRequestListResponse(
+    ApiResponse apiResponse, {
+    required bool isPending,
+    required int offset,
+  }) {
+    final AuctionProductListModel model = AuctionProductListModel.fromJson(apiResponse.response!.data);
+    if (isPending) {
+      if (offset == 1) {
+        _pendingModel = model;
+      } else {
+        _pendingModel?.products?.addAll(model.products ?? []);
+        _pendingModel?.offset = model.offset;
+        _pendingModel?.totalSize = model.totalSize;
+      }
+      _isPendingLoading = false;
+    } else {
+      if (offset == 1) {
+        _rejectedModel = model;
+      } else {
+        _rejectedModel?.products?.addAll(model.products ?? []);
+        _rejectedModel?.offset = model.offset;
+        _rejectedModel?.totalSize = model.totalSize;
+      }
+      _isRejectedLoading = false;
+    }
+  }
+
+  void _setAuctionRequestLoading(bool isPending, bool value) {
+    if (isPending) {
+      _isPendingLoading = value;
+    } else {
+      _isRejectedLoading = value;
+    }
   }
 
 

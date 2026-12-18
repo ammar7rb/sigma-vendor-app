@@ -339,14 +339,7 @@ class AuctionAiController extends ChangeNotifier {
       final XFile compressed = await compressImageFile(imageFile: File(image.path));
       apiResponse = await auctionAiServiceInterface.generateFromImage(image: compressed);
     } catch (e) {
-      _imageLoading = false;
-      notifyListeners();
-      showCustomSnackBarWidget(
-        getTranslated('image_compression_failed', Get.context!) ?? e.toString(),
-        Get.context!,
-        sanckBarType: SnackBarType.error,
-      );
-      return null;
+      return _handleImageGenerationFailure(e);
     }
 
     generateLimitCheck();
@@ -354,27 +347,49 @@ class AuctionAiController extends ChangeNotifier {
     notifyListeners();
 
     if (apiResponse.response?.statusCode == 200) {
-      final ImageResponseModel model = ImageResponseModel.fromJson(apiResponse.response?.data);
-      if (model.data?.data != null && (model.data!.data?.isNotEmpty ?? false)) {
-        nameControllerList?[tabController?.index ?? 0].text = model.data!.data!;
-        _requestTypeImage = true;
-        notifyListeners();
-      }
-      return model;
-    } else {
-      Navigator.of(Get.context!).pop();
-      Navigator.of(Get.context!).pop();
-      await Future.delayed(const Duration(milliseconds: 500));
-      ApiChecker.checkApi(apiResponse);
-      if (apiResponse.response?.statusCode == 403) {
-        showCustomSnackBarWidget(
-          apiResponse.response?.data['message'],
-          Get.context!,
-          sanckBarType: SnackBarType.error,
-        );
-      }
-      return null;
+      return _applyImageGenerationResult(apiResponse, tabController, nameControllerList);
     }
+    return _handleImageGenerationError(apiResponse);
+  }
+
+  ImageResponseModel? _handleImageGenerationFailure(Object e) {
+    _imageLoading = false;
+    notifyListeners();
+    showCustomSnackBarWidget(
+      getTranslated('image_compression_failed', Get.context!) ?? e.toString(),
+      Get.context!,
+      sanckBarType: SnackBarType.error,
+    );
+    return null;
+  }
+
+  ImageResponseModel? _applyImageGenerationResult(
+    ApiResponse apiResponse,
+    TabController? tabController,
+    List<TextEditingController>? nameControllerList,
+  ) {
+    final ImageResponseModel model = ImageResponseModel.fromJson(apiResponse.response?.data);
+    if (model.data?.data != null && (model.data!.data?.isNotEmpty ?? false)) {
+      nameControllerList?[tabController?.index ?? 0].text = model.data!.data!;
+      _requestTypeImage = true;
+      notifyListeners();
+    }
+    return model;
+  }
+
+  Future<ImageResponseModel?> _handleImageGenerationError(ApiResponse apiResponse) async {
+    Navigator.of(Get.context!).pop();
+    Navigator.of(Get.context!).pop();
+    await Future.delayed(const Duration(milliseconds: 500));
+    ApiChecker.checkApi(apiResponse);
+    if (apiResponse.response?.statusCode == 403) {
+      showCustomSnackBarWidget(
+        apiResponse.response?.data['message'],
+        Get.context!,
+        sanckBarType: SnackBarType.error,
+      );
+    }
+    return null;
   }
 
   // ── Setup auto-fill ───────────────────────────────────────────────────────

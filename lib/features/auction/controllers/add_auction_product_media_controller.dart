@@ -153,7 +153,15 @@ class AddAuctionProductMediaController extends ChangeNotifier {
   Future<void> pickSingleMedia() async {
     _isPickingMedia = true;
     notifyListeners();
+    try {
+      await _pickSingleMediaFile();
+    } finally {
+      _isPickingMedia = false;
+      notifyListeners();
+    }
+  }
 
+  Future<void> _pickSingleMediaFile() async {
     final configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
 
     FilePickerResult? result = await FilePicker.pickFiles(
@@ -163,8 +171,6 @@ class AddAuctionProductMediaController extends ChangeNotifier {
     );
 
     if (result == null || result.files.isEmpty) {
-      _isPickingMedia = false;
-      notifyListeners();
       return;
     }
 
@@ -173,8 +179,6 @@ class AddAuctionProductMediaController extends ChangeNotifier {
 
     if (!AppConstants.videoExtensions.contains(extension)) {
       showCustomSnackBarWidget(getTranslated('invalid_file_type', Get.context!), Get.context!, sanckBarType: SnackBarType.error);
-      _isPickingMedia = false;
-      notifyListeners();
       return;
     }
 
@@ -183,8 +187,6 @@ class AddAuctionProductMediaController extends ChangeNotifier {
 
     if (fileSizeMB > maxSizeMB) {
       showCustomSnackBarWidget('${getTranslated('maximum_file_size', Get.context!)} ${maxSizeMB}MB', Get.context!, sanckBarType: SnackBarType.warning);
-      _isPickingMedia = false;
-      notifyListeners();
       return;
     }
 
@@ -196,9 +198,6 @@ class AddAuctionProductMediaController extends ChangeNotifier {
         isVideo: true,
       );
     }
-
-    _isPickingMedia = false;
-    notifyListeners();
   }
 
   void removeMediaFile() {
@@ -220,55 +219,65 @@ class AddAuctionProductMediaController extends ChangeNotifier {
   }
 
   void reset() {
-    _thumbnailFile = null;
-    _productImages.clear();
-    _pickedMediaFile = null;
-    _existingImageUrls.clear();
-    _existingImageKeys.clear();
-    _existingImagesModified = false;
-    _existingThumbnailUrl = null;
-    _metaImageFile = null;
-    _existingMetaImageUrl = null;
-    _existingCustomVideoFilename = null;
+    _resetLoadedMediaState();
     notifyListeners();
   }
 
-
   void loadFromAuctionProduct(AuctionProduct? product, {bool isUpdate = true}) {
-    _thumbnailFile = null;
-    _productImages.clear();
-    _pickedMediaFile = null;
-    _existingImageUrls.clear();
-    _existingThumbnailUrl = null;
-    _metaImageFile = null;
-    _existingMetaImageUrl = null;
-    _existingCustomVideoFilename = null;
+    _resetLoadedMediaState();
 
     if (product == null) {
       if (isUpdate) notifyListeners();
       return;
     }
 
+    _applyExistingThumbnail(product);
+    _applyExistingMetaImage(product);
+    _applyExistingCustomVideo(product);
+    _applyExistingImages(product);
+
+    if (isUpdate) {
+      notifyListeners();
+    }
+  }
+
+  void _resetLoadedMediaState() {
+    _thumbnailFile = null;
+    _productImages.clear();
+    _pickedMediaFile = null;
+    _existingImageUrls.clear();
+    _existingImageKeys.clear();
+    _existingImagesModified = false;
+    _existingThumbnailUrl = null;
+    _metaImageFile = null;
+    _existingMetaImageUrl = null;
+    _existingCustomVideoFilename = null;
+  }
+
+  void _applyExistingThumbnail(AuctionProduct product) {
     if (product.thumbnail != null && product.thumbnail!.isNotEmpty) {
       if (_thumbnailFile == null) {
         _existingThumbnailUrl = product.thumbnailFullUrl?.path ?? '';
       }
     }
+  }
 
+  void _applyExistingMetaImage(AuctionProduct product) {
     final seoPath = product.seoInfo?.imageFullUrl?.path ?? '';
     final directPath = product.metaImageFullUrl?.path ?? '';
     final metaPath = seoPath.isNotEmpty ? seoPath : directPath;
     if (metaPath.isNotEmpty && _metaImageFile == null) {
       _existingMetaImageUrl = metaPath;
     }
+  }
 
+  void _applyExistingCustomVideo(AuctionProduct product) {
     if (product.customVideoUrl != null && product.customVideoUrl!.isNotEmpty) {
       _existingCustomVideoFilename = product.customVideoUrl;
     }
+  }
 
-    _existingImageUrls.clear();
-    _existingImageKeys.clear();
-    _existingImagesModified = false;
+  void _applyExistingImages(AuctionProduct product) {
     final rawImages = product.additionalImageFullUrls;
     if (rawImages != null && rawImages.isNotEmpty) {
       for (final item in rawImages) {
@@ -278,10 +287,5 @@ class AddAuctionProductMediaController extends ChangeNotifier {
         }
       }
     }
-
-    if(isUpdate) {
-      notifyListeners();
-    }
-
   }
 }
