@@ -281,212 +281,151 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
             onlyDigital: widget.onlyDigital,
             orderType: widget.orderType,
             orderModel: widget.orderModel,
-            addressContent: Column(
-              children: [
-                Container(
-                    color: Theme.of(context).cardColor,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        widget.orderModel?.shippingAddressData != null &&
-                                !(widget.onlyDigital ?? false)
-                            ? Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                    Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          _buildShippingAddressText(context),
-                                          !showEditButton
-                                              ? InkWell(
-                                                  onTap: () {
-                                                    Navigator.push(
-                                                        context,
-                                                        MaterialPageRoute(
-                                                            builder: (_) =>
-                                                                EditAddressScreen(
-                                                                  isBilling:
-                                                                      false,
-                                                                  orderId: widget
-                                                                      .orderModel
-                                                                      ?.id
-                                                                      .toString(),
-                                                                  address: widget
-                                                                      .orderModel!
-                                                                      .shippingAddressData
-                                                                      ?.address,
-                                                                  city: widget
-                                                                      .orderModel!
-                                                                      .shippingAddressData
-                                                                      ?.city,
-                                                                  zip: widget
-                                                                      .orderModel!
-                                                                      .shippingAddressData
-                                                                      ?.zip,
-                                                                  name: widget
-                                                                      .orderModel!
-                                                                      .shippingAddressData
-                                                                      ?.contactPersonName,
-                                                                  number: widget
-                                                                      .orderModel!
-                                                                      .shippingAddressData
-                                                                      ?.phone,
-                                                                  email: widget
-                                                                      .orderModel!
-                                                                      .shippingAddressData
-                                                                      ?.email,
-                                                                  lat: widget
-                                                                          .orderModel!
-                                                                          .shippingAddressData
-                                                                          ?.latitude ??
-                                                                      '0',
-                                                                  lng: widget
-                                                                          .orderModel!
-                                                                          .shippingAddressData
-                                                                          ?.longitude ??
-                                                                      '0',
-                                                                )));
-                                                  },
-                                                  child: _buildEditSizedBox(context))
-                                              : const SizedBox(),
-                                        ]),
-                                    SizedBox(
-                                        height: Dimensions.paddingSizeSmall),
-                                    _buildOrderModelRow3(),
-                                    const SizedBox(
-                                        height: Dimensions.paddingSizeSmall),
-                                    _buildOrderModelRow(),
-                                    if (widget.orderModel?.shippingAddressData
-                                                ?.country !=
-                                            null ||
-                                        widget.orderModel?.shippingAddressData
-                                                ?.addressType !=
-                                            null)
-                                      const SizedBox(
-                                          height: Dimensions.paddingSizeSmall),
-                                    _buildOrderModelRow4(),
-                                    if (widget.orderModel?.shippingAddressData
-                                                ?.city !=
-                                            null ||
-                                        widget.orderModel?.shippingAddressData
-                                                ?.zip !=
-                                            null)
-                                      const SizedBox(
-                                          height: Dimensions.paddingSizeSmall),
-                                    _buildLocationOnRow2(context),
-                                  ])
-                            : const SizedBox(),
-                        if (widget.orderModel?.billingAddressData != null &&
-                            widget.orderModel?.shippingAddressData != null &&
-                            widget.orderModel?.shippingAddressData
-                                    ?.contactPersonName !=
-                                null &&
-                            widget.orderModel!.shippingAddressData!
-                                .contactPersonName!
-                                .trim()
-                                .isNotEmpty)
-                          Divider(
-                              thickness: .25,
-                              color: Theme.of(context)
-                                  .primaryColor
-                                  .withValues(alpha: 0.50)),
-                        widget.orderModel?.billingAddressData != null
-                            ? Padding(
-                                padding: const EdgeInsets.only(top: 0),
-                                child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          _buildBillingAddressText(context),
-                                          (widget.orderModel!
-                                                          .billingAddressData !=
-                                                      null &&
-                                                  !showEditButton)
-                                              ? InkWell(
-                                                  onTap: () {
-                                                    Navigator.push(
-                                                        context,
-                                                        MaterialPageRoute(
-                                                            builder: (_) =>
-                                                                EditAddressScreen(
-                                                                  isBilling:
-                                                                      true,
-                                                                  orderId: widget
-                                                                      .orderModel
-                                                                      ?.id
-                                                                      .toString(),
-                                                                  address: widget
-                                                                          .orderModel!
-                                                                          .billingAddressData
-                                                                          ?.address ??
-                                                                      '',
-                                                                  city: widget
-                                                                          .orderModel!
-                                                                          .billingAddressData
-                                                                          ?.city ??
-                                                                      '',
-                                                                  zip: widget
-                                                                          .orderModel!
-                                                                          .billingAddressData
-                                                                          ?.zip ??
-                                                                      '',
-                                                                  name: widget
-                                                                          .orderModel!
-                                                                          .billingAddressData
-                                                                          ?.contactPersonName ??
-                                                                      '',
-                                                                  email: widget
-                                                                          .orderModel!
-                                                                          .billingAddressData
-                                                                          ?.email ??
-                                                                      '',
-                                                                  number: widget
-                                                                          .orderModel!
-                                                                          .billingAddressData
-                                                                          ?.phone ??
-                                                                      '',
-                                                                  lat: widget
-                                                                          .orderModel!
-                                                                          .billingAddressData
-                                                                          ?.latitude ??
-                                                                      '0',
-                                                                  lng: widget
-                                                                          .orderModel!
-                                                                          .billingAddressData
-                                                                          ?.longitude ??
-                                                                      '0',
-                                                                )));
-                                                  },
-                                                  child: _buildEditSizedBox2(context),
-                                                )
-                                              : const SizedBox(),
-                                        ],
-                                      ),
-                                      const SizedBox(
-                                          height: Dimensions.paddingSizeSmall),
-                                      if (widget.orderModel?.shippingAddressData
-                                              ?.id ==
-                                          widget.orderModel?.billingAddressData
-                                              ?.id) ...[
-                                        _buildSameAsShippingAddressContainer(context)
-                                      ],
-                                      if (widget.orderModel?.shippingAddressData
-                                              ?.id !=
-                                          widget.orderModel?.billingAddressData
-                                              ?.id) ..._buildOrderModelChildren(context)
-                                    ]),
-                              )
-                            : const SizedBox(),
-                      ],
-                    ))
-              ],
-            ),
+            addressContent: _buildAddressContent(context, showEditButton),
           );
+  }
+
+  Column _buildAddressContent(BuildContext context, bool showEditButton) {
+    return Column(
+      children: [
+        Container(
+            color: Theme.of(context).cardColor,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildShippingSection(context, showEditButton),
+                if (_showBillingDivider())
+                  Divider(
+                      thickness: .25,
+                      color: Theme.of(context)
+                          .primaryColor
+                          .withValues(alpha: 0.50)),
+                widget.orderModel?.billingAddressData != null
+                    ? _buildBillingSection(context, showEditButton)
+                    : const SizedBox(),
+              ],
+            ))
+      ],
+    );
+  }
+
+  bool _showBillingDivider() {
+    return widget.orderModel?.billingAddressData != null &&
+        widget.orderModel?.shippingAddressData != null &&
+        widget.orderModel?.shippingAddressData?.contactPersonName != null &&
+        widget.orderModel!.shippingAddressData!.contactPersonName!
+            .trim()
+            .isNotEmpty;
+  }
+
+  Widget _buildShippingSection(BuildContext context, bool showEditButton) {
+    return widget.orderModel?.shippingAddressData != null &&
+            !(widget.onlyDigital ?? false)
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildShippingAddressText(context),
+                    !showEditButton
+                        ? _buildShippingEditInkWell(context)
+                        : const SizedBox(),
+                  ]),
+              SizedBox(height: Dimensions.paddingSizeSmall),
+              _buildOrderModelRow3(),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              _buildOrderModelRow(),
+              if (widget.orderModel?.shippingAddressData?.country != null ||
+                  widget.orderModel?.shippingAddressData?.addressType != null)
+                const SizedBox(height: Dimensions.paddingSizeSmall),
+              _buildOrderModelRow4(),
+              if (widget.orderModel?.shippingAddressData?.city != null ||
+                  widget.orderModel?.shippingAddressData?.zip != null)
+                const SizedBox(height: Dimensions.paddingSizeSmall),
+              _buildLocationOnRow2(context),
+            ])
+        : const SizedBox();
+  }
+
+  InkWell _buildShippingEditInkWell(BuildContext context) {
+    return InkWell(
+      onTap: () => _openShippingEdit(context),
+      child: _buildEditSizedBox(context),
+    );
+  }
+
+  void _openShippingEdit(BuildContext context) {
+    Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) => EditAddressScreen(
+                  isBilling: false,
+                  orderId: widget.orderModel?.id.toString(),
+                  address: widget.orderModel!.shippingAddressData?.address,
+                  city: widget.orderModel!.shippingAddressData?.city,
+                  zip: widget.orderModel!.shippingAddressData?.zip,
+                  name: widget.orderModel!.shippingAddressData?.contactPersonName,
+                  number: widget.orderModel!.shippingAddressData?.phone,
+                  email: widget.orderModel!.shippingAddressData?.email,
+                  lat: widget.orderModel!.shippingAddressData?.latitude ?? '0',
+                  lng: widget.orderModel!.shippingAddressData?.longitude ?? '0',
+                )));
+  }
+
+  Widget _buildBillingSection(BuildContext context, bool showEditButton) {
+    return Padding(
+        padding: const EdgeInsets.only(top: 0),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildBillingAddressText(context),
+                  (widget.orderModel!.billingAddressData != null &&
+                          !showEditButton)
+                      ? _buildBillingEditInkWell(context)
+                      : const SizedBox(),
+                ],
+              ),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              if (widget.orderModel?.shippingAddressData?.id ==
+                  widget.orderModel?.billingAddressData?.id) ...[
+                _buildSameAsShippingAddressContainer(context)
+              ],
+              if (widget.orderModel?.shippingAddressData?.id !=
+                  widget.orderModel?.billingAddressData?.id)
+                ..._buildOrderModelChildren(context)
+            ]));
+  }
+
+  InkWell _buildBillingEditInkWell(BuildContext context) {
+    return InkWell(
+      onTap: () => _openBillingEdit(context),
+      child: _buildEditSizedBox2(context),
+    );
+  }
+
+  void _openBillingEdit(BuildContext context) {
+    Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) => EditAddressScreen(
+                  isBilling: true,
+                  orderId: widget.orderModel?.id.toString(),
+                  address:
+                      widget.orderModel!.billingAddressData?.address ?? '',
+                  city: widget.orderModel!.billingAddressData?.city ?? '',
+                  zip: widget.orderModel!.billingAddressData?.zip ?? '',
+                  name: widget.orderModel!.billingAddressData
+                          ?.contactPersonName ??
+                      '',
+                  email: widget.orderModel!.billingAddressData?.email ?? '',
+                  number: widget.orderModel!.billingAddressData?.phone ?? '',
+                  lat: widget.orderModel!.billingAddressData?.latitude ?? '0',
+                  lng: widget.orderModel!.billingAddressData?.longitude ?? '0',
+                )));
   }
 
   SizedBox _buildEditSizedBox(BuildContext context) {
@@ -929,7 +868,7 @@ class _CollapsibleAddressSectionState extends State<CollapsibleAddressSection>
               color: Theme.of(context).textTheme.bodyLarge?.color),
         ),
 
-        widget.orderType != 'POS' || !widget.onlyDigital!
+        widget.orderType != 'POS' || !(widget.onlyDigital ?? false)
             ? Provider.of<SplashController>(context, listen: false)
                         .configModel!
                         .mapApiStatus ==

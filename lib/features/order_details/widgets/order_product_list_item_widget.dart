@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:ui';
@@ -48,6 +49,7 @@ class OrderedProductListItemWidget extends StatefulWidget {
 class _OrderedProductListItemWidgetState
     extends State<OrderedProductListItemWidget> {
   final ReceivePort _port = ReceivePort();
+  StreamSubscription<dynamic>? _portSubscription;
 
   @override
   void initState() {
@@ -55,11 +57,22 @@ class _OrderedProductListItemWidgetState
 
     IsolateNameServer.registerPortWithName(
         _port.sendPort, 'downloader_send_port');
-    _port.listen((dynamic data) {
-      setState(() {});
+    _portSubscription = _port.listen((dynamic data) {
+      if (mounted) setState(() {});
     });
 
     FlutterDownloader.registerCallback(downloadCallback);
+  }
+
+  @override
+  void dispose() {
+    _portSubscription?.cancel();
+    _port.close();
+    if (IsolateNameServer.lookupPortByName('downloader_send_port') ==
+        _port.sendPort) {
+      IsolateNameServer.removePortNameMapping('downloader_send_port');
+    }
+    super.dispose();
   }
 
   static void downloadCallback(String id, int status, int progress) {
@@ -71,251 +84,228 @@ class _OrderedProductListItemWidgetState
   PlatformFile? fileNamed;
   File? file;
   int? fileSize;
-  DigitalVariation? digitalVariation;
-  Variation? variation;
+
   @override
   Widget build(BuildContext context) {
-    if (widget.orderDetailsModel!.productDetails != null &&
-        widget.orderDetailsModel!.variant != null &&
-        widget.orderDetailsModel!.variant!.isNotEmpty &&
-        widget.orderDetailsModel!.productDetails?.productType == 'digital') {
-      for (DigitalVariation dv
-          in widget.orderDetailsModel!.productDetails!.digitalVariation ?? []) {
-        if (dv.variantKey == widget.orderDetailsModel!.variant) {
-          digitalVariation = dv;
-        }
-      }
+    final model = widget.orderDetailsModel!;
+    final digitalVariation = _findDigitalVariation(model);
+    final variation = _findVariation(model);
+    if (model.productDetails == null) return const SizedBox();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
+      child: Container(
+        decoration: BoxDecoration(
+            borderRadius:
+                BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+            border: Border.all(
+                width: .5,
+                color: Theme.of(context)
+                    .primaryColor
+                    .withValues(alpha: .125))),
+        padding: const EdgeInsets.symmetric(
+            horizontal: Dimensions.paddingSizeSmall,
+            vertical: Dimensions.paddingSizeSmall),
+        child: Column(
+          children: [
+            _buildMainRow(context, model, digitalVariation, variation),
+            _buildOrderDetailsModelSizedBox2(),
+            _buildDigitalSection(context),
+          ],
+        ),
+      ),
+    );
+  }
+
+  DigitalVariation? _findDigitalVariation(OrderDetailsModel model) {
+    final details = model.productDetails;
+    if (details == null ||
+        model.variant == null ||
+        model.variant!.isEmpty ||
+        model.productDetails?.productType != 'digital') {
+      return null;
     }
-
-    if (widget.orderDetailsModel?.productDetails?.productType == 'physical' &&
-        widget.orderDetailsModel!.productDetails?.variation != null &&
-        widget.orderDetailsModel!.productDetails!.variation!.isNotEmpty) {
-      for (Variation v
-          in widget.orderDetailsModel!.productDetails!.variation ?? []) {
-        if (v.type == widget.orderDetailsModel!.variant) {
-          variation = v;
-        }
-      }
+    DigitalVariation? found;
+    for (final dv in details.digitalVariation ?? []) {
+      if (dv.variantKey == model.variant) found = dv;
     }
+    return found;
+  }
 
-    return widget.orderDetailsModel!.productDetails != null
-        ? Padding(
-            padding:
-                const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-            child: Container(
-              decoration: BoxDecoration(
-                  borderRadius:
-                      BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                  border: Border.all(
-                      width: .5,
-                      color: Theme.of(context)
-                          .primaryColor
-                          .withValues(alpha: .125))),
-              padding: const EdgeInsets.symmetric(
-                  horizontal: Dimensions.paddingSizeSmall,
-                  vertical: Dimensions.paddingSizeSmall),
-              child: Column(
-                children: [
-                  Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                    _buildOrderDetailsModelStack(context),
-                    const SizedBox(width: Dimensions.paddingSizeDefault),
-                    Expanded(
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildOrderDetailsModelText3(context),
+  Variation? _findVariation(OrderDetailsModel model) {
+    final details = model.productDetails;
+    if (details == null ||
+        model.productDetails?.productType != 'physical' ||
+        model.productDetails?.variation == null ||
+        details.variation!.isEmpty) {
+      return null;
+    }
+    Variation? found;
+    for (final v in details.variation ?? []) {
+      if (v.type == model.variant) found = v;
+    }
+    return found;
+  }
 
-                            Row(
-                              children: [
-                                (widget.orderDetailsModel!.productDetails!
-                                                .discount! >
-                                            0 &&
-                                        widget.orderDetailsModel!
-                                                .productDetails!.discount !=
-                                            null)
-                                    ? Text(
-                                        PriceConverter.convertPrice(
-                                            context,
-                                            (widget.orderDetailsModel!.variant !=
-                                                        null &&
-                                                    widget.orderDetailsModel!
-                                                        .variant!.isNotEmpty &&
-                                                    widget
-                                                            .orderDetailsModel!
-                                                            .productDetails
-                                                            ?.productType ==
-                                                        'digital' &&
-                                                    digitalVariation != null)
-                                                ? double.parse(
-                                                    digitalVariation!
-                                                        .price!
-                                                        .toString())
-                                                : (widget
-                                                                .orderDetailsModel!
-                                                                .productDetails
-                                                                ?.productType ==
-                                                            'physical' &&
-                                                        widget
-                                                                .orderDetailsModel!
-                                                                .productDetails
-                                                                ?.variation !=
-                                                            null &&
-                                                        widget
-                                                            .orderDetailsModel!
-                                                            .productDetails!
-                                                            .variation!
-                                                            .isNotEmpty)
-                                                    ? variation?.price ?? 0
-                                                    : widget
-                                                        .orderDetailsModel!
-                                                        .productDetails!
-                                                        .unitPrice!
-                                                        .toDouble()),
-                                        style: titilliumRegular.copyWith(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .error,
-                                            fontSize: Dimensions.fontSizeSmall,
-                                            decoration:
-                                                TextDecoration.lineThrough),
-                                      )
-                                    : const SizedBox(),
-                                _buildOrderDetailsModelSizedBox(),
-                                _buildOrderDetailsModelText(context),
-                              ],
-                            ),
+  double _currentPrice(OrderDetailsModel model,
+      DigitalVariation? digitalVariation, Variation? variation) {
+    final details = model.productDetails!;
+    if (model.variant != null &&
+        model.variant!.isNotEmpty &&
+        details.productType == 'digital' &&
+        digitalVariation != null) {
+      return double.parse(digitalVariation.price!.toString());
+    }
+    if (details.productType == 'physical' &&
+        details.variation != null &&
+        details.variation!.isNotEmpty) {
+      return variation?.price ?? 0;
+    }
+    return details.unitPrice!.toDouble();
+  }
 
-                            // Padding(padding: const EdgeInsets.symmetric(vertical: 0.0),
-                            //     child: widget.orderDetailsModel!.productDetails!.taxModel == 'exclude'?
-                            //     Text('${getTranslated('tax', context)} ${PriceConverter.convertPrice(context, widget.orderDetailsModel!.tax)}',
-                            //         style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color)):
-                            //     Text('${getTranslated('tax', context)} ${widget.orderDetailsModel!.productDetails!.taxModel}',
-                            //         style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color))),
+  // Padding(padding: const EdgeInsets.symmetric(vertical: 0.0),
+  //     child: widget.orderDetailsModel!.productDetails!.taxModel == 'exclude'?
+  //     Text('${getTranslated('tax', context)} ${PriceConverter.convertPrice(context, widget.orderDetailsModel!.tax)}',
+  //         style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color)):
+  //     Text('${getTranslated('tax', context)} ${widget.orderDetailsModel!.productDetails!.taxModel}',
+  //         style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color))),
 
-                            // const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+  // const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+  Row _buildMainRow(BuildContext context, OrderDetailsModel model,
+      DigitalVariation? digitalVariation, Variation? variation) {
+    return Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+      _buildOrderDetailsModelStack(context),
+      const SizedBox(width: Dimensions.paddingSizeDefault),
+      Expanded(
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildOrderDetailsModelText3(context),
+              _buildPriceRow(context, model, digitalVariation, variation),
+              (model.variant != null && model.variant!.isNotEmpty)
+                  ? _buildOrderDetailsModelPadding(context)
+                  : const SizedBox(),
+              _buildQtyRow(context),
+            ]),
+      ),
+    ]);
+  }
 
-                            (widget.orderDetailsModel!.variant != null &&
-                                    widget
-                                        .orderDetailsModel!.variant!.isNotEmpty)
-                                ? _buildOrderDetailsModelPadding(context)
-                                : const SizedBox(),
-                            // const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+  Row _buildPriceRow(BuildContext context, OrderDetailsModel model,
+      DigitalVariation? digitalVariation, Variation? variation) {
+    final details = model.productDetails!;
+    final currentPrice = _currentPrice(model, digitalVariation, variation);
+    return Row(
+      children: [
+        (details.discount! > 0 && details.discount != null)
+            ? Text(
+                PriceConverter.convertPrice(context, currentPrice),
+                style: titilliumRegular.copyWith(
+                    color: Theme.of(context).colorScheme.error,
+                    fontSize: Dimensions.fontSizeSmall,
+                    decoration: TextDecoration.lineThrough),
+              )
+            : const SizedBox(),
+        _buildOrderDetailsModelSizedBox(),
+        _buildOrderDetailsModelText(
+            context, model, digitalVariation, variation),
+      ],
+    );
+  }
 
-                            _buildQtyRow(context),
-                          ]),
+  Widget _buildDigitalSection(BuildContext context) {
+    if (widget.orderDetailsModel!.productDetails!.productType != 'digital') {
+      return const SizedBox();
+    }
+    return Consumer<OrderDetailsController>(
+      builder: (context, orderDetailsController, _) =>
+          _buildDigitalRow(context, orderDetailsController),
+    );
+  }
+
+  Row _buildDigitalRow(
+      BuildContext context, OrderDetailsController orderDetailsController) {
+    return Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          _buildProductNotUploadedYetInkWell(context, orderDetailsController),
+          const SizedBox(width: Dimensions.paddingSizeDefault),
+          widget.orderDetailsModel!.productDetails!.digitalProductType ==
+                  'ready_after_sell'
+              ? Expanded(
+                  child: Column(children: [
+                    InkWell(
+                      onTap: () => _pickDigitalProductFile(
+                          context, orderDetailsController),
+                      child: _buildOrderDetailsModelBuilder(),
                     ),
+                    fileNamed != null
+                        ? _buildOrderDetailsControllerInkWell(
+                            context, orderDetailsController)
+                        : const SizedBox(),
                   ]),
-                  _buildOrderDetailsModelSizedBox2(),
-                  widget.orderDetailsModel!.productDetails!.productType ==
-                          'digital'
-                      ? Consumer<OrderDetailsController>(
-                          builder: (context, orderDetailsController, _) {
-                          return Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                _buildProductNotUploadedYetInkWell(context, orderDetailsController),
-                                const SizedBox(
-                                    width: Dimensions.paddingSizeDefault),
-                                widget.orderDetailsModel!.productDetails!
-                                            .digitalProductType ==
-                                        'ready_after_sell'
-                                    ? Expanded(
-                                        child: Column(children: [
-                                          InkWell(
-                                            onTap: () async {
-                                              List<String>
-                                                  allowedFileExtensions = [];
-                                              allowedFileExtensions.addAll(
-                                                  AppConstants
-                                                      .disallowedExtensions);
+                )
+              : const SizedBox()
+        ]);
+  }
 
-                                              if (AppConstants.demo) {
-                                                allowedFileExtensions
-                                                    .addAll(['zip']);
-                                              }
+  List<String> _digitalUploadExtensions() {
+    final allowedFileExtensions = <String>[];
+    allowedFileExtensions.addAll(AppConstants.disallowedExtensions);
+    if (AppConstants.demo) {
+      allowedFileExtensions.addAll(['zip']);
+    }
+    return allowedFileExtensions;
+  }
 
-                                              FilePickerResult? result =
-                                                  await FilePicker.pickFiles(
-                                                type: FileType.custom,
-                                                allowedExtensions:
-                                                    allowedFileExtensions,
-                                              );
+  Future<void> _pickDigitalProductFile(BuildContext context,
+      OrderDetailsController orderDetailsController) async {
+    final allowedFileExtensions = _digitalUploadExtensions();
+    FilePickerResult? result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: allowedFileExtensions,
+    );
+    bool hasInvalidFile = false;
+    if (result != null) {
+      if (allowedFileExtensions
+          .contains(result.files.first.extension?.toLowerCase())) {
+        hasInvalidFile = true;
+        result = null;
+      }
+    }
+    if (hasInvalidFile) {
+      showCustomSnackBarWidget(
+          '${getTranslated('invalid_file_type', Get.context!)} ',
+          Get.context!,
+          sanckBarType: SnackBarType.error);
+    }
+    ConfigModel? configModel =
+        Provider.of<SplashController>(Get.context!, listen: false).configModel;
+    final maxSize = configModel?.systemGeneralFileUploadMaxSize ??
+        AppConstants.fileImageMaxLimit;
+    if (result != null) {
+      final oversized = await _acceptPickedDigitalFile(
+          result, maxSize, orderDetailsController);
+      if (oversized && context.mounted) {
+        showCustomSnackBarWidget(
+            '${getTranslated('maximum_image_size', context)} ${maxSize}MB',
+            context,
+            sanckBarType: SnackBarType.warning);
+      }
+    }
+  }
 
-                                              bool hasInvalidFile = false;
-
-                                              if (result != null) {
-                                                if (allowedFileExtensions
-                                                    .contains(result
-                                                        .files.first.extension
-                                                        ?.toLowerCase())) {
-                                                  hasInvalidFile = true;
-                                                  result = null;
-                                                }
-                                              }
-
-                                              if (hasInvalidFile) {
-                                                showCustomSnackBarWidget(
-                                                    '${getTranslated('invalid_file_type', Get.context!)} ',
-                                                    Get.context!,
-                                                    sanckBarType:
-                                                        SnackBarType.error);
-                                              }
-
-                                              ConfigModel? configModel =
-                                                  Provider.of<SplashController>(
-                                                          Get.context!,
-                                                          listen: false)
-                                                      .configModel;
-
-                                              if (result != null) {
-                                                file = File(
-                                                    result.files.single.path!);
-                                                double fileSizeInMB =
-                                                    ImageValidationHelper
-                                                        .getFileSizeFromFile(
-                                                            file!);
-
-                                                if (fileSizeInMB >
-                                                    (configModel
-                                                            ?.systemGeneralFileUploadMaxSize ??
-                                                        AppConstants
-                                                            .fileImageMaxLimit)) {
-                                                  if (context.mounted) {
-                                                    showCustomSnackBarWidget(
-                                                        '${getTranslated('maximum_image_size', context)} ${(configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)}MB',
-                                                        context,
-                                                        sanckBarType:
-                                                            SnackBarType
-                                                                .warning);
-                                                  }
-                                                } else {
-                                                  fileSize =
-                                                      await file!.length();
-                                                  fileNamed =
-                                                      result.files.first;
-                                                  orderDetailsController
-                                                      .setSelectedFileName(
-                                                          file);
-                                                }
-                                              } else {}
-                                            },
-                                            child: _buildOrderDetailsModelBuilder(),
-                                          ),
-                                          fileNamed != null
-                                              ? _buildOrderDetailsControllerInkWell(context, orderDetailsController)
-                                              : const SizedBox(),
-                                        ]),
-                                      )
-                                    : const SizedBox()
-                              ]);
-                        })
-                      : const SizedBox(),
-                ],
-              ),
-            ),
-          )
-        : const SizedBox();
+  Future<bool> _acceptPickedDigitalFile(FilePickerResult result, int maxSize,
+      OrderDetailsController orderDetailsController) async {
+    file = File(result.files.single.path!);
+    double fileSizeInMB = ImageValidationHelper.getFileSizeFromFile(file!);
+    if (fileSizeInMB > maxSize) return true;
+    fileSize = await file!.length();
+    fileNamed = result.files.first;
+    orderDetailsController.setSelectedFileName(file);
+    return false;
   }
 
   SizedBox _buildOrderDetailsModelSizedBox() {
@@ -440,40 +430,15 @@ class _OrderedProductListItemWidgetState
     overflow: TextOverflow.ellipsis);
   }
 
-  Text _buildOrderDetailsModelText(BuildContext context) {
+  Text _buildOrderDetailsModelText(BuildContext context, OrderDetailsModel model,
+      DigitalVariation? digitalVariation, Variation? variation) {
+    final details = model.productDetails!;
     return Text(
       PriceConverter.convertPrice(
           context,
-          (widget.orderDetailsModel!.variant != null &&
-                  widget.orderDetailsModel!.variant!
-                      .isNotEmpty &&
-                  widget
-                          .orderDetailsModel!
-                          .productDetails
-                          ?.productType ==
-                      'digital' &&
-                  digitalVariation != null)
-              ? double.parse(digitalVariation!.price!
-                  .toString())
-              : (widget.orderDetailsModel!.productDetails?.productType == 'physical' &&
-                      widget
-                              .orderDetailsModel!
-                              .productDetails
-                              ?.variation !=
-                          null &&
-                      widget
-                          .orderDetailsModel!
-                          .productDetails!
-                          .variation!
-                          .isNotEmpty)
-                  ? variation?.price ?? 0
-                  : widget.orderDetailsModel!
-                      .productDetails!.unitPrice!
-                      .toDouble(),
-          discount: widget.orderDetailsModel!
-              .productDetails!.discount,
-          discountType: widget.orderDetailsModel!
-              .productDetails!.discountType),
+          _currentPrice(model, digitalVariation, variation),
+          discount: details.discount,
+          discountType: details.discountType),
       style: titilliumSemiBold.copyWith(
           color: Theme.of(context).primaryColor),
     );

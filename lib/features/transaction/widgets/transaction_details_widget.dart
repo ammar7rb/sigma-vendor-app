@@ -29,70 +29,79 @@ class TransactionDetailsWidget extends StatelessWidget {
 
           Padding(
             padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-            child: Column(
-
-              children: [
-                _buildWithdrawRequestText(context),
-
-                const SizedBox(height: Dimensions.paddingSizeExtraLarge,),
-                _buildRequestTimeColumn(context),
-
-                // need payment method and other fields
-                // const SizedBox(height: Dimensions.paddingSizeExtraLarge,),
-                // Container(
-                //   padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-                //   decoration: BoxDecoration(
-                //     color: Theme.of(context).highlightColor,
-                //     borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                //   ),
-                //   child: Row(
-                //     children: [
-                //       IntrinsicWidth(
-                //         child: Column(
-                //           crossAxisAlignment: CrossAxisAlignment.stretch,
-                //           children: [
-                //             _FieldTile(field: getTranslated("withdrawn_method", context)??'',),
-                //             _FieldTile(field: getTranslated("bank_name", context)??'',),
-                //             _FieldTile(field: getTranslated("holder_name", context)??'',),
-                //             _FieldTile(field: getTranslated("account_no", context)??'',),
-                //           ],
-                //         ),
-                //       ),
-                //
-                //       Expanded(
-                //         child: Column(
-                //           crossAxisAlignment: CrossAxisAlignment.stretch,
-                //           children: [
-                //             _ValueTile( value: "bank",),
-                //             _ValueTile( value: 'City Bank',),
-                //             _ValueTile( value: 'Willam Smith dfgsdf gdf',),
-                //             _ValueTile( value: '456969849864',),
-                //           ],
-                //         ),
-                //       ),
-                //
-                //
-                //     ],
-                //   ),
-                // ),
-                //
-
-                if((transactionModel.approved == 1 || transactionModel.approved == 2) && (transactionModel.transactionNote ?? '').isNotEmpty)...[
-                  const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-                  _noteWidget(context, transactionModel.approved == 1, transactionModel.transactionNote??"Empty!"),
-                ],
-
-                if(transactionModel.approved == 0)...[
-                  const SizedBox( height: Dimensions.paddingSizeExtraLarge,),
-                  _buildDeleteRequestConsumer(),
-                ]
-
-              ],
-            ),
+            child: _buildDetailsColumn(context),
           ),
         ],
       ),
     );
+  }
+
+  // need payment method and other fields
+  // const SizedBox(height: Dimensions.paddingSizeExtraLarge,),
+  // Container(
+  //   padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
+  //   decoration: BoxDecoration(
+  //     color: Theme.of(context).highlightColor,
+  //     borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+  //   ),
+  //   child: Row(
+  //     children: [
+  //       IntrinsicWidth(
+  //         child: Column(
+  //           crossAxisAlignment: CrossAxisAlignment.stretch,
+  //           children: [
+  //             _FieldTile(field: getTranslated("withdrawn_method", context)??'',),
+  //             _FieldTile(field: getTranslated("bank_name", context)??'',),
+  //             _FieldTile(field: getTranslated("holder_name", context)??'',),
+  //             _FieldTile(field: getTranslated("account_no", context)??'',),
+  //           ],
+  //         ),
+  //       ),
+  //
+  //       Expanded(
+  //         child: Column(
+  //           crossAxisAlignment: CrossAxisAlignment.stretch,
+  //           children: [
+  //             _ValueTile( value: "bank",),
+  //             _ValueTile( value: 'City Bank',),
+  //             _ValueTile( value: 'Willam Smith dfgsdf gdf',),
+  //             _ValueTile( value: '456969849864',),
+  //           ],
+  //         ),
+  //       ),
+  //
+  //
+  //     ],
+  //   ),
+  // ),
+  //
+
+  Column _buildDetailsColumn(BuildContext context) {
+    return Column(
+
+      children: [
+        _buildWithdrawRequestText(context),
+
+        const SizedBox(height: Dimensions.paddingSizeExtraLarge,),
+        _buildRequestTimeColumn(context),
+
+        ..._buildDecisionSections(context),
+      ],
+    );
+  }
+
+  List<Widget> _buildDecisionSections(BuildContext context) {
+    return [
+      if((transactionModel.approved == 1 || transactionModel.approved == 2) && (transactionModel.transactionNote ?? '').isNotEmpty)...[
+        const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+        _noteWidget(context, transactionModel.approved == 1, transactionModel.transactionNote??"Empty!"),
+      ],
+
+      if(transactionModel.approved == 0)...[
+        const SizedBox( height: Dimensions.paddingSizeExtraLarge,),
+        _buildDeleteRequestConsumer(),
+      ]
+    ];
   }
 
   Text _buildWithdrawRequestText(BuildContext context) {
