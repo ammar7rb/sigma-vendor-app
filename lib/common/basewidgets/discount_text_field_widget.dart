@@ -243,7 +243,7 @@ class _ProductDiscountTextFieldWidgetState extends State<ProductDiscountTextFiel
   }
 
   String? _handleIsValidator(String? input) {
-    if(input!.isEmpty){
+    if(input == null || input.isEmpty){
       if(widget.isValidator){
         return widget.validatorMessage??"";
       }
@@ -265,7 +265,7 @@ class _ProductDiscountTextFieldWidgetState extends State<ProductDiscountTextFiel
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(_isDiscountAmount ? '${getTranslated('amount', context)} (${splashProvider.myCurrency!.symbol ?? '' })' : '${getTranslated('percent', context)} %',
+          Text(_isDiscountAmount ? '${getTranslated('amount', context)} (${splashProvider.myCurrency?.symbol ?? '' })' : '${getTranslated('percent', context)} %',
             style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
           ),
 
@@ -285,7 +285,7 @@ class _ProductDiscountTextFieldWidgetState extends State<ProductDiscountTextFiel
       offset: const Offset(0, 40),
       onSelected: (value) {
         _toggleDiscountType();
-        widget.onDiscountTypeChanged!(_isDiscountAmount ? 'amount' : 'percent');
+        widget.onDiscountTypeChanged?.call(_isDiscountAmount ? 'amount' : 'percent');
       },
       itemBuilder: (context) => [
         PopupMenuItem(
@@ -305,7 +305,7 @@ class _ProductDiscountTextFieldWidgetState extends State<ProductDiscountTextFiel
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text( splashProvider.myCurrency!.symbol ?? '',
+              Text( splashProvider.myCurrency?.symbol ?? '',
                 style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 2,
               ),
             ],

@@ -413,10 +413,10 @@ class ShopController extends ChangeNotifier {
   }
 
 
-  void setSelectedPaymentMethod (String method) {
+  void setSelectedPaymentMethod (String method, {bool notify = true}) {
     _selectedPaymentMethod = method;
     setMethodFields(method);
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
 
@@ -637,14 +637,18 @@ class ShopController extends ChangeNotifier {
     _isDownloadLoading = true;
     notifyListeners();
 
-    await _ensureStoragePermission();
-
-    final HttpClientResponse apiResponse = await shopServiceInterface.downloadTinCertificate(url);
-    if (apiResponse.statusCode == 200) {
-      await _saveDownloadedCertificate(apiResponse, fileName);
-    } else {
-      _handleDownloadFailure();
+    try {
+      await _ensureStoragePermission();
+      final response = await shopServiceInterface.downloadTinCertificate(url);
+      if (response.statusCode == 200) {
+        await _saveDownloadedCertificate(response, fileName);
+        return;
+      }
+      await response.drain<void>();
+    } catch (_) {
+      // Handle transport and storage failures like an unsuccessful response.
     }
+    _handleDownloadFailure();
   }
 
   Future<void> _ensureStoragePermission() async {
@@ -668,13 +672,13 @@ class ShopController extends ChangeNotifier {
   Future<File> _resolveUniqueDownloadFile(Directory downloadDirectory, String fileName) async {
     String currentName = fileName;
     String filePathName = '${downloadDirectory.path}/$currentName';
-    final List<String> parts = currentName.split('.');
-    final String baseName = parts[0];
-    final String extension = parts[1];
+    final dot = currentName.lastIndexOf('.');
+    final baseName = dot > 0 ? currentName.substring(0, dot) : currentName;
+    final extension = dot > 0 ? currentName.substring(dot) : '';
     int fileCounter = 1;
 
     while (await File(filePathName).exists()) {
-      currentName = '$baseName$fileCounter.$extension';
+      currentName = '$baseName$fileCounter$extension';
       filePathName = '${downloadDirectory.path}/$currentName';
       fileCounter++;
     }
@@ -682,13 +686,10 @@ class ShopController extends ChangeNotifier {
   }
 
   Future<void> _saveDownloadedCertificate(HttpClientResponse apiResponse, String fileName) async {
-    final List<int> downloadData = [];
     final Directory downloadDirectory = await _resolveDownloadDirectory();
     final File savedFile = await _resolveUniqueDownloadFile(downloadDirectory, fileName);
 
-    apiResponse.listen((d) => downloadData.addAll(d), onDone: () {
-      savedFile.writeAsBytes(downloadData);
-    });
+    await apiResponse.pipe(savedFile.openWrite());
     showCustomSnackBarWidget(getTranslated('file_downloaded_successfully', Get.context!),
       Get.context!, isError: false);
 
@@ -707,6 +708,8 @@ class ShopController extends ChangeNotifier {
 
   void _handleDownloadFailure() {
     _isDownloadLoading = false;
+    notifyListeners();
+    if (Get.context == null) return;
 
     showCustomSnackBarWidget(getTranslated('file_download_failed', Get.context!), Get.context!);
     Navigator.of(Get.context!).pop();

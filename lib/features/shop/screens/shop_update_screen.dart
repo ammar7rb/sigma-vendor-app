@@ -251,7 +251,7 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
       ),
 
       TextSpan(
-        text: DateConverter.localToIsoString(DateTime.tryParse(shopInfo.shopModel?.vacationStartDate ?? '') ?? DateTime.now()),
+        text: DateConverter.localToIsoString(DateTime.tryParse(shopInfo.shopModel?.vacationEndDate ?? '') ?? DateTime.now()),
         style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.error),
       ),
 
@@ -577,7 +577,7 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
         )),
 
 
-        if (file != null || (shop.shopModel?.imageFullUrl?.path?.isNotEmpty ?? false))
+        if (file != null || (shop.shopModel?.bannerFullUrl?.path?.isNotEmpty ?? false))
           Positioned( right: 10, top: 10,
             child: SizedBox(width: 25, height: 25,
               child: InkWell(

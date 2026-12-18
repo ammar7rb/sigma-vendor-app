@@ -108,7 +108,7 @@ class AddProductRepository implements AddProductRepositoryInterface {
       'Authorization':
           'Bearer ${Provider.of<AuthController>(context, listen: false).getUserToken()}'
     });
-    if (Platform.isAndroid || Platform.isIOS && imageForUpload.image != null) {
+    if ((Platform.isAndroid || Platform.isIOS) && imageForUpload.image != null) {
       File file = File(imageForUpload.image!.path);
       request.files.add(http.MultipartFile(
           'image', file.readAsBytes().asStream(), file.lengthSync(),
@@ -400,6 +400,9 @@ class AddProductRepository implements AddProductRepositoryInterface {
       DigitalVariationModel? digitalVariationModel,
       bool? isDigitalVariationActive,
       String? token) async {
+    if (product.categoryIds?.firstOrNull?.id == null) {
+      return ApiResponse.withError('category_is_required');
+    }
     _setRequestHeaders(token);
 
     final requestData = await _prepareRequestData(

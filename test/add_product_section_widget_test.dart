@@ -308,7 +308,7 @@ void main() {
     expect(positioned.bottom, 0);
     final shimmer = tester.widget<Shimmer>(find.byType(Shimmer));
     final gradient = shimmer.gradient as LinearGradient;
-    expect(gradient.colors.first, const Color(0xFF667085).withValues(alpha: 0.18));
-    expect(gradient.colors[2], const Color(0xFF667085).withValues(alpha: 0.06));
+    expect(gradient.colors.first, Colors.red);
+    expect(gradient.colors[2], Colors.blue);
   });
 }

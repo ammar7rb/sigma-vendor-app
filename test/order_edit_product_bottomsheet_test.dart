@@ -637,11 +637,10 @@ void main() {
       },
     );
 
-    // The existing setQuantity call updates the cart entry, not the sheet quantity.
-    expect(harness.controller.quantity, 1);
+    expect(harness.controller.quantity, 3);
     expect(harness.controller.isUpdateQuantity, isFalse);
     expect(_button(tester).btnTxt, 'update_cart');
-    expect(find.text('120.00EGP'), findsOneWidget);
+    expect(find.text('360.00EGP'), findsOneWidget);
     expect(
         tester
             .state<EditProductCartBottomSheetWidgetState>(
@@ -652,9 +651,9 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.add));
     await tester.pump();
-    expect(harness.controller.quantity, 2);
+    expect(harness.controller.quantity, 4);
     expect(harness.controller.isUpdateQuantity, isFalse);
-    expect(find.text('240.00EGP'), findsOneWidget);
+    expect(find.text('480.00EGP'), findsOneWidget);
     expect(harness.controller.cartList.single.quantity, 3);
   });
 
@@ -720,10 +719,11 @@ void main() {
         );
       },
     );
-    expect(harness.controller.quantity, 1);
+    expect(harness.controller.quantity, 2);
     expect(harness.controller.isUpdateQuantity, isFalse);
     expect(_button(tester).btnTxt, 'update_cart');
-    expect(find.text('100.00EGP'), findsNWidgets(2));
+    expect(find.text('100.00EGP'), findsOneWidget);
+    expect(find.text('200.00EGP'), findsOneWidget);
     expect(harness.controller.cartList.single.quantity, 2);
   });
 

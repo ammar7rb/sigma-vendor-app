@@ -31,6 +31,18 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
   ProfileController profileController = Provider.of<ProfileController>(Get.context!, listen: false);
   ShopController shopController = Provider.of<ShopController>(Get.context!, listen: false);
 
+  @override
+  void dispose() {
+    _minimumOrderAmountController.dispose();
+    _freeDeliveryOverAmountController.dispose();
+    _reOrderLevelController.dispose();
+    _tinNumberController.dispose();
+    _minimumOrderAmountFocus.dispose();
+    _freeDeliveryOverAmountFocus.dispose();
+    _reOrderLevelFocus.dispose();
+    super.dispose();
+  }
+
   final TextEditingController _minimumOrderAmountController = TextEditingController();
   final TextEditingController _freeDeliveryOverAmountController = TextEditingController();
   final TextEditingController _reOrderLevelController = TextEditingController();
@@ -58,7 +70,7 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
 
     if(splashController.configModel?.freeDeliveryStatus == 1 && splashController.configModel?.freeDeliveryResponsibility == 'seller') {
       freeDeliveryOn =  profileController.userInfoModel?.freeOverDeliveryAmountStatus  == 1 ? true : false;
-      _minimumOrderAmountController.text = profileController.userInfoModel?.freeOverDeliveryAmount?.toString() ?? '';
+      _freeDeliveryOverAmountController.text = profileController.userInfoModel?.freeOverDeliveryAmount?.toString() ?? '';
     }
 
     if(shopController.shopModel?.taxIdentificationNumber != null) {

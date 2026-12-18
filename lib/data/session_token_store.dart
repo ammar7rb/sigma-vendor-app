@@ -55,11 +55,12 @@ class SessionTokenStore {
           } else if (enabled == null && legacy != null) {
             await _persist(legacy);
           }
-          await _removeLegacy();
         } on PlatformException catch (error) {
           _reportUnavailable(error);
         } on MissingPluginException catch (error) {
           _reportUnavailable(error);
+        } finally {
+          await _removeLegacy();
         }
       });
 
@@ -104,6 +105,13 @@ class SessionTokenStore {
           throw StateError('Unable to disable session');
         }
         await _removeLegacy();
-        if (stored) await _storage.delete(key: _key);
+        if (!stored) return;
+        try {
+          await _storage.delete(key: _key);
+        } on PlatformException catch (error) {
+          _reportUnavailable(error);
+        } on MissingPluginException catch (error) {
+          _reportUnavailable(error);
+        }
       });
 }

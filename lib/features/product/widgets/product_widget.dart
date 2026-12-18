@@ -68,7 +68,6 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
 
   @override
   void initState() {
-    scrollController = ScrollController();
     scrollController.addListener(_scrollListener);
     userId = Provider.of<ProfileController>(context, listen: false).userId;
     if (widget.fromNotification) {

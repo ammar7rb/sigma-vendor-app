@@ -117,14 +117,10 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
   @override
   Future<ApiResponse> uploadAfterSellDigitalProduct(
       File? filePath, String token, String orderId) async {
-    final request = await _buildDigitalUploadRequest(filePath, token, orderId);
-    http.StreamedResponse response = await request.send();
-    var res = await http.Response.fromStream(response);
-    if (kDebugMode) {
-      print('Order details repository response received');
-    }
-
     try {
+      final request = await _buildDigitalUploadRequest(filePath, token, orderId);
+      final response = await request.send();
+      final res = await http.Response.fromStream(response);
       return ApiResponse.withSuccess(Response(
           statusCode: response.statusCode,
           requestOptions: RequestOptions(path: ''),
@@ -193,12 +189,12 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
   @override
   Future<HttpClientResponse> productDownload(String? url) async {
     HttpClient client = HttpClient();
-    final response = await client.getUrl(Uri.parse(url!)).then(
-      (HttpClientRequest request) {
-        return request.close();
-      },
-    );
-    return response;
+    try {
+      final request = await client.getUrl(Uri.parse(url!));
+      return await request.close();
+    } finally {
+      client.close();
+    }
   }
 
   @override

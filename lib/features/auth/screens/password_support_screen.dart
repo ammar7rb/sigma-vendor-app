@@ -178,7 +178,9 @@ class _PasswordSupportScreenState extends State<PasswordSupportScreen> {
                     child: Column(children: [
                       if (_error != null)
                         MaterialBanner(content: Text(_error!), actions: [
-                          TextButton(onPressed: _load, child: Text(tr('retry')))
+                          TextButton(onPressed: _token == null
+                              ? () => setState(() => _error = null)
+                              : _load, child: Text(tr('retry')))
                         ]),
                       Expanded(
                           child: ListView(

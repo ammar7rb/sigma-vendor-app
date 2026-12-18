@@ -114,10 +114,10 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
   }
 
   String _buildVariationType(OrderEditController productProvider) {
-    String? variantName = widget.product!.colors!.isNotEmpty ? widget.product!.colors![productProvider.variantIndex!].name : null;
+    final variantName = widget.product?.colors?.elementAtOrNull(productProvider.variantIndex ?? 0)?.name;
     List<String> variationList = [];
-    for(int index=0; index < widget.product!.choiceOptions!.length; index++) {
-      variationList.add(widget.product!.choiceOptions![index].options![productProvider.variationIndex![index]].trim());
+    for(int index=0; index < (widget.product!.choiceOptions?.length ?? 0); index++) {
+      variationList.add(_selectedOption(productProvider, index).trim());
     }
     String variationType = '';
     if(variantName != null) {
@@ -142,7 +142,7 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
   ({double? price, int? stock}) _resolveVariation(String variationType) {
     double? price = widget.product!.unitPrice;
     int? stock = widget.product!.currentStock;
-    for(Variation variation in widget.product!.variation!) {
+    for(Variation variation in widget.product!.variation ?? const <Variation>[]) {
       if(variation.type == variationType) {
         price = variation.price;
         stock = variation.qty;
@@ -155,7 +155,7 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
   int _syncCartQuantity(OrderEditController cartController, OrderEditController productProvider, String variationType) {
     int isUpdate = getIsExistInCart(cartController.cartList, widget.product!, variationType);
     if(isUpdate != -1 && productProvider.isUpdateQuantity) {
-      productProvider.setQuantity(isUpdate, cartController.cartList[isUpdate].quantity ?? 1, isUpdate: false);
+      productProvider.setQuantityBottomSheet(cartController.cartList[isUpdate].quantity ?? 1, isUpdate: false);
       productProvider.updateQuantity(false, isUpdate : false);
       isNotSetQty = false;
     } else if(productProvider.isUpdateQuantity) {
@@ -180,12 +180,17 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
     return priceWithDiscount * quantity;
   }
 
+  String _selectedOption(OrderEditController provider, int index) {
+    final selected = provider.variationIndex?.elementAtOrNull(index) ?? 0;
+    return widget.product?.choiceOptions?.elementAtOrNull(index)?.options?.elementAtOrNull(selected) ?? '';
+  }
+
   String _calculateRating() {
     final List<Reviews>? reviews = widget.product!.reviews;
     if (reviews == null || reviews.isEmpty) return "0";
     double total = 0, avg = 0;
     for (var review in reviews) {
-      total += review.rating!;
+      total += review.rating ?? 0;
     }
     avg = total / reviews.length;
     return avg.toString();
@@ -195,7 +200,7 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
     String? colorWiseSelectedImage = '';
     if(widget.product != null && widget.product!.colorImagesFullUrl != null && widget.product!.colorImagesFullUrl!.isNotEmpty){
       for(int i=0; i< widget.product!.colorImagesFullUrl!.length; i++){
-        if(widget.product!.colorImagesFullUrl![i].color == '${widget.product!.colors?[productProvider.variantIndex??0].code?.substring(1, 7)}'){
+        if(widget.product!.colorImagesFullUrl![i].color == widget.product?.colors?.elementAtOrNull(productProvider.variantIndex ?? 0)?.code?.replaceFirst('#', '')){
           colorWiseSelectedImage = widget.product!.colorImagesFullUrl![i].imageName?.path;
         }
       }
@@ -324,16 +329,16 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
   CustomButtonWidget _buildCartButton(BuildContext context, OrderEditController productProvider, {required double? price, required int? stock, required String variationType, required int isUpdate}) {
     return CustomButtonWidget(
       buttonHeight: 45,
-      btnTxt: getTranslated(stock! < widget.product!.minimumOrderQty! && widget.product!.productType == "physical"? 'out_of_stock':
+      btnTxt: getTranslated((stock ?? 0) < (widget.product!.minimumOrderQty ?? 1) && widget.product!.productType == "physical"? 'out_of_stock':
       isUpdate != -1 ? 'update_cart'  : 'add_to_cart', context),
-      onTap: stock < widget.product!.minimumOrderQty!  &&  widget.product!.productType == "physical" ? null : () async {
+      onTap: (stock ?? 0) < (widget.product!.minimumOrderQty ?? 1)  &&  widget.product!.productType == "physical" ? null : () async {
         await _addProductToCart(context, productProvider, price: price, stock: stock, variationType: variationType);
       },
     );
   }
 
   Future<void> _addProductToCart(BuildContext context, OrderEditController productProvider, {required double? price, required int? stock, required String variationType}) async {
-    if(stock! >= widget.product!.minimumOrderQty!  || widget.product!.productType == "digital") {
+    if((stock ?? 0) >= (widget.product!.minimumOrderQty ?? 1)  || widget.product!.productType == "digital") {
       Provider.of<OrderEditController>(context, listen: false).addToCart(
         null,
         orderEditCartModel: _createOrderEditCartModel(productProvider, price, variationType),
@@ -354,12 +359,12 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
     Map<String?, dynamic>? choice = {};
 
     if (widget.product!.colors != null && widget.product!.colors!.isNotEmpty) {
-      colorCode = widget.product!.colors![productProvider.variantIndex!].code!;
+      colorCode = widget.product?.colors?.elementAtOrNull(productProvider.variantIndex ?? 0)?.code ?? '';
     }
 
-    for(int index=0; index < widget.product!.choiceOptions!.length; index++) {
+    for(int index=0; index < (widget.product!.choiceOptions?.length ?? 0); index++) {
       choice.addAll({
-        widget.product!.choiceOptions![index].name : widget.product!.choiceOptions![index].options![productProvider.variationIndex![index]]
+        widget.product!.choiceOptions![index].name : _selectedOption(productProvider, index)
       });
     }
 
@@ -502,7 +507,7 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
   ListView _buildProductListView(BuildContext context, OrderEditController productProvider) {
     return ListView.builder(
       shrinkWrap: true,
-      itemCount: widget.product!.choiceOptions!.length,
+      itemCount: (widget.product!.choiceOptions?.length ?? 0),
       physics: const NeverScrollableScrollPhysics(),
       itemBuilder: (ctx, index) {
         final choice = widget.product!.choiceOptions![index];
@@ -538,9 +543,9 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
     return Wrap(
       spacing: 8, // horizontal spacing between options
       runSpacing: 8, // vertical spacing between rows
-      children: List.generate(choice.options!.length, (i) {
+      children: List.generate((choice.options?.length ?? 0), (i) {
         final option = choice.options![i].trim();
-        final isSelected = productProvider.variationIndex![index]  == i;
+        final isSelected = productProvider.variationIndex?.elementAtOrNull(index) == i;
 
         return InkWell(
           onTap: () => productProvider.setCartVariationIndex(widget.product!.minimumOrderQty, index, i, context),
@@ -631,7 +636,7 @@ class QuantityButton extends StatelessWidget {
           }else{
 
           }
-        } else if (isIncrement && quantity! < stock! || digitalProduct) {
+        } else if (isIncrement && (quantity! < (stock ?? 0) || digitalProduct)) {
           Provider.of<OrderEditController>(context, listen: false).setQuantityBottomSheet(quantity! + 1, isUpdate: true);
         }
       },
@@ -640,7 +645,7 @@ class QuantityButton extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           border: Border.all(width: 1, color: Theme.of(context).primaryColor),
-          color:  (isIncrement && quantity! >= stock! && !digitalProduct) ?
+          color:  (isIncrement && quantity! >= (stock ?? 0) && !digitalProduct) ?
           Theme.of(context).hintColor : (!isIncrement && quantity ==1) ?
           Theme.of(context).hintColor :
           isIncrement ? Theme.of(context).primaryColor : Theme.of(context).primaryColor.withValues(alpha: 0.30),
@@ -648,7 +653,7 @@ class QuantityButton extends StatelessWidget {
 
         child: Icon(
           isIncrement ? Icons.add : Icons.remove,
-          color: (quantity! >= stock! && !digitalProduct) ?
+          color: (quantity! >= (stock ?? 0) && !digitalProduct) ?
           Provider.of<ThemeController>(context).darkTheme ?
           Theme.of(context).cardColor.withValues(alpha: 0.50) :
           Theme.of(context).disabledColor :
@@ -742,7 +747,9 @@ class _ColorSelectionWidgetState extends State<ColorSelectionWidget> {
                 childAspectRatio: 1, // square cells
               ),
               itemBuilder: (ctx, index) {
-                String colorString = '0xff${widget.product.colors![index].code!.substring(1, 7)}';
+                final code = widget.product.colors![index].code ?? '';
+                final colorString = RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(code)
+                    ? '0xff${code.substring(1)}' : '0xff000000';
                 return _buildProductInkWell(context, index, colorString);
               },
             ),

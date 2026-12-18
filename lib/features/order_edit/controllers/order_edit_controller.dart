@@ -216,10 +216,11 @@ class OrderEditController with ChangeNotifier {
 
   void initData(Product product, int? minimumOrderQuantity, BuildContext context) {
     _variantIndex = 0;
+    _isUpdateQuantity = true;
     _quantity = 1;
     _variationIndex = [];
 
-    for (int i= 0; i<= product.choiceOptions!.length; i++) {
+    for (int i= 0; i<= (product.choiceOptions?.length ?? 0); i++) {
       _variationIndex!.add(0);
     }
   }

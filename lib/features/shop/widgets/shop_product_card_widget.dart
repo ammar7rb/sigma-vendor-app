@@ -46,6 +46,12 @@ class _ShopProductWidgetState extends State<ShopProductWidget> {
   var customDialRoot = false;
   var closeManually = false;
   var useRAnimation = true;
+  @override
+  void dispose() {
+    isDialOpen.dispose();
+    super.dispose();
+  }
+
   ValueNotifier<bool> isDialOpen = ValueNotifier(false);
   var speedDialDirection = Provider.of<LocalizationController>(Get.context!, listen: false).isLtr ? SpeedDialDirection.left : SpeedDialDirection.right;
   var buttonSize = const Size(35.0, 35.0);

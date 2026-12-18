@@ -33,6 +33,12 @@ class StockOutProductWidget extends StatefulWidget {
 }
 
 class _StockOutProductWidgetState extends State<StockOutProductWidget> {
+  @override
+  void dispose() {
+    _stockQuantityController.dispose();
+    super.dispose();
+  }
+
   final TextEditingController _stockQuantityController = TextEditingController();
   @override
   Widget build(BuildContext context) {

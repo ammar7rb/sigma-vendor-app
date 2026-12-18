@@ -49,7 +49,7 @@ class ProductReviewRepository implements ProductReviewRepositoryInterface{
   }) {
     final queryParams = {
       if (productId != null && productId != 0) 'product_id': productId.toString(),
-      if (customerId != null && customerId != 0) 'customer_id': customerId.toString(),
+      if (customerId != null && customerId.trim().isNotEmpty && customerId.trim() != '0') 'customer_id': customerId.trim(),
       if (status != null && status != 3) 'status': status.toString(),
       if (from != null) 'from': from,
       if (to != null) 'to': to,

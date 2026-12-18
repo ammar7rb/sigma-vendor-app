@@ -50,6 +50,13 @@ Future<void> _pumpDialog(WidgetTester tester, Widget dialog) async {
 }
 
 void main() {
+  testWidgets('empty highlight cannot stall the description', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: RichDescriptionWidget(
+      description: 'ABC DEF', highlightTexts: ['', 'DEF'],
+    )));
+    expect(find.text('ABC DEF', findRichText: true), findsOneWidget);
+  });
+
   testWidgets('confirmation dialog shows content and fires both callbacks',
       (tester) async {
     var yesCalls = 0;

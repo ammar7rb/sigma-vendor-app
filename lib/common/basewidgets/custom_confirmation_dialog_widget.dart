@@ -203,6 +203,7 @@ class RichDescriptionWidget extends StatelessWidget {
       String currentHighlight = "";
 
       for (String highlight in highlightTexts!) {
+        if (highlight.isEmpty) continue;
         int index = remainingText.indexOf(highlight);
         if (index != -1 && (firstIndex == -1 || index < firstIndex)) {
           firstIndex = index;

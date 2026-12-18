@@ -69,8 +69,6 @@ class AddProductSectionWidget extends StatelessWidget {
     return ShimmerOverlayWrapper(
       isActive: (isAiGenerating ?? false),
       opacity: 0.3,
-      baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
-      highlightColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
       child: SizedBox(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: childrenPadding ?? 0),
@@ -176,8 +174,8 @@ class ShimmerOverlayWrapper extends StatelessWidget {
             child: Opacity(
               opacity: opacity,
               child: Shimmer.fromColors(
-                baseColor: Theme.of(context).hintColor.withValues(alpha: 0.18),
-                highlightColor:
+                baseColor: baseColor ?? Theme.of(context).hintColor.withValues(alpha: 0.18),
+                highlightColor: highlightColor ??
                     Theme.of(context).hintColor.withValues(alpha: 0.06),
                 child: Container(color: Colors.white), // shimmer overlay
               ),

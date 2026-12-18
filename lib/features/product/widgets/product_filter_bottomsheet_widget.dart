@@ -560,7 +560,7 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
           isSubCategory: true,
           title: addProductProvider.categoryList?[index].subCategories?[subIndex].name,
           checked: addProductProvider.categoryList?[index].subCategories?[subIndex].checked ?? false,
-          showDropdown: addProductProvider.categoryList?[subIndex].subCategories?.isNotEmpty,
+          showDropdown: addProductProvider.categoryList?[index].subCategories?[subIndex].subSubCategories?.isNotEmpty,
           onTap: () {
             //_onCloseKeyboard(minPriceController, maxPriceController);
             addProductProvider.toggleSubCategoryChecked(index, subIndex);
@@ -1066,13 +1066,15 @@ class _ButtonWidget extends StatelessWidget {
     final CategoryController categoryController = Provider.of<CategoryController>(context, listen: false);
 
     if (!productController.isPriceRangeValid) return false;
+    final types = productController.filterModel.productType?.toSet() ?? <String>{};
+    final selectedType = types.length == 1 ? types.single : 'all';
 
 
     return
 
       // productController.endDate != productModel.endDate ||
       //   productController.startDate != productModel.startDate ||
-       productController.sellerProductModel?.productType?.name !=  productController.filterModel.productType ||
+       (productModel.productType?.name ?? 'all') != selectedType ||
       //   productController.minPrice != productModel.minPrice ||
       //   (productController.maxPrice != productModel.maxPrice && productModel.maxPrice != null) ||
 

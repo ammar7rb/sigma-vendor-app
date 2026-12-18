@@ -162,6 +162,12 @@ class _OrderSetupBottomSheetState extends State<OrderSetupBottomSheet> {
       OrderDetailsController orderDetailsController) async {
     DeliveryManController deliveryManController =
         Provider.of<DeliveryManController>(context, listen: false);
+    final selected = deliveryManController.deliveryManIndex;
+    if (selected == null || selected < 0 ||
+        (selected != 0 && selected >= deliveryManController.deliveryManIds.length)) {
+      showToast(message: getTranslated('please_select_delivery_man', context)!);
+      return;
+    }
     _populateOrderSetUpModel(
         orderDetailsController.orderSetupModel, deliveryManController);
 

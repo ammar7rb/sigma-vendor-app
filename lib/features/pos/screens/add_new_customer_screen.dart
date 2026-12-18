@@ -175,7 +175,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     if(firstName.isEmpty) return 'first_name_is_required';
     if(lastName.isEmpty) return 'last_name_is_required';
     if(email.isEmpty) return 'email_is_required';
-    if(email.isEmpty) return 'email_name_is_required';
     if(EmailChecker.isNotValid(email)) return 'email_is_ot_valid';
     if(phone.isEmpty) return 'phone_is_required';
     if(country.isEmpty) return 'country_is_required';

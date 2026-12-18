@@ -83,7 +83,7 @@ class _ColorVariationImageWidgetState extends State<ColorVariationImageWidget> {
   Widget _buildColorImageItem(BuildContext context, AddProductImageController addProductImageController, int index, bool isEditingProduct) {
     String colorString = '0xff000000';
     final String? colorCode = addProductImageController.imagesWithColor[index].color;
-    if(colorCode != null && colorCode.startsWith('#') && colorCode.length >= 7){
+    if(colorCode != null && RegExp(r'^#[a-fA-F0-9]{6}$').hasMatch(colorCode)){
       colorString = '0xff${colorCode.substring(1, 7)}';
     }
 

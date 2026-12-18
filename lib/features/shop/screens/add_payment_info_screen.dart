@@ -32,6 +32,14 @@ class AddPaymentInfoScreen extends StatefulWidget {
 class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
   String countryDialCode = '+20';
 
+  @override
+  void dispose() {
+    _methodNameController.dispose();
+    _methodNameFocus.dispose();
+    _cNumberFocus.dispose();
+    super.dispose();
+  }
+
   final TextEditingController _methodNameController = TextEditingController();
 
   final FocusNode _methodNameFocus = FocusNode();
@@ -46,7 +54,7 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
     if(widget.formUpdate && widget.paymentInfoData != null) {
       _methodNameController.text = widget.paymentInfoData?.methodName ?? '';
       shopController.setPaymentStatus(widget.paymentInfoData?.isActive ?? false, isUpdate: false);
-      shopController.setSelectedPaymentMethod(widget.paymentInfoData?.withdrawMethod?.methodName ?? '');
+      shopController.setSelectedPaymentMethod(widget.paymentInfoData?.withdrawMethod?.methodName ?? '', notify: false);
       setDynamicFieldValues();
     }
     super.initState();
