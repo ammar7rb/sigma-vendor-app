@@ -50,8 +50,11 @@ class SplashScreenState extends State<SplashScreen>
     initCall();
   }
 
+  Timer? _navigationTimer;
+
   @override
   void dispose() {
+    _navigationTimer?.cancel();
     _animationController.dispose();
     super.dispose();
   }
@@ -62,120 +65,109 @@ class SplashScreenState extends State<SplashScreen>
     }
     Provider.of<SplashController>(context, listen: false)
         .initConfig()
-        .then((bool isSuccess) {
-      if (isSuccess) {
+        .then(_onConfigLoaded);
+  }
+
+  void _onConfigLoaded(bool isSuccess) {
+    if (!isSuccess || !mounted) {
+      return;
+    }
+    final splashController =
+        Provider.of<SplashController>(Get.context!, listen: false);
+    splashController.getBusinessPagesList('default');
+    splashController.initShippingTypeList(Get.context!, '');
+    _navigationTimer = Timer(const Duration(seconds: 1), _navigateAfterSplash);
+  }
+
+  Future<void> _navigateAfterSplash() async {
+    if (!mounted) {
+      return;
+    }
+    final config =
+        Provider.of<SplashController>(Get.context!, listen: false).configModel;
+    final SellerAppVersionControl? appVersion =
         Provider.of<SplashController>(Get.context!, listen: false)
-            .getBusinessPagesList('default');
-        Provider.of<SplashController>(Get.context!, listen: false)
-            .initShippingTypeList(Get.context!, '');
-        Timer(const Duration(seconds: 1), () async {
-          final config =
-              Provider.of<SplashController>(Get.context!, listen: false)
-                  .configModel;
-          SellerAppVersionControl? appVersion =
-              Provider.of<SplashController>(Get.context!, listen: false)
-                  .configModel
-                  ?.sellerAppVersionControl;
-          String? minimumVersion = '0';
+            .configModel
+            ?.sellerAppVersionControl;
+    final String minimumVersion = _minimumVersion(appVersion);
 
-          if (!kIsWeb && Platform.isAndroid) {
-            minimumVersion = appVersion?.forAndroid?.version ?? '0';
-          } else if (!kIsWeb && Platform.isIOS) {
-            minimumVersion = appVersion?.forIos?.version ?? '0';
-          }
+    if (compareVersions(minimumVersion, AppConstants.appVersion) == 1) {
+      _replaceWith(const UpdateScreen());
+    } else if (config?.maintenanceModeData?.maintenanceStatus == 1 &&
+        config?.maintenanceModeData?.selectedMaintenanceSystem?.vendorApp == 1) {
+      Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(
+        builder: (_) => const MaintenanceScreen(),
+        settings: const RouteSettings(name: 'MaintenanceScreen'),
+      ));
+    } else {
+      await _openNextScreen();
+    }
+  }
 
-          if (compareVersions(minimumVersion, AppConstants.appVersion) == 1) {
-            Navigator.of(Get.context!).pushReplacement(
-                MaterialPageRoute(builder: (_) => const UpdateScreen()));
-          } else if (config?.maintenanceModeData?.maintenanceStatus == 1 &&
-              config?.maintenanceModeData?.selectedMaintenanceSystem
-                      ?.vendorApp ==
-                  1) {
-            Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(
-              builder: (_) => const MaintenanceScreen(),
-              settings: const RouteSettings(name: 'MaintenanceScreen'),
-            ));
-          } else {
-            if (widget.body != null) {
-              String notificationType = widget.body?.type ?? "";
+  String _minimumVersion(SellerAppVersionControl? appVersion) {
+    if (!kIsWeb && Platform.isAndroid) {
+      return appVersion?.forAndroid?.version ?? '0';
+    } else if (!kIsWeb && Platform.isIOS) {
+      return appVersion?.forIos?.version ?? '0';
+    }
+    return '0';
+  }
 
-              switch (notificationType.toLowerCase()) {
-                case 'chatting':
-                case 'wallet':
-                case 'wallet_withdraw':
-                  {
-                    // Inbox and earnings pages are hidden from vendors; keep notifications reachable.
-                    Navigator.of(Get.context!).pushReplacement(
-                        MaterialPageRoute(
-                            builder: (context) => const NotificationScreen()));
-                  }
-                  break;
+  void _replaceWith(Widget page) {
+    Navigator.of(Get.context!)
+        .pushReplacement(MaterialPageRoute(builder: (_) => page));
+  }
 
-                case 'theme':
-                  {
-                    Navigator.of(Get.context!).pushReplacement(
-                        MaterialPageRoute(
-                            builder: (context) => const NotificationScreen()));
-                  }
-                  break;
-
-                case 'order':
-                  {
-                    Navigator.of(Get.context!).pushReplacement(
-                        MaterialPageRoute(
-                            builder: (context) => OrderDetailsScreen(
-                                orderId:
-                                    int.parse(widget.body!.orderId.toString()),
-                                fromNotification: true)));
-                  }
-                  break;
-
-                case 'product_request_approved_message':
-                  {
-                    Navigator.of(Get.context!).pushReplacement(
-                        MaterialPageRoute(
-                            builder: (context) => const ProductListMenuScreen(
-                                fromNotification: true)));
-                  }
-                  break;
-
-                case 'refund':
-                  {
-                    Navigator.of(Get.context!).pushReplacement(
-                        MaterialPageRoute(
-                            builder: (context) => RefundDetailsScreen(
-                                fromNotification: true,
-                                refundModel:
-                                    RefundModel(id: widget.body!.refundId),
-                                orderDetailsId: widget.body!.orderDetailsId)));
-                  }
-                  break;
-
-                default:
-                  {
-                    Navigator.of(Get.context!).pushReplacement(
-                        MaterialPageRoute(
-                            builder: (context) => const NotificationScreen()));
-                  }
-                  break;
-              }
-            } else {
-              if (Provider.of<AuthController>(context, listen: false)
-                  .isLoggedIn()) {
-                await Provider.of<AuthController>(context, listen: false)
-                    .updateToken(context);
-                Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(
-                    builder: (BuildContext context) =>
-                        const DashboardScreen()));
-              } else {
-                Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(
-                    builder: (BuildContext context) => const AuthScreen()));
-              }
-            }
-          }
-        });
+  Future<void> _openNextScreen() async {
+    if (widget.body != null) {
+      _openNotificationDestination();
+      return;
+    }
+    if (Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
+      await Provider.of<AuthController>(context, listen: false)
+          .updateToken(context);
+      if (!mounted) {
+        return;
       }
-    });
+      _replaceWith(const DashboardScreen());
+    } else {
+      _replaceWith(const AuthScreen());
+    }
+  }
+
+  void _openNotificationDestination() {
+    final String notificationType = widget.body?.type ?? "";
+    switch (notificationType.toLowerCase()) {
+      case 'chatting':
+      case 'wallet':
+      case 'wallet_withdraw':
+      case 'theme':
+        // Inbox and earnings pages are hidden from vendors; keep notifications reachable.
+        _replaceWith(const NotificationScreen());
+        break;
+
+      case 'order':
+        _replaceWith(OrderDetailsScreen(
+            orderId: int.parse(widget.body!.orderId.toString()),
+            fromNotification: true));
+        break;
+
+      case 'product_request_approved_message':
+        _replaceWith(
+            const ProductListMenuScreen(fromNotification: true));
+        break;
+
+      case 'refund':
+        _replaceWith(RefundDetailsScreen(
+            fromNotification: true,
+            refundModel: RefundModel(id: widget.body!.refundId),
+            orderDetailsId: widget.body!.orderDetailsId));
+        break;
+
+      default:
+        _replaceWith(const NotificationScreen());
+        break;
+    }
   }
 
   @override

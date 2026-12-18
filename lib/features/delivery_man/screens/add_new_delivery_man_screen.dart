@@ -78,6 +78,11 @@ class _AddNewDeliveryManScreenState extends State<AddNewDeliveryManScreen> with 
 
   }
 
+  @override
+  void dispose() {
+    _tabController?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -95,89 +100,128 @@ class _AddNewDeliveryManScreenState extends State<AddNewDeliveryManScreen> with 
           builder: (context, deliveryManProvider, _) {
             return Consumer<AuthController>(
               builder: (context, authController, _) {
-                return Column(mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
-                        child: _buildDeliveryManProviderLinearPercentIndicator(context, deliveryManProvider)),
-                    Container(height: 70,
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor
-                      ),
-                      child:(deliveryManProvider.selectionTabIndex ==1)?
-
-                      _buildNextCustomButtonWidget(context, deliveryManProvider) :
-
-                      Row(children: [
-                          _buildBackSizedBox(context, deliveryManProvider),
-                          const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                          Expanded(child: deliveryManProvider.isLoading? const Center(child: CircularProgressIndicator()):
-                            CustomButtonWidget(btnTxt: getTranslated('submit', context), onTap:(){
-                              if(deliveryManProvider.firstNameController.text.trim().isEmpty && widget.deliveryMan == null){
-                                showCustomSnackBarWidget(getTranslated('first_name_is_required', context), context, sanckBarType: SnackBarType.warning);
-                              }else if(deliveryManProvider.lastNameController.text.trim().isEmpty && widget.deliveryMan == null){
-                                showCustomSnackBarWidget(getTranslated('last_name_is_required', context), context,sanckBarType: SnackBarType.warning);
-                              }else if(deliveryManProvider.emailController.text.trim().isEmpty && widget.deliveryMan == null){
-                                showCustomSnackBarWidget(getTranslated('email_is_required', context), context, sanckBarType: SnackBarType.warning);
-                              }
-                              else if (EmailChecker.isNotValid(deliveryManProvider.emailController.text.trim()) && widget.deliveryMan == null) {
-                                showCustomSnackBarWidget(getTranslated('email_is_ot_valid', context), context, sanckBarType: SnackBarType.warning);
-                              }else if(deliveryManProvider.phoneController.text.trim().isEmpty && widget.deliveryMan == null){
-                                showCustomSnackBarWidget(getTranslated('phone_is_required', context), context, sanckBarType: SnackBarType.warning);
-                              }
-                              else if(deliveryManProvider.phoneController.text.trim().length<8){
-                                showCustomSnackBarWidget(getTranslated('phone_number_is_not_valid', context), context, sanckBarType: SnackBarType.warning);
-                              }else if(deliveryManProvider.passwordController.text.trim().isEmpty && widget.deliveryMan == null){
-                                showCustomSnackBarWidget(getTranslated('password_is_required', context), context, sanckBarType: SnackBarType.warning);
-                              }
-                              else if(deliveryManProvider.passwordController.text.trim().length<8 && widget.deliveryMan == null){
-                                showCustomSnackBarWidget(getTranslated('password_minimum_length_is_6', context), context, sanckBarType: SnackBarType.warning);
-                              }
-                              else if(deliveryManProvider.confirmPasswordController.text.trim().isEmpty && widget.deliveryMan == null){
-                                showCustomSnackBarWidget(getTranslated('confirm_password_is_required', context), context, sanckBarType: SnackBarType.warning);
-                              }else if(deliveryManProvider.passwordController.text.trim() != deliveryManProvider.confirmPasswordController.text.trim()){
-                                showCustomSnackBarWidget(getTranslated('password_is_mismatch', context), context , sanckBarType: SnackBarType.warning);
-                              } else if (deliveryManProvider.passwordController.text.trim().isNotEmpty && !authController.isPasswordValid()) {
-                                showCustomSnackBarWidget(getTranslated('enter_valid_password', context), context, sanckBarType: SnackBarType.warning);
-                              } else if(deliveryManProvider.identityNumber.text.trim().isEmpty){
-                                showCustomSnackBarWidget(getTranslated('identity_number_is_required', context), context, sanckBarType: SnackBarType.warning);
-                              }else if(deliveryManProvider.identityImages.isEmpty && widget.deliveryMan == null){
-                                showCustomSnackBarWidget(getTranslated('identity_image_is_required', context), context, sanckBarType: SnackBarType.warning);
-                              }else{
-                                DeliveryManBody deliveryManBody =  DeliveryManBody(
-                                  id: widget.deliveryMan != null ?widget.deliveryMan!.id : 0,
-                                    fName: deliveryManProvider.firstNameController.text.trim(),
-                                    lName: deliveryManProvider.lastNameController.text.trim(),
-                                    address: deliveryManProvider.addressController.text.trim(),
-                                    phone: deliveryManProvider.phoneController.text.trim(),
-                                    email: deliveryManProvider.emailController.text.trim(),
-                                    countryCode: deliveryManProvider.countryDialCode?.substring(1),
-                                    identityNumber: deliveryManProvider.identityNumber.text.trim(),
-                                    identityType: deliveryManProvider.identityType,
-                                    password: deliveryManProvider.passwordController.text.trim(),
-                                    confirmPassword: deliveryManProvider.confirmPasswordController.text.trim());
-                                deliveryManProvider.addNewDeliveryMan(context, deliveryManBody, isUpdate: widget.deliveryMan != null).then((value){
-                                  if(value.isSuccess){
-                                    _tabController!.animateTo((_tabController!.index + 1) % 2);
-                                    selectedIndex = _tabController!.index + 1;
-                                    deliveryManProvider.setIndexForTabBar(selectedIndex);
-                                    Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(
-                                        builder: (BuildContext context) => const DeliveryManSetupScreen()));
-                                  }
-                                });
-                              }
-                            },),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                );
+                return _buildBottomBar(context, deliveryManProvider, authController);
               }
             );
           }
       ),
+    );
+  }
+
+  Widget _buildBottomBar(BuildContext context, DeliveryManController deliveryManProvider, AuthController authController) {
+    return Column(mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
+            child: _buildDeliveryManProviderLinearPercentIndicator(context, deliveryManProvider)),
+        Container(height: 70,
+          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          decoration: BoxDecoration(
+              color: Theme.of(context).cardColor
+          ),
+          child:(deliveryManProvider.selectionTabIndex ==1)?
+
+          _buildNextCustomButtonWidget(context, deliveryManProvider) :
+
+          Row(children: [
+              _buildBackSizedBox(context, deliveryManProvider),
+              const SizedBox(width: Dimensions.paddingSizeSmall),
+
+              Expanded(child: deliveryManProvider.isLoading? const Center(child: CircularProgressIndicator()):
+                CustomButtonWidget(btnTxt: getTranslated('submit', context), onTap:(){
+                  _submitDeliveryMan(context, deliveryManProvider, authController);
+                },),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _submitDeliveryMan(BuildContext context, DeliveryManController deliveryManProvider, AuthController authController) {
+    final String? warning = _submitValidationMessage(deliveryManProvider, authController);
+    if (warning != null) {
+      showCustomSnackBarWidget(getTranslated(warning, context), context, sanckBarType: SnackBarType.warning);
+      return;
+    }
+    DeliveryManBody deliveryManBody = _buildDeliveryManBody(deliveryManProvider);
+    deliveryManProvider.addNewDeliveryMan(context, deliveryManBody, isUpdate: widget.deliveryMan != null).then((value){
+      if(value.isSuccess){
+        _tabController!.animateTo((_tabController!.index + 1) % 2);
+        selectedIndex = _tabController!.index + 1;
+        deliveryManProvider.setIndexForTabBar(selectedIndex);
+        Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(
+            builder: (BuildContext context) => const DeliveryManSetupScreen()));
+      }
+    });
+  }
+
+  String? _submitValidationMessage(DeliveryManController deliveryManProvider, AuthController authController) {
+    return _personalInfoWarning(deliveryManProvider) ??
+        _passwordWarning(deliveryManProvider, authController) ??
+        _identityWarning(deliveryManProvider);
+  }
+
+  String? _personalInfoWarning(DeliveryManController deliveryManProvider) {
+    final bool isNew = widget.deliveryMan == null;
+    if(deliveryManProvider.firstNameController.text.trim().isEmpty && isNew){
+      return 'first_name_is_required';
+    }else if(deliveryManProvider.lastNameController.text.trim().isEmpty && isNew){
+      return 'last_name_is_required';
+    }else if(deliveryManProvider.emailController.text.trim().isEmpty && isNew){
+      return 'email_is_required';
+    }
+    else if (EmailChecker.isNotValid(deliveryManProvider.emailController.text.trim()) && isNew) {
+      return 'email_is_ot_valid';
+    }else if(deliveryManProvider.phoneController.text.trim().isEmpty && isNew){
+      return 'phone_is_required';
+    }
+    else if(deliveryManProvider.phoneController.text.trim().length<8){
+      return 'phone_number_is_not_valid';
+    }
+    return null;
+  }
+
+  String? _passwordWarning(DeliveryManController deliveryManProvider, AuthController authController) {
+    final bool isNew = widget.deliveryMan == null;
+    if(deliveryManProvider.passwordController.text.trim().isEmpty && isNew){
+      return 'password_is_required';
+    }
+    else if(deliveryManProvider.passwordController.text.trim().length<8 && isNew){
+      return 'password_minimum_length_is_6';
+    }
+    else if(deliveryManProvider.confirmPasswordController.text.trim().isEmpty && isNew){
+      return 'confirm_password_is_required';
+    }else if(deliveryManProvider.passwordController.text.trim() != deliveryManProvider.confirmPasswordController.text.trim()){
+      return 'password_is_mismatch';
+    } else if (deliveryManProvider.passwordController.text.trim().isNotEmpty && !authController.isPasswordValid()) {
+      return 'enter_valid_password';
+    }
+    return null;
+  }
+
+  String? _identityWarning(DeliveryManController deliveryManProvider) {
+    if(deliveryManProvider.identityNumber.text.trim().isEmpty){
+      return 'identity_number_is_required';
+    }else if(deliveryManProvider.identityImages.isEmpty && widget.deliveryMan == null){
+      return 'identity_image_is_required';
+    }
+    return null;
+  }
+
+  DeliveryManBody _buildDeliveryManBody(DeliveryManController deliveryManProvider) {
+    return DeliveryManBody(
+      id: widget.deliveryMan != null ? widget.deliveryMan!.id : 0,
+      fName: deliveryManProvider.firstNameController.text.trim(),
+      lName: deliveryManProvider.lastNameController.text.trim(),
+      address: deliveryManProvider.addressController.text.trim(),
+      phone: deliveryManProvider.phoneController.text.trim(),
+      email: deliveryManProvider.emailController.text.trim(),
+      countryCode: deliveryManProvider.countryDialCode?.substring(1),
+      identityNumber: deliveryManProvider.identityNumber.text.trim(),
+      identityType: deliveryManProvider.identityType,
+      password: deliveryManProvider.passwordController.text.trim(),
+      confirmPassword: deliveryManProvider.confirmPasswordController.text.trim(),
     );
   }
 

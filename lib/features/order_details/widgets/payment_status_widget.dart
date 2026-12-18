@@ -51,64 +51,64 @@ class _PaymentStatusWidgetState extends State<PaymentStatusWidget> {
           SizedBox(height: Dimensions.paddingSizeSmall),
 
           _buildAnotherPaymentInfoPadding(context)
-
-          // ToDo: Offline payment info display logic is currently disabled. Enable it
-          //   Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
-          //   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          //
-          //
-          //     InkWell(onTap: (){
-          //       setState(() {
-          //         showWholeInfo = !showWholeInfo;
-          //       });
-          //     },
-          //       child: Row(children: [
-          //           Text('${getTranslated('payment_method', context)}'),
-          //           if(widget.orderModel?.offlinePayments != null)
-          //              Icon(showWholeInfo?  Icons.keyboard_arrow_up: Icons.keyboard_arrow_down),
-          //         ],
-          //       ),
-          //     ),
-          //     if(widget.orderModel!.paymentMethod != null)
-          //     Text(widget.orderModel!.paymentMethod!.replaceAll('_', ' ').capitalize(),
-          //       style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
-          //   ],
-          //   ),
-          // ),
-          //
-          //   if(widget.orderModel?.offlinePayments != null && showWholeInfo)
-          //     Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-          //       Padding(padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-          //         child: Divider(color: Theme.of(context).primaryColor.withValues(alpha:.5),),
-          //       ),
-          //       Padding(padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-          //         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-          //           Text('${getTranslated('my_payment_info', context)}',style: robotoRegular.copyWith(color: Theme.of(context).primaryColor),),
-          //           Text('${getTranslated('bank_info', context)}', style: robotoBold.copyWith(color: Theme.of(context).primaryColor),),
-          //         ],),
-          //       ),
-          //       ListView.builder(
-          //           shrinkWrap: true,
-          //           itemCount: widget.orderModel?.offlinePayments?.infoKey?.length,
-          //           padding: EdgeInsets.zero,
-          //           physics: const NeverScrollableScrollPhysics(),
-          //           itemBuilder: (context, index){
-          //             String key = widget.orderModel?.offlinePayments?.infoKey?[index];
-          //             String fittedKey = key.replaceAll('_', ' ');
-          //             return PaymentItemCard(leftValue: fittedKey.capitalize(),rightValue: '${widget.orderModel?.offlinePayments?.infoValue?[index]}');
-          //           }),
-          //
-          //
-          //       PaymentItemCard(leftValue: '${getTranslated('note', context)}',rightValue: ''),
-          //
-          //       Text(widget.orderModel?.paymentNote ??'', style: robotoRegular.copyWith(color: Theme.of(context).hintColor),)
-          //
-          //
-          //     ]),
         ],
       ),
     );
   }
+
+  // ToDo: Offline payment info display logic is currently disabled. Enable it
+  //   Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
+  //   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+  //
+  //
+  //     InkWell(onTap: (){
+  //       setState(() {
+  //         showWholeInfo = !showWholeInfo;
+  //       });
+  //     },
+  //       child: Row(children: [
+  //           Text('${getTranslated('payment_method', context)}'),
+  //           if(widget.orderModel?.offlinePayments != null)
+  //              Icon(showWholeInfo?  Icons.keyboard_arrow_up: Icons.keyboard_arrow_down),
+  //         ],
+  //       ),
+  //     ),
+  //     if(widget.orderModel!.paymentMethod != null)
+  //     Text(widget.orderModel!.paymentMethod!.replaceAll('_', ' ').capitalize(),
+  //       style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
+  //   ],
+  //   ),
+  // ),
+  //
+  //   if(widget.orderModel?.offlinePayments != null && showWholeInfo)
+  //     Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
+  //       Padding(padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+  //         child: Divider(color: Theme.of(context).primaryColor.withValues(alpha:.5),),
+  //       ),
+  //       Padding(padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+  //         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
+  //           Text('${getTranslated('my_payment_info', context)}',style: robotoRegular.copyWith(color: Theme.of(context).primaryColor),),
+  //           Text('${getTranslated('bank_info', context)}', style: robotoBold.copyWith(color: Theme.of(context).primaryColor),),
+  //         ],),
+  //       ),
+  //       ListView.builder(
+  //           shrinkWrap: true,
+  //           itemCount: widget.orderModel?.offlinePayments?.infoKey?.length,
+  //           padding: EdgeInsets.zero,
+  //           physics: const NeverScrollableScrollPhysics(),
+  //           itemBuilder: (context, index){
+  //             String key = widget.orderModel?.offlinePayments?.infoKey?[index];
+  //             String fittedKey = key.replaceAll('_', ' ');
+  //             return PaymentItemCard(leftValue: fittedKey.capitalize(),rightValue: '${widget.orderModel?.offlinePayments?.infoValue?[index]}');
+  //           }),
+  //
+  //
+  //       PaymentItemCard(leftValue: '${getTranslated('note', context)}',rightValue: ''),
+  //
+  //       Text(widget.orderModel?.paymentNote ??'', style: robotoRegular.copyWith(color: Theme.of(context).hintColor),)
+  //
+  //
+  //     ]),
 
   Padding _buildPaymentPadding(BuildContext context) {
     return Padding(

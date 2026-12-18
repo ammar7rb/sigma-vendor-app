@@ -94,95 +94,49 @@ class ConfigModel {
     String? companyLogo,
     ImageFullUrl? companyLogoImage,
     int? posActive,
-    String? activeTheme,
-    int? minimumOrderAmountStatus,
-    int? freeDeliveryStatus,
-    int? orderVerification,
-    String? freeDeliveryResponsibility,
+    this.activeTheme,
+    this.minimumOrderAmountStatus,
+    this.freeDeliveryStatus,
+    this.orderVerification,
+    this.freeDeliveryResponsibility,
     int? mapApiStatus,
-    double? productMaxPriceRange,
+    this.productMaxPriceRange,
     SellerAppVersionControl? sellerAppVersionControl,
     String? companyName,
-  }) {
-    _systemDefaultCurrency = systemDefaultCurrency;
-    _baseUrls = baseUrls;
-    _staticUrls = staticUrls;
-    _currencyList = currencyList;
-    _languageList = languageList;
-    _colors = colors;
-    _unit = unit;
-    _aboutUs = aboutUs;
-    _privacyPolicy = privacyPolicy;
-    _faq = faq;
-    _termsConditions = termsConditions;
-    if (refundPolicy != null) {
-      _refundPolicy = refundPolicy;
-    }
-    if (returnPolicy != null) {
-      _returnPolicy = returnPolicy;
-    }
-    if (cancellationPolicy != null) {
-      _cancellationPolicy = cancellationPolicy;
-    }
-    _currencyModel = currencyModel;
-    _shippingMethod = shippingMethod;
-    _version = version;
-    _forgotPasswordVerification = forgotPasswordVerification;
-    _countryCode = countryCode;
-    _decimalPointSettings = decimalPointSettings;
-    if (brandSetting != null) {
-      _brandSetting = brandSetting;
-    }
-    if (digitalProductSetting != null) {
-      _digitalProductSetting = digitalProductSetting;
-    }
-
-    if (digitalPayment != null) {
-      _digitalPayment = digitalPayment;
-    }
-    if (cashOnDelivery != null) {
-      _cashOnDelivery = cashOnDelivery;
-    }
-    if (sellerRegistration != null) {
-      _sellerRegistration = sellerRegistration;
-    }
-    if (companyPhone != null) {
-      _companyPhone = companyPhone;
-    }
-    if (companyEmail != null) {
-      _companyEmail = companyEmail;
-    }
-    _decimalPointSetting = decimalPointSetting;
-    _companyLogo = companyLogo;
-    _companyLogoImage = companyLogoImage;
-    _posActive = posActive;
-    _mapApiStatus = mapApiStatus;
-    this.activeTheme;
-    this.freeDeliveryStatus;
-    this.minimumOrderAmountStatus;
-    this.orderVerification;
-    this.freeDeliveryResponsibility;
-    minimumOrderAmountStatusBySeller;
-    reviewReplyStatus;
-    maintenanceModeData;
-    maintenanceMode;
-    currencySymbolPosition;
-    walletStatus;
-    serverUploadMaxFileSize;
-    this.productMaxPriceRange;
-    _sellerAppVersionControl = sellerAppVersionControl;
-
-    systemTaxType;
-    systemTaxIncludeStatus;
-    isAiFeatureActive;
-    vendorForgotPasswordSmsMethod;
-    systemImageFileUploadMaxSize;
-    systemGeneralFileUploadMaxSize;
-    canVendorEditOrder;
-    _companyName = companyName;
-    paymentMethods;
-    offlinePayment;
-  }
+  })  : _systemDefaultCurrency = systemDefaultCurrency,
+        _baseUrls = baseUrls,
+        _staticUrls = staticUrls,
+        _currencyList = currencyList,
+        _languageList = languageList,
+        _colors = colors,
+        _unit = unit,
+        _aboutUs = aboutUs,
+        _privacyPolicy = privacyPolicy,
+        _faq = faq,
+        _termsConditions = termsConditions,
+        _refundPolicy = refundPolicy,
+        _returnPolicy = returnPolicy,
+        _cancellationPolicy = cancellationPolicy,
+        _currencyModel = currencyModel,
+        _shippingMethod = shippingMethod,
+        _version = version,
+        _forgotPasswordVerification = forgotPasswordVerification,
+        _countryCode = countryCode,
+        _decimalPointSettings = decimalPointSettings,
+        _brandSetting = brandSetting,
+        _digitalProductSetting = digitalProductSetting,
+        _digitalPayment = digitalPayment,
+        _cashOnDelivery = cashOnDelivery,
+        _sellerRegistration = sellerRegistration,
+        _companyPhone = companyPhone,
+        _companyEmail = companyEmail,
+        _decimalPointSetting = decimalPointSetting,
+        _companyLogo = companyLogo,
+        _companyLogoImage = companyLogoImage,
+        _posActive = posActive,
+        _mapApiStatus = mapApiStatus,
+        _sellerAppVersionControl = sellerAppVersionControl,
+        _companyName = companyName;
 
   int? get systemDefaultCurrency => _systemDefaultCurrency;
   BaseUrls? get baseUrls => _baseUrls;
@@ -816,55 +770,53 @@ class En {
   String? _stripe;
   String? _paytm;
 
-  En({String? home, String? signIn, String? myCart, String? shippingMethod, String? banner, String? addMainBanner, String? addFooterBanner, String? mainBannerForm, String? bannerUrl, String? bannerType, String? published, String? mainBannerImage, String? footerBannerForm, String? footerBannerImage, String? bannerTable, String? bannerPhoto, String? categories, String? allCategories, String? latestProducts, String? moreProducts, String? brands, String? brandUpdate, String? viewAll, String? brand, String? brandForm, String? name, String? brandLogo, String? brandTable, String? sl, String? image, String? action, String? save, String? update, String? category, String? icon, String? categoryForm, String? categoryTable, String? slug, String? subCategory, String? subCategoryForm, String? subCategoryTable, String? selectCategoryName, String? cashOnDelivery, String? sslCommerzPayment, String? paypal, String? stripe, String? paytm}) {
-    _home = home;
-    _signIn = signIn;
-    _myCart = myCart;
-    _shippingMethod = shippingMethod;
-    _banner = banner;
-    _addMainBanner = addMainBanner;
-    _addFooterBanner = addFooterBanner;
-    _mainBannerForm = mainBannerForm;
-    _bannerUrl = bannerUrl;
-    _bannerType = bannerType;
-    _published = published;
-    _mainBannerImage = mainBannerImage;
-    _footerBannerForm = footerBannerForm;
-    _footerBannerImage = footerBannerImage;
-    _bannerTable = bannerTable;
-    _bannerPhoto = bannerPhoto;
-    _categories = categories;
-    _allCategories = allCategories;
-    _latestProducts = latestProducts;
-    _moreProducts = moreProducts;
-    _brands = brands;
-    _brandUpdate = brandUpdate;
-    _viewAll = viewAll;
-    _brand = brand;
-    _brandForm = brandForm;
-    _name = name;
-    _brandLogo = brandLogo;
-    _brandTable = brandTable;
-    _sl = sl;
-    _image = image;
-    _action = action;
-    _save = save;
-    _update = update;
-    _category = category;
-    _icon = icon;
-    _categoryForm = categoryForm;
-    _categoryTable = categoryTable;
-    _slug = slug;
-    _subCategory = subCategory;
-    _subCategoryForm = subCategoryForm;
-    _subCategoryTable = subCategoryTable;
-    _selectCategoryName = selectCategoryName;
-    _cashOnDelivery = cashOnDelivery;
-    _sslCommerzPayment = sslCommerzPayment;
-    _paypal = paypal;
-    _stripe = stripe;
-    _paytm = paytm;
-  }
+  En({String? home, String? signIn, String? myCart, String? shippingMethod, String? banner, String? addMainBanner, String? addFooterBanner, String? mainBannerForm, String? bannerUrl, String? bannerType, String? published, String? mainBannerImage, String? footerBannerForm, String? footerBannerImage, String? bannerTable, String? bannerPhoto, String? categories, String? allCategories, String? latestProducts, String? moreProducts, String? brands, String? brandUpdate, String? viewAll, String? brand, String? brandForm, String? name, String? brandLogo, String? brandTable, String? sl, String? image, String? action, String? save, String? update, String? category, String? icon, String? categoryForm, String? categoryTable, String? slug, String? subCategory, String? subCategoryForm, String? subCategoryTable, String? selectCategoryName, String? cashOnDelivery, String? sslCommerzPayment, String? paypal, String? stripe, String? paytm})  : _home = home,
+        _signIn = signIn,
+        _myCart = myCart,
+        _shippingMethod = shippingMethod,
+        _banner = banner,
+        _addMainBanner = addMainBanner,
+        _addFooterBanner = addFooterBanner,
+        _mainBannerForm = mainBannerForm,
+        _bannerUrl = bannerUrl,
+        _bannerType = bannerType,
+        _published = published,
+        _mainBannerImage = mainBannerImage,
+        _footerBannerForm = footerBannerForm,
+        _footerBannerImage = footerBannerImage,
+        _bannerTable = bannerTable,
+        _bannerPhoto = bannerPhoto,
+        _categories = categories,
+        _allCategories = allCategories,
+        _latestProducts = latestProducts,
+        _moreProducts = moreProducts,
+        _brands = brands,
+        _brandUpdate = brandUpdate,
+        _viewAll = viewAll,
+        _brand = brand,
+        _brandForm = brandForm,
+        _name = name,
+        _brandLogo = brandLogo,
+        _brandTable = brandTable,
+        _sl = sl,
+        _image = image,
+        _action = action,
+        _save = save,
+        _update = update,
+        _category = category,
+        _icon = icon,
+        _categoryForm = categoryForm,
+        _categoryTable = categoryTable,
+        _slug = slug,
+        _subCategory = subCategory,
+        _subCategoryForm = subCategoryForm,
+        _subCategoryTable = subCategoryTable,
+        _selectCategoryName = selectCategoryName,
+        _cashOnDelivery = cashOnDelivery,
+        _sslCommerzPayment = sslCommerzPayment,
+        _paypal = paypal,
+        _stripe = stripe,
+        _paytm = paytm;
 
   String? get home => _home;
   String? get signIn => _signIn;

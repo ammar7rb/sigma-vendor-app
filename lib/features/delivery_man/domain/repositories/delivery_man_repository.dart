@@ -172,52 +172,11 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
 
   @override
   Future<ApiResponse> addNewDeliveryMan(XFile? profileImage, List<XFile?> identityImage, DeliveryManBody deliveryManBody,String token,{bool isUpdate = false}) async {
-    http.MultipartRequest request = http.MultipartRequest('POST', Uri.parse(
-        isUpdate?
-        '${AppConstants.baseUrl}${AppConstants.updateDeliveryMan}/${deliveryManBody.id}':
-        '${AppConstants.baseUrl}${AppConstants.addDeliveryMan}'
-    )
-    );
+    http.MultipartRequest request = _buildDeliveryManRequest(deliveryManBody, isUpdate);
     request.headers.addAll(<String,String>{'Authorization': 'Bearer $token'});
-    if(profileImage != null) {
-      Uint8List list = await profileImage.readAsBytes();
-      var part = http.MultipartFile('image', profileImage.readAsBytes().asStream(), list.length, filename: basename(profileImage.path));
-      request.files.add(part);
-    } if(identityImage.isNotEmpty) {
-      if (kDebugMode) {
-        print('Courier request prepared');
-      }
-
-
-     for(int i = 0; i< identityImage.length; i++){
-       Uint8List list = await identityImage[i]!.readAsBytes();
-       var part = http.MultipartFile(
-           'identity_image[]', identityImage[i]!.readAsBytes().asStream(),
-           list.length,
-           filename: basename(identityImage[i]!.path),
-       );
-       request.files.add(part);
-     }
-
-    }
-
-    Map<String, String> fields = {};
-    fields.addAll(<String, String>{
-      'f_name': deliveryManBody.fName!,
-      'l_name': deliveryManBody.lName!,
-      'address': deliveryManBody.address!,
-      'phone': deliveryManBody.phone!,
-      'email': deliveryManBody.email!,
-      'country_code' : deliveryManBody.countryCode!,
-      'identity_number' : deliveryManBody.identityNumber!,
-      'identity_type' : deliveryManBody.identityType!,
-      'password': deliveryManBody.password!,
-      'confirm_password': deliveryManBody.confirmPassword!,
-      '_method': isUpdate? 'put': 'post'
-
-    });
-
-    request.fields.addAll(fields);
+    await _addProfileImage(request, profileImage);
+    await _addIdentityImages(request, identityImage);
+    request.fields.addAll(_deliveryManFields(deliveryManBody, isUpdate));
     if (kDebugMode) {
       print('Delivery man repository request prepared');
     }
@@ -234,6 +193,60 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
     }
+  }
+
+  http.MultipartRequest _buildDeliveryManRequest(DeliveryManBody deliveryManBody, bool isUpdate) {
+    return http.MultipartRequest('POST', Uri.parse(
+        isUpdate?
+        '${AppConstants.baseUrl}${AppConstants.updateDeliveryMan}/${deliveryManBody.id}':
+        '${AppConstants.baseUrl}${AppConstants.addDeliveryMan}'
+    )
+    );
+  }
+
+  Future<void> _addProfileImage(http.MultipartRequest request, XFile? profileImage) async {
+    if(profileImage != null) {
+      Uint8List list = await profileImage.readAsBytes();
+      var part = http.MultipartFile('image', profileImage.readAsBytes().asStream(), list.length, filename: basename(profileImage.path));
+      request.files.add(part);
+    }
+  }
+
+  Future<void> _addIdentityImages(http.MultipartRequest request, List<XFile?> identityImage) async {
+    if(identityImage.isNotEmpty) {
+      if (kDebugMode) {
+        print('Courier request prepared');
+      }
+
+      for(int i = 0; i< identityImage.length; i++){
+        Uint8List list = await identityImage[i]!.readAsBytes();
+        var part = http.MultipartFile(
+            'identity_image[]', identityImage[i]!.readAsBytes().asStream(),
+            list.length,
+            filename: basename(identityImage[i]!.path),
+        );
+        request.files.add(part);
+      }
+    }
+  }
+
+  Map<String, String> _deliveryManFields(DeliveryManBody deliveryManBody, bool isUpdate) {
+    Map<String, String> fields = {};
+    fields.addAll(<String, String>{
+      'f_name': deliveryManBody.fName!,
+      'l_name': deliveryManBody.lName!,
+      'address': deliveryManBody.address!,
+      'phone': deliveryManBody.phone!,
+      'email': deliveryManBody.email!,
+      'country_code' : deliveryManBody.countryCode!,
+      'identity_number' : deliveryManBody.identityNumber!,
+      'identity_type' : deliveryManBody.identityType!,
+      'password': deliveryManBody.password!,
+      'confirm_password': deliveryManBody.confirmPassword!,
+      '_method': isUpdate? 'put': 'post'
+
+    });
+    return fields;
   }
 
   @override

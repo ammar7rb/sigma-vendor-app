@@ -38,12 +38,12 @@ class _DeliveryManInfoWidgetState extends State<DeliveryManInfoWidget> {
   void initState() {
     super.initState();
     if(widget.deliveryMan != null && !widget.isPassword) {
-      Provider.of<DeliveryManController>(context, listen: false).firstNameController.text = widget.deliveryMan!.fName!;
-      Provider.of<DeliveryManController>(context, listen: false).lastNameController.text = widget.deliveryMan!.lName!;
-      Provider.of<DeliveryManController>(context, listen: false).emailController.text = widget.deliveryMan!.email!;
-      Provider.of<DeliveryManController>(context, listen: false).phoneController.text = widget.deliveryMan!.phone!;
+      Provider.of<DeliveryManController>(context, listen: false).firstNameController.text = widget.deliveryMan!.fName ?? '';
+      Provider.of<DeliveryManController>(context, listen: false).lastNameController.text = widget.deliveryMan!.lName ?? '';
+      Provider.of<DeliveryManController>(context, listen: false).emailController.text = widget.deliveryMan!.email ?? '';
+      Provider.of<DeliveryManController>(context, listen: false).phoneController.text = widget.deliveryMan!.phone ?? '';
       Provider.of<DeliveryManController>(context, listen: false).addressController.text = widget.deliveryMan!.address ?? '';
-      Provider.of<DeliveryManController>(context, listen: false).identityNumber.text = widget.deliveryMan!.identityNumber!;
+      Provider.of<DeliveryManController>(context, listen: false).identityNumber.text = widget.deliveryMan!.identityNumber ?? '';
       Provider.of<DeliveryManController>(context, listen: false).setIdentityType(widget.deliveryMan!.identityType);
     }
     Provider.of<AuthController>(context, listen: false).validPassCheck('', isUpdate: false);
@@ -55,71 +55,62 @@ class _DeliveryManInfoWidgetState extends State<DeliveryManInfoWidget> {
         builder: (context, authController, _) {
           return Consumer<DeliveryManController>(
               builder: (authContext, deliveryManProvider, _) {
-                return SingleChildScrollView(
-                  child: Column( crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if(!widget.isPassword) Column(children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                          child: Align(alignment: Alignment.center, child: _buildDeliveryManDottedBorder(context, deliveryManProvider)),
-                        ),
-
-                        _buildProfileImagePadding(context),
-
-
-                        Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                            child: _buildFirstNameCustomTextFieldWidget(context, deliveryManProvider)),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                            child: _buildLastNameCustomTextFieldWidget(context, deliveryManProvider)),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                            child: _buildEmailAddressCustomTextFieldWidget(context, deliveryManProvider)),
-                        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                        _buildEnterPhoneNumberContainer(deliveryManProvider, context),
-                        const SizedBox(height: Dimensions.paddingSizeMedium),
-
-                        Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                            child: _buildAddressCustomTextFieldWidget(deliveryManProvider, context)),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        _buildSelectIdentityTypePadding(context, deliveryManProvider),
-
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-                        _buildIdentityNumberContainer(context, deliveryManProvider),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        _buildIdentityImagePadding(context),
-
-
-                        widget.deliveryMan != null && widget.deliveryMan!.identityImageFullUrl!.isNotEmpty?
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge,vertical: Dimensions.fontSizeExtraSmall),
-                          child: _buildDeliveryManListView(widthSize),
-                        ) : const SizedBox(),
-
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                          child: _buildCameraPlaceholderListView(deliveryManProvider, widthSize),
-                        ),
-                      ]),
-
-
-                      if(widget.isPassword)_buildConfirmPasswordColumn(context, deliveryManProvider, authController)
-                    ],
-                  ),
-                );
+                return _buildBody(context, authController, deliveryManProvider, widthSize);
               }
           );
         }
     );
+  }
+
+  Widget _buildBody(BuildContext context, AuthController authController, DeliveryManController deliveryManProvider, double widthSize) {
+    return SingleChildScrollView(
+      child: Column( crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if(!widget.isPassword) _buildProfileColumn(context, deliveryManProvider, widthSize),
+          if(widget.isPassword) _buildConfirmPasswordColumn(context, deliveryManProvider, authController)
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfileColumn(BuildContext context, DeliveryManController deliveryManProvider, double widthSize) {
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+        child: Align(alignment: Alignment.center, child: _buildDeliveryManDottedBorder(context, deliveryManProvider)),
+      ),
+      _buildProfileImagePadding(context),
+      _buildFieldContainer(_buildFirstNameCustomTextFieldWidget(context, deliveryManProvider)),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildFieldContainer(_buildLastNameCustomTextFieldWidget(context, deliveryManProvider)),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildFieldContainer(_buildEmailAddressCustomTextFieldWidget(context, deliveryManProvider)),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+      _buildEnterPhoneNumberContainer(deliveryManProvider, context),
+      const SizedBox(height: Dimensions.paddingSizeMedium),
+      _buildFieldContainer(_buildAddressCustomTextFieldWidget(deliveryManProvider, context)),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildSelectIdentityTypePadding(context, deliveryManProvider),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      _buildIdentityNumberContainer(context, deliveryManProvider),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildIdentityImagePadding(context),
+      widget.deliveryMan != null && (widget.deliveryMan!.identityImageFullUrl?.isNotEmpty ?? false) ?
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge,vertical: Dimensions.fontSizeExtraSmall),
+        child: _buildDeliveryManListView(widthSize),
+      ) : const SizedBox(),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+        child: _buildCameraPlaceholderListView(deliveryManProvider, widthSize),
+      ),
+    ]);
+  }
+
+  Container _buildFieldContainer(Widget child) {
+    return Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
+        bottom: Dimensions.paddingSizeSmall),
+      child: child);
   }
 
   DottedBorder _buildDeliveryManDottedBorder(BuildContext context, DeliveryManController deliveryManProvider) {
