@@ -73,6 +73,13 @@ class _OrderListFilterBottomSheetState
   }
 
   @override
+  void dispose() {
+    minPriceController.dispose();
+    maxPriceController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final Size size = MediaQuery.sizeOf(context);
     bool isKeyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
@@ -989,83 +996,85 @@ class _ButtonWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<OrderController>(builder: (context, orderController, _) {
-      return Container(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          boxShadow: [
-            BoxShadow(
-                color: Colors.grey[
-                    Provider.of<ThemeController>(context).darkTheme
-                        ? 800
-                        : 200]!,
-                spreadRadius: 0.5,
-                blurRadius: 0.3)
-          ],
-        ),
-        child:
-            Consumer<ProductController>(builder: (ctx, productController, _) {
-          return Row(children: [
-            Expanded(
-                child: _buildClearFilterCustomButtonWidget(context, orderController)),
-            const SizedBox(width: Dimensions.paddingSizeSmall),
-            Expanded(
-                child: CustomButtonWidget(
-              isLoading: false,
-              btnTxt: '${getTranslated('filter', context)}',
-              backgroundColor: (ValidationHelper.canOrderFilter(
-                          orderController.filterModel) ||
-                      Provider.of<CustomerController>(context, listen: false)
-                              .customerId !=
-                          0)
-                  ? Theme.of(context).primaryColor
-                  : Theme.of(context).hintColor.withValues(alpha: .5),
-              onTap: !ValidationHelper.canOrderFilter(
-                      orderController.filterModel)
-                  ? null
-                  : () async {
-                      int selectedCustomerId = Provider.of<CustomerController>(
-                                  context,
-                                  listen: false)
-                              .customerId ??
-                          -1;
-                      orderController.filterModel.selectedCustomerId =
-                          selectedCustomerId == -1
-                              ? 'all'
-                              : selectedCustomerId.toString();
-                      if (orderController.filterModel.filterDateType ==
-                              'custom_date' &&
-                          (orderController.startDateFilter == null ||
-                              orderController.endDateFilter == null)) {
-                        showCustomSnackBarWidget(
-                            getTranslated(
-                                "please_select_start_and_end_date", context),
-                            context,
-                            isError: true);
-                      } else if (orderController.filterModel.filterDateType ==
-                              'custom_date' &&
-                          orderController.endDateFilter!
-                              .isBefore(orderController.startDateFilter!)) {
-                        showCustomSnackBarWidget(
-                            getTranslated(
-                                "end_date_should_not_before_start_date",
-                                context),
-                            context,
-                            isError: true);
-                      } else {
-                        await orderController.getOrderList(
-                            context,
-                            1,
-                            orderController.orderType,
-                            orderController.filterModel);
-                      }
-                      if (context.mounted) Navigator.pop(context);
-                    },
-            )),
-          ]);
-        }),
-      );
+      return _buildContainer(context, orderController);
     });
+  }
+
+  Container _buildContainer(BuildContext context, OrderController orderController) {
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        boxShadow: [
+          BoxShadow(
+              color: Colors.grey[
+                  Provider.of<ThemeController>(context).darkTheme
+                      ? 800
+                      : 200]!,
+              spreadRadius: 0.5,
+              blurRadius: 0.3)
+        ],
+      ),
+      child:
+          Consumer<ProductController>(builder: (ctx, productController, _) {
+        return _buildActionRow(context, orderController);
+      }),
+    );
+  }
+
+  Row _buildActionRow(BuildContext context, OrderController orderController) {
+    return Row(children: [
+      Expanded(
+          child: _buildClearFilterCustomButtonWidget(context, orderController)),
+      const SizedBox(width: Dimensions.paddingSizeSmall),
+      Expanded(
+          child: _buildFilterCustomButtonWidget(context, orderController)),
+    ]);
+  }
+
+  CustomButtonWidget _buildFilterCustomButtonWidget(BuildContext context, OrderController orderController) {
+    return CustomButtonWidget(
+      isLoading: false,
+      btnTxt: '${getTranslated('filter', context)}',
+      backgroundColor: (ValidationHelper.canOrderFilter(
+                  orderController.filterModel) ||
+              Provider.of<CustomerController>(context, listen: false)
+                      .customerId !=
+                  0)
+          ? Theme.of(context).primaryColor
+          : Theme.of(context).hintColor.withValues(alpha: .5),
+      onTap: !ValidationHelper.canOrderFilter(orderController.filterModel)
+          ? null
+          : () => _applyFilters(context, orderController),
+    );
+  }
+
+  Future<void> _applyFilters(BuildContext context, OrderController orderController) async {
+    int selectedCustomerId = Provider.of<CustomerController>(
+                context,
+                listen: false)
+            .customerId ??
+        -1;
+    orderController.filterModel.selectedCustomerId =
+        selectedCustomerId == -1 ? 'all' : selectedCustomerId.toString();
+    if (orderController.filterModel.filterDateType == 'custom_date' &&
+        (orderController.startDateFilter == null ||
+            orderController.endDateFilter == null)) {
+      showCustomSnackBarWidget(
+          getTranslated("please_select_start_and_end_date", context),
+          context,
+          isError: true);
+    } else if (orderController.filterModel.filterDateType == 'custom_date' &&
+        orderController.endDateFilter!.isBefore(orderController.startDateFilter!)) {
+      showCustomSnackBarWidget(
+          getTranslated("end_date_should_not_before_start_date", context),
+          context,
+          isError: true);
+    } else {
+      await orderController.getOrderList(context, 1, orderController.orderType,
+          orderController.filterModel);
+    }
+    if (context.mounted) Navigator.pop(context);
   }
 
   CustomButtonWidget _buildClearFilterCustomButtonWidget(BuildContext context, OrderController orderController) {

@@ -66,59 +66,13 @@ class ProductHelper {
   static String htmlToPlainText(String htmlContent) {
     // Parse HTML string
     Document document = parse(htmlContent);
-
-    StringBuffer buffer = StringBuffer();
-    int olIndex = 1; // for ordered lists
-
-    void parseNode(Node node) {
-      if (node is Element) {
-        switch (node.localName) {
-          case 'h1':
-          case 'h2':
-          case 'h3':
-          case 'h4':
-          case 'h5':
-          case 'h6':
-            buffer.writeln('\n${node.text.trim()}\n');
-            break;
-          case 'p':
-            buffer.writeln('${node.text.trim()}\n');
-            break;
-          case 'li':
-          // detect if parent is <ol>
-            if (node.parent?.localName == 'ol') {
-              buffer.writeln('$olIndex. ${node.text.trim()}');
-              olIndex++;
-            } else {
-              buffer.writeln('• ${node.text.trim()}');
-            }
-            break;
-          case 'ol':
-            olIndex = 1; // reset counter
-            node.nodes.forEach(parseNode);
-            buffer.writeln();
-            break;
-          case 'ul':
-            node.nodes.forEach(parseNode);
-            buffer.writeln();
-            break;
-          case 'br':
-            buffer.writeln();
-            break;
-          default:
-            node.nodes.forEach(parseNode);
-        }
-      } else if (node is Text) {
-        final text = node.text.trim();
-        if (text.isNotEmpty) buffer.write('$text ');
-      }
-    }
+    final converter = _HtmlPlainTextConverter();
 
     // Parse body
-    document.body?.nodes.forEach(parseNode);
+    document.body?.nodes.forEach(converter.parseNode);
 
     // Clean up multiple blank lines
-    String plainText = buffer.toString()
+    String plainText = converter.buffer.toString()
         .replaceAll(RegExp(r'\n\s*\n\s*\n+'), '\n\n')
         .trim();
 
@@ -147,4 +101,57 @@ class ProductHelper {
   }
 
 
+}
+
+class _HtmlPlainTextConverter {
+  final StringBuffer buffer = StringBuffer();
+  int olIndex = 1; // for ordered lists
+
+  void parseNode(Node node) {
+    if (node is Element) {
+      switch (node.localName) {
+        case 'h1':
+        case 'h2':
+        case 'h3':
+        case 'h4':
+        case 'h5':
+        case 'h6':
+          buffer.writeln('\n${node.text.trim()}\n');
+          break;
+        case 'p':
+          buffer.writeln('${node.text.trim()}\n');
+          break;
+        case 'li':
+          _writeListItem(node);
+          break;
+        case 'ol':
+          olIndex = 1; // reset counter
+          node.nodes.forEach(parseNode);
+          buffer.writeln();
+          break;
+        case 'ul':
+          node.nodes.forEach(parseNode);
+          buffer.writeln();
+          break;
+        case 'br':
+          buffer.writeln();
+          break;
+        default:
+          node.nodes.forEach(parseNode);
+      }
+    } else if (node is Text) {
+      final text = node.text.trim();
+      if (text.isNotEmpty) buffer.write('$text ');
+    }
+  }
+
+  void _writeListItem(Element node) {
+    // detect if parent is <ol>
+    if (node.parent?.localName == 'ol') {
+      buffer.writeln('$olIndex. ${node.text.trim()}');
+      olIndex++;
+    } else {
+      buffer.writeln('• ${node.text.trim()}');
+    }
+  }
 }

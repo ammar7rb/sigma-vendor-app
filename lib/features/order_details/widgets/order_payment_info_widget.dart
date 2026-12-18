@@ -19,177 +19,192 @@ class OrderPaymentInfoWidget extends StatelessWidget {
       ConfigModel? configModel =
           Provider.of<SplashController>(context, listen: false).configModel;
 
-      return Container(
-        decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-                color: Theme.of(context).hintColor.withValues(alpha: 0.2),
-                spreadRadius: 1.5,
-                blurRadius: 3)
-          ],
-          color: Theme.of(context).cardColor,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-              horizontal: Dimensions.paddingSizeDefault),
-          child: Column(
-            children: [
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-
-              if (configModel?.orderVerification == 1 &&
-                  orderProvider.orderDetails?.first.order?.orderType !=
-                      'POS') ..._buildOrderProviderChildren(context, orderProvider, configModel),
-
-              if (configModel?.orderVerification == 1 &&
-                  orderProvider.orderDetails?.first.order?.orderType != 'POS')
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-              _buildOrderDateDetailsRow(context, orderProvider),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-              _buildSizedBox2(context),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-              _buildOrderTypeRow(context, orderProvider),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-              /// Todo: payment method remove
-              // Row(
-              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              //   children: [
-              //     Text(
-              //       getTranslated('payment_method', context) ?? '',
-              //       style: robotoRegular.copyWith(color: Theme.of(context).textTheme.titleMedium?.color)
-              //     ),
-              //
-              //     Text((orderProvider.orderDetails?.first.order?.paymentStatus != null && orderProvider.orderDetails!.first.order!.paymentStatus!.isNotEmpty) ?
-              //     getTranslated(orderProvider.orderDetails?.first.order?.paymentStatus, context) ?? orderProvider.orderDetails!.first.order!.paymentStatus!
-              //       : 'Digital Payment',
-              //       style: titilliumSemiBold.copyWith(
-              //         fontSize: Dimensions.fontSizeDefault,
-              //         color: orderProvider.orderDetails?.first.order?.paymentStatus == 'paid' ?
-              //         Theme.of(context).colorScheme.onTertiaryContainer : Theme.of(context).colorScheme.error
-              //       )
-              //     )
-              //   ],
-              // ),
-
-              // const SizedBox(height: Dimensions.paddingSizeSmall),
-              // SizedBox(height: 1, child: Divider(thickness: .200, color: Theme.of(context).hintColor.withValues(alpha: 0.45))),
-              // const SizedBox(height: Dimensions.paddingSizeSmall),
-              //
-              //
-              // Row(
-              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              //   children: [
-              //     Text(
-              //       getTranslated('payment_method', context) ?? '',
-              //       style: robotoRegular.copyWith(color: Theme.of(context).textTheme.titleMedium?.color)
-              //     ),
-              //
-              //     Text(orderProvider.orderDetails!.first.order!.paymentMethod!.replaceAll('_', ' ').capitalize(),
-              //         style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).primaryColor)
-              //     )
-              //   ],
-              // ),
-              // const SizedBox(height: Dimensions.paddingSizeSmall),
-              // SizedBox(height: 1, child: Divider(thickness: .200, color: Theme.of(context).hintColor.withValues(alpha: 0.45))),
-
-              if (orderProvider.orderDetails?.first.order
-                          ?.bringChangeAmountCurrency !=
-                      null &&
-                  (double.tryParse(orderProvider.orderDetails!.first.order!
-                              .bringChangeAmountCurrency
-                              .toString()) ??
-                          0) >
-                      0) ...[
-                _buildSizedBox(context),
-                Container(
-                    decoration: BoxDecoration(
-                      borderRadius:
-                          BorderRadius.circular(Dimensions.radiusSmall),
-                      boxShadow: [
-                        BoxShadow(
-                            color: Theme.of(context)
-                                .hintColor
-                                .withValues(alpha: 0.2),
-                            spreadRadius: 3,
-                            blurRadius: 3)
-                      ],
-                      color: Theme.of(context).cardColor,
-                    ),
-                    padding: EdgeInsets.all(Dimensions.paddingSizeDefault),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildChangeRequestText(context),
-                        SizedBox(height: Dimensions.paddingSizeSmall),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                              vertical: Dimensions.paddingSizeSmall,
-                              horizontal: Dimensions.paddingSizeDefault),
-                          decoration: BoxDecoration(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onPrimary
-                                  .withValues(alpha: .15),
-                              borderRadius: BorderRadius.circular(
-                                  Dimensions.radiusSmall)),
-                          child: RichText(
-                              text: TextSpan(children: [
-                            TextSpan(
-                              text: getTranslated('please_bring', context),
-                              style: titilliumRegular.copyWith(
-                                fontSize: Dimensions.fontSizeSmall,
-                                color: Theme.of(context)
-                                    .textTheme
-                                    .titleLarge
-                                    ?.color,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            TextSpan(
-                              text: PriceConverter.convertPrice(
-                                  context,
-                                  (double.tryParse(orderProvider
-                                          .orderDetails!
-                                          .first
-                                          .order!
-                                          .bringChangeAmountCurrency
-                                          .toString()) ??
-                                      0)),
-                              style: titilliumBold.copyWith(
-                                fontSize: Dimensions.fontSizeSmall,
-                                color: Theme.of(context)
-                                    .textTheme
-                                    .titleLarge
-                                    ?.color,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            TextSpan(
-                              text: getTranslated(
-                                  'in_change_when_making_the_delivery',
-                                  context),
-                              style: titilliumRegular.copyWith(
-                                fontSize: Dimensions.fontSizeSmall,
-                                color: Theme.of(context)
-                                    .textTheme
-                                    .titleLarge
-                                    ?.color,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                          ])),
-                        )
-                      ],
-                    )),
-                SizedBox(height: Dimensions.paddingSizeDefault),
-              ]
-            ],
-          ),
-        ),
-      );
+      return _buildPaymentInfoCard(context, orderProvider, configModel);
     });
+  }
+
+  Widget _buildPaymentInfoCard(BuildContext context, OrderDetailsController orderProvider, ConfigModel? configModel) {
+    return Container(
+      decoration: BoxDecoration(
+        boxShadow: [
+          BoxShadow(
+              color: Theme.of(context).hintColor.withValues(alpha: 0.2),
+              spreadRadius: 1.5,
+              blurRadius: 3)
+        ],
+        color: Theme.of(context).cardColor,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: Dimensions.paddingSizeDefault),
+        child: Column(
+          children: _buildPaymentInfoRows(context, orderProvider, configModel),
+        ),
+      ),
+    );
+  }
+
+  /// Todo: payment method remove
+  // Row(
+  //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //   children: [
+  //     Text(
+  //       getTranslated('payment_method', context) ?? '',
+  //       style: robotoRegular.copyWith(color: Theme.of(context).textTheme.titleMedium?.color)
+  //     ),
+  //
+  //     Text((orderProvider.orderDetails?.first.order?.paymentStatus != null && orderProvider.orderDetails!.first.order!.paymentStatus!.isNotEmpty) ?
+  //     getTranslated(orderProvider.orderDetails?.first.order?.paymentStatus, context) ?? orderProvider.orderDetails!.first.order!.paymentStatus!
+  //       : 'Digital Payment',
+  //       style: titilliumSemiBold.copyWith(
+  //         fontSize: Dimensions.fontSizeDefault,
+  //         color: orderProvider.orderDetails?.first.order?.paymentStatus == 'paid' ?
+  //         Theme.of(context).colorScheme.onTertiaryContainer : Theme.of(context).colorScheme.error
+  //       )
+  //     )
+  //   ],
+  // ),
+
+  // const SizedBox(height: Dimensions.paddingSizeSmall),
+  // SizedBox(height: 1, child: Divider(thickness: .200, color: Theme.of(context).hintColor.withValues(alpha: 0.45))),
+  // const SizedBox(height: Dimensions.paddingSizeSmall),
+  //
+  //
+  // Row(
+  //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //   children: [
+  //     Text(
+  //       getTranslated('payment_method', context) ?? '',
+  //       style: robotoRegular.copyWith(color: Theme.of(context).textTheme.titleMedium?.color)
+  //     ),
+  //
+  //     Text(orderProvider.orderDetails!.first.order!.paymentMethod!.replaceAll('_', ' ').capitalize(),
+  //         style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).primaryColor)
+  //     )
+  //   ],
+  // ),
+  // const SizedBox(height: Dimensions.paddingSizeSmall),
+  // SizedBox(height: 1, child: Divider(thickness: .200, color: Theme.of(context).hintColor.withValues(alpha: 0.45))),
+
+  List<Widget> _buildPaymentInfoRows(BuildContext context, OrderDetailsController orderProvider, ConfigModel? configModel) {
+    return [
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      if (configModel?.orderVerification == 1 &&
+          orderProvider.orderDetails?.first.order?.orderType !=
+              'POS') ..._buildOrderProviderChildren(context, orderProvider, configModel),
+
+      if (configModel?.orderVerification == 1 &&
+          orderProvider.orderDetails?.first.order?.orderType != 'POS')
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildOrderDateDetailsRow(context, orderProvider),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildSizedBox2(context),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildOrderTypeRow(context, orderProvider),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      ..._buildChangeAmountSection(context, orderProvider),
+    ];
+  }
+
+  List<Widget> _buildChangeAmountSection(BuildContext context, OrderDetailsController orderProvider) {
+    if (orderProvider.orderDetails?.first.order
+                ?.bringChangeAmountCurrency !=
+            null &&
+        (double.tryParse(orderProvider.orderDetails!.first.order!
+                    .bringChangeAmountCurrency
+                    .toString()) ??
+                0) >
+            0) {
+      return [
+        _buildSizedBox(context),
+        Container(
+            decoration: BoxDecoration(
+              borderRadius:
+                  BorderRadius.circular(Dimensions.radiusSmall),
+              boxShadow: [
+                BoxShadow(
+                    color: Theme.of(context)
+                        .hintColor
+                        .withValues(alpha: 0.2),
+                    spreadRadius: 3,
+                    blurRadius: 3)
+              ],
+              color: Theme.of(context).cardColor,
+            ),
+            padding: EdgeInsets.all(Dimensions.paddingSizeDefault),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildChangeRequestText(context),
+                SizedBox(height: Dimensions.paddingSizeSmall),
+                _buildPleaseBringContainer(context, orderProvider),
+              ],
+            )),
+        SizedBox(height: Dimensions.paddingSizeDefault),
+      ];
+    }
+    return [];
+  }
+
+  Widget _buildPleaseBringContainer(BuildContext context, OrderDetailsController orderProvider) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+          vertical: Dimensions.paddingSizeSmall,
+          horizontal: Dimensions.paddingSizeDefault),
+      decoration: BoxDecoration(
+          color: Theme.of(context)
+              .colorScheme
+              .onPrimary
+              .withValues(alpha: .15),
+          borderRadius: BorderRadius.circular(
+              Dimensions.radiusSmall)),
+      child: RichText(
+          text: TextSpan(children: [
+        _buildInfoTextSpan(
+          context,
+          getTranslated('please_bring', context),
+          titilliumRegular,
+          FontWeight.w400,
+        ),
+        _buildInfoTextSpan(
+          context,
+          PriceConverter.convertPrice(context, _bringChangeAmount(orderProvider)),
+          titilliumBold,
+          FontWeight.w600,
+        ),
+        _buildInfoTextSpan(
+          context,
+          getTranslated('in_change_when_making_the_delivery', context),
+          titilliumRegular,
+          FontWeight.w400,
+        ),
+      ])),
+    );
+  }
+
+  double _bringChangeAmount(OrderDetailsController orderProvider) {
+    return double.tryParse(orderProvider
+            .orderDetails!
+            .first
+            .order!
+            .bringChangeAmountCurrency
+            .toString()) ??
+        0;
+  }
+
+  TextSpan _buildInfoTextSpan(BuildContext context, String? text, TextStyle style, FontWeight fontWeight) {
+    return TextSpan(
+      text: text,
+      style: style.copyWith(
+        fontSize: Dimensions.fontSizeSmall,
+        color: Theme.of(context).textTheme.titleLarge?.color,
+        fontWeight: fontWeight,
+      ),
+    );
   }
 
   List<Widget> _buildOrderProviderChildren(BuildContext context, OrderDetailsController orderProvider, ConfigModel? configModel) {

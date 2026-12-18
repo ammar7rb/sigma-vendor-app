@@ -32,7 +32,12 @@ class _ClearanceProductWidgetState extends State<ClearanceProductWidget> {
   final tooltipController = JustTheController();
 
   @override
-  Widget build(BuildContext context) {
+  void dispose() {
+    tooltipController.dispose();
+    super.dispose();
+  }
+
+  bool _shouldShowAmountAlert(BuildContext context) {
     bool showAmountAlert = false;
 
     if(widget.products.product?.clearanceSale?.discountType == 'flat' || widget.products.product?.clearanceSale?.discountType == 'amount') {
@@ -54,13 +59,16 @@ class _ClearanceProductWidgetState extends State<ClearanceProductWidget> {
           ? widget.products.product!.clearanceSale?.discountAmount
           : 0);
 
-
-
       if(double.parse(discountedPrice) < minVariationPrice && (0 > double.parse(discountedPrice)) ) {
         showAmountAlert = true;
       }
     }
+    return showAmountAlert;
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    bool showAmountAlert = _shouldShowAmountAlert(context);
 
     return Padding(
       padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault, bottom: Dimensions.paddingSizeSmall),
@@ -74,135 +82,146 @@ class _ClearanceProductWidgetState extends State<ClearanceProductWidget> {
             border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.15), width: .75)),
           child: Column(
             children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withValues(alpha:0.15),
-                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                  border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.15), width: .75)
-                ),
-                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildProductsContainer(context),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                    Expanded(
-                      child: Text(widget.products.product?.name ?? '',
-                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                      ),
-                    ),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-
-
-
-                    Consumer<ClearanceSaleController>(
-                      builder: (context, clearanceController, child) {
-                        return PopupMenuButton<int>(
-                          icon:  _buildMoreVertContainer(context),
-                          offset: const Offset(0, 40),
-                          onSelected: (value) => _handleProductsSelected(value, context),
-                          itemBuilder: (context) => [
-                            PopupMenuItem(
-                              value: 1,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(getTranslated('statuss', context)!,
-                                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-                                  ),
-
-                                  const SizedBox(width: 25),
-
-                                  Consumer<ClearanceSaleController>(
-                                    builder: (context, clearanceController, child) {
-                                      return FlutterSwitch(width: 40.0, height: 20.0, toggleSize: 18.0,
-                                        value: widget.products.isActive == 1,
-                                        borderRadius: 20.0,
-                                        activeColor: Theme.of(context).primaryColor,
-                                        padding: 1.0,
-                                        onToggle:(bool isActive) {
-                                          if(showAmountAlert) {
-                                            showCustomSnackBarWidget(getTranslated("your_products_unit", context), context, isError: false, sanckBarType: SnackBarType.warning);
-                                          } else {
-                                            clearanceController.updateClearanceSaleProductStatus(widget.products.productId!, isActive ? 1 : 0, widget.index!);
-                                          }
-                                        },
-                                      );
-                                    }
-                                  ),
-                                ],
-                              ),
-                            ),
-
-
-                            if (clearanceController.clearanceConfigModel?.discountType != 'flat' )...[
-                              _buildEditDiscountPopupMenuItem(context)
-                            ],
-
-                            _buildDeleteProductPopupMenuItem(context),
-                          ],
-                        );
-                      }
-                    ),
-
-                  ],
-                ),
-              ),
-
-
-
-              Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-
-                            Row(children: [
-
-                                Text(PriceConverter.convertPrice(context, widget.products.product?.unitPrice,
-                                   discountType: (widget.products.product?.clearanceSale?.discountAmount ?? 0)  > 0
-                                     ? widget.products.product?.clearanceSale?.discountType
-                                     : widget.products.product?.discountType,
-                                   discount: (widget.products.product?.clearanceSale?.discountAmount ?? 0)  > 0
-                                     ? showAmountAlert ? 0 :  widget.products.product?.clearanceSale?.discountAmount
-                                     : widget.products.product?.discount
-                                ), style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge)),
-
-
-                                widget.products.product!.discount! > 0  || ((widget.products.product!.clearanceSale?.discountAmount ?? 0) > 0) ? showAmountAlert
-                                ? const SizedBox() :
-                                _buildProductsPadding(context) : const SizedBox.shrink(),
-
-
-                                showAmountAlert ?
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                                  child: _buildYourProductsUnitJustTheTooltip(context),
-                                ) : const SizedBox(),
-                              ]),
-
-                            _buildCategoryWrap(context),
-                          ],
-                        )
-                    ),
-
-                    _buildDiscountContainer(context),
-                  ],
-                ),
-              ),
-
-
-
+              _buildProductHeaderContainer(context, showAmountAlert),
+              _buildProductDetailsContainer(context, showAmountAlert),
             ],
           )
         ),
       ),
     );
+  }
+
+  Container _buildProductHeaderContainer(BuildContext context, bool showAmountAlert) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).primaryColor.withValues(alpha:0.15),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.15), width: .75)
+      ),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildProductsContainer(context),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+
+          Expanded(
+            child: Text(widget.products.product?.name ?? '',
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+            ),
+          ),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+
+          Consumer<ClearanceSaleController>(
+            builder: (context, clearanceController, child) {
+              return _buildActionsPopupMenu(context, clearanceController, showAmountAlert);
+            }
+          ),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuButton<int> _buildActionsPopupMenu(BuildContext context, ClearanceSaleController clearanceController, bool showAmountAlert) {
+    return PopupMenuButton<int>(
+      icon:  _buildMoreVertContainer(context),
+      offset: const Offset(0, 40),
+      onSelected: (value) => _handleProductsSelected(value, context),
+      itemBuilder: (context) => _buildActionMenuItems(context, clearanceController, showAmountAlert),
+    );
+  }
+
+  List<PopupMenuItem<int>> _buildActionMenuItems(BuildContext context, ClearanceSaleController clearanceController, bool showAmountAlert) {
+    return [
+      PopupMenuItem(
+        value: 1,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(getTranslated('statuss', context)!,
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
+            ),
+
+            const SizedBox(width: 25),
+
+            _buildStatusSwitch(context, showAmountAlert),
+          ],
+        ),
+      ),
+
+      if (clearanceController.clearanceConfigModel?.discountType != 'flat' )...[
+        _buildEditDiscountPopupMenuItem(context)
+      ],
+
+      _buildDeleteProductPopupMenuItem(context),
+    ];
+  }
+
+  Consumer<ClearanceSaleController> _buildStatusSwitch(BuildContext context, bool showAmountAlert) {
+    return Consumer<ClearanceSaleController>(
+      builder: (context, clearanceController, child) {
+        return FlutterSwitch(width: 40.0, height: 20.0, toggleSize: 18.0,
+          value: widget.products.isActive == 1,
+          borderRadius: 20.0,
+          activeColor: Theme.of(context).primaryColor,
+          padding: 1.0,
+          onToggle:(bool isActive) {
+            if(showAmountAlert) {
+              showCustomSnackBarWidget(getTranslated("your_products_unit", context), context, isError: false, sanckBarType: SnackBarType.warning);
+            } else {
+              clearanceController.updateClearanceSaleProductStatus(widget.products.productId!, isActive ? 1 : 0, widget.index!);
+            }
+          },
+        );
+      }
+    );
+  }
+
+  Padding _buildProductDetailsContainer(BuildContext context, bool showAmountAlert) {
+    return Padding(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildPriceRow(context, showAmountAlert),
+                  _buildCategoryWrap(context),
+                ],
+              )
+          ),
+          _buildDiscountContainer(context),
+        ],
+      ),
+    );
+  }
+
+  Row _buildPriceRow(BuildContext context, bool showAmountAlert) {
+    return Row(children: [
+
+        Text(PriceConverter.convertPrice(context, widget.products.product?.unitPrice,
+           discountType: (widget.products.product?.clearanceSale?.discountAmount ?? 0)  > 0
+             ? widget.products.product?.clearanceSale?.discountType
+             : widget.products.product?.discountType,
+           discount: (widget.products.product?.clearanceSale?.discountAmount ?? 0)  > 0
+             ? showAmountAlert ? 0 :  widget.products.product?.clearanceSale?.discountAmount
+             : widget.products.product?.discount
+        ), style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge)),
+
+
+        widget.products.product!.discount! > 0  || ((widget.products.product!.clearanceSale?.discountAmount ?? 0) > 0) ? showAmountAlert
+        ? const SizedBox() :
+        _buildProductsPadding(context) : const SizedBox.shrink(),
+
+
+        showAmountAlert ?
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+          child: _buildYourProductsUnitJustTheTooltip(context),
+        ) : const SizedBox(),
+      ]);
   }
 
   void _handleProductsSelected(int value, BuildContext context) {

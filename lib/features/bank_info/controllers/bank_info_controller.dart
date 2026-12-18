@@ -74,47 +74,51 @@ class BankInfoController extends ChangeNotifier {
     if (apiResponse.response != null &&
         apiResponse.response!.data != null &&
         apiResponse.response!.statusCode == 200) {
-      _userEarnings = [];
-      _userCommissions = [];
-      _earnings = [];
-      _commission = [];
-      _earnings.addAll(apiResponse.response!.data['seller_earn']);
-      _commission.addAll(apiResponse.response!.data['commission_earn']);
-      for (dynamic data in _earnings) {
-        try {
-          _userEarnings!.add(data.toDouble());
-        } catch (e) {
-          _userEarnings!.add(double.parse(data.toString()));
-        }
-      }
-      for (dynamic data in _commission) {
-        try {
-          _userCommissions!.add(data.toDouble());
-        } catch (e) {
-          _userCommissions!.add(double.parse(data.toString()));
-        }
-      }
-      _userEarnings!.insert(0, 0);
-      _userCommissions!.insert(0, 0);
-      List<double?> counts = [];
-      List<double?> comCounts = [];
-      counts.addAll(_userEarnings!);
-      comCounts.addAll(_userCommissions!);
-      counts.sort();
-      comCounts.sort();
-      double max = 0;
-      max = counts.isNotEmpty ? counts[counts.length - 1] ?? 0 : 0;
-      double maxx = 0;
-      maxx = counts.isNotEmpty ? comCounts[comCounts.length - 1] ?? 0 : 0;
-      if (max > maxx) {
-        _lim = max;
-      } else {
-        _lim = maxx;
-      }
+      _applyDashboardRevenue(apiResponse.response!.data);
     } else {
       ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
+  }
+
+  void _applyDashboardRevenue(dynamic data) {
+    _userEarnings = [];
+    _userCommissions = [];
+    _earnings = [];
+    _commission = [];
+    _earnings.addAll(data['seller_earn']);
+    _commission.addAll(data['commission_earn']);
+    for (dynamic value in _earnings) {
+      _userEarnings!.add(_parseRevenueAmount(value));
+    }
+    for (dynamic value in _commission) {
+      _userCommissions!.add(_parseRevenueAmount(value));
+    }
+    _userEarnings!.insert(0, 0);
+    _userCommissions!.insert(0, 0);
+    List<double?> counts = [];
+    List<double?> comCounts = [];
+    counts.addAll(_userEarnings!);
+    comCounts.addAll(_userCommissions!);
+    counts.sort();
+    comCounts.sort();
+    double max = 0;
+    max = counts.isNotEmpty ? counts[counts.length - 1] ?? 0 : 0;
+    double maxx = 0;
+    maxx = counts.isNotEmpty ? comCounts[comCounts.length - 1] ?? 0 : 0;
+    if (max > maxx) {
+      _lim = max;
+    } else {
+      _lim = maxx;
+    }
+  }
+
+  double _parseRevenueAmount(dynamic data) {
+    try {
+      return data.toDouble();
+    } catch (e) {
+      return double.parse(data.toString());
+    }
   }
 
   Future<void> getBankInfo(BuildContext context) async {

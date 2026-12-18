@@ -35,71 +35,79 @@ class BankEditingScreenState extends State<BankEditingScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   Future<void> _updateUserAccount() async {
+    final bankInfo =
+        Provider.of<BankInfoController>(context, listen: false).bankInfo;
+    final validationKey = _validateAccountFields(bankInfo);
+    if (validationKey != null) {
+      _showAccountError(validationKey);
+      return;
+    }
+    ProfileInfoModel updateUserInfoModel = bankInfo ?? ProfileInfoModel();
+    updateUserInfoModel.bankName = _bankNameController?.text ?? "";
+    updateUserInfoModel.branch = _branchController?.text ?? "";
+    updateUserInfoModel.holderName = _holderNameController?.text ?? '';
+    updateUserInfoModel.accountNo = _accountController?.text ?? '';
+    ProfileInfoModel userInfo =
+        Provider.of<ProfileController>(context, listen: false).userInfoModel!;
+    ProfileBody sellerBody = _buildSellerProfileBody(userInfo);
+
+    await Provider.of<BankInfoController>(context, listen: false)
+        .updateBankInfo(
+      context,
+      updateUserInfoModel,
+      sellerBody,
+      Provider.of<AuthController>(context, listen: false).getUserToken(),
+    )
+        .then((response) {
+      if (response!.isSuccess) {
+        Navigator.pop(Get.context!);
+      } else {
+        showCustomSnackBarWidget(response.message, Get.context!);
+      }
+    });
+  }
+
+  String? _validateAccountFields(ProfileInfoModel? bankInfo) {
     String bankName = _bankNameController!.text.trim();
     String branchName = _branchController!.text.trim();
     String holderName = _holderNameController!.text.trim();
     String account = _accountController!.text.trim();
 
-    final bankInfo =
-        Provider.of<BankInfoController>(context, listen: false).bankInfo;
     if (bankInfo != null &&
         bankInfo.bankName == _bankNameController!.text &&
         bankInfo.branch == _branchController!.text &&
         bankInfo.holderName == _holderNameController!.text &&
         bankInfo.accountNo == _accountController!.text) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(getTranslated('change_something', context)!),
-          backgroundColor: Theme.of(context).colorScheme.error));
+      return 'change_something';
     } else if (bankName.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(getTranslated('enter_bank_name', context)!),
-          backgroundColor: Theme.of(context).colorScheme.error));
+      return 'enter_bank_name';
     } else if (branchName.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(getTranslated('enter_branch_name', context)!),
-          backgroundColor: Theme.of(context).colorScheme.error));
+      return 'enter_branch_name';
     } else if (holderName.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(getTranslated('enter_holder_name', context)!),
-          backgroundColor: Theme.of(context).colorScheme.error));
+      return 'enter_holder_name';
     } else if (account.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(getTranslated('enter_account_no', context)!),
-          backgroundColor: Theme.of(context).colorScheme.error));
-    } else {
-      ProfileInfoModel updateUserInfoModel = bankInfo ?? ProfileInfoModel();
-      updateUserInfoModel.bankName = _bankNameController?.text ?? "";
-      updateUserInfoModel.branch = _branchController?.text ?? "";
-      updateUserInfoModel.holderName = _holderNameController?.text ?? '';
-      updateUserInfoModel.accountNo = _accountController?.text ?? '';
-      ProfileInfoModel userInfo =
-          Provider.of<ProfileController>(context, listen: false).userInfoModel!;
-      ProfileBody sellerBody = ProfileBody(
-        sMethod: '_put',
-        fName: userInfo.fName,
-        lName: userInfo.lName,
-        image: userInfo.image,
-        bankName: _bankNameController?.text ?? "",
-        branch: _branchController?.text ?? "",
-        accountNo: _accountController?.text ?? '',
-        holderName: _holderNameController?.text ?? '',
-      );
-
-      await Provider.of<BankInfoController>(context, listen: false)
-          .updateBankInfo(
-        context,
-        updateUserInfoModel,
-        sellerBody,
-        Provider.of<AuthController>(context, listen: false).getUserToken(),
-      )
-          .then((response) {
-        if (response!.isSuccess) {
-          Navigator.pop(Get.context!);
-        } else {
-          showCustomSnackBarWidget(response.message, Get.context!);
-        }
-      });
+      return 'enter_account_no';
     }
+    return null;
+  }
+
+  void _showAccountError(String messageKey) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(getTranslated(messageKey, context)!),
+        backgroundColor: Theme.of(context).colorScheme.error));
+  }
+
+  ProfileBody _buildSellerProfileBody(ProfileInfoModel userInfo) {
+    return ProfileBody(
+      sMethod: '_put',
+      fName: userInfo.fName,
+      lName: userInfo.lName,
+      image: userInfo.image,
+      bankName: _bankNameController?.text ?? "",
+      branch: _branchController?.text ?? "",
+      accountNo: _accountController?.text ?? '',
+      holderName: _holderNameController?.text ?? '',
+    );
   }
 
   @override
@@ -122,6 +130,10 @@ class BankEditingScreenState extends State<BankEditingScreen> {
     _branchController!.dispose();
     _holderNameController!.dispose();
     _accountController!.dispose();
+    _bankNameNode.dispose();
+    _branchNode.dispose();
+    _holderNameNode.dispose();
+    _accountNode.dispose();
     super.dispose();
   }
 
@@ -139,53 +151,50 @@ class BankEditingScreenState extends State<BankEditingScreen> {
             key: _formKeyLogin,
             child: ListView(
               physics: const BouncingScrollPhysics(),
-              children: [
-                Text(getTranslated('holder_name', context)!,
-                    style: titilliumRegular.copyWith(
-                        fontSize: Dimensions.fontSizeDefault,
-                        color: Theme.of(context).hintColor)),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                _buildHolderNameHintCustomTextFieldWidget(context),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                Text(getTranslated('bank_name', context)!,
-                    style: titilliumRegular.copyWith(
-                        fontSize: Dimensions.fontSizeDefault,
-                        color: Theme.of(context).hintColor)),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                _buildBankNameHintCustomTextFieldWidget(context),
-                const SizedBox(height: Dimensions.paddingSizeLarge),
-
-                Text(getTranslated('branch_name', context)!,
-                    style: titilliumRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).hintColor,
-                    )),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                _buildBranchNameHintCustomTextFieldWidget(context),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                Text(getTranslated('account_no', context)!,
-                    style: titilliumRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).hintColor,
-                    )),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                _buildAccountNoHintCustomTextFieldWidget(context),
-                // for save button
-                const SizedBox(height: Dimensions.paddingSizeButton),
-
-                _buildSaveContainer(context),
-              ],
+              children: _buildAccountFields(context),
             ),
           ),
         ),
       ),
     );
+  }
+
+  List<Widget> _buildAccountFields(BuildContext context) {
+    return [
+      _buildFieldLabel(context, 'holder_name'),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildHolderNameHintCustomTextFieldWidget(context),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      _buildFieldLabel(context, 'bank_name'),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildBankNameHintCustomTextFieldWidget(context),
+      const SizedBox(height: Dimensions.paddingSizeLarge),
+
+      _buildFieldLabel(context, 'branch_name'),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildBranchNameHintCustomTextFieldWidget(context),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      _buildFieldLabel(context, 'account_no'),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildAccountNoHintCustomTextFieldWidget(context),
+      // for save button
+      const SizedBox(height: Dimensions.paddingSizeButton),
+
+      _buildSaveContainer(context),
+    ];
+  }
+
+  Text _buildFieldLabel(BuildContext context, String title) {
+    return Text(getTranslated(title, context)!,
+        style: titilliumRegular.copyWith(
+            fontSize: Dimensions.fontSizeDefault,
+            color: Theme.of(context).hintColor));
   }
 
   CustomTextFieldWidget _buildBranchNameHintCustomTextFieldWidget(BuildContext context) {
