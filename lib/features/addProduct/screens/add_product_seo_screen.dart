@@ -105,41 +105,53 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
     _update = widget.product != null;
     _addProduct = widget.addProduct;
     if (_update) {
-      if (_product!.tags != null) {
-        for (int i = 0; i < _product!.tags!.length; i++) {
-          tagList.add(_product!.tags![i].tag!);
-        }
-      }
-      _seoTitleController.text = _product!.metaSeoInfo != null
-          ? _product!.metaSeoInfo?.metaTitle ?? ''
-          : _product!.metaTitle ?? '';
-      _seoDescriptionController.text = _product!.metaSeoInfo != null
-          ? _product!.metaSeoInfo?.metaDescription ?? ''
-          : _product!.metaDescription ?? '';
-      thumbnailImage = _product!.thumbnail;
-      metaImage = _product!.metaImage;
-
-      if (_product?.imagesFullUrl != null) {
-        List<Map<String, dynamic>>? productImages = [];
-        for (int i = 0; i < _product!.imagesFullUrl!.length; i++) {
-          productImages.add({
-            "image_name": _product?.imagesFullUrl?[i].key ?? '',
-            "storage": null,
-          });
-        }
-        // Provider.of<AddProductController>(context,listen: false).productReturnImage = productImages;
-      }
+      _applyExistingProductFields();
     } else {
-      AddProductController addProductController =
-          Provider.of<AddProductController>(context, listen: false);
-      _seoTitleController.text =
-          addProductController.titleControllerList[0].text;
-      _product = Product();
-      _addProduct = AddProductModel();
-      Provider.of<AddProductController>(Get.context!, listen: false)
-          .resetMetaSeoInfo();
+      _applyNewProductDefaults();
     }
+    _applySearchTagSuggestions();
+    _loadData();
+  }
 
+  void _applyExistingProductFields() {
+    if (_product!.tags != null) {
+      for (int i = 0; i < _product!.tags!.length; i++) {
+        tagList.add(_product!.tags![i].tag!);
+      }
+    }
+    _seoTitleController.text = _product!.metaSeoInfo != null
+        ? _product!.metaSeoInfo?.metaTitle ?? ''
+        : _product!.metaTitle ?? '';
+    _seoDescriptionController.text = _product!.metaSeoInfo != null
+        ? _product!.metaSeoInfo?.metaDescription ?? ''
+        : _product!.metaDescription ?? '';
+    thumbnailImage = _product!.thumbnail;
+    metaImage = _product!.metaImage;
+
+    if (_product?.imagesFullUrl != null) {
+      List<Map<String, dynamic>>? productImages = [];
+      for (int i = 0; i < _product!.imagesFullUrl!.length; i++) {
+        productImages.add({
+          "image_name": _product?.imagesFullUrl?[i].key ?? '',
+          "storage": null,
+        });
+      }
+      // Provider.of<AddProductController>(context,listen: false).productReturnImage = productImages;
+    }
+  }
+
+  void _applyNewProductDefaults() {
+    AddProductController addProductController =
+        Provider.of<AddProductController>(context, listen: false);
+    _seoTitleController.text =
+        addProductController.titleControllerList[0].text;
+    _product = Product();
+    _addProduct = AddProductModel();
+    Provider.of<AddProductController>(Get.context!, listen: false)
+        .resetMetaSeoInfo();
+  }
+
+  void _applySearchTagSuggestions() {
     final searchTags = Provider.of<AiController>(context, listen: false)
             .generalSetupModel
             ?.data
@@ -150,8 +162,6 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
         tagList.add(tag);
       }
     }
-
-    _loadData();
   }
 
   Future<void> _loadData() async {
@@ -347,16 +357,25 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
       widget.onTabChanged(1);
       return false;
     }
-    if (_hasMissingRequiredImages(variationController, imageController)) {
-      showCustomSnackBarWidget(
-        getTranslated('upload_product_image', context),
-        context,
-        sanckBarType: SnackBarType.warning,
-      );
-      widget.onTabChanged(0);
-      return false;
+    return _validateRequiredProductImages(
+        context, variationController, imageController);
+  }
+
+  bool _validateRequiredProductImages(
+    BuildContext context,
+    VariationController variationController,
+    AddProductImageController imageController,
+  ) {
+    if (!_hasMissingRequiredImages(variationController, imageController)) {
+      return true;
     }
-    return true;
+    showCustomSnackBarWidget(
+      getTranslated('upload_product_image', context),
+      context,
+      sanckBarType: SnackBarType.warning,
+    );
+    widget.onTabChanged(0);
+    return false;
   }
 
   bool _hasMissingRequiredImages(
@@ -450,7 +469,16 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>
       ..metaTitle = null
       ..metaDescription = null
       ..currentStock = parsedStock
-      ..minimumOrderQty = parsedMinQty
+      ..minimumOrderQty = parsedMinQty;
+    _populateCatalogFields(resProvider, digitalCtrl, categoryCtrl);
+  }
+
+  void _populateCatalogFields(
+    AddProductController resProvider,
+    DigitalProductController digitalCtrl,
+    CategoryController categoryCtrl,
+  ) {
+    _product!
       ..digitalProductType =
           digitalCtrl.digitalProductTypeIndex == 0 ? 'ready_after_sell' : 'ready_product'
       ..saleUnitType = resProvider.saleUnitType

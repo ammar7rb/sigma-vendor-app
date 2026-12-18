@@ -1598,45 +1598,38 @@ class AddProductScreenState extends State<AddProductScreen>
 
   Consumer<VariationController> _buildGridViewConsumer() {
     return Consumer<VariationController>(
-            builder: (context,
-                variationController,
-                _) {
-      return Consumer<
-              AddProductImageController>(
-          builder: (context,
-              addProductImageController,
-              _) {
-        final visibleImages = addProductImageController.imagesBelongToProduct(
-          widget.product?.id,
-          owner: _imageLoader.owner,
-        )
-            ? addProductImageController.imagesWithoutColor
-            : const <String>[];
-        return GridView.builder(
-            gridDelegate:
-                const SliverGridDelegateWithFixedCrossAxisCount(
-                    childAspectRatio:
-                        1,
-                    crossAxisCount: 2,
-                    crossAxisSpacing:
-                        10,
-                    mainAxisSpacing:
-                        10),
-            shrinkWrap: true,
-            physics:
-                const NeverScrollableScrollPhysics(),
-            itemCount: visibleImages.length,
-            itemBuilder:
-                (BuildContext context,
-                    index) {
-              return _buildProductStack(
-                context,
-                addProductImageController,
-                visibleImages[index],
-              );
-            });
+        builder: (context, variationController, _) {
+      return Consumer<AddProductImageController>(
+          builder: (context, addProductImageController, _) {
+        return _buildProductImagesGrid(context, addProductImageController);
       });
     });
+  }
+
+  GridView _buildProductImagesGrid(
+      BuildContext context, AddProductImageController addProductImageController) {
+    final visibleImages = addProductImageController.imagesBelongToProduct(
+      widget.product?.id,
+      owner: _imageLoader.owner,
+    )
+        ? addProductImageController.imagesWithoutColor
+        : const <String>[];
+    return GridView.builder(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            childAspectRatio: 1,
+            crossAxisCount: 2,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10),
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: visibleImages.length,
+        itemBuilder: (BuildContext context, index) {
+          return _buildProductStack(
+            context,
+            addProductImageController,
+            visibleImages[index],
+          );
+        });
   }
 
   Stack _buildProductStack(BuildContext context, AddProductImageController addProductImageController, String imageUrl) {

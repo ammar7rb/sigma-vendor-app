@@ -190,80 +190,17 @@ class ChatController extends ChangeNotifier {
     hasPicked = true;
     notifyListeners();
 
-
     if(isRemove) {
       if(index != null){
         pickedMediaFileModelList?.removeAt(index);
       }
     } else if(openCamera) {
-      final XFile? pickedImage = await ImageValidationHelper.validateAndPickImage(
-        source: ImageSource.camera,
-        context: Get.context!,
-      );
-
-      if(pickedImage != null) {
-        pickedMediaFileModelList?.add(MediaFileModel(file: pickedImage, thumbnailPath: pickedImage.path, isVideo: false));
-      }
+      await _pickCameraMedia();
     } else {
-      FilePickerResult? filePickerResult =  await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowMultiple: true,
-        allowedExtensions: [
-          ...AppConstants.imageExtensions,
-          ...AppConstants.videoExtensions,
-        ],
-      );
-
-      _pickedMediaFiles = filePickerResult?.files ?? [];
-      List<PlatformFile> validatedFiles = [];
-      bool hasInvalidFile = false;
-
-      for (var file in _pickedMediaFiles) {
-        if (
-        [
-          ...AppConstants.imageExtensions,
-          ...AppConstants.videoExtensions,
-        ].contains(file.extension?.toLowerCase())) {
-          validatedFiles.add(file);
-        } else {
-          hasInvalidFile = true;
-        }
-      }
-
-      if (hasInvalidFile) {
-        showCustomSnackBarWidget('${getTranslated('invalid_file_type', Get.context!)} ', Get.context!, sanckBarType: SnackBarType.error);
-      }
-
-      for (PlatformFile file in validatedFiles) {
-        if (isVideoExtension(file.path ?? '')) {
-          double size =  await ImageValidationHelper.getImageSizeFromXFile(file.xFile);
-          ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
-
-          final thumbnailPath = await generateThumbnail(file.path ?? '');
-          if (thumbnailPath != null && size <= (configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.maxSizeOfASingleFile)) {
-            pickedMediaFileModelList?.add(MediaFileModel(file: file.xFile, thumbnailPath: thumbnailPath, isVideo: true));
-          } else {
-            showCustomSnackBarWidget('${getTranslated('maximum_file_size', Get.context!)} ${(configModel?.systemImageFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)}MB', Get.context!, sanckBarType: SnackBarType.warning);
-          }
-        } else {
-          double value =  await ImageValidationHelper.getImageSizeFromXFile(file.xFile);
-          ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
-
-          if(value > (configModel?.systemImageFileUploadMaxSize  ?? AppConstants.fileImageMaxLimit)) {
-            showCustomSnackBarWidget('${getTranslated('maximum_image_size', Get.context!)} ${(configModel?.systemImageFileUploadMaxSize  ?? AppConstants.fileImageMaxLimit)}MB', Get.context!, sanckBarType: SnackBarType.warning);
-          } else {
-            pickedMediaFileModelList?.add(MediaFileModel(file: file.xFile, thumbnailPath: file.path, isVideo: false));
-          }
-        }
-      }
+      await _pickMediaFiles();
     }
 
-    pickedMediaFileModelList?.forEach((element) {
-      if(ImageValidationHelper.getFileSizeFromXFileSync(element.file!) > (Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.maxSizeOfASingleFile)) {
-        _singleFIleCrossMaxLimit = true;
-      }
-    });
-
+    _updateSingleFileLimitFlag();
     pickedImageCrossMaxLength = _isMediaCrossMaxLen();
     _pickedFIleCrossMaxLimit = await _isCrossMediaMaxLimit();
 
@@ -271,6 +208,83 @@ class ChatController extends ChangeNotifier {
 
     hasPicked = false;
     notifyListeners();
+  }
+
+  Future<void> _pickCameraMedia() async {
+    final XFile? pickedImage = await ImageValidationHelper.validateAndPickImage(
+      source: ImageSource.camera,
+      context: Get.context!,
+    );
+
+    if(pickedImage != null) {
+      pickedMediaFileModelList?.add(MediaFileModel(file: pickedImage, thumbnailPath: pickedImage.path, isVideo: false));
+    }
+  }
+
+  Future<void> _pickMediaFiles() async {
+    FilePickerResult? filePickerResult =  await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowMultiple: true,
+      allowedExtensions: [
+        ...AppConstants.imageExtensions,
+        ...AppConstants.videoExtensions,
+      ],
+    );
+
+    _pickedMediaFiles = filePickerResult?.files ?? [];
+    List<PlatformFile> validatedFiles = [];
+    bool hasInvalidFile = false;
+
+    for (var file in _pickedMediaFiles) {
+      if (
+      [
+        ...AppConstants.imageExtensions,
+        ...AppConstants.videoExtensions,
+      ].contains(file.extension?.toLowerCase())) {
+        validatedFiles.add(file);
+      } else {
+        hasInvalidFile = true;
+      }
+    }
+
+    if (hasInvalidFile) {
+      showCustomSnackBarWidget('${getTranslated('invalid_file_type', Get.context!)} ', Get.context!, sanckBarType: SnackBarType.error);
+    }
+
+    for (PlatformFile file in validatedFiles) {
+      await _validatePickedMediaFile(file);
+    }
+  }
+
+  Future<void> _validatePickedMediaFile(PlatformFile file) async {
+    if (isVideoExtension(file.path ?? '')) {
+      double size =  await ImageValidationHelper.getImageSizeFromXFile(file.xFile);
+      ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
+
+      final thumbnailPath = await generateThumbnail(file.path ?? '');
+      if (thumbnailPath != null && size <= (configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.maxSizeOfASingleFile)) {
+        pickedMediaFileModelList?.add(MediaFileModel(file: file.xFile, thumbnailPath: thumbnailPath, isVideo: true));
+      } else {
+        showCustomSnackBarWidget('${getTranslated('maximum_file_size', Get.context!)} ${(configModel?.systemImageFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)}MB', Get.context!, sanckBarType: SnackBarType.warning);
+      }
+    } else {
+      double value =  await ImageValidationHelper.getImageSizeFromXFile(file.xFile);
+      ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
+
+      if(value > (configModel?.systemImageFileUploadMaxSize  ?? AppConstants.fileImageMaxLimit)) {
+        showCustomSnackBarWidget('${getTranslated('maximum_image_size', Get.context!)} ${(configModel?.systemImageFileUploadMaxSize  ?? AppConstants.fileImageMaxLimit)}MB', Get.context!, sanckBarType: SnackBarType.warning);
+      } else {
+        pickedMediaFileModelList?.add(MediaFileModel(file: file.xFile, thumbnailPath: file.path, isVideo: false));
+      }
+    }
+  }
+
+  void _updateSingleFileLimitFlag() {
+    pickedMediaFileModelList?.forEach((element) {
+      if(ImageValidationHelper.getFileSizeFromXFileSync(element.file!) > (Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.maxSizeOfASingleFile)) {
+        _singleFIleCrossMaxLimit = true;
+      }
+    });
   }
 
   bool _isMediaCrossMaxLen() => pickedMediaFileModelList!.length > AppConstants.maxLimitOfTotalFileSent;

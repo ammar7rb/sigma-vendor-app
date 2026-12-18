@@ -38,108 +38,139 @@ class MenuBottomSheetWidget extends StatelessWidget {
     return Consumer<SplashController>(builder: (context, splashController, _) {
       // Vendor support, delivery, earnings, and review workflows are managed by admin.
       // Keep their entry points out of the vendor navigation without removing backend support.
-      List<CustomBottomSheetWidget> activateMenu = [
-        _buildProfileCustomBottomSheetWidget(context),
-
-        CustomBottomSheetWidget(
-            image: Images.myShop,
-            title: getTranslated('my_shop', context),
-            onTap: () => _handleMenuTap(context, const ShopScreen())),
-
-        CustomBottomSheetWidget(
-          image: Images.addProduct,
-          title: getTranslated('add_product', context),
-          onTap: () => _openAddProductIfEligible(context),
-        ),
-
-        CustomBottomSheetWidget(
-          image: Images.productIconPp,
-          title: getTranslated('products', context),
-          onTap: () => _handleMenuTap(context, const VendorProductsScreen()),
-        ),
-
-        _buildPhase5SpacesCustomBottomSheetWidget(context),
-
-        CustomBottomSheetWidget(
-          image: Images.wallet,
-          title: getTranslated('vendor_subscriptions', context),
-          onTap: () => _handleMenuTap(context, const SellerPackageScreen()),
-        ),
-
-        // Premium visibility is granted only when the current seller package has remaining quota.
-        CustomBottomSheetWidget(
-          image: Images.productIconPp,
-          title: getTranslated('promotions', context),
-          onTap: () => _handleMenuTap(context, const SellerPromotionScreen()),
-        ),
-
-        if (configModel?.posActive == 1 &&
-            Provider.of<ProfileController>(context, listen: false)
-                    .userInfoModel
-                    ?.posActive ==
-                1)
-          CustomBottomSheetWidget(
-            image: Images.pos,
-            title: getTranslated('pos', context),
-            onTap: () => _handleMenuTap(context, const NavBarScreen()),
-          ),
-
-        CustomBottomSheetWidget(
-          image: Images.settings,
-          title: getTranslated('settings', context),
-          onTap: () => _handleMenuTap(context, const SettingsScreen()),
-        ),
-
-        CustomBottomSheetWidget(
-          image: Images.restockIcon,
-          title: getTranslated('restock', context),
-          onTap: () => _handleMenuTap(context, const RestockListScreen()),
-        ),
-
-        CustomBottomSheetWidget(
-          image: Images.clearanceSaleImage,
-          title: getTranslated('clearance_sale', context),
-          onTap: () => _handleMenuTap(context, const ClearanceSaleScreen()),
-        ),
-
-        CustomBottomSheetWidget(
-          image: Images.reportIcon,
-          title: getTranslated('vat_management', context),
-          onTap: () => _handleMenuTap(context, const VatManagementScreen()),
-        ),
-
-        if (configModel?.isAuctionFeatureEnabled == true ||
-            Provider.of<ProfileController>(context, listen: false)
-                    .userInfoModel
-                    ?.showAuctionMenuForVendor ==
-                true)
-          CustomBottomSheetWidget(
-            image: Images.auctionMenuIcon,
-            title: getTranslated('auctions', context),
-            onTap: () => _handleMenuTap(context, const AuctionMenuScreen()),
-          ),
-
-        CustomBottomSheetWidget(
-          image: Images.bankingInfo,
-          title: getTranslated('bank_info', context),
-          onTap: () => _handleMenuTap(context, const BankInfoScreen()),
-        ),
-
-        _buildLogoutCustomBottomSheetWidget(context),
-
-        CustomBottomSheetWidget(
-            image: Images.appInfo,
-            title: 'v - ${AppConstants.appVersion}',
-            onTap: () {}),
-
-        // CustomBottomSheetWidget(
-        //   image: Images.appInfo, title: 'vat',
-        //   onTap: () { }
-        // ),
-      ];
+      List<CustomBottomSheetWidget> activateMenu =
+          _buildActivateMenu(context, configModel);
 
       return _buildKeyboardArrowDownOutlinedContainer(context, activateMenu);
     });
+  }
+
+  List<CustomBottomSheetWidget> _buildActivateMenu(
+      BuildContext context, ConfigModel? configModel) {
+    return <CustomBottomSheetWidget>[
+      ..._buildProfileAndCatalogMenu(context),
+      ..._buildSubscriptionAndPosMenu(context, configModel),
+      ..._buildStoreSettingsMenu(context),
+      ..._buildFinanceAndAccountMenu(context, configModel),
+    ];
+  }
+
+  List<CustomBottomSheetWidget> _buildProfileAndCatalogMenu(
+      BuildContext context) {
+    return <CustomBottomSheetWidget>[
+      _buildProfileCustomBottomSheetWidget(context),
+
+      CustomBottomSheetWidget(
+          image: Images.myShop,
+          title: getTranslated('my_shop', context),
+          onTap: () => _handleMenuTap(context, const ShopScreen())),
+
+      CustomBottomSheetWidget(
+        image: Images.addProduct,
+        title: getTranslated('add_product', context),
+        onTap: () => _openAddProductIfEligible(context),
+      ),
+
+      CustomBottomSheetWidget(
+        image: Images.productIconPp,
+        title: getTranslated('products', context),
+        onTap: () => _handleMenuTap(context, const VendorProductsScreen()),
+      ),
+
+      _buildPhase5SpacesCustomBottomSheetWidget(context),
+    ];
+  }
+
+  List<CustomBottomSheetWidget> _buildSubscriptionAndPosMenu(
+      BuildContext context, ConfigModel? configModel) {
+    return <CustomBottomSheetWidget>[
+      CustomBottomSheetWidget(
+        image: Images.wallet,
+        title: getTranslated('vendor_subscriptions', context),
+        onTap: () => _handleMenuTap(context, const SellerPackageScreen()),
+      ),
+
+      // Premium visibility is granted only when the current seller package has remaining quota.
+      CustomBottomSheetWidget(
+        image: Images.productIconPp,
+        title: getTranslated('promotions', context),
+        onTap: () => _handleMenuTap(context, const SellerPromotionScreen()),
+      ),
+
+      if (configModel?.posActive == 1 &&
+          Provider.of<ProfileController>(context, listen: false)
+                  .userInfoModel
+                  ?.posActive ==
+              1)
+        CustomBottomSheetWidget(
+          image: Images.pos,
+          title: getTranslated('pos', context),
+          onTap: () => _handleMenuTap(context, const NavBarScreen()),
+        ),
+    ];
+  }
+
+  List<CustomBottomSheetWidget> _buildStoreSettingsMenu(
+      BuildContext context) {
+    return <CustomBottomSheetWidget>[
+      CustomBottomSheetWidget(
+        image: Images.settings,
+        title: getTranslated('settings', context),
+        onTap: () => _handleMenuTap(context, const SettingsScreen()),
+      ),
+
+      CustomBottomSheetWidget(
+        image: Images.restockIcon,
+        title: getTranslated('restock', context),
+        onTap: () => _handleMenuTap(context, const RestockListScreen()),
+      ),
+
+      CustomBottomSheetWidget(
+        image: Images.clearanceSaleImage,
+        title: getTranslated('clearance_sale', context),
+        onTap: () => _handleMenuTap(context, const ClearanceSaleScreen()),
+      ),
+
+      CustomBottomSheetWidget(
+        image: Images.reportIcon,
+        title: getTranslated('vat_management', context),
+        onTap: () => _handleMenuTap(context, const VatManagementScreen()),
+      ),
+    ];
+  }
+
+  List<CustomBottomSheetWidget> _buildFinanceAndAccountMenu(
+      BuildContext context, ConfigModel? configModel) {
+    return <CustomBottomSheetWidget>[
+      if (configModel?.isAuctionFeatureEnabled == true ||
+          Provider.of<ProfileController>(context, listen: false)
+                  .userInfoModel
+                  ?.showAuctionMenuForVendor ==
+              true)
+        CustomBottomSheetWidget(
+          image: Images.auctionMenuIcon,
+          title: getTranslated('auctions', context),
+          onTap: () => _handleMenuTap(context, const AuctionMenuScreen()),
+        ),
+
+      CustomBottomSheetWidget(
+        image: Images.bankingInfo,
+        title: getTranslated('bank_info', context),
+        onTap: () => _handleMenuTap(context, const BankInfoScreen()),
+      ),
+
+      _buildLogoutCustomBottomSheetWidget(context),
+
+      CustomBottomSheetWidget(
+          image: Images.appInfo,
+          title: 'v - ${AppConstants.appVersion}',
+          onTap: () {}),
+
+      // CustomBottomSheetWidget(
+      //   image: Images.appInfo, title: 'vat',
+      //   onTap: () { }
+      // ),
+    ];
   }
 
   CustomBottomSheetWidget _buildProfileCustomBottomSheetWidget(BuildContext context) {

@@ -71,6 +71,39 @@ class OrderDetailsController extends ChangeNotifier {
   bool get actionInProgress => _detailsLoading || _shippingProofLoading;
 
   Future<void> getOrderDetails(String orderID) async {
+    final generation = _beginOrderDetailsLoad(orderID);
+    try {
+      final apiResponse =
+          await orderDetailsServiceInterface.getOrderDetails(orderID);
+      if (generation != _detailsGeneration) return;
+      if (_hasRestrictedFulfillment(apiResponse)) {
+        _applyRestrictedFulfillment(apiResponse);
+        return;
+      }
+      if (apiResponse.response?.statusCode != 200 ||
+          apiResponse.response?.data is! List) {
+        throw StateError('order_load_failed');
+      }
+      _orderDetails = (apiResponse.response!.data as List)
+          .map((item) => OrderDetailsModel.fromJson(item))
+          .toList();
+      if (_orderDetails!.isNotEmpty) {
+        await _loadFirstOrderShippingProofs(generation);
+      }
+    } catch (_) {
+      if (generation == _detailsGeneration) {
+        _orderDetails = [];
+        loadError = 'seller_journey_load_failed';
+      }
+    } finally {
+      if (generation == _detailsGeneration) {
+        _detailsLoading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  int _beginOrderDetailsLoad(String orderID) {
     final generation = ++_detailsGeneration;
     final sameOrder = _currentReference == orderID;
     _currentReference = orderID;
@@ -83,53 +116,38 @@ class OrderDetailsController extends ChangeNotifier {
     proofError = null;
     _detailsLoading = true;
     notifyListeners();
-    try {
-      final apiResponse =
-          await orderDetailsServiceInterface.getOrderDetails(orderID);
+    return generation;
+  }
+
+  bool _hasRestrictedFulfillment(ApiResponse apiResponse) {
+    final data = apiResponse.response?.data;
+    return apiResponse.response?.statusCode == 200 &&
+        data is Map &&
+        (data['fulfillment_request']?['fulfillment_eligibility']?['has_restrictions'] == true ||
+            data['fulfillment_request']?['fulfillment_eligibility']?['portion_actions_enabled'] == true);
+  }
+
+  void _applyRestrictedFulfillment(ApiResponse apiResponse) {
+    restrictedFulfillment = Map<String, dynamic>.from(
+        apiResponse.response!.data['fulfillment_request']);
+    _orderDetails = [];
+    shippingProofs = [];
+  }
+
+  Future<void> _loadFirstOrderShippingProofs(int generation) async {
+    await initOrderStatusList(
+        _orderDetails!.first.order?.shippingResponsibility ?? '');
+    final id = _orderDetails!.first.order?.id;
+    if (id != null) {
+      final proofs =
+          await orderDetailsServiceInterface.getShippingProofs('$id');
       if (generation != _detailsGeneration) return;
-      if (apiResponse.response?.statusCode == 200 &&
-          apiResponse.response?.data is Map &&
-          (apiResponse.response?.data['fulfillment_request']?['fulfillment_eligibility']?['has_restrictions'] == true ||
-              apiResponse.response?.data['fulfillment_request']?['fulfillment_eligibility']?['portion_actions_enabled'] == true)) {
-        restrictedFulfillment = Map<String, dynamic>.from(
-            apiResponse.response!.data['fulfillment_request']);
-        _orderDetails = [];
-        shippingProofs = [];
-        return;
-      }
-      if (apiResponse.response?.statusCode != 200 ||
-          apiResponse.response?.data is! List) {
-        throw StateError('order_load_failed');
-      }
-      _orderDetails = (apiResponse.response!.data as List)
-          .map((item) => OrderDetailsModel.fromJson(item))
-          .toList();
-      if (_orderDetails!.isNotEmpty) {
-        await initOrderStatusList(
-            _orderDetails!.first.order?.shippingResponsibility ?? '');
-        final id = _orderDetails!.first.order?.id;
-        if (id != null) {
-          final proofs =
-              await orderDetailsServiceInterface.getShippingProofs('$id');
-          if (generation != _detailsGeneration) return;
-          if (proofs.response?.statusCode == 200) {
-            shippingProofs = (proofs.response!.data['proofs'] as List? ?? [])
-                .map((p) => Map<String, dynamic>.from(p))
-                .toList();
-          } else {
-            proofError = 'seller_journey_proof_load_failed';
-          }
-        }
-      }
-    } catch (_) {
-      if (generation == _detailsGeneration) {
-        _orderDetails = [];
-        loadError = 'seller_journey_load_failed';
-      }
-    } finally {
-      if (generation == _detailsGeneration) {
-        _detailsLoading = false;
-        notifyListeners();
+      if (proofs.response?.statusCode == 200) {
+        shippingProofs = (proofs.response!.data['proofs'] as List? ?? [])
+            .map((p) => Map<String, dynamic>.from(p))
+            .toList();
+      } else {
+        proofError = 'seller_journey_proof_load_failed';
       }
     }
   }
@@ -290,6 +308,28 @@ class OrderDetailsController extends ChangeNotifier {
         .asUint8List();
   }
 
+  static const List<String> _productDownloadFileTypes = [
+    '.txt',
+    '.jpg',
+    '.jpeg',
+    '.png',
+    '.gif',
+    '.bmp',
+    '.webp',
+    '.mp3',
+    '.wav',
+    '.ogg',
+    '.m4a',
+    '.aac',
+    '.mp4',
+    '.avi',
+    '.mkv',
+    '.webm',
+    '.3gp',
+    '.pdf',
+    '.doc'
+  ];
+
   void productDownload(
       {required String url,
       required String fileName,
@@ -304,124 +344,111 @@ class OrderDetailsController extends ChangeNotifier {
       await Permission.storage.request();
     }
 
-    var selectedFolderType = AndroidFolderType.download;
-    final subFolderPathCtrl = TextEditingController();
-
-    List<String> fileTypes = [
-      '.txt',
-      '.jpg',
-      '.jpeg',
-      '.png',
-      '.gif',
-      '.bmp',
-      '.webp',
-      '.mp3',
-      '.wav',
-      '.ogg',
-      '.m4a',
-      '.aac',
-      '.mp4',
-      '.avi',
-      '.mkv',
-      '.webm',
-      '.3gp',
-      '.pdf',
-      '.doc'
-    ];
-
     if (isIos) {
-      HttpClientResponse apiResponse =
-          await orderDetailsServiceInterface.productDownload(url);
-      if (apiResponse.statusCode == 200) {
-        List<int> downloadData = [];
-        Directory downloadDirectory;
-
-        if (Platform.isIOS) {
-          downloadDirectory = await getApplicationDocumentsDirectory();
-        } else {
-          downloadDirectory = Directory('/storage/emulated/0/Download');
-          if (!await downloadDirectory.exists())
-            downloadDirectory = (await getExternalStorageDirectory())!;
-        }
-
-        String filePathName = "${downloadDirectory.path}/$fileName";
-        File savedFile = File(filePathName);
-        bool fileExists = await savedFile.exists();
-
-        if (fileExists) {
-          ScaffoldMessenger.of(Get.context!).showSnackBar(SnackBar(
-              content: Text(
-                  getTranslated('file_already_downloaded', Get.context!) ??
-                      '')));
-          _isDownloadLoading = false;
-        } else {
-          apiResponse.listen((d) => downloadData.addAll(d), onDone: () {
-            savedFile.writeAsBytes(downloadData);
-          });
-          showCustomSnackBarWidget(
-              getTranslated('product_downloaded_successfully', Get.context!),
-              Get.context!,
-              isError: false);
-
-          _isDownloadLoading = false;
-          Navigator.of(Get.context!).pop();
-        }
-      } else {
-        _isDownloadLoading = false;
-
-        showCustomSnackBarWidget(
-            getTranslated('product_download_failed', Get.context!),
-            Get.context!);
-        Navigator.of(Get.context!).pop();
-      }
+      await _downloadProductForIos(url, fileName);
     } else {
-      String? task;
-      Directory downloadDirectory = Directory('/storage/emulated/0/Download');
-      String filePathName = "${downloadDirectory.path}/$fileName";
-      File savedFile = File(filePathName);
-      bool fileExists = await savedFile.exists();
-
-      if (fileExists) {
-        showCustomSnackBarWidget(
-            getTranslated('file_already_downloaded', Get.context!),
-            Get.context!);
-      } else {
-        task = await FlutterDownloader.enqueue(
-          url: url,
-          savedDir: downloadDirectory.path,
-          fileName: fileName,
-          showNotification: true,
-          saveInPublicStorage: true,
-          openFileFromNotification: true,
-        );
-
-        if (task != null) {
-          if (!fileTypes.contains(getFileExtension(fileName))) {
-            showCustomSnackBarWidget(
-                getTranslated('product_downloaded_successfully', Get.context!),
-                Get.context!,
-                isError: false);
-            await openFileManager(
-              androidConfig: AndroidConfig(
-                folderType: selectedFolderType,
-              ),
-              iosConfig: IosConfig(
-                folderPath: subFolderPathCtrl.text.trim(),
-              ),
-            );
-          } else {
-            // Navigator.of(Get.context!).pop();
-          }
-        } else {
-          showCustomSnackBarWidget(
-              getTranslated('product_download_failed', Get.context!),
-              Get.context!);
-          // Navigator.of(Get.context!).pop();
-        }
-      }
-      _isDownloadLoading = false;
+      await _downloadProductForAndroid(url, fileName);
     }
     notifyListeners();
+  }
+
+  Future<void> _downloadProductForIos(String url, String fileName) async {
+    HttpClientResponse apiResponse =
+        await orderDetailsServiceInterface.productDownload(url);
+    if (apiResponse.statusCode != 200) {
+      _isDownloadLoading = false;
+
+      showCustomSnackBarWidget(
+          getTranslated('product_download_failed', Get.context!),
+          Get.context!);
+      Navigator.of(Get.context!).pop();
+      return;
+    }
+    List<int> downloadData = [];
+    Directory downloadDirectory = await _resolveIosDownloadDirectory();
+    String filePathName = "${downloadDirectory.path}/$fileName";
+    File savedFile = File(filePathName);
+    bool fileExists = await savedFile.exists();
+
+    if (fileExists) {
+      ScaffoldMessenger.of(Get.context!).showSnackBar(SnackBar(
+          content: Text(
+              getTranslated('file_already_downloaded', Get.context!) ??
+                  '')));
+      _isDownloadLoading = false;
+      return;
+    }
+    apiResponse.listen((d) => downloadData.addAll(d), onDone: () {
+      savedFile.writeAsBytes(downloadData);
+    });
+    showCustomSnackBarWidget(
+        getTranslated('product_downloaded_successfully', Get.context!),
+        Get.context!,
+        isError: false);
+
+    _isDownloadLoading = false;
+    Navigator.of(Get.context!).pop();
+  }
+
+  Future<Directory> _resolveIosDownloadDirectory() async {
+    if (Platform.isIOS) {
+      return getApplicationDocumentsDirectory();
+    }
+    Directory downloadDirectory = Directory('/storage/emulated/0/Download');
+    if (!await downloadDirectory.exists())
+      downloadDirectory = (await getExternalStorageDirectory())!;
+    return downloadDirectory;
+  }
+
+  Future<void> _downloadProductForAndroid(String url, String fileName) async {
+    Directory downloadDirectory = Directory('/storage/emulated/0/Download');
+    String filePathName = "${downloadDirectory.path}/$fileName";
+    File savedFile = File(filePathName);
+    if (await savedFile.exists()) {
+      showCustomSnackBarWidget(
+          getTranslated('file_already_downloaded', Get.context!),
+          Get.context!);
+    } else {
+      await _enqueueAndroidDownload(
+          url: url, fileName: fileName, savedDir: downloadDirectory.path);
+    }
+    _isDownloadLoading = false;
+  }
+
+  Future<void> _enqueueAndroidDownload({
+    required String url,
+    required String fileName,
+    required String savedDir,
+  }) async {
+    final task = await FlutterDownloader.enqueue(
+      url: url,
+      savedDir: savedDir,
+      fileName: fileName,
+      showNotification: true,
+      saveInPublicStorage: true,
+      openFileFromNotification: true,
+    );
+
+    if (task == null) {
+      showCustomSnackBarWidget(
+          getTranslated('product_download_failed', Get.context!),
+          Get.context!);
+      return;
+    }
+    if (!_productDownloadFileTypes.contains(getFileExtension(fileName))) {
+      showCustomSnackBarWidget(
+          getTranslated('product_downloaded_successfully', Get.context!),
+          Get.context!,
+          isError: false);
+      await openFileManager(
+        androidConfig: AndroidConfig(
+          folderType: AndroidFolderType.download,
+        ),
+        iosConfig: IosConfig(
+          folderPath: '',
+        ),
+      );
+    }
   }
 
   String getFileExtension(String fileName) {

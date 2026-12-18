@@ -24,69 +24,82 @@ class MessageBubbleWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Consumer<ChatController>(
-        builder: (context, chatProvider,child) {
-          bool isMe = message.sentBySeller!;
+        builder: (context, chatProvider, child) =>
+            _buildBubbleContent(context, chatProvider));
+  }
 
+  Widget _buildBubbleContent(
+      BuildContext context, ChatController chatProvider) {
+    bool isMe = message.sentBySeller!;
+    bool isSameUserWithPreviousMessage =
+        chatProvider.isSameUserWithPreviousMessage(previous, message);
+    bool isSameUserWithNextMessage =
+        chatProvider.isSameUserWithNextMessage(message, next);
+    bool isLTR = Provider.of<LocalizationController>(context, listen: false).isLtr;
+    final List<Attachment> images =
+        message.attachment?.where((a) => a.type == 'media').toList() ?? [];
+    final List<Attachment> files =
+        message.attachment?.where((a) => a.type == 'file').toList() ?? [];
 
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingEye),
+      child: Column(
+        crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        children: [
+          _buildMessageRow(context, chatProvider, isMe, isLTR,
+              isSameUserWithPreviousMessage, isSameUserWithNextMessage),
+          _MessageTime(chatProvider: chatProvider, message: message),
+          if(images.isNotEmpty) const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          Align(
+            alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+            child: _buildFileDownloadOutlinedRow(isMe, images, context)
+          ),
+          if (files.isNotEmpty) _FileGridWidget(files: files, isMe: isMe, isLTR: isLTR),
+        ],
+      ),
+    );
+  }
 
-          String? image =  _getAvatarImage(userTypeIndex: Provider.of<ChatController>(context, listen: false).userTypeIndex);
-
-          String chatTime  = chatProvider.getChatTime(message.createdAt!, message.createdAt);
-          bool isSameUserWithPreviousMessage = chatProvider.isSameUserWithPreviousMessage(previous, message);
-          bool isSameUserWithNextMessage = chatProvider.isSameUserWithNextMessage(message, next);
-          bool isLTR = Provider.of<LocalizationController>(context, listen: false).isLtr;
-          String previousMessageHasChatTime = previous != null ? chatProvider.getChatTime(previous!.createdAt!, message.createdAt) : "";
-
-          final List<Attachment> images = message.attachment?.where((a) => a.type == 'media').toList() ?? [];
-          final List<Attachment> files = message.attachment?.where((a) => a.type == 'file').toList() ?? [];
-
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingEye),
-            child: Column(crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-              children: [
-                Row( crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
-                  children: [
-                    if (_isUserAvatarActive(isMe, isSameUserWithPreviousMessage, chatProvider))
-                    _UserAvatar(image: image),
-
-                    !(_isUserAvatarActive(isMe, isSameUserWithPreviousMessage, chatProvider)) &&
-                    !isMe ? const SizedBox(width: Dimensions.paddingSizeExtraLarge + 5) : const SizedBox(),
-
-                    if (message.message?.isNotEmpty ?? false)
-                      _MessageText(
-                        message: message,
-                        isMe: isMe,
-                        isLTR: isLTR,
-                        isSameUserWithNextMessage: isSameUserWithNextMessage,
-                        isSameUserWithPreviousMessage: isSameUserWithPreviousMessage,
-                        chatTime: chatTime,
-                        previousMessageHasChatTime: previousMessageHasChatTime,
-                        chatProvider: chatProvider,
-                        isProfileAvatarActive: _isUserAvatarActive(isMe, isSameUserWithPreviousMessage, chatProvider),
-                      ),
-
-                  ],
-                ),
-
-                _MessageTime(chatProvider: chatProvider, message: message),
-
-                if(images.isNotEmpty) const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                Align(
-                  alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-                  child: _buildFileDownloadOutlinedRow(isMe, images, context)
-                ),
-
-
-                if (files.isNotEmpty) _FileGridWidget(files: files, isMe: isMe, isLTR: isLTR),
-
-
-              ],
-            ),
-          );
-        }
+  Widget _buildMessageRow(
+    BuildContext context,
+    ChatController chatProvider,
+    bool isMe,
+    bool isLTR,
+    bool isSameUserWithPreviousMessage,
+    bool isSameUserWithNextMessage,
+  ) {
+    String? image = _getAvatarImage(
+        userTypeIndex: Provider.of<ChatController>(context, listen: false).userTypeIndex);
+    String chatTime = chatProvider.getChatTime(message.createdAt!, message.createdAt);
+    String previousMessageHasChatTime = previous != null
+        ? chatProvider.getChatTime(previous!.createdAt!, message.createdAt)
+        : "";
+    bool avatarActive =
+        _isUserAvatarActive(isMe, isSameUserWithPreviousMessage, chatProvider);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
+      children: [
+        if (avatarActive) _UserAvatar(image: image),
+        if (!avatarActive && !isMe)
+          const SizedBox(width: Dimensions.paddingSizeExtraLarge + 5)
+        else
+          const SizedBox(),
+        if (message.message?.isNotEmpty ?? false)
+          _MessageText(
+            message: message,
+            isMe: isMe,
+            isLTR: isLTR,
+            isSameUserWithNextMessage: isSameUserWithNextMessage,
+            isSameUserWithPreviousMessage: isSameUserWithPreviousMessage,
+            chatTime: chatTime,
+            previousMessageHasChatTime: previousMessageHasChatTime,
+            chatProvider: chatProvider,
+            isProfileAvatarActive: avatarActive,
+          ),
+      ],
     );
   }
 
@@ -161,6 +174,7 @@ class MessageBubbleWidget extends StatelessWidget {
       }
 
       if (directory == null) return;
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(getTranslated('downloading_files', context) ?? ''), backgroundColor: Colors.black54, duration: const Duration(seconds: 3)),
       );
