@@ -83,136 +83,182 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('coupon_setup', context)),
       body: Consumer<CouponController>(
-        builder: (context, coupon,_) {
-          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                    _buildCouponCustomDropDownItemWidget(coupon, context),
-                          
-                    _buildSelectCustomerAlign(context),
-
-                    _buildArrowDropDownGestureDetector(context, coupon),
-                          
-                    const SizedBox(height: Dimensions.paddingSizeMedium,),
-                    _buildCouponTitleCustomFieldWithTitleWidget(context),
-                          
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault),
-                      child: _buildCouponCodeColumn(context),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                          
-                    _buildLimitForSameUserCustomFieldWithTitleWidget(context),
-                          
-                    coupon.selectedCouponType == 'discount_on_purchase'?
-                    const SizedBox(height: Dimensions.paddingSizeMedium):const SizedBox.shrink(),
-                    coupon.selectedCouponType == 'discount_on_purchase'?
-                    _buildCouponCustomDropDownItemWidget2(coupon, context):const SizedBox.shrink(),
-                          
-                          
-                    coupon.selectedCouponType == 'discount_on_purchase'?
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall): const SizedBox.shrink(),
-                    coupon.selectedCouponType == 'discount_on_purchase'?
-                    _buildDiscountAmountCustomFieldWithTitleWidget(context):const SizedBox.shrink(),
-                    const SizedBox(height: Dimensions.paddingSizeMedium),
-                          
-                    _buildMinimumPurchaseCustomFieldWithTitleWidget(context),
-                          
-                    if(coupon.discountTypeName == 'percentage')
-                      const SizedBox(height: Dimensions.paddingSizeMedium),
-                    if(coupon.selectedCouponType != 'free_delivery' && coupon.discountTypeName == 'percentage')
-                      _buildMaximumDiscountCustomFieldWithTitleWidget(context),
-                          
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-                    _buildStartDateRow(context, coupon),
-                    const SizedBox(height: Dimensions.paddingSizeMedium),
-                  ],
-                ),
-              ),
-            ),
-          
-            Container(
-                decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    boxShadow: ThemeShadow.getShadow(context)
-                ),
-                child: Consumer<CouponController>(
-                    builder: (context, coupon,_) {
-                      return Consumer<CartController>(
-                          builder: (context, customer,_) {
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeExtraLarge),
-                              child: coupon.isAdd?
-                              const Center(
-                                child: SizedBox(width: 40,height: 40,
-                                    child: CircularProgressIndicator()),
-                              ):
-                              CustomButtonWidget(btnTxt:update? getTranslated('update', context) : getTranslated('submit', context),
-                                onTap: () {
-                                  String? couponType = coupon.selectedCouponType;
-                                  int? customerId = coupon.selectedCustomerIdForCoupon;
-                                  String couponTitle = couponTitleController.text.trim();
-                                  String couponCode = couponCodeController.text.trim();
-                                  String limit = limitController.text.trim();
-                                  String? discountType = coupon.discountTypeName;
-                                  String discountAmount = discountAmountController.text.trim();
-                                  String minimumPurchase = minimumPurchaseController.text.trim();
-                                  String maxDiscount = maximumDiscountController.text.trim();
-                                  String? startDate =  coupon.dateFormat.format(coupon.startDate?? DateTime.now()).toString();
-                                  String? endDate =  coupon.dateFormat.format(coupon.endDate?? DateTime.now()).toString();
-
-
-                                  if(couponTitle.isEmpty){
-                                    showCustomSnackBarWidget(getTranslated('coupon_title_is_required', context), context, sanckBarType: SnackBarType.warning);
-                                  }else if(couponCode.isEmpty){
-                                    showCustomSnackBarWidget(getTranslated('coupon_code_is_required', context), context, sanckBarType: SnackBarType.warning);
-                                  }else if(limit.isEmpty){
-                                    showCustomSnackBarWidget(getTranslated('limit_is_required', context), context, sanckBarType: SnackBarType.warning);
-                                  }else if(discountAmount.isEmpty && coupon.selectedCouponType == 'discount_on_purchase'){
-                                    showCustomSnackBarWidget(getTranslated('amount_is_required', context), context, sanckBarType: SnackBarType.warning);
-                                  }else if(minimumPurchase.isEmpty){
-                                    showCustomSnackBarWidget(getTranslated('minimum_purchase_is_required', context), context, sanckBarType: SnackBarType.warning);
-                                  }else if(couponType != 'free_delivery' && maxDiscount.isEmpty && coupon.discountTypeName == 'percentage'){
-                                    showCustomSnackBarWidget(getTranslated('max_discount_is_required', context), context, sanckBarType: SnackBarType.warning);
-                                  }else if(coupon.startDate == null && !update){
-                                    showCustomSnackBarWidget(getTranslated('start_date_is_required', context), context, sanckBarType: SnackBarType.warning);
-                                  }else if(coupon.endDate == null && !update){
-                                    showCustomSnackBarWidget(getTranslated('end_date_is_required', context), context, sanckBarType: SnackBarType.warning);
-                                  }else if( couponType != 'free_delivery' && coupon.discountTypeName == 'percentage' && double.parse(discountAmount) > 100){
-                                    showCustomSnackBarWidget(getTranslated('discount_amount_should_be_less_then', context), context, sanckBarType: SnackBarType.warning);
-                                  }else if (couponType != 'free_delivery' && coupon.discountTypeName == 'amount' && double.parse(discountAmountController.text) > double.parse(minimumPurchaseController.text)) {
-                                    showCustomSnackBarWidget(getTranslated('minimum_purchase_amount_should_be_greater_than_the_discount_amount', context), context, sanckBarType: SnackBarType.warning);
-                                  } else{
-                                    Coupons coupons = Coupons(
-                                      id: update? widget.coupons!.id: null,
-                                      title: couponTitle,
-                                      couponType: couponType,
-                                      customerId: customerId,
-                                      code: couponCode,
-                                      limit: int.parse(limit),
-                                      discountType: discountType,
-                                      discount: coupon.selectedCouponType == 'discount_on_purchase'?double.parse(discountAmount):0,
-                                      minPurchase: double.parse(minimumPurchase),
-                                      maxDiscount: maxDiscount.isNotEmpty? double.parse(maxDiscount) : 0,
-                                      startDate: startDate,
-                                      expireDate: endDate
-                                    );
-                                    coupon.addNewCoupon(context, coupons, update);
-                                  }
-                                }
-                              ),
-                            );
-                          }
-                      );
-                    }
-                ))
-          ]);
-        }
+        builder: (context, coupon, _) => _buildFormBody(context, coupon),
       ),
     );
+  }
+
+  Widget _buildFormBody(BuildContext context, CouponController coupon) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(
+        child: SingleChildScrollView(
+          child: _buildCouponFormFields(context, coupon),
+        ),
+      ),
+      _buildSubmitBar(context),
+    ]);
+  }
+
+  Column _buildCouponFormFields(BuildContext context, CouponController coupon) {
+    return Column(
+      children: [
+        ..._buildBaseFormFields(context, coupon),
+        ..._buildDiscountFormFields(context, coupon),
+        ..._buildPurchaseAndDateFields(context, coupon),
+      ],
+    );
+  }
+
+  List<Widget> _buildBaseFormFields(BuildContext context, CouponController coupon) {
+    return [
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      _buildCouponCustomDropDownItemWidget(coupon, context),
+      _buildSelectCustomerAlign(context),
+      _buildArrowDropDownGestureDetector(context, coupon),
+      const SizedBox(height: Dimensions.paddingSizeMedium,),
+      _buildCouponTitleCustomFieldWithTitleWidget(context),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault),
+        child: _buildCouponCodeColumn(context),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+      _buildLimitForSameUserCustomFieldWithTitleWidget(context),
+    ];
+  }
+
+  List<Widget> _buildDiscountFormFields(BuildContext context, CouponController coupon) {
+    return [
+      coupon.selectedCouponType == 'discount_on_purchase'?
+      const SizedBox(height: Dimensions.paddingSizeMedium):const SizedBox.shrink(),
+      coupon.selectedCouponType == 'discount_on_purchase'?
+      _buildCouponCustomDropDownItemWidget2(coupon, context):const SizedBox.shrink(),
+      coupon.selectedCouponType == 'discount_on_purchase'?
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall): const SizedBox.shrink(),
+      coupon.selectedCouponType == 'discount_on_purchase'?
+      _buildDiscountAmountCustomFieldWithTitleWidget(context):const SizedBox.shrink(),
+    ];
+  }
+
+  List<Widget> _buildPurchaseAndDateFields(BuildContext context, CouponController coupon) {
+    return [
+      const SizedBox(height: Dimensions.paddingSizeMedium),
+      _buildMinimumPurchaseCustomFieldWithTitleWidget(context),
+      if(coupon.discountTypeName == 'percentage')
+        const SizedBox(height: Dimensions.paddingSizeMedium),
+      if(coupon.selectedCouponType != 'free_delivery' && coupon.discountTypeName == 'percentage')
+        _buildMaximumDiscountCustomFieldWithTitleWidget(context),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      _buildStartDateRow(context, coupon),
+      const SizedBox(height: Dimensions.paddingSizeMedium),
+    ];
+  }
+
+  Widget _buildSubmitBar(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        boxShadow: ThemeShadow.getShadow(context),
+      ),
+      child: Consumer<CouponController>(
+        builder: (context, coupon, _) {
+          return Consumer<CartController>(
+            builder: (context, customer, _) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeExtraLarge),
+                child: coupon.isAdd?
+                const Center(
+                  child: SizedBox(width: 40,height: 40,
+                      child: CircularProgressIndicator()),
+                ):
+                _buildSubmitButton(context, coupon),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildSubmitButton(BuildContext context, CouponController coupon) {
+    return CustomButtonWidget(
+      btnTxt: update ? getTranslated('update', context) : getTranslated('submit', context),
+      onTap: () => _submitCoupon(context, coupon),
+    );
+  }
+
+  String? _couponValidationMessage(BuildContext context, CouponController coupon) {
+    return _couponRequiredFieldsMessage(context, coupon) ??
+        _couponValueRulesMessage(context, coupon);
+  }
+
+  String? _couponRequiredFieldsMessage(BuildContext context, CouponController coupon) {
+    final couponTitle = couponTitleController.text.trim();
+    final couponCode = couponCodeController.text.trim();
+    final limit = limitController.text.trim();
+    final discountAmount = discountAmountController.text.trim();
+    final minimumPurchase = minimumPurchaseController.text.trim();
+    final maxDiscount = maximumDiscountController.text.trim();
+    final couponType = coupon.selectedCouponType;
+    if (couponTitle.isEmpty) {
+      return getTranslated('coupon_title_is_required', context);
+    } else if (couponCode.isEmpty) {
+      return getTranslated('coupon_code_is_required', context);
+    } else if (limit.isEmpty) {
+      return getTranslated('limit_is_required', context);
+    } else if (discountAmount.isEmpty && coupon.selectedCouponType == 'discount_on_purchase') {
+      return getTranslated('amount_is_required', context);
+    } else if (minimumPurchase.isEmpty) {
+      return getTranslated('minimum_purchase_is_required', context);
+    } else if (couponType != 'free_delivery' && maxDiscount.isEmpty && coupon.discountTypeName == 'percentage') {
+      return getTranslated('max_discount_is_required', context);
+    } else if (coupon.startDate == null && !update) {
+      return getTranslated('start_date_is_required', context);
+    } else if (coupon.endDate == null && !update) {
+      return getTranslated('end_date_is_required', context);
+    }
+    return null;
+  }
+
+  String? _couponValueRulesMessage(BuildContext context, CouponController coupon) {
+    final couponType = coupon.selectedCouponType;
+    final discountAmount = discountAmountController.text.trim();
+    if (couponType != 'free_delivery' && coupon.discountTypeName == 'percentage' && double.parse(discountAmount) > 100) {
+      return getTranslated('discount_amount_should_be_less_then', context);
+    } else if (couponType != 'free_delivery' && coupon.discountTypeName == 'amount' && double.parse(discountAmountController.text) > double.parse(minimumPurchaseController.text)) {
+      return getTranslated('minimum_purchase_amount_should_be_greater_than_the_discount_amount', context);
+    }
+    return null;
+  }
+
+  void _submitCoupon(BuildContext context, CouponController coupon) {
+    final message = _couponValidationMessage(context, coupon);
+    if (message != null) {
+      showCustomSnackBarWidget(message, context, sanckBarType: SnackBarType.warning);
+      return;
+    }
+    final coupons = Coupons(
+      id: update? widget.coupons!.id: null,
+      title: couponTitleController.text.trim(),
+      couponType: coupon.selectedCouponType,
+      customerId: coupon.selectedCustomerIdForCoupon,
+      code: couponCodeController.text.trim(),
+      limit: int.parse(limitController.text.trim()),
+      discountType: coupon.discountTypeName,
+      discount: coupon.selectedCouponType == 'discount_on_purchase'
+          ? double.parse(discountAmountController.text.trim())
+          : 0,
+      minPurchase: double.parse(minimumPurchaseController.text.trim()),
+      maxDiscount: maximumDiscountController.text.trim().isNotEmpty
+          ? double.parse(maximumDiscountController.text.trim())
+          : 0,
+      startDate: coupon.dateFormat
+          .format(coupon.startDate ?? DateTime.now())
+          .toString(),
+      expireDate: coupon.dateFormat
+          .format(coupon.endDate ?? DateTime.now())
+          .toString(),
+    );
+    coupon.addNewCoupon(context, coupons, update);
   }
 
   Align _buildSelectCustomerAlign(BuildContext context) {

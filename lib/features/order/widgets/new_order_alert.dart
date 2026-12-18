@@ -73,8 +73,6 @@ class _NewOrderAlertState extends State<NewOrderAlert> {
   Widget build(BuildContext context) {
     if (_visible.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    String tr(String key) => getTranslated(key, context) ?? '';
-
     return Align(
       alignment: AlignmentDirectional.bottomStart,
       child: Padding(
@@ -87,52 +85,61 @@ class _NewOrderAlertState extends State<NewOrderAlert> {
             borderRadius: BorderRadius.circular(AppDesign.radiusMedium),
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 12),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    Icon(Icons.notifications_none,
-                        color: theme.colorScheme.primary),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          _visible.length == 1
-                              ? tr('vendor_new_order_alert')
-                              : tr('vendor_new_orders_alert')
-                                  .replaceAll('{count}', '${_visible.length}'),
-                          style: theme.textTheme.titleSmall,
-                        ),
-                      ),
-                    ),
-                    _buildCloseIconButton(context),
-                  ]),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      FilledButton(
-                        onPressed: () {
-                          _dismiss();
-                          widget.onOpen();
-                        },
-                        child: Text(tr('vendor_order_alert_open')),
-                      ),
-                      TextButton(
-                        onPressed: _dismiss,
-                        child: Text(tr('vendor_order_alert_later')),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+              child: _buildAlertContent(context, theme),
             ),
           ),
         ),
       ),
     );
   }
+
+  Column _buildAlertContent(BuildContext context, ThemeData theme) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(children: [
+          Icon(Icons.notifications_none,
+              color: theme.colorScheme.primary),
+          const SizedBox(width: 8),
+          Expanded(child: _buildAlertMessage(context, theme)),
+          _buildCloseIconButton(context),
+        ]),
+        Wrap(
+          spacing: 8,
+          children: [
+            FilledButton(
+              onPressed: () {
+                _dismiss();
+                widget.onOpen();
+              },
+              child: Text(_tr(context, 'vendor_order_alert_open')),
+            ),
+            TextButton(
+              onPressed: _dismiss,
+              child: Text(_tr(context, 'vendor_order_alert_later')),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAlertMessage(BuildContext context, ThemeData theme) {
+    return Semantics(
+      liveRegion: true,
+      child: Text(
+        _visible.length == 1
+            ? _tr(context, 'vendor_new_order_alert')
+            : _tr(context, 'vendor_new_orders_alert')
+                .replaceAll('{count}', '${_visible.length}'),
+        style: theme.textTheme.titleSmall,
+      ),
+    );
+  }
+
+  String _tr(BuildContext context, String key) =>
+      getTranslated(key, context) ?? '';
 
   IconButton _buildCloseIconButton(BuildContext context) {
     return IconButton(

@@ -52,63 +52,70 @@ class _OrderScreenState extends State<OrderScreen> {
       backgroundColor: Theme.of(context).canvasColor,
       appBar: _buildMyOrderCustomAppBarWidget(context),
       body: Consumer<OrderController>(
-        builder: (context, order, child) {
-          List<Order>? orderList = [];
-          orderList = order.orderModel?.orders;
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: _buildVendorOrdersDeliveredSingleChildScrollView(arabic, context),
-              ),
-              order.orderModel != null
-                  ? orderList!.isNotEmpty
-                      ? Expanded(
-                          child: RefreshIndicator(
-                            onRefresh: () async {
-                              await order.getOrderList(context, 1,
-                                  order.orderType, order.filterModel);
-                            },
-                            child: SingleChildScrollView(
-                              controller: scrollController,
-                              child: PaginatedListViewWidget(
-                                reverse: false,
-                                scrollController: scrollController,
-                                totalSize: order.orderModel?.totalSize,
-                                offset: order.orderModel != null
-                                    ? int.parse(
-                                        order.orderModel!.offset.toString())
-                                    : null,
-                                onPaginate: (int? offset) async {
-                                  await order.getOrderList(context, offset!,
-                                      order.orderType, order.filterModel,
-                                      reload: false);
-                                },
-                                itemView: ListView.builder(
-                                  itemCount: orderList.length,
-                                  padding: const EdgeInsets.all(0),
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  shrinkWrap: true,
-                                  itemBuilder:
-                                      (BuildContext context, int index) {
-                                    return OrderWidget(
-                                      orderModel: orderList![index],
-                                      index: index,
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        )
-                      : const Expanded(
-                          child: NoDataScreen(
-                          title: 'no_order_found',
-                        ))
-                  : const Expanded(child: OrderShimmer()),
-            ],
-          );
-        },
+        builder: (context, order, child) =>
+            _buildOrderBody(context, order, arabic),
+      ),
+    );
+  }
+
+  Widget _buildOrderBody(BuildContext context, OrderController order, bool arabic) {
+    List<Order>? orderList = [];
+    orderList = order.orderModel?.orders;
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: _buildVendorOrdersDeliveredSingleChildScrollView(arabic, context),
+        ),
+        order.orderModel != null
+            ? orderList != null && orderList.isNotEmpty
+                ? Expanded(
+                    child: _buildOrdersPanel(context, order, orderList),
+                  )
+                : const Expanded(
+                    child: NoDataScreen(
+                    title: 'no_order_found',
+                  ))
+            : const Expanded(child: OrderShimmer()),
+      ],
+    );
+  }
+
+  Widget _buildOrdersPanel(BuildContext context, OrderController order, List<Order> orderList) {
+    return RefreshIndicator(
+      onRefresh: () async {
+        await order.getOrderList(context, 1,
+            order.orderType, order.filterModel);
+      },
+      child: SingleChildScrollView(
+        controller: scrollController,
+        child: PaginatedListViewWidget(
+          reverse: false,
+          scrollController: scrollController,
+          totalSize: order.orderModel?.totalSize,
+          offset: order.orderModel != null
+              ? int.tryParse(
+                  order.orderModel!.offset.toString())
+              : null,
+          onPaginate: (int? offset) async {
+            await order.getOrderList(context, offset!,
+                order.orderType, order.filterModel,
+                reload: false);
+          },
+          itemView: ListView.builder(
+            itemCount: orderList.length,
+            padding: const EdgeInsets.all(0),
+            physics: const NeverScrollableScrollPhysics(),
+            shrinkWrap: true,
+            itemBuilder:
+                (BuildContext context, int index) {
+              return OrderWidget(
+                orderModel: orderList[index],
+                index: index,
+              );
+            },
+          ),
+        ),
       ),
     );
   }

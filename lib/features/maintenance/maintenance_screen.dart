@@ -21,6 +21,8 @@ class MaintenanceScreen extends StatefulWidget {
 
 class _MaintenanceScreenState extends State<MaintenanceScreen> with WidgetsBindingObserver {
 
+  SplashController? _splashController;
+
   @override
   void initState() {
     WidgetsBinding.instance.addObserver(this);
@@ -30,6 +32,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> with WidgetsBindi
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _splashController?.removeMaintenanceContext();
     super.dispose();
   }
 
@@ -57,7 +60,9 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> with WidgetsBindi
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final ConfigModel? configModel = Provider.of<SplashController>(context).configModel;
-    Provider.of<SplashController>(context, listen: false).setMaintenanceContext(context);
+    final splashController = Provider.of<SplashController>(context, listen: false);
+    _splashController = splashController;
+    splashController.setMaintenanceContext(context);
 
     return PopScope(
       canPop: false,
@@ -67,34 +72,37 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> with WidgetsBindi
       },
       child: Scaffold(
         body: Padding(padding: EdgeInsets.all(MediaQuery.of(context).size.height*0.025),
-          child: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Image.asset(Images.maintenance, width: 200, height: 200),
-
-              if(configModel?.maintenanceModeData?.maintenanceMessages?.maintenanceMessage != null && configModel!.maintenanceModeData!.maintenanceMessages!.maintenanceMessage!.isNotEmpty)..._buildConfigModelChildren(configModel, context),
-
-              if(configModel?.maintenanceModeData?.maintenanceMessages?.maintenanceMessage == null || (configModel?.maintenanceModeData?.maintenanceMessages?.maintenanceMessage == null && configModel!.maintenanceModeData!.maintenanceMessages!.maintenanceMessage!.isEmpty))..._buildMaintenanceTitleChildren(context),
-
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-              if(configModel?.maintenanceModeData?.maintenanceMessages?.messageBody != null && configModel!.maintenanceModeData!.maintenanceMessages!.messageBody!.isNotEmpty)...[
-                Text( configModel.maintenanceModeData?.maintenanceMessages?.messageBody ?? '',
-                textAlign: TextAlign.center, style: titilliumRegular),
-              ],
-
-              if(configModel?.maintenanceModeData?.maintenanceMessages?.messageBody == null || (configModel?.maintenanceModeData?.maintenanceMessages?.messageBody == null && configModel!.maintenanceModeData!.maintenanceMessages!.messageBody!.isEmpty) )...[
-                Text(getTranslated('maintenance_body', context)!, textAlign: TextAlign.justify, style: titilliumRegular),
-              ],
-
-              SizedBox(height: size.height * 0.07),
-
-              if(configModel?.maintenanceModeData?.maintenanceMessages?.businessEmail == 1 ||
-              configModel?.maintenanceModeData?.maintenanceMessages?.businessNumber == 1) ..._buildAnyQueryFeelFreeToCallChildren(configModel, size, context)
-
-          ]),
-          ),
+          child: Center(child: _buildMaintenanceBody(configModel, size, context)),
         ),
       ),
     );
+  }
+
+  Column _buildMaintenanceBody(ConfigModel? configModel, Size size, BuildContext context) {
+    final messages = configModel?.maintenanceModeData?.maintenanceMessages;
+    return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      Image.asset(Images.maintenance, width: 200, height: 200),
+
+      if(messages?.maintenanceMessage != null && messages!.maintenanceMessage!.isNotEmpty)..._buildConfigModelChildren(configModel!, context),
+
+      if(messages?.maintenanceMessage == null)..._buildMaintenanceTitleChildren(context),
+
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+      if(messages?.messageBody != null && messages!.messageBody!.isNotEmpty)...[
+        Text(messages.messageBody ?? '',
+        textAlign: TextAlign.center, style: titilliumRegular),
+      ],
+
+      if(messages?.messageBody == null)...[
+        Text(getTranslated('maintenance_body', context)!, textAlign: TextAlign.justify, style: titilliumRegular),
+      ],
+
+      SizedBox(height: size.height * 0.07),
+
+      if(configModel?.maintenanceModeData?.maintenanceMessages?.businessEmail == 1 ||
+      configModel?.maintenanceModeData?.maintenanceMessages?.businessNumber == 1) ..._buildAnyQueryFeelFreeToCallChildren(configModel, size, context)
+    ]);
   }
 
   List<Widget> _buildConfigModelChildren(ConfigModel configModel, BuildContext context) {

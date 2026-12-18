@@ -135,25 +135,61 @@ class Order {
     double? editDueAmount,
     double? editReturnAmount,
     double? initOrderAmount,
+  })  : _customerId = customerId,
+        _customerType = customerType,
+        _paymentStatus = paymentStatus,
+        _paymentMethod = paymentMethod,
+        _transactionRef = transactionRef,
+        _orderAmount = orderAmount,
+        _paidAmount = paidAmount,
+        _shippingAddressData = shippingAddressData,
+        _billingAddressData = billingAddressData,
+        _shippingCost = shippingCost,
+        _createdAt = createdAt,
+        _updatedAt = updatedAt,
+        _discountAmount = discountAmount,
+        _discountType = discountType,
+        _customer = customer,
+        _deliveryManId = deliveryManId,
+        _orderNote = orderNote,
+        _orderType = orderType {
+    _assignShippingAndDelivery(
+      shipping: shipping,
+      extraDiscount: extraDiscount,
+      extraDiscountType: extraDiscountType,
+      deliveryType: deliveryType,
+      thirdPartyServiceName: thirdPartyServiceNam,
+      thirdPartyTrackingId: thirdPartyTrackingId,
+      deliverymanCharge: deliverymanCharge,
+      expectedDeliveryDate: expectedDeliveryDate,
+      deliveryMan: deliveryMan,
+      offlinePayments: offlinePayments,
+    );
+    _assignAmounts(
+      bringCashAmount: bringCashAmount,
+      bringChangeAmountCurrency: bringChangeAmountCurrency,
+      referAndEarnDiscount: referAndEarnDiscount,
+      isShippingFree: isShippingFree,
+      shippingResponsibility: shippingResponsibility,
+      editedStatus: editedStatus,
+      editDueAmount: editDueAmount,
+      editReturnAmount: editReturnAmount,
+      initOrderAmount: initOrderAmount,
+    );
+  }
+
+  void _assignShippingAndDelivery({
+    Shipping? shipping,
+    double? extraDiscount,
+    String? extraDiscountType,
+    String? deliveryType,
+    String? thirdPartyServiceName,
+    String? thirdPartyTrackingId,
+    double? deliverymanCharge,
+    String? expectedDeliveryDate,
+    DeliveryMan? deliveryMan,
+    OfflinePayments? offlinePayments,
   }) {
-    _customerId = customerId;
-    _customerType = customerType;
-    _paymentStatus = paymentStatus;
-    _paymentMethod = paymentMethod;
-    _transactionRef = transactionRef;
-    _orderAmount = orderAmount;
-    _paidAmount = paidAmount;
-    _shippingAddressData = shippingAddressData;
-    _billingAddressData = billingAddressData;
-    _shippingCost = shippingCost;
-    _createdAt = createdAt;
-    _updatedAt = updatedAt;
-    _discountAmount = discountAmount;
-    _discountType = discountType;
-    _customer = customer;
-    _deliveryManId = deliveryManId;
-    _orderNote = orderNote;
-    _orderType = orderType;
     if (shipping != null) {
       _shipping = shipping;
     }
@@ -166,8 +202,8 @@ class Order {
     if (deliveryType != null) {
       _deliveryType = deliveryType;
     }
-    if (thirdPartyServiceNam != null) {
-      _thirdPartyServiceName = thirdPartyServiceNam;
+    if (thirdPartyServiceName != null) {
+      _thirdPartyServiceName = thirdPartyServiceName;
     }
     if (thirdPartyTrackingId != null) {
       _thirdPartyTrackingId = thirdPartyTrackingId;
@@ -180,15 +216,19 @@ class Order {
     if (offlinePayments != null) {
       _offlinePayments = offlinePayments;
     }
-    this.tRef;
-    this.paymentBy;
-    this.paymentNote;
-    this.isGuest;
-    this.verificationCode;
-    totalProductPrice;
-    totalProductDiscount;
-    totalTaxAmount;
-    orderDetails;
+  }
+
+  void _assignAmounts({
+    double? bringCashAmount,
+    double? referAndEarnDiscount,
+    String? bringChangeAmountCurrency,
+    bool? isShippingFree,
+    String? shippingResponsibility,
+    int? editedStatus,
+    double? editDueAmount,
+    double? editReturnAmount,
+    double? initOrderAmount,
+  }) {
     _bringCashAmount = bringCashAmount;
     _bringChangeAmountCurrency = bringChangeAmountCurrency;
     _referAndEarnDiscount = referAndEarnDiscount;
@@ -668,9 +708,10 @@ class Shipping {
     // _creatorId = json['creator_id'];
     _creatorType = json['creator_type'];
     _title = json['title'];
-    _cost = double.parse(json['cost'].toString());
+    _cost = double.tryParse('${json['cost']}');
     _duration = json['duration'];
-    _status = json['status'] ? 1 : 0;
+    final status = json['status'];
+    _status = (status == true || status == 1 || status == '1') ? 1 : 0;
     _createdAt = json['created_at'];
     _updatedAt = json['updated_at'];
   }
@@ -691,11 +732,12 @@ class OfflinePayments {
 
   OfflinePayments.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    infoKey = (json['payment_info'].length > 0)
-        ? json['payment_info'].entries.map((e) => e.key).toList()
+    final info = json['payment_info'];
+    infoKey = (info is Map && info.isNotEmpty)
+        ? info.entries.map((e) => e.key).toList()
         : [];
-    infoValue = (json['payment_info'].length > 0)
-        ? json['payment_info'].entries.map((e) => e.value).toList()
+    infoValue = (info is Map && info.isNotEmpty)
+        ? info.entries.map((e) => e.value).toList()
         : [];
     createdAt = json['created_at'];
   }

@@ -29,14 +29,7 @@ class _CouponCardWidgetState extends State<CouponCardWidget> {
 
   @override
   Widget build(BuildContext context) {
-    bool adminCoupon = false;
-    if ((widget.coupons!.addedBy == 'seller' || (widget.coupons!.addedBy == 'admin' && widget.coupons!.couponBearer == 'seller' &&
-       widget.coupons!.sellerId == Provider.of<ProfileController>(context, listen: false).userId))) {
-      adminCoupon = false;
-    } else {
-      adminCoupon = true;
-    }
-
+    final bool adminCoupon = _isAdminCoupon(context);
     return Padding(
       padding: const EdgeInsets.only(
         top: Dimensions.paddingSizeSmall,
@@ -45,131 +38,160 @@ class _CouponCardWidgetState extends State<CouponCardWidget> {
       ),
       child: Container(
         padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          boxShadow: [
-            BoxShadow(
-              color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-              blurRadius: 10,
-              spreadRadius: 1,
-              offset: const Offset(0, 2)
-            )
-          ],
-        ),
+        decoration: _buildCardDecoration(context),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Image.asset(Images.couponIcon, width: 20, height: 20),
-                      SizedBox(width: Dimensions.paddingSizeSmall),
-
-                      _buildCouponsExpanded(context),
-
-                      Consumer<CouponController>(
-                        builder: (context, couponProvider, _) {
-                          return SizedBox(
-                            height: 25, width: 25,
-                            child: PopupMenuButton<String>(
-                              padding: EdgeInsets.zero,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
-                              icon: Icon(Icons.more_vert, size: 20, color: Theme.of(context).hintColor),
-                              onSelected: (String result) async {
-                                if (result == 'delete') {
-                                  if(!adminCoupon) {
-                                    showDialog(context: context, builder: (ctx) => const CustomLoaderWidget());
-                                    await Provider.of<CouponController>(context, listen: false).deleteCoupon(context, widget.coupons!.id);
-                                    Navigator.of(Get.context!).pop();
-                                  } else {
-                                    showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context);
-                                  }
-                                } else if (result == 'edit') {
-                                  if(!adminCoupon) {
-                                    Navigator.push(context, MaterialPageRoute(builder: (_) => AddNewCouponScreen(coupons: widget.coupons)));
-                                  } else {
-                                    showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context);
-                                  }
-                                }
-                              },
-                              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                                PopupMenuItem<String>(
-                                  value: 'status',
-                                  enabled: false,
-                                  child: InkWell(
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                      if (adminCoupon) {
-                                        showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context);
-                                      } else {
-                                        couponProvider.updateCouponStatus(context, widget.coupons!.id, widget.coupons!.status == 1 ? 0 : 1, widget.index);
-                                      }
-                                    },
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(getTranslated('statuss', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                                        SizedBox(width: Dimensions.paddingSizeExtraLarge),
-
-                                        FlutterSwitch(
-                                          width: 40.0, height: 20.0, toggleSize: 18.0, padding: 2.0,
-                                          value: widget.coupons!.status == 1,
-                                          activeColor: Theme.of(context).primaryColor,
-                                          onToggle: (bool isActive) {
-                                            Navigator.pop(context);
-                                            if (adminCoupon) {
-                                              showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context);
-                                            } else {
-                                              couponProvider.updateCouponStatus(context, widget.coupons!.id, isActive ? 1 : 0, widget.index);
-                                            }
-                                          },
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-
-                                PopupMenuItem<String>(
-                                  value: 'edit',
-                                  child: Opacity(
-                                    opacity: adminCoupon ? 0.5 : 1,
-                                    child: _buildEditRow(context),
-                                  ),
-                                ),
-
-                                PopupMenuItem<String>(
-                                  value: 'delete',
-                                  child: Opacity(
-                                    opacity: adminCoupon ? 0.5 : 1,
-                                    child: _buildDeleteRow(context),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }
-                      ),
-
-
-                    ],
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                  _buildOffRow(context),
-
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                  _buildCouponCodeCopiedRow(context)
-
-                ],
-              ),
+              child: _buildCardContent(context, adminCoupon),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  bool _isAdminCoupon(BuildContext context) {
+    if ((widget.coupons!.addedBy == 'seller' || (widget.coupons!.addedBy == 'admin' && widget.coupons!.couponBearer == 'seller' &&
+       widget.coupons!.sellerId == Provider.of<ProfileController>(context, listen: false).userId))) {
+      return false;
+    }
+    return true;
+  }
+
+  BoxDecoration _buildCardDecoration(BuildContext context) {
+    return BoxDecoration(
+      color: Theme.of(context).cardColor,
+      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      boxShadow: [
+        BoxShadow(
+          color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+          blurRadius: 10,
+          spreadRadius: 1,
+          offset: const Offset(0, 2)
+        )
+      ],
+    );
+  }
+
+  Column _buildCardContent(BuildContext context, bool adminCoupon) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Image.asset(Images.couponIcon, width: 20, height: 20),
+            SizedBox(width: Dimensions.paddingSizeSmall),
+
+            _buildCouponsExpanded(context),
+
+            _buildMenu(context, adminCoupon),
+          ],
+        ),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        _buildOffRow(context),
+
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        _buildCouponCodeCopiedRow(context)
+      ],
+    );
+  }
+
+  Widget _buildMenu(BuildContext context, bool adminCoupon) {
+    return Consumer<CouponController>(
+      builder: (context, couponProvider, _) {
+        return SizedBox(
+          height: 25, width: 25,
+          child: PopupMenuButton<String>(
+            padding: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
+            icon: Icon(Icons.more_vert, size: 20, color: Theme.of(context).hintColor),
+            onSelected: (String result) => _handleMenuSelected(context, result, adminCoupon),
+            itemBuilder: (BuildContext context) => _buildMenuItems(context, couponProvider, adminCoupon),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _handleMenuSelected(BuildContext context, String result, bool adminCoupon) async {
+    if (result == 'delete') {
+      if(!adminCoupon) {
+        showDialog(context: context, builder: (ctx) => const CustomLoaderWidget());
+        await Provider.of<CouponController>(context, listen: false).deleteCoupon(context, widget.coupons!.id);
+        Navigator.of(Get.context!).pop();
+      } else {
+        showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context);
+      }
+    } else if (result == 'edit') {
+      if(!adminCoupon) {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => AddNewCouponScreen(coupons: widget.coupons)));
+      } else {
+        showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context);
+      }
+    }
+  }
+
+  List<PopupMenuEntry<String>> _buildMenuItems(BuildContext context, CouponController couponProvider, bool adminCoupon) {
+    return [
+      _buildStatusMenuItem(context, couponProvider, adminCoupon),
+      PopupMenuItem<String>(
+        value: 'edit',
+        child: Opacity(
+          opacity: adminCoupon ? 0.5 : 1,
+          child: _buildEditRow(context),
+        ),
+      ),
+      PopupMenuItem<String>(
+        value: 'delete',
+        child: Opacity(
+          opacity: adminCoupon ? 0.5 : 1,
+          child: _buildDeleteRow(context),
+        ),
+      ),
+    ];
+  }
+
+  PopupMenuItem<String> _buildStatusMenuItem(BuildContext context, CouponController couponProvider, bool adminCoupon) {
+    return PopupMenuItem<String>(
+      value: 'status',
+      enabled: false,
+      child: _buildStatusItemChild(context, couponProvider, adminCoupon),
+    );
+  }
+
+  Widget _buildStatusItemChild(BuildContext context, CouponController couponProvider, bool adminCoupon) {
+    return InkWell(
+      onTap: () {
+        Navigator.pop(context);
+        if (adminCoupon) {
+          showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context);
+        } else {
+          couponProvider.updateCouponStatus(context, widget.coupons!.id, widget.coupons!.status == 1 ? 0 : 1, widget.index);
+        }
+      },
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(getTranslated('statuss', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+          SizedBox(width: Dimensions.paddingSizeExtraLarge),
+
+          FlutterSwitch(
+            width: 40.0, height: 20.0, toggleSize: 18.0, padding: 2.0,
+            value: widget.coupons!.status == 1,
+            activeColor: Theme.of(context).primaryColor,
+            onToggle: (bool isActive) {
+              Navigator.pop(context);
+              if (adminCoupon) {
+                showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context);
+              } else {
+                couponProvider.updateCouponStatus(context, widget.coupons!.id, isActive ? 1 : 0, widget.index);
+              }
+            },
+          ),
+        ],
       ),
     );
   }

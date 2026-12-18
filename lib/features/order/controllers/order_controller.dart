@@ -115,46 +115,29 @@ class OrderController extends ChangeNotifier {
     current.totalSize = page.totalSize;
   }
 
+  static const Map<int, String> _orderTypes = {
+    0: 'all',
+    1: 'pending',
+    2: 'processing',
+    3: 'delivered',
+    4: 'returned',
+    5: 'failed',
+    6: 'canceled',
+    7: 'confirmed',
+    8: 'out_for_delivery',
+    10: 'active',
+    11: 'disputed',
+    12: 'pending_vendor',
+  };
+
   void setIndex(BuildContext context, int index, {bool notify = true}) {
     _orderTypeIndex = index;
     filterModel = OrderListFilterModel();
     resetFilters(refreshOrderList: false, notify: false);
-    if (_orderTypeIndex == 0) {
-      _orderType = 'all';
-      getOrderList(context, 1, 'all', null);
-    } else if (_orderTypeIndex == 1) {
-      _orderType = 'pending';
-      getOrderList(context, 1, 'pending', null);
-    } else if (_orderTypeIndex == 2) {
-      _orderType = 'processing';
-      getOrderList(context, 1, 'processing', null);
-    } else if (_orderTypeIndex == 3) {
-      _orderType = 'delivered';
-      getOrderList(context, 1, 'delivered', null);
-    } else if (_orderTypeIndex == 4) {
-      _orderType = 'returned';
-      getOrderList(context, 1, 'returned', null);
-    } else if (_orderTypeIndex == 5) {
-      _orderType = 'failed';
-      getOrderList(context, 1, 'failed', null);
-    } else if (_orderTypeIndex == 6) {
-      _orderType = 'canceled';
-      getOrderList(context, 1, 'canceled', null);
-    } else if (_orderTypeIndex == 7) {
-      _orderType = 'confirmed';
-      getOrderList(context, 1, 'confirmed', null);
-    } else if (_orderTypeIndex == 8) {
-      _orderType = 'out_for_delivery';
-      getOrderList(context, 1, 'out_for_delivery', null);
-    } else if (_orderTypeIndex == 10) {
-      _orderType = 'active';
-      getOrderList(context, 1, 'active', null);
-    } else if (_orderTypeIndex == 11) {
-      _orderType = 'disputed';
-      getOrderList(context, 1, 'disputed', null);
-    } else if (_orderTypeIndex == 12) {
-      _orderType = 'pending_vendor';
-      getOrderList(context, 1, 'pending_vendor', null);
+    final String? type = _orderTypes[index];
+    if (type != null) {
+      _orderType = type;
+      getOrderList(context, 1, type, null);
     }
     if (notify) {
       notifyListeners();

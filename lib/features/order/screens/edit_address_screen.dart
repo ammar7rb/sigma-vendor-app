@@ -84,73 +84,86 @@ class EditAddressScreenState extends State<EditAddressScreen> {
         child: Consumer<OrderController>(
           builder: (context, orderProvider,_) {
             return Consumer<LocationController>(
-              builder: (context, locationProvider,_ ) {
-                return Container(padding:  const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-                    Provider.of<SplashController>(context, listen: false).configModel!.mapApiStatus == 1 ?
-                    SizedBox(height: MediaQuery.of(context).size.width/2, width: MediaQuery.of(context).size.width,
-                      child: ClipRRect(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                        child: _buildLocationOnStack(context, locationProvider)
-                      ),
-                    ) : const SizedBox(),
-
-                      Padding(padding: const EdgeInsets.only(top: 5),
-                        child: Text(getTranslated('delivery_address', context)!,
-                          style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeLarge))),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      _buildAddressLineCustomTextFieldWidget(context, locationProvider),
-                      const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                      Text(getTranslated('city', context)!,
-                        style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      _buildCityCustomTextFieldWidget(context),
-                      const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                      Text(getTranslated('zip', context)!,
-                        style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      _buildZipCustomTextFieldWidget(context),
-                      const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                      Text(getTranslated('contact_person_name', context)!,
-                        style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    _buildEnterContactPersonNameCustomTextFieldWidget(context),
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-
-                    Text(getTranslated('contact_person_number', context)!,
-                        style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-
-
-                    _buildEnterContactPersonNumberRow(context),
-
-
-                      const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                      Container(height: 50.0,
-                        margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                        child: orderProvider.isAddressLoading ? const Center(child: CircularProgressIndicator()) : _buildUpdateAddressCustomButtonWidget(context, locationProvider, orderProvider)
-                      )
-                    ],
-                  ),
-                );
-              }
+              builder: (context, locationProvider,_ ) =>
+                  _buildAddressForm(context, orderProvider, locationProvider),
             );
           }
         ),
       ),
+    );
+  }
+
+  Widget _buildAddressForm(BuildContext context, OrderController orderProvider, LocationController locationProvider) {
+    return Container(padding:  const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+        _buildMapSection(context, locationProvider),
+        ..._buildAddressDetailsFields(context, locationProvider),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+        ..._buildContactPersonNumberSection(context),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+        _buildSubmitSection(context, locationProvider, orderProvider),
+      ]),
+    );
+  }
+
+  Widget _buildMapSection(BuildContext context, LocationController locationProvider) {
+    if (Provider.of<SplashController>(context, listen: false).configModel!.mapApiStatus == 1) {
+      return SizedBox(height: MediaQuery.of(context).size.width/2, width: MediaQuery.of(context).size.width,
+        child: ClipRRect(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+          child: _buildLocationOnStack(context, locationProvider)
+        ),
+      );
+    }
+    return const SizedBox();
+  }
+
+  List<Widget> _buildAddressDetailsFields(BuildContext context, LocationController locationProvider) {
+    return [
+      Padding(padding: const EdgeInsets.only(top: 5),
+        child: Text(getTranslated('delivery_address', context)!,
+          style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeLarge))),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildAddressLineCustomTextFieldWidget(context, locationProvider),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      Text(getTranslated('city', context)!,
+        style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildCityCustomTextFieldWidget(context),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      Text(getTranslated('zip', context)!,
+        style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildZipCustomTextFieldWidget(context),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+      Text(getTranslated('contact_person_name', context)!,
+        style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildEnterContactPersonNameCustomTextFieldWidget(context),
+    ];
+  }
+
+  List<Widget> _buildContactPersonNumberSection(BuildContext context) {
+    return [
+      Text(getTranslated('contact_person_number', context)!,
+          style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      _buildEnterContactPersonNumberRow(context),
+    ];
+  }
+
+  Widget _buildSubmitSection(BuildContext context, LocationController locationProvider, OrderController orderProvider) {
+    return Container(height: 50.0,
+      margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      child: orderProvider.isAddressLoading ? const Center(child: CircularProgressIndicator()) : _buildUpdateAddressCustomButtonWidget(context, locationProvider, orderProvider)
     );
   }
 
@@ -274,33 +287,47 @@ class EditAddressScreenState extends State<EditAddressScreen> {
   CustomButtonWidget _buildUpdateAddressCustomButtonWidget(BuildContext context, LocationController locationProvider, OrderController orderProvider) {
     return CustomButtonWidget(
       btnTxt: getTranslated('update_address', context),
-      onTap: () {
-        final selectedLocation = LatLng(
-          locationProvider.pickPosition.latitude,
-          locationProvider.pickPosition.longitude,
-        );
-        if (!EgyptLocationHelper.contains(selectedLocation)) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(getTranslated('select_address_inside_egypt', context) ?? ''),
-          ));
-          return;
-        }
-        String contactPersonName = _contactPersonNameController.text.trim();
-        var localPhone = _contactPersonNumberController.text.replaceAll(RegExp(r'\D'), '');
-        if (localPhone.startsWith('20')) localPhone = localPhone.substring(2);
-        if (localPhone.startsWith('0')) localPhone = localPhone.substring(1);
-        String phone = '$_countryDialCode$localPhone';
-        String email = _contactPersonEmailController.text.trim();
-        String city = _cityController.text.trim();
-        String zip = _zipCodeController.text.trim();
-        String addressType = widget.isBilling! ? 'billing':'shipping';
-        String address =  locationProvider.locationTextEditingController.text.trim();
-        orderProvider.editShippingAndBillingAddress(orderID: widget.orderId, addressType: addressType, contactPersonName: contactPersonName,
-        phone: phone, city: city, zip: zip, address:address, email: email,
-        latitude: locationProvider.pickPosition.latitude.toString(),
-        longitude: locationProvider.pickPosition.longitude.toString());
-      },
+      onTap: () => _submitAddressUpdate(context, locationProvider, orderProvider),
     );
+  }
+
+  void _submitAddressUpdate(BuildContext context, LocationController locationProvider, OrderController orderProvider) {
+    final selectedLocation = LatLng(
+      locationProvider.pickPosition.latitude,
+      locationProvider.pickPosition.longitude,
+    );
+    if (!EgyptLocationHelper.contains(selectedLocation)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(getTranslated('select_address_inside_egypt', context) ?? ''),
+      ));
+      return;
+    }
+    final String contactPersonName = _contactPersonNameController.text.trim();
+    final String phone = _buildFullPhone();
+    final String email = _contactPersonEmailController.text.trim();
+    final String city = _cityController.text.trim();
+    final String zip = _zipCodeController.text.trim();
+    final String addressType = widget.isBilling! ? 'billing' : 'shipping';
+    final String address = locationProvider.locationTextEditingController.text.trim();
+    orderProvider.editShippingAndBillingAddress(
+      orderID: widget.orderId,
+      addressType: addressType,
+      contactPersonName: contactPersonName,
+      phone: phone,
+      city: city,
+      zip: zip,
+      address: address,
+      email: email,
+      latitude: locationProvider.pickPosition.latitude.toString(),
+      longitude: locationProvider.pickPosition.longitude.toString(),
+    );
+  }
+
+  String _buildFullPhone() {
+    var localPhone = _contactPersonNumberController.text.replaceAll(RegExp(r'\D'), '');
+    if (localPhone.startsWith('20')) localPhone = localPhone.substring(2);
+    if (localPhone.startsWith('0')) localPhone = localPhone.substring(1);
+    return '$_countryDialCode$localPhone';
   }
 
 }
