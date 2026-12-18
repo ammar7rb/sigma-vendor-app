@@ -214,12 +214,6 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isLtr =
         Provider.of<LocalizationController>(context, listen: false).isLtr;
-
-    List<Locale> locals = [];
-    for (var language in AppConstants.languages) {
-      locals.add(Locale(language.languageCode!, language.countryCode));
-    }
-
     return MaterialApp(
       navigatorObservers: [_BottomSheetObserver(context: context)],
       title: AppConstants.appName,
@@ -228,153 +222,149 @@ class MyApp extends StatelessWidget {
       themeMode: ThemeMode.light,
       theme: light,
       locale: Provider.of<LocalizationController>(context).locale,
-      builder: (context, child) {
-        return Consumer<ShopController>(builder: (context, shopController, _) {
-          return Consumer<ProductController>(
-              builder: (context, productController, _) {
-            return MediaQuery(
-              data: MediaQuery.of(context)
-                  .copyWith(textScaler: TextScaler.noScaling),
-              child: Stack(children: [
-                SafeArea(top: false, child: child!),
-                if (_showSetupGuideOverlay() &&
-                    Provider.of<AuthController>(context, listen: false)
-                        .isLoggedIn() &&
-                    shopController.shopModel != null &&
-                    (100 !=
-                        (shopController.shopModel?.setupGuideApp?.values
-                                    .where((v) => v == 1)
-                                    .length ??
-                                0) /
-                            (shopController.shopModel?.setupGuideApp?.length ??
-                                0) *
-                            100))
-                  Selector<ShowBottomSheetController, bool>(
-                      selector: (_, provider) => provider.isBottomSheetOpen,
-                      builder: (_, isBottomSheetOpen, __) {
-                        return (!isBottomSheetOpen ||
-                                TutorialDialogController().isDialogOpen)
-                            ? Positioned.fill(
-                                child: Align(
-                                    alignment: Alignment.bottomLeft,
-                                    child: Padding(
-                                        padding: EdgeInsets.only(
-                                            bottom: !kIsWeb && Platform.isIOS
-                                                ? 130
-                                                : 100,
-                                            left: Dimensions.paddingSizeDefault,
-                                            right:
-                                                Dimensions.paddingSizeDefault),
-                                        child: GestureDetector(
-                                            onTap: () {
-                                              TutorialDialogController()
-                                                  .show(context);
-                                            },
-                                            child: Stack(
-                                              children: [
-                                                Selector<TutorialController,
-                                                        bool>(
-                                                    selector: (_, provider) =>
-                                                        provider.isVisible,
-                                                    builder:
-                                                        (_, isVisible, __) {
-                                                      return isVisible
-                                                          ? Container(
-                                                              margin: EdgeInsets.only(
-                                                                  top: Dimensions
-                                                                      .radiusDefault,
-                                                                  right: isLtr
-                                                                      ? Dimensions
-                                                                          .radiusDefault
-                                                                      : 0,
-                                                                  left: isLtr
-                                                                      ? 0
-                                                                      : Dimensions
-                                                                          .radiusDefault),
-                                                              height: 50,
-                                                              width: 50,
-                                                              decoration:
-                                                                  BoxDecoration(
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .cardColor,
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .only(
-                                                                  topRight: Radius.circular(TutorialDialogController()
-                                                                              .isDialogOpen &&
-                                                                          isLtr
-                                                                      ? Dimensions
-                                                                          .radiusDefault
-                                                                      : 0),
-                                                                  topLeft: Radius.circular(TutorialDialogController()
-                                                                              .isDialogOpen &&
-                                                                          isLtr
-                                                                      ? 0
-                                                                      : Dimensions
-                                                                          .radiusDefault),
-                                                                  bottomLeft: const Radius
-                                                                      .circular(
-                                                                      Dimensions
-                                                                          .radiusDefault),
-                                                                  bottomRight: const Radius
-                                                                      .circular(
-                                                                      Dimensions
-                                                                          .radiusDefault),
-                                                                ),
-                                                                boxShadow: [
-                                                                  BoxShadow(
-                                                                      color: Colors
-                                                                              .grey[
-                                                                          200]!,
-                                                                      blurRadius:
-                                                                          1,
-                                                                      spreadRadius:
-                                                                          1)
-                                                                ],
-                                                              ),
-                                                              child: _buildCustomAssetImageWidgetPadding(),
-                                                            )
-                                                          : const SizedBox();
-                                                    }),
-                                                if ((Provider.of<ShopController>(
-                                                                context,
-                                                                listen: false)
-                                                            .shopModel
-                                                            ?.setupGuideApp
-                                                            ?.length ??
-                                                        0) >
-                                                    0)
-                                                  _buildTutorialCountWidgetPositioned(isLtr),
-                                              ],
-                                            )))),
-                              )
-                            : const SizedBox();
-                      }),
-                if ((productController.stockLimitStatus != null &&
-                    Provider.of<AuthController>(context, listen: false)
-                        .isLoggedIn() &&
-                    productController.showCookies &&
-                    !productController.isShowCookies() &&
-                    (productController.stockLimitStatus?.productCount ?? 0) <
-                        0))
-                  const Positioned.fill(
-                      child: Align(
-                          alignment: Alignment.bottomCenter,
-                          child: CookiesWidget())),
-              ]),
-            );
-          });
-        });
-      },
+      builder: (context, child) => _wrapAppContent(context, child, isLtr),
       localizationsDelegates: const [
         AppLocalization.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: locals,
+      supportedLocales: _supportedLocales(),
       home: SplashScreen(body: body),
+    );
+  }
+
+  List<Locale> _supportedLocales() {
+    List<Locale> locals = [];
+    for (var language in AppConstants.languages) {
+      locals.add(Locale(language.languageCode!, language.countryCode));
+    }
+    return locals;
+  }
+
+  Widget _wrapAppContent(BuildContext context, Widget? child, bool isLtr) {
+    return Consumer<ShopController>(
+        builder: (context, shopController, _) =>
+            _buildProductConsumer(context, child, shopController, isLtr));
+  }
+
+  Widget _buildProductConsumer(BuildContext context, Widget? child,
+      ShopController shopController, bool isLtr) {
+    return Consumer<ProductController>(
+        builder: (context, productController, _) => _buildAppStack(
+            context, child, shopController, productController, isLtr));
+  }
+
+  Widget _buildAppStack(BuildContext context, Widget? child,
+      ShopController shopController, ProductController productController,
+      bool isLtr) {
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+      child: Stack(children: [
+        SafeArea(top: false, child: child!),
+        if (_showSetupGuideOverlay() &&
+            Provider.of<AuthController>(context, listen: false).isLoggedIn() &&
+            shopController.shopModel != null &&
+            _setupGuideIncomplete(shopController))
+          _buildSetupGuideOverlay(context, isLtr),
+        if (_showStockLimitCookie(context, productController))
+          const Positioned.fill(
+              child: Align(
+                  alignment: Alignment.bottomCenter, child: CookiesWidget())),
+      ]),
+    );
+  }
+
+  bool _setupGuideIncomplete(ShopController shopController) {
+    return 100 !=
+        (shopController.shopModel?.setupGuideApp?.values
+                    .where((v) => v == 1)
+                    .length ??
+                0) /
+            (shopController.shopModel?.setupGuideApp?.length ?? 0) *
+            100;
+  }
+
+  bool _showStockLimitCookie(
+      BuildContext context, ProductController productController) {
+    return productController.stockLimitStatus != null &&
+        Provider.of<AuthController>(context, listen: false).isLoggedIn() &&
+        productController.showCookies &&
+        !productController.isShowCookies() &&
+        (productController.stockLimitStatus?.productCount ?? 0) < 0;
+  }
+
+  Widget _buildSetupGuideOverlay(BuildContext context, bool isLtr) {
+    return Selector<ShowBottomSheetController, bool>(
+        selector: (_, provider) => provider.isBottomSheetOpen,
+        builder: (_, isBottomSheetOpen, __) =>
+            _buildSetupGuidePositioned(context, isLtr, isBottomSheetOpen));
+  }
+
+  Widget _buildSetupGuidePositioned(
+      BuildContext context, bool isLtr, bool isBottomSheetOpen) {
+    return (!isBottomSheetOpen || TutorialDialogController().isDialogOpen)
+        ? Positioned.fill(
+            child: Align(
+                alignment: Alignment.bottomLeft,
+                child: Padding(
+                    padding: EdgeInsets.only(
+                        bottom: !kIsWeb && Platform.isIOS ? 130 : 100,
+                        left: Dimensions.paddingSizeDefault,
+                        right: Dimensions.paddingSizeDefault),
+                    child: GestureDetector(
+                        onTap: () {
+                          TutorialDialogController().show(context);
+                        },
+                        child: _buildSetupGuideBadge(context, isLtr)))))
+        : const SizedBox();
+  }
+
+  Widget _buildSetupGuideBadge(BuildContext context, bool isLtr) {
+    return Stack(children: [
+      Selector<TutorialController, bool>(
+          selector: (_, provider) => provider.isVisible,
+          builder: (_, isVisible, __) => isVisible
+              ? _buildTutorialIcon(context, isLtr)
+              : const SizedBox()),
+      if ((Provider.of<ShopController>(context, listen: false)
+                  .shopModel
+                  ?.setupGuideApp
+                  ?.length ??
+              0) >
+          0)
+        _buildTutorialCountWidgetPositioned(isLtr),
+    ]);
+  }
+
+  Widget _buildTutorialIcon(BuildContext context, bool isLtr) {
+    return Container(
+      margin: EdgeInsets.only(
+          top: Dimensions.radiusDefault,
+          right: isLtr ? Dimensions.radiusDefault : 0,
+          left: isLtr ? 0 : Dimensions.radiusDefault),
+      height: 50,
+      width: 50,
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.only(
+          topRight: Radius.circular(TutorialDialogController().isDialogOpen &&
+                  isLtr
+              ? Dimensions.radiusDefault
+              : 0),
+          topLeft: Radius.circular(TutorialDialogController().isDialogOpen &&
+                  isLtr
+              ? 0
+              : Dimensions.radiusDefault),
+          bottomLeft: const Radius.circular(Dimensions.radiusDefault),
+          bottomRight: const Radius.circular(Dimensions.radiusDefault),
+        ),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.grey[200]!, blurRadius: 1, spreadRadius: 1)
+        ],
+      ),
+      child: _buildCustomAssetImageWidgetPadding(),
     );
   }
 

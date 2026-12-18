@@ -28,28 +28,8 @@ class SellerPackagePlanCard extends StatelessWidget {
     final theme = Theme.of(context);
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     String label(String arabic, String english) => ar ? arabic : english;
-    final unit = ar
-        ? {'days': 'يوم', 'months': 'شهر', 'years': 'سنة'}[plan.durationUnit] ??
-            plan.durationUnit
-        : plan.durationUnit;
-    final duration = plan.durationUnit == 'lifetime'
-        ? label('مدى الحياة', 'Lifetime')
-        : '${plan.durationValue} $unit';
-    final upgrade = activePrice != null && plan.packagePrice > activePrice!;
-    final (action, actionIcon) = current
-        ? (label('تجديد الباقة', 'Renew'), Icons.refresh)
-        : activePrice == null
-            ? (label('اشترك الآن', 'Subscribe now'), Icons.bolt_outlined)
-            : upgrade
-                ? (
-                    label('ترقية الباقة', 'Upgrade'),
-                    Icons.arrow_upward_rounded
-                  )
-                : (label('اشتراك', 'Subscribe'), Icons.card_membership_outlined);
-
-    Widget fact(IconData fact, String text) =>
-        _buildFactRow(fact, text, theme);
-
+    final duration = _durationLabel(ar, label);
+    final (action, actionIcon) = _actionFor(label);
     return Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: VendorTintCard(
@@ -59,44 +39,74 @@ class SellerPackagePlanCard extends StatelessWidget {
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(children: [
-                        CircleAvatar(
-                            radius: 20,
-                            backgroundColor: color.withValues(alpha: .16),
-                            child: Icon(icon, size: 22)),
-                        const SizedBox(width: 10),
-                        Expanded(
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                              Text(plan.name,
-                                  style: theme.textTheme.titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.w800)),
-                              if (current || selected)
-                                Text(
-                                    current
-                                        ? label('الحالية', 'Current')
-                                        : label('المختارة', 'Selected'),
-                                    style: TextStyle(
-                                        color: color,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700)),
-                            ])),
-                        Text(financeMoney(context, plan.packagePrice),
-                            style: theme.textTheme.titleLarge?.copyWith(
-                                color: color, fontWeight: FontWeight.w800)),
-                      ]),
+                      _buildHeaderRow(context, theme, label),
                       const SizedBox(height: 10),
                       Wrap(spacing: 16, runSpacing: 6, children: [
-                        fact(Icons.grid_view_outlined,
-                            '${plan.productLimit} ${label('إعلانات', 'ads')}'),
-                        fact(Icons.schedule_outlined, duration),
+                        _buildFactRow(
+                            Icons.grid_view_outlined,
+                            '${plan.productLimit} ${label('إعلانات', 'ads')}',
+                            theme),
+                        _buildFactRow(
+                            Icons.schedule_outlined, duration, theme),
                       ]),
                       if (plan.description.isNotEmpty)
                         _buildThemePadding(theme),
                       const SizedBox(height: 10),
                       _buildOnSubscribeFilledButton(actionIcon, action),
                     ]))));
+  }
+
+  String _durationLabel(bool ar, String Function(String, String) label) {
+    final unit = ar
+        ? {'days': 'يوم', 'months': 'شهر', 'years': 'سنة'}[plan.durationUnit] ??
+            plan.durationUnit
+        : plan.durationUnit;
+    return plan.durationUnit == 'lifetime'
+        ? label('مدى الحياة', 'Lifetime')
+        : '${plan.durationValue} $unit';
+  }
+
+  (String, IconData) _actionFor(String Function(String, String) label) {
+    final upgrade = activePrice != null && plan.packagePrice > activePrice!;
+    if (current) return (label('تجديد الباقة', 'Renew'), Icons.refresh);
+    if (activePrice == null) {
+      return (label('اشترك الآن', 'Subscribe now'), Icons.bolt_outlined);
+    }
+    if (upgrade) {
+      return (label('ترقية الباقة', 'Upgrade'), Icons.arrow_upward_rounded);
+    }
+    return (label('اشتراك', 'Subscribe'), Icons.card_membership_outlined);
+  }
+
+  Row _buildHeaderRow(BuildContext context, ThemeData theme,
+      String Function(String, String) label) {
+    return Row(children: [
+      CircleAvatar(
+          radius: 20,
+          backgroundColor: color.withValues(alpha: .16),
+          child: Icon(icon, size: 22)),
+      const SizedBox(width: 10),
+      Expanded(
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+            Text(plan.name,
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w800)),
+            if (current || selected)
+              Text(
+                  current
+                      ? label('الحالية', 'Current')
+                      : label('المختارة', 'Selected'),
+                  style: TextStyle(
+                      color: color,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700)),
+          ])),
+      Text(financeMoney(context, plan.packagePrice),
+          style: theme.textTheme.titleLarge
+              ?.copyWith(color: color, fontWeight: FontWeight.w800)),
+    ]);
   }
 
   Row _buildFactRow(IconData fact, String text, ThemeData theme) {

@@ -106,136 +106,167 @@ class _SellerPackageScreenState extends State<SellerPackageScreen> {
     final active = summary?['active'] as Map?;
     final pending = summary?['pending'] as Map?;
     final scheduled = summary?['scheduled'] as List? ?? [];
-    final totalAds = num.tryParse('${active?['product_limit'] ?? ''}');
-    final baseAds = num.tryParse('${active?['base_product_limit'] ?? ''}');
-    final extras = totalAds == null || baseAds == null
-        ? null
-        : (totalAds > baseAds ? totalAds - baseAds : 0);
+    final extras = _extrasFor(active);
     final plans = overview?.packages ?? <SellerPackagePlan>[];
-    final currentPrice = plans
-        .where((plan) => plan.id == active?['package_id'])
-        .map((plan) => plan.packagePrice)
-        .firstOrNull;
-    final activePrice = active == null
-        ? null
-        : currentPrice ??
-            double.tryParse('${active['paid_package_price']}') ??
-            0;
     return Scaffold(
         appBar: VendorFinanceAppBar(title: label('الباقات', 'Packages')),
         body: loading
             ? const Center(child: CircularProgressIndicator())
             : RefreshIndicator(
                 onRefresh: load,
-                child: ListView(padding: const EdgeInsets.all(16), children: [
-                  if (error != null) ..._buildLoadChildren(context),
-                  VendorTintCard(
-                      color: packageColor,
-                      child: Column(children: [
-                        VendorBlockCell(
-                            icon: Icons.workspace_premium_outlined,
-                            label: active?['expires_at'] == null
-                                ? label('باقتك', 'Your package')
-                                : '${label('تنتهي', 'Expires')} ${financeDate(context, active!['expires_at'])}',
-                            value: active == null
-                                ? label('غير مشترك', 'Not subscribed')
-                                : '${active['package_name']}'),
-                        if (active != null) ...[
-                          Divider(
-                              height: 1,
-                              indent: 12,
-                              endIndent: 12,
-                              color: packageColor.withValues(alpha: .35)),
-                          IntrinsicHeight(
-                              child: Row(children: [
-                            Expanded(
-                                child: VendorBlockCell(
-                                    icon: Icons.grid_view_outlined,
-                                    label: label(
-                                        'الإعلانات المتبقية', 'Remaining ads'),
-                                    value:
-                                        '${active['remaining_product_limit'] ?? (active['product_publishing_unlimited'] == true ? label('غير محدودة', 'Unlimited') : '—')}')),
-                            Expanded(
-                                child: VendorBlockCell(
-                                    icon: Icons.library_add_outlined,
-                                    label: label('الإضافية', 'Extras'),
-                                    value: '${extras ?? '—'}')),
-                          ])),
-                        ],
-                      ])),
-                  if (pending != null)
-                    notice(
-                        Icons.hourglass_top_rounded,
-                        summary?['pending_review'] == true ||
-                                pending['status'] == 'pending_review'
-                            ? label('المعاملة قيد المراجعة',
-                                'Transaction under review')
-                            : label('بانتظار إتمام الدفع', 'Awaiting payment'),
-                        '${pending['package_name']}'),
-                  for (final next in scheduled)
-                    notice(
-                        Icons.event_available_outlined,
-                        label('الدورة القادمة مدفوعة', 'Next cycle is paid'),
-                        '${next['package_name']} — ${financeDate(context, next['starts_at'])}'),
-                  if (active != null) ...[
-                    if (!autoRenewalEnabled) ...[
-                      const SizedBox(height: 10),
-                      VendorTintCard(
-                          color: const Color(0xFF00897B),
-                          child: SwitchListTile(
-                              secondary: const Icon(Icons.autorenew_rounded,
-                                  color: Color(0xFF00897B)),
-                              title: Text(
-                                  label('التجديد التلقائي', 'Auto renewal'),
-                                  style:
-                                      Theme.of(context).textTheme.titleSmall),
-                              subtitle: autoRenewalAvailable
-                                  ? null
-                                  : Text(label(
-                                      'غير متاح حاليًا', 'Not available')),
-                              value: false,
-                              onChanged: !autoRenewalAvailable ||
-                                      enabling ||
-                                      currentPrice == null
-                                  ? null
-                                  : (_) =>
-                                      enableAutoRenewal(active, currentPrice))),
-                    ],
-                    const SizedBox(height: 10),
-                    VendorTintCard(
-                        color: const Color(0xFFEF6C00),
-                        child: VendorBlockCell(
-                            icon: Icons.dashboard_outlined,
-                            label: label(
-                                'شراء مساحة إضافية', 'Buy extra space'),
-                            trailing:
-                                const Icon(Icons.chevron_right_rounded),
-                            onTap: () => buyExtra(active))),
-                  ],
-                  const SizedBox(height: 16),
-                  Text(label('الباقات المتاحة', 'Available packages'),
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 10),
-                  for (final (index, plan) in plans.indexed)
-                    SellerPackagePlanCard(
-                      plan: plan,
-                      current: active?['package_id'] == plan.id,
-                      selected: pending?['package_id'] == plan.id,
-                      activePrice: activePrice,
-                      color: planStyles[index % planStyles.length].$1,
-                      icon: planStyles[index % planStyles.length].$2,
-                      onSubscribe: summary?['pending_review'] == true
-                          ? null
-                          : () async {
-                              await showSellerPackagePaymentDialog(context,
-                                  plan: plan, overview: overview!);
-                              if (mounted) await load();
-                            },
-                    ),
-                ])));
+                child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: _buildOverviewChildren(
+                        context, active, pending, scheduled, extras, plans))));
+  }
+
+  num? _extrasFor(Map? active) {
+    final totalAds = num.tryParse('${active?['product_limit'] ?? ''}');
+    final baseAds = num.tryParse('${active?['base_product_limit'] ?? ''}');
+    return totalAds == null || baseAds == null
+        ? null
+        : (totalAds > baseAds ? totalAds - baseAds : 0);
+  }
+
+  List<Widget> _buildOverviewChildren(
+      BuildContext context,
+      Map? active,
+      Map? pending,
+      List scheduled,
+      num? extras,
+      List<SellerPackagePlan> plans) {
+    final currentPrice = plans
+        .where((plan) => plan.id == active?['package_id'])
+        .map((plan) => plan.packagePrice)
+        .firstOrNull;
+    final activePrice = active == null
+        ? null
+        : currentPrice ?? double.tryParse('${active['paid_package_price']}') ?? 0;
+    return [
+      if (error != null) ..._buildLoadChildren(context),
+      _buildCurrentPackageCard(active, extras),
+      ..._buildNotices(context, pending, scheduled),
+      if (active != null) ..._buildActiveActions(context, active, currentPrice),
+      const SizedBox(height: 16),
+      Text(label('الباقات المتاحة', 'Available packages'),
+          style: Theme.of(context)
+              .textTheme
+              .titleMedium
+              ?.copyWith(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 10),
+      for (final (index, plan) in plans.indexed)
+        SellerPackagePlanCard(
+          plan: plan,
+          current: active?['package_id'] == plan.id,
+          selected: pending?['package_id'] == plan.id,
+          activePrice: activePrice,
+          color: planStyles[index % planStyles.length].$1,
+          icon: planStyles[index % planStyles.length].$2,
+          onSubscribe: summary?['pending_review'] == true
+              ? null
+              : () => _subscribe(context, plan),
+        ),
+    ];
+  }
+
+  List<Widget> _buildNotices(
+      BuildContext context, Map? pending, List scheduled) {
+    return [
+      if (pending != null)
+        notice(
+            Icons.hourglass_top_rounded,
+            summary?['pending_review'] == true ||
+                    pending['status'] == 'pending_review'
+                ? label('المعاملة قيد المراجعة', 'Transaction under review')
+                : label('بانتظار إتمام الدفع', 'Awaiting payment'),
+            '${pending['package_name']}'),
+      for (final next in scheduled)
+        notice(
+            Icons.event_available_outlined,
+            label('الدورة القادمة مدفوعة', 'Next cycle is paid'),
+            '${next['package_name']} — ${financeDate(context, next['starts_at'])}'),
+    ];
+  }
+
+  Future<void> _subscribe(BuildContext context, SellerPackagePlan plan) async {
+    await showSellerPackagePaymentDialog(context,
+        plan: plan, overview: overview!);
+    if (mounted) await load();
+  }
+
+  Widget _buildCurrentPackageCard(Map? active, num? extras) {
+    return VendorTintCard(
+        color: packageColor,
+        child: Column(children: [
+          VendorBlockCell(
+              icon: Icons.workspace_premium_outlined,
+              label: active?['expires_at'] == null
+                  ? label('باقتك', 'Your package')
+                  : '${label('تنتهي', 'Expires')} ${financeDate(context, active!['expires_at'])}',
+              value: active == null
+                  ? label('غير مشترك', 'Not subscribed')
+                  : '${active['package_name']}'),
+          if (active != null) ...[
+            Divider(
+                height: 1,
+                indent: 12,
+                endIndent: 12,
+                color: packageColor.withValues(alpha: .35)),
+            IntrinsicHeight(child: _buildLimitsRow(active, extras)),
+          ],
+        ]));
+  }
+
+  Row _buildLimitsRow(Map active, num? extras) {
+    return Row(children: [
+      Expanded(
+          child: VendorBlockCell(
+              icon: Icons.grid_view_outlined,
+              label: label('الإعلانات المتبقية', 'Remaining ads'),
+              value:
+                  '${active['remaining_product_limit'] ?? (active['product_publishing_unlimited'] == true ? label('غير محدودة', 'Unlimited') : '—')}')),
+      Expanded(
+          child: VendorBlockCell(
+              icon: Icons.library_add_outlined,
+              label: label('الإضافية', 'Extras'),
+              value: '${extras ?? '—'}')),
+    ]);
+  }
+
+  List<Widget> _buildActiveActions(
+      BuildContext context, Map active, double? currentPrice) {
+    return [
+      if (!autoRenewalEnabled) ...[
+        const SizedBox(height: 10),
+        _buildAutoRenewalCard(context, active, currentPrice),
+      ],
+      const SizedBox(height: 10),
+      VendorTintCard(
+          color: const Color(0xFFEF6C00),
+          child: VendorBlockCell(
+              icon: Icons.dashboard_outlined,
+              label: label('شراء مساحة إضافية', 'Buy extra space'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => buyExtra(active))),
+    ];
+  }
+
+  Widget _buildAutoRenewalCard(
+      BuildContext context, Map active, double? currentPrice) {
+    return VendorTintCard(
+        color: const Color(0xFF00897B),
+        child: SwitchListTile(
+            secondary:
+                const Icon(Icons.autorenew_rounded, color: Color(0xFF00897B)),
+            title: Text(label('التجديد التلقائي', 'Auto renewal'),
+                style: Theme.of(context).textTheme.titleSmall),
+            subtitle: autoRenewalAvailable
+                ? null
+                : Text(label('غير متاح حاليًا', 'Not available')),
+            value: false,
+            onChanged: !autoRenewalAvailable || enabling || currentPrice == null
+                ? null
+                : (_) => enableAutoRenewal(active, currentPrice)));
   }
 
   List<Widget> _buildLoadChildren(BuildContext context) {

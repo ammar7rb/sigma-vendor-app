@@ -31,47 +31,50 @@ class SavedAdvertisementTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final workspace = data['vendor_workspace'] as Map? ?? {};
-    Future<void> open({bool edit = false}) async {
-      try {
-        await openSavedAdvertisement(context, data, edit: edit);
-        if (context.mounted) onReturn();
-      } catch (e) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(financeError(context, e))));
-        }
-      }
-    }
-
     final hidden = workspace['advertising_visible'] == false;
     return Card(
         margin: const EdgeInsets.only(bottom: 10),
         clipBehavior: Clip.antiAlias,
         child: ListTile(
-            onTap: () => open(),
+            onTap: () => _open(context),
             contentPadding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 6),
             leading: _buildImageOutlinedClipRRect(hidden),
             title: Text('${data['name']}',
                 maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                      '${financeMoney(context, data['unit_price'])} · ${data['product_view_count'] ?? 0} ${ar ? 'مشاهدة' : 'views'}'),
-                  if (hidden)
-                    Text(ar ? 'مخفي عن العملاء' : 'Hidden from customers',
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                            fontSize: 12)),
-                  if (workspace['legacy_exempt'] == true)
-                    Text(
-                        ar ? 'إعلان قديم مستثنى' : 'Legacy exempt advertisement',
-                        style: const TextStyle(fontSize: 12)),
-                ]),
+            subtitle: _buildSubtitle(context, ar, workspace, hidden),
             trailing: IconButton(
                 tooltip: ar ? 'تعديل' : 'Edit',
                 icon: const Icon(Icons.edit_outlined),
-                onPressed: () => open(edit: true))));
+                onPressed: () => _open(context, edit: true))));
+  }
+
+  Future<void> _open(BuildContext context, {bool edit = false}) async {
+    try {
+      await openSavedAdvertisement(context, data, edit: edit);
+      if (context.mounted) onReturn();
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(financeError(context, e))));
+      }
+    }
+  }
+
+  Widget _buildSubtitle(
+      BuildContext context, bool ar, Map workspace, bool hidden) {
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+              '${financeMoney(context, data['unit_price'])} · ${data['product_view_count'] ?? 0} ${ar ? 'مشاهدة' : 'views'}'),
+          if (hidden)
+            Text(ar ? 'مخفي عن العملاء' : 'Hidden from customers',
+                style: TextStyle(
+                    color: Theme.of(context).colorScheme.error, fontSize: 12)),
+          if (workspace['legacy_exempt'] == true)
+            Text(ar ? 'إعلان قديم مستثنى' : 'Legacy exempt advertisement',
+                style: const TextStyle(fontSize: 12)),
+        ]);
   }
 
   ClipRRect _buildImageOutlinedClipRRect(bool hidden) {

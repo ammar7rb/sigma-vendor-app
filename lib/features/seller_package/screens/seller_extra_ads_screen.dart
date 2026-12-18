@@ -120,39 +120,47 @@ class _ExtraAdsState extends State<SellerExtraAdsScreen> {
       error = null;
     });
     try {
-      final data = <String, dynamic>{
-        'subscription_id': widget.subscription!['id'],
-        'quantity': count,
-        'request_key': requestKey,
-        'expected_unit_price': price.toStringAsFixed(2),
-        'payment_method':
-            method == null ? 'operating_balance' : 'offline_payment'
-      };
-      if (method != null) {
-        data.addAll({
-          'method_id': method!.id,
-          'transfer_reference': transferReference.text.trim(),
-          'payment_note': note.text,
-          'method_information':
-              fields.map((k, v) => MapEntry(k, v.text.trim())),
-          'payment_proof': MultipartFile.fromBytes(await proof!.readAsBytes(),
-              filename: proof!.name)
-        });
-      }
+      final data = await _purchasePayload();
       await VendorWorkspace.instance.client.post(
           '/api/v3/seller/packages/extra-ads',
           data: method == null ? data : FormData.fromMap(data));
       if (!mounted) return;
-      requestKey = withdrawalRequestKey();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(t('تم تسجيل طلبك. تابع حالته في السجل.',
-              'Your request was recorded. Follow its status below.'))));
+      _completePurchase();
       await load();
     } catch (e) {
       if (mounted) setState(() => error = financeError(context, e));
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+
+  Future<Map<String, dynamic>> _purchasePayload() async {
+    final data = <String, dynamic>{
+      'subscription_id': widget.subscription!['id'],
+      'quantity': count,
+      'request_key': requestKey,
+      'expected_unit_price': price.toStringAsFixed(2),
+      'payment_method':
+          method == null ? 'operating_balance' : 'offline_payment'
+    };
+    if (method != null) {
+      data.addAll({
+        'method_id': method!.id,
+        'transfer_reference': transferReference.text.trim(),
+        'payment_note': note.text,
+        'method_information': fields.map((k, v) => MapEntry(k, v.text.trim())),
+        'payment_proof': MultipartFile.fromBytes(await proof!.readAsBytes(),
+            filename: proof!.name)
+      });
+    }
+    return data;
+  }
+
+  void _completePurchase() {
+    requestKey = withdrawalRequestKey();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(t('تم تسجيل طلبك. تابع حالته في السجل.',
+            'Your request was recorded. Follow its status below.'))));
   }
 
   AlertDialog _buildSubscriptionAlertDialog(BuildContext ctx) {
@@ -197,48 +205,55 @@ class _ExtraAdsState extends State<SellerExtraAdsScreen> {
               onRefresh: load,
               child: Form(
                   key: form,
-                  child: ListView(padding: const EdgeInsets.all(20), children: [
-                    Text(
-                        t('إضافات للدورة الحالية', 'More slots for this cycle'),
-                        style: Theme.of(context).textTheme.headlineSmall),
-                    const SizedBox(height: 12),
-                    Text(t(
-                        'سعر ثابت ونهائي للمساحة مهما كانت المدة المتبقية. تنتهي الإضافات مع الاشتراك ولا تتجدد تلقائيًا. لا تضمن موضعًا مميزًا في الرئيسية أو البحث.',
-                        'A fixed final price per slot for the remaining subscription time. Extras expire with your subscription and do not renew automatically. Featured placement is not guaranteed.')),
-                    if (error != null) ..._buildBusyChildren(context),
-                    if (canBuy) ..._buildSubscriptionChildren(context) else
-                      Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 20),
-                          child: Text(t(
-                              'يلزم اشتراك سارٍ وتفعيل الإدارة لسعر الإضافات.',
-                              'An active subscription and an enabled extra-slot price are required.'))),
-                    const SizedBox(height: 28),
-                    Text(t('مشترياتي الإضافية', 'My extra purchases'),
-                        style: Theme.of(context).textTheme.titleLarge),
-                    if (purchases.isEmpty)
-                      Text(t('لا توجد مشتريات إضافية.',
-                          'No extra purchases yet.')),
-                    for (final p in purchases)
-                      Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                SelectableText('${p['admin_reference']}'),
-                                Text(
-                                    '${p['quantity']} × ${p['unit_price']} EGP — ${p['total_price']} EGP'),
-                                Text(status(p)),
-                                Text(
-                                    '${t('النهاية', 'Expires')}: ${p['expires_at']}'),
-                                if (p['review_note'] != null)
-                                  Text('${p['review_note']}'),
-                                const Divider()
-                              ])),
-                    if (nextPage != null)
-                      TextButton(
-                          onPressed: busy ? null : () => load(more: true),
-                          child: Text(t('عرض المزيد', 'Load more'))),
-                  ]))));
+                  child: ListView(
+                      padding: const EdgeInsets.all(20),
+                      children: _buildFormChildren(context)))));
+
+  List<Widget> _buildFormChildren(BuildContext context) {
+    return [
+      Text(t('إضافات للدورة الحالية', 'More slots for this cycle'),
+          style: Theme.of(context).textTheme.headlineSmall),
+      const SizedBox(height: 12),
+      Text(t(
+          'سعر ثابت ونهائي للمساحة مهما كانت المدة المتبقية. تنتهي الإضافات مع الاشتراك ولا تتجدد تلقائيًا. لا تضمن موضعًا مميزًا في الرئيسية أو البحث.',
+          'A fixed final price per slot for the remaining subscription time. Extras expire with your subscription and do not renew automatically. Featured placement is not guaranteed.')),
+      if (error != null) ..._buildBusyChildren(context),
+      if (canBuy)
+        ..._buildSubscriptionChildren(context)
+      else
+        Padding(
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            child: Text(t(
+                'يلزم اشتراك سارٍ وتفعيل الإدارة لسعر الإضافات.',
+                'An active subscription and an enabled extra-slot price are required.'))),
+      const SizedBox(height: 28),
+      Text(t('مشترياتي الإضافية', 'My extra purchases'),
+          style: Theme.of(context).textTheme.titleLarge),
+      if (purchases.isEmpty)
+        Text(t('لا توجد مشتريات إضافية.', 'No extra purchases yet.')),
+      for (final p in purchases) _buildPurchaseEntry(p),
+      if (nextPage != null)
+        TextButton(
+            onPressed: busy ? null : () => load(more: true),
+            child: Text(t('عرض المزيد', 'Load more'))),
+    ];
+  }
+
+  Widget _buildPurchaseEntry(Map<String, dynamic> p) {
+    return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SelectableText('${p['admin_reference']}'),
+              Text(
+                  '${p['quantity']} × ${p['unit_price']} EGP — ${p['total_price']} EGP'),
+              Text(status(p)),
+              Text('${t('النهاية', 'Expires')}: ${p['expires_at']}'),
+              if (p['review_note'] != null) Text('${p['review_note']}'),
+              const Divider()
+            ]));
+  }
 
   List<Widget> _buildBusyChildren(BuildContext context) {
     return [
