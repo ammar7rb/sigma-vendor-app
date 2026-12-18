@@ -45,77 +45,93 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
           isBackButtonExist: widget.showBackButton,
           title: getTranslated('my_profile', context)),
       body: Consumer2<ProfileController, WalletController>(
-          builder: (context, profile, wallet, _) {
-        final seller = profile.userInfoModel;
-        if (seller == null) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        final overview = wallet.dashboardOverview ?? const <String, dynamic>{};
-        final balances =
-            Map<String, dynamic>.from(overview['balances'] as Map? ?? const {});
-        final products =
-            Map<String, dynamic>.from(overview['products'] as Map? ?? const {});
-
-        return RefreshIndicator(
-          onRefresh: () async {
-            await profile.getSellerInfo();
-            await wallet.getSellerDashboardOverview();
-          },
-          child: ListView(padding: AppDesign.pagePadding, children: [
-            _buildCustomImageWidgetContainer(context, seller),
-            const SizedBox(height: 16),
-            _ActionCard(
-                icon: Icons.manage_accounts_outlined,
-                title: getTranslated('vendor_account', context) ?? 'Account',
-                subtitle: getTranslated('vendor_account_hint', context) ?? '',
-                onTap: () => _open(const VendorAccountScreen())),
-            _buildAdministrationMessagesActionCard(context),
-            _buildNotificationActionCard(context),
-            _buildVendorAccountSummaryText(context),
-            const SizedBox(height: 10),
-            LayoutBuilder(builder: (context, constraints) {
-              final columns = constraints.maxWidth >= 700 ? 4 : 2;
-              return GridView.count(
-                crossAxisCount: columns,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                childAspectRatio: 1.55,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                children: [
-                  _SummaryCard(
-                      icon: Icons.inventory_2_outlined,
-                      label: getTranslated('products', context) ?? 'Products',
-                      value: '${products['total'] ?? seller.productCount ?? 0}',
-                      onTap: () => _open(const VendorProductsScreen())),
-                  _SummaryCard(
-                      icon: Icons.receipt_long_outlined,
-                      label: getTranslated('orders', context) ?? 'Orders',
-                      value: '${seller.ordersCount ?? 0}',
-                      onTap: () => _open(const OrderScreen(fromHome: true))),
-                  _SummaryCard(
-                      icon: Icons.account_balance_wallet_outlined,
-                      label: getTranslated('seller_due_balance', context) ??
-                          'Due balance',
-                      value: _money(balances['available']),
-                      onTap: () => _open(const WalletScreen())),
-                ],
-              );
-            }),
-            const SizedBox(height: 16),
-            _buildBankInfoActionCard(context),
-            const SizedBox(height: 10),
-            _ActionCard(
-                icon: Icons.settings_outlined,
-                title: getTranslated('settings', context) ?? 'Settings',
-                subtitle: getTranslated('vendor_settings_hint', context) ?? '',
-                onTap: () => _open(const SettingsScreen())),
-            const SizedBox(height: 10),
-            const SizedBox(height: 18),
-          ]),
-        );
-      }),
+          builder: (context, profile, wallet, _) =>
+              _buildProfileBody(context, profile, wallet)),
     );
+  }
+
+  Widget _buildProfileBody(BuildContext context, ProfileController profile,
+      WalletController wallet) {
+    final seller = profile.userInfoModel;
+    if (seller == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final overview = wallet.dashboardOverview ?? const <String, dynamic>{};
+    final balances =
+        Map<String, dynamic>.from(overview['balances'] as Map? ?? const {});
+    final products =
+        Map<String, dynamic>.from(overview['products'] as Map? ?? const {});
+    return RefreshIndicator(
+      onRefresh: () async {
+        await profile.getSellerInfo();
+        await wallet.getSellerDashboardOverview();
+      },
+      child: ListView(padding: AppDesign.pagePadding, children: [
+        _buildCustomImageWidgetContainer(context, seller),
+        const SizedBox(height: 16),
+        _buildAccountActionCard(context),
+        _buildAdministrationMessagesActionCard(context),
+        _buildNotificationActionCard(context),
+        _buildVendorAccountSummaryText(context),
+        const SizedBox(height: 10),
+        _buildSummaryGrid(context, seller, products, balances),
+        const SizedBox(height: 16),
+        _buildBankInfoActionCard(context),
+        const SizedBox(height: 10),
+        _buildSettingsActionCard(context),
+        const SizedBox(height: 10),
+        const SizedBox(height: 18),
+      ]),
+    );
+  }
+
+  Widget _buildSummaryGrid(BuildContext context, ProfileInfoModel seller,
+      Map<String, dynamic> products, Map<String, dynamic> balances) {
+    return LayoutBuilder(builder: (context, constraints) {
+      final columns = constraints.maxWidth >= 700 ? 4 : 2;
+      return GridView.count(
+        crossAxisCount: columns,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        childAspectRatio: 1.55,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        children: [
+          _SummaryCard(
+              icon: Icons.inventory_2_outlined,
+              label: getTranslated('products', context) ?? 'Products',
+              value: '${products['total'] ?? seller.productCount ?? 0}',
+              onTap: () => _open(const VendorProductsScreen())),
+          _SummaryCard(
+              icon: Icons.receipt_long_outlined,
+              label: getTranslated('orders', context) ?? 'Orders',
+              value: '${seller.ordersCount ?? 0}',
+              onTap: () => _open(const OrderScreen(fromHome: true))),
+          _SummaryCard(
+              icon: Icons.account_balance_wallet_outlined,
+              label: getTranslated('seller_due_balance', context) ??
+                  'Due balance',
+              value: _money(balances['available']),
+              onTap: () => _open(const WalletScreen())),
+        ],
+      );
+    });
+  }
+
+  _ActionCard _buildAccountActionCard(BuildContext context) {
+    return _ActionCard(
+        icon: Icons.manage_accounts_outlined,
+        title: getTranslated('vendor_account', context) ?? 'Account',
+        subtitle: getTranslated('vendor_account_hint', context) ?? '',
+        onTap: () => _open(const VendorAccountScreen()));
+  }
+
+  _ActionCard _buildSettingsActionCard(BuildContext context) {
+    return _ActionCard(
+        icon: Icons.settings_outlined,
+        title: getTranslated('settings', context) ?? 'Settings',
+        subtitle: getTranslated('vendor_settings_hint', context) ?? '',
+        onTap: () => _open(const SettingsScreen()));
   }
 
   _ActionCard _buildAdministrationMessagesActionCard(BuildContext context) {

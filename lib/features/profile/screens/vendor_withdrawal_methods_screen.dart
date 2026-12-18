@@ -41,7 +41,9 @@ class _VendorWithdrawalMethodsState
   @override
   void dispose() {
     name.dispose();
-    for (final c in fields.values) c.dispose();
+    for (final c in fields.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -67,7 +69,9 @@ class _VendorWithdrawalMethodsState
   }
 
   void choose(int? value, {Map<String, dynamic>? edit}) {
-    for (final c in fields.values) c.dispose();
+    for (final c in fields.values) {
+      c.dispose();
+    }
     fields.clear();
     final match = definitions.where((v) => v['id'] == value).firstOrNull;
     for (final f in (match?['method_fields'] as List? ?? [])) {
@@ -102,9 +106,10 @@ class _VendorWithdrawalMethodsState
       if (!mounted) return;
       choose(null);
       await load();
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(tr('withdrawal_method_pending_review'))));
+      }
     } catch (e) {
       if (mounted) setState(() => error = financeError(context, e));
     } finally {
@@ -176,108 +181,96 @@ class _VendorWithdrawalMethodsState
                 child: Center(
                     child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 760),
-                        child: ListView(
-                            padding: const EdgeInsets.all(16),
-                            children: [
-                              Text(tr('withdrawal_method_review_hint')),
-                              if (error != null)
-                                _buildPadding(context),
-                              const SizedBox(height: 20),
-                              section(
-                                  color,
-                                  Icons.account_balance_outlined,
-                                  tr(id == null
-                                      ? 'add_withdrawal_method'
-                                      : 'edit'),
-                                  Form(
-                                      key: form,
-                                      child: Column(children: [
-                                        _buildTextFormField(),
-                                        const SizedBox(height: 16),
-                                        _buildBusyDropdownButtonFormField(),
-                                        for (final raw
-                                            in current?['method_fields']
-                                                    as List? ??
-                                                [])
-                                          Padding(
-                                              padding: const EdgeInsets.only(
-                                                  top: 16),
-                                              child: TextFormField(
-                                                  controller: fields[
-                                                      '${raw['input_name']}'],
-                                                  enabled: !busy,
-                                                  maxLength: 191,
-                                                  decoration: InputDecoration(
-                                                      labelText: tr(
-                                                          '${raw['input_name']}')),
-                                                  validator: (v) =>
-                                                      (raw['is_required'] ==
-                                                                      true ||
-                                                                  raw['is_required'] ==
-                                                                      1) &&
-                                                              (v
-                                                                      ?.trim()
-                                                                      .isEmpty ??
-                                                                  true)
-                                                          ? tr('required_field')
-                                                          : null)),
-                                        const SizedBox(height: 16),
-                                        _buildBusyRow()
-                                      ]))),
-                              const SizedBox(height: 24),
-                              Text(tr('saved_withdrawal_methods'),
-                                  style:
-                                      Theme.of(context).textTheme.titleLarge),
-                              for (final m in methods)
-                                Padding(
-                                    padding: const EdgeInsets.only(top: 16),
-                                    child: section(
-                                        m['is_active'] == true
-                                            ? AppDesign.success
-                                            : AppDesign.warning,
-                                        Icons.credit_card_outlined,
-                                        '${m['method_name']}',
-                                        Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                  '${tr('${m['approval_status']}')} · ${m['is_active'] == true ? tr('active') : label('معطّلة', 'Disabled')}',
-                                                  style: const TextStyle(
-                                                      fontWeight:
-                                                          FontWeight.w700)),
-                                              for (final e in (m['method_info']
-                                                          as Map? ??
-                                                      {})
-                                                  .entries)
-                                                Text(
-                                                    '${tr('${e.key}')}: ${e.value}'),
-                                              if (m['approval_reason'] != null)
-                                                Text('${m['approval_reason']}'),
-                                              Wrap(spacing: 12, children: [
-                                                TextButton.icon(
-                                                    onPressed: busy
-                                                        ? null
-                                                        : () => choose(
-                                                            m[
-                                                                'withdraw_method_id'],
-                                                            edit: m),
-                                                    icon: const Icon(
-                                                        Icons.edit_outlined),
-                                                    label: Text(tr('edit'))),
-                                                TextButton.icon(
-                                                    onPressed: busy ||
-                                                            m['is_active'] !=
-                                                                true
-                                                        ? null
-                                                        : () =>
-                                                            disable(m['id']),
-                                                    icon: const Icon(Icons
-                                                        .pause_circle_outline),
-                                                    label: Text(label('تعطيل', 'Disable')))
-                                              ])
-                                            ])))
-                            ])))));
+                        child: _buildList(context, current)))));
+  }
+
+  Widget _buildList(BuildContext context, Map<String, dynamic>? current) {
+    return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(tr('withdrawal_method_review_hint')),
+          if (error != null)
+            _buildPadding(context),
+          const SizedBox(height: 20),
+          _buildFormSection(context, current),
+          const SizedBox(height: 24),
+          Text(tr('saved_withdrawal_methods'),
+              style: Theme.of(context).textTheme.titleLarge),
+          for (final m in methods)
+            Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: _methodSection(m)),
+        ]);
+  }
+
+  Widget _buildFormSection(BuildContext context, Map<String, dynamic>? current) {
+    return section(
+        color,
+        Icons.account_balance_outlined,
+        tr(id == null ? 'add_withdrawal_method' : 'edit'),
+        Form(
+            key: form,
+            child: Column(children: [
+              _buildTextFormField(),
+              const SizedBox(height: 16),
+              _buildBusyDropdownButtonFormField(),
+              for (final raw in current?['method_fields'] as List? ?? [])
+                _buildMethodField(raw),
+              const SizedBox(height: 16),
+              _buildBusyRow()
+            ])));
+  }
+
+  Widget _buildMethodField(dynamic raw) {
+    return Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: TextFormField(
+            controller: fields['${raw['input_name']}'],
+            enabled: !busy,
+            maxLength: 191,
+            decoration:
+                InputDecoration(labelText: tr('${raw['input_name']}')),
+            validator: (v) =>
+                (raw['is_required'] == true || raw['is_required'] == 1) &&
+                        (v?.trim().isEmpty ?? true)
+                    ? tr('required_field')
+                    : null));
+  }
+
+  Widget _methodSection(Map<String, dynamic> m) {
+    return section(
+        m['is_active'] == true ? AppDesign.success : AppDesign.warning,
+        Icons.credit_card_outlined,
+        '${m['method_name']}',
+        Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                  '${tr('${m['approval_status']}')} · ${m['is_active'] == true ? tr('active') : label('معطّلة', 'Disabled')}',
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
+              for (final e in (m['method_info'] as Map? ?? {}).entries)
+                Text('${tr('${e.key}')}: ${e.value}'),
+              if (m['approval_reason'] != null)
+                Text('${m['approval_reason']}'),
+              _methodActions(m),
+            ]));
+  }
+
+  Widget _methodActions(Map<String, dynamic> m) {
+    return Wrap(spacing: 12, children: [
+      TextButton.icon(
+          onPressed: busy
+              ? null
+              : () => choose(m['withdraw_method_id'], edit: m),
+          icon: const Icon(Icons.edit_outlined),
+          label: Text(tr('edit'))),
+      TextButton.icon(
+          onPressed: busy || m['is_active'] != true
+              ? null
+              : () => disable(m['id']),
+          icon: const Icon(Icons.pause_circle_outline),
+          label: Text(label('تعطيل', 'Disable')))
+    ]);
   }
 
   Padding _buildPadding(BuildContext context) {

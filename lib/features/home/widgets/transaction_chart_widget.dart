@@ -42,51 +42,41 @@ class TransactionChartState extends State<TransactionChart> {
     Color comisssionColor = const Color(0xFFF4BE37).withValues(alpha:.5);
     return Consumer<BankInfoController>(
       builder: (context,bankInfoProvider, _) {
-        isEarningEmpty = !(bankInfoProvider.lim > 1);
-
-        List<double> earnings = [];
-        List<double> commissions = [];
-        if(bankInfoProvider.userCommissions != null && bankInfoProvider.userEarnings != null){
-          for(double? earn in bankInfoProvider.userCommissions!) {
-            earnings.add(PriceConverter.convertAmount(earn!, context));
-          }
-          for(double? commission in bankInfoProvider.userEarnings!) {
-            commissions.add(PriceConverter.convertAmount(commission!, context));
-          }
-        }
-
-
-        if(earnings.length < 9){
-
-          _expanseChartList = commissions.asMap().entries.map((e) {
-            return ChartData(weeks[e.key.toInt()], e.value);
-          }).toList();
-
-          _incomeChartList = earnings.asMap().entries.map((e) {
-            return ChartData(weeks[e.key.toInt()], e.value);
-          }).toList();
-
-        }else if( earnings.length < 15){
-          _expanseChartList = commissions.asMap().entries.map((e) {
-            return ChartData(months[e.key.toInt()], e.value);
-          }).toList();
-
-          _incomeChartList = earnings.asMap().entries.map((e) {
-            return ChartData(months[e.key.toInt()], e.value);
-          }).toList();
-        }else{
-          _expanseChartList = commissions.asMap().entries.map((e) {
-            return ChartData(e.key.toString(), e.value);
-          }).toList();
-
-          _incomeChartList = earnings.asMap().entries.map((e) {
-            return ChartData(e.key.toString(), e.value);
-          }).toList();
-        }
-
+        _syncChartData(context, bankInfoProvider);
         return _buildBankInfoProviderAspectRatio(context, bankInfoProvider, earningColor, comisssionColor);
       }
     );
+  }
+
+  void _syncChartData(BuildContext context, BankInfoController bankInfoProvider) {
+    isEarningEmpty = !(bankInfoProvider.lim > 1);
+
+    List<double> earnings = [];
+    List<double> commissions = [];
+    if(bankInfoProvider.userCommissions != null && bankInfoProvider.userEarnings != null){
+      for(double? earn in bankInfoProvider.userCommissions!) {
+        earnings.add(PriceConverter.convertAmount(earn!, context));
+      }
+      for(double? commission in bankInfoProvider.userEarnings!) {
+        commissions.add(PriceConverter.convertAmount(commission!, context));
+      }
+    }
+    if(earnings.length < 9){
+      _expanseChartList = _chartData(commissions, weeks);
+      _incomeChartList = _chartData(earnings, weeks);
+    }else if( earnings.length < 15){
+      _expanseChartList = _chartData(commissions, months);
+      _incomeChartList = _chartData(earnings, months);
+    }else{
+      _expanseChartList = _chartData(commissions, null);
+      _incomeChartList = _chartData(earnings, null);
+    }
+  }
+
+  List<ChartData> _chartData(List<double> values, List<String>? labels) {
+    return values.asMap().entries.map((e) {
+      return ChartData(labels == null ? e.key.toString() : labels[e.key], e.value);
+    }).toList();
   }
 
   AspectRatio _buildBankInfoProviderAspectRatio(BuildContext context, BankInfoController bankInfoProvider, Color earningColor, Color comisssionColor) {

@@ -49,13 +49,28 @@ class ProfileScreenState extends State<ProfileScreen> {
     return digits;
   }
 
+  @override
+  void dispose() {
+    _fNameFocus.dispose();
+    _lNameFocus.dispose();
+    _phoneFocus.dispose();
+    _passwordFocus.dispose();
+    _confirmPasswordFocus.dispose();
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    _phoneController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
   void _choose() async {
     final pickedFile = await ImageValidationHelper.validateAndPickImage(
       source: ImageSource.gallery,
       context: context
     );
 
-    if(pickedFile != null) {
+    if(pickedFile != null && mounted) {
       setState(() {
         file = File(pickedFile.path);
       });
@@ -69,55 +84,59 @@ class ProfileScreenState extends State<ProfileScreen> {
     String password0 = _passwordController.text.trim();
     String confirmPassword = _confirmPasswordController.text.trim();
 
+    String? errorKey = _updateValidationError(
+        firstName, lastName, phoneNumber, password0, confirmPassword);
+    if (errorKey != null) {
+      showCustomSnackBarWidget(getTranslated(errorKey, context), context, sanckBarType: SnackBarType.warning);
+      return;
+    }
+
+    ProfileInfoModel updateUserInfoModel = Provider.of<ProfileController>(context, listen: false).userInfoModel!;
+    updateUserInfoModel.fName = _firstNameController.text;
+    updateUserInfoModel.lName = _lastNameController.text;
+    updateUserInfoModel.phone = '$_egyptDialCode${_localEgyptianMobile(_phoneController.text)}';
+    String password = _passwordController.text;
+
+    ProfileInfoModel bank = Provider.of<BankInfoController>(context, listen: false).bankInfo!;
+    ProfileBody sellerBody = ProfileBody(
+        sMethod: '_put', fName: _firstNameController.text, lName: _lastNameController.text,
+      image: updateUserInfoModel.image,
+        bankName: bank.bankName, branch: bank.branch, holderName: bank.holderName, accountNo: bank.accountNo,
+    );
+
+    await Provider.of<ProfileController>(context, listen: false).updateUserInfo(
+      updateUserInfoModel, sellerBody, file, Provider.of<AuthController>(context, listen: false).getUserToken(), password);
+  }
+
+  String? _updateValidationError(String firstName, String lastName, String phoneNumber, String password0, String confirmPassword) {
     if(Provider.of<ProfileController>(context, listen: false).userInfoModel!.fName == _firstNameController.text
         && Provider.of<ProfileController>(context, listen: false).userInfoModel!.lName == _lastNameController.text
         && _localEgyptianMobile(Provider.of<ProfileController>(context, listen: false).userInfoModel!.phone ?? '') == _localEgyptianMobile(_phoneController.text) && file == null
     && _passwordController.text.isEmpty && _confirmPasswordController.text.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('change_something_to_update', context), context, sanckBarType: SnackBarType.warning);
-
+      return 'change_something_to_update';
     }else if (firstName.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_first_name', context), context, sanckBarType: SnackBarType.warning);
-
+      return 'enter_first_name';
     }else if (lastName.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_first_name', context), context, sanckBarType: SnackBarType.warning);
-
+      return 'enter_first_name';
     }else if (phoneNumber.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_phone_number', context), context, sanckBarType: SnackBarType.warning);
+      return 'enter_phone_number';
     }
     else if (!RegExp(r'^1[0-25][0-9]{8}$').hasMatch(_localEgyptianMobile(phoneNumber))) {
-      showCustomSnackBarWidget(getTranslated('input_valid_phone_number', context), context, sanckBarType: SnackBarType.warning);
+      return 'input_valid_phone_number';
     }
 
     else if((password0.isNotEmpty && password0.length < 6)
         || (confirmPassword.isNotEmpty && confirmPassword.length < 6)) {
-      showCustomSnackBarWidget(getTranslated('password_be_at_least', context), context, sanckBarType: SnackBarType.warning);
+      return 'password_be_at_least';
     }
 
     else if(password0 != confirmPassword) {
-      showCustomSnackBarWidget(getTranslated('password_did_not_match', context), context, sanckBarType: SnackBarType.warning);
-
+      return 'password_did_not_match';
     }
     else if(password0.isNotEmpty && !Provider.of<AuthController>(context, listen: false).isPasswordValid()) {
-      showCustomSnackBarWidget(getTranslated('enter_valid_password', context), context, sanckBarType: SnackBarType.warning);
+      return 'enter_valid_password';
     }
-
-    else {
-      ProfileInfoModel updateUserInfoModel = Provider.of<ProfileController>(context, listen: false).userInfoModel!;
-      updateUserInfoModel.fName = _firstNameController.text;
-      updateUserInfoModel.lName = _lastNameController.text;
-      updateUserInfoModel.phone = '$_egyptDialCode${_localEgyptianMobile(_phoneController.text)}';
-      String password = _passwordController.text;
-
-      ProfileInfoModel bank = Provider.of<BankInfoController>(context, listen: false).bankInfo!;
-      ProfileBody sellerBody = ProfileBody(
-          sMethod: '_put', fName: _firstNameController.text, lName: _lastNameController.text,
-        image: updateUserInfoModel.image,
-          bankName: bank.bankName, branch: bank.branch, holderName: bank.holderName, accountNo: bank.accountNo,
-      );
-
-      await Provider.of<ProfileController>(context, listen: false).updateUserInfo(
-        updateUserInfoModel, sellerBody, file, Provider.of<AuthController>(context, listen: false).getUserToken(), password);
-    }
+    return null;
   }
 
   @override

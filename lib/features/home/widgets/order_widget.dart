@@ -30,33 +30,43 @@ class _OrderWidgetState extends State<OrderWidget> {
   final tooltipController = JustTheController();
 
   @override
+  void dispose() {
+    tooltipController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     if (widget.orderModel.fulfillmentEligibility?['has_restrictions'] == true) {
-      final summary = widget.orderModel.fulfillmentEligibility!;
-      final overview = context.watch<WalletController?>()?.dashboardOverview;
-      final subscribed =
-          overview?['account_overview']?['subscription']?['active'] == true;
-      void open() => Navigator.push(
-          context,
-          MaterialPageRoute(
-              builder: (_) =>
-                  OrderDetailsScreen(orderId: widget.orderModel.id)));
-      return VendorEligibilityLockCard(
-        summary: summary,
-        subscribed: subscribed,
-        title:
-            'طلب ${widget.orderModel.maskedOrderReference ?? '#${widget.orderModel.id}'}',
-        // A fully restricted order has nothing to open without a space.
-        onTap: summary['details_locked'] == true ? null : open,
-        action: FilledButton(
-            onPressed: open, child: const Text('إضافة المنتج لمساحة')),
-      );
+      return _buildEligibilityLock(context, widget.orderModel);
     }
     if (widget.orderModel.detailsLocked) {
       return _lockedOrderCard(context);
     }
+    return _buildOrderCard(context, widget.orderModel);
+  }
 
-    final order = widget.orderModel;
+  Widget _buildEligibilityLock(BuildContext context, Order order) {
+    final summary = order.fulfillmentEligibility!;
+    final overview = context.watch<WalletController?>()?.dashboardOverview;
+    final subscribed =
+        overview?['account_overview']?['subscription']?['active'] == true;
+    void open() => Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) => OrderDetailsScreen(orderId: order.id)));
+    return VendorEligibilityLockCard(
+      summary: summary,
+      subscribed: subscribed,
+      title: 'طلب ${order.maskedOrderReference ?? '#${order.id}'}',
+      // A fully restricted order has nothing to open without a space.
+      onTap: summary['details_locked'] == true ? null : open,
+      action: FilledButton(
+          onPressed: open, child: const Text('إضافة المنتج لمساحة')),
+    );
+  }
+
+  Widget _buildOrderCard(BuildContext context, Order order) {
     final theme = Theme.of(context);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     final muted = TextStyle(color: theme.hintColor, fontSize: 12.5);
@@ -80,51 +90,73 @@ class _OrderWidgetState extends State<OrderWidget> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Order number on one side, what the vendor earns on the other.
-              Container(
-                color: theme.colorScheme.primary.withValues(alpha: .07),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Row(children: [
-                  Expanded(
-                    child: _buildEditedColumn(order, context, created, muted),
-                  ),
-                  Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text(arabic ? 'مستحقك' : 'Your amount', style: muted),
-                    Text(money(order.orderAmount ?? 0),
-                        style: robotoBold.copyWith(
-                            fontSize: 18, color: theme.primaryColor)),
-                  ]),
-                ]),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final line in lines.take(2))
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: _buildLineRow(context, line, arabic, muted),
-                        ),
-                      if (lines.length > 2)
-                        _buildArabicPadding(arabic, lines, muted),
-                      Row(children: [
-                        _buildStatusColorContainer(statusColor, status),
-                        const SizedBox(width: 8),
-                        _buildCityExpanded(city, muted),
-                        if (order.editedStatus == 1 &&
-                            (due || (order.editReturnAmount ?? 0) > 0))
-                          _buildInfoOutlineJustTheTooltip(due, context),
-                        Icon(Icons.arrow_forward_ios_rounded,
-                            size: 14, color: theme.hintColor),
-                      ]),
-                    ]),
-              ),
+              _buildOrderHeader(
+                  context, order, created, muted, arabic, money),
+              _buildOrderDetailsBody(
+                  context, order, lines, arabic, muted, due, status,
+                  statusColor, city),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildOrderHeader(BuildContext context, Order order, DateTime? created,
+      TextStyle muted, bool arabic, String Function(double) money) {
+    final theme = Theme.of(context);
+    // Order number on one side, what the vendor earns on the other.
+    return Container(
+      color: theme.colorScheme.primary.withValues(alpha: .07),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Row(children: [
+        Expanded(
+          child: _buildEditedColumn(order, context, created, muted),
+        ),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text(arabic ? 'مستحقك' : 'Your amount', style: muted),
+          Text(money(order.orderAmount ?? 0),
+              style: robotoBold.copyWith(
+                  fontSize: 18, color: theme.primaryColor)),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _buildOrderDetailsBody(
+      BuildContext context,
+      Order order,
+      List<OrderDetailsModel> lines,
+      bool arabic,
+      TextStyle muted,
+      bool due,
+      String status,
+      Color statusColor,
+      String? city) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final line in lines.take(2))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _buildLineRow(context, line, arabic, muted),
+              ),
+            if (lines.length > 2)
+              _buildArabicPadding(arabic, lines, muted),
+            Row(children: [
+              _buildStatusColorContainer(statusColor, status),
+              const SizedBox(width: 8),
+              _buildCityExpanded(city, muted),
+              if (order.editedStatus == 1 &&
+                  (due || (order.editReturnAmount ?? 0) > 0))
+                _buildInfoOutlineJustTheTooltip(due, context),
+              Icon(Icons.arrow_forward_ios_rounded,
+                  size: 14, color: theme.hintColor),
+            ]),
+          ]),
     );
   }
 
@@ -264,9 +296,11 @@ class _OrderWidgetState extends State<OrderWidget> {
 
   /// The portion decides what the vendor sees, as on the website.
   (String, Color) _status(BuildContext context, Order order, bool arabic) {
-    final portions =
-        order.fulfillmentEligibility?['portions'] as List? ?? const [];
-    final statuses = portions.map((p) => '${(p as Map)['status']}').toList();
+    final rawPortions = order.fulfillmentEligibility?['portions'];
+    final portions = rawPortions is List ? rawPortions : const [];
+    final statuses = portions
+        .map((p) => p is Map ? '${p['status']}' : '$p')
+        .toList();
     final portion = statuses
             .where((s) =>
                 !const ['rejected', 'canceled', 'reassigned'].contains(s))

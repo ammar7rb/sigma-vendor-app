@@ -22,150 +22,178 @@ class SellerDashboardOverviewWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
       animation: VendorWorkspace.instance,
-      builder: (context, _) =>
-          Consumer<WalletController>(builder: (context, wallet, child) {
-            final data = wallet.dashboardOverview;
-            final account = data?['account_overview'] as Map? ?? {};
-            final balances = account['balances'] as Map? ?? {};
-            final subscription = account['subscription'] as Map? ?? {};
-            final capacity = account['capacity'] as Map? ?? {};
-            final sales = data?['sales'] as Map? ?? {};
-            final workspace = VendorWorkspace.instance;
-            final newOrders = workspace.counts['order_notifications'] ?? 0;
-            String tr(String key) => getTranslated(key, context) ?? key;
-            final arabic = Localizations.localeOf(context).languageCode == 'ar';
-            String label(String ar, String en) => arabic ? ar : en;
-            String money(String bucket) => balances[bucket] is num
-                ? PriceConverter.convertPrice(
-                    context, (balances[bucket] as num).toDouble())
-                : '—';
-            void open(Widget screen) => Navigator.push(
-                        context, MaterialPageRoute(builder: (_) => screen))
-                    .then((_) {
-                  if (context.mounted) {
-                    context
-                        .read<WalletController>()
-                        .getSellerDashboardOverview();
-                  }
-                });
-            return Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (wallet.overviewLoading)
-                        LinearProgressIndicator(
-                            semanticsLabel: tr('phase5_loading')),
-                      if (wallet.overviewFailed)
-                        TextButton.icon(
-                            onPressed: wallet.getSellerDashboardOverview,
-                            icon: const Icon(Icons.refresh),
-                            label: Text(tr('phase5_retry'))),
-                      FadeSlideIn(
-                          index: 0,
-                          child: VendorBlock(
-                              color: const Color(0xFFEF6C00),
-                              highlight: newOrders > 0,
-                              children: [
-                                VendorBlockCell(
-                                    icon: Icons.shopping_bag_outlined,
-                                    label: tr('orders'),
-                                    value:
-                                        '${sales['received_orders_count'] ?? '—'}',
-                                    trailing: newOrders > 0
-                                        ? _Pill(label('$newOrders طلب جديد',
-                                            '$newOrders new'))
-                                        : null,
-                                    onTap: onOrders),
-                              ])),
-                      const SizedBox(height: 10),
-                      FadeSlideIn(
-                          index: 1,
-                          child: VendorBlock(color: AppDesign.success, children: [
-                            VendorBlockCell(
-                                icon: Icons.sell_outlined,
-                                label: label('رصيد المبيعات', 'Sales balance'),
-                                value: money('available'),
-                                onTap: () => open(const SellerFinanceScreen())),
-                            VendorBlockCell(
-                                icon: Icons.payments_outlined,
-                                label:
-                                    label('رصيد المدفوعات', 'Payments balance'),
-                                value: money('operating'),
-                                onTap: () => open(const SellerFinanceScreen(
-                                    initialSection: 'operating'))),
-                          ])),
-                      const SizedBox(height: 10),
-                      FadeSlideIn(
-                          index: 2,
-                          child:
-                              VendorBlock(color: const Color(0xFF7C4DFF), children: [
-                            VendorBlockCell(
-                                icon: Icons.workspace_premium_outlined,
-                                label: tr('phase5_current_package'),
-                                value:
-                                    '${subscription['package_name'] ?? tr('phase5_no_package')}',
-                                onTap: () => open(const SellerPackageScreen())),
-                            VendorBlockCell(
-                                icon: Icons.grid_view_outlined,
-                                label:
-                                    label('المساحات المستخدمة', 'Used spaces'),
-                                value: capacity['total'] == null
-                                    ? '—'
-                                    : label(
-                                        '${capacity['used'] ?? 0} من ${capacity['total']}',
-                                        '${capacity['used'] ?? 0} of ${capacity['total']}'),
-                                onTap: () => open(const ProductListMenuScreen(
-                                    showAdvertisingSlots: true))),
-                          ])),
-                      const SizedBox(height: 10),
-                      Row(children: [
-                        Expanded(
-                            child: VendorBlock(color: AppDesign.danger, children: [
-                          VendorBlockCell(
-                              icon: Icons.notifications_outlined,
-                              label: tr('notification'),
-                              trailing: workspace.generalNotifications > 0
-                                  ? _Pill('${workspace.generalNotifications}')
-                                  : null,
-                              onTap: () => open(const VendorInboxScreen(
-                                  messages: false, ordersOnly: false))),
-                        ])),
-                        const SizedBox(width: 10),
-                        Expanded(
-                            child: VendorBlock(
-                                color: const Color(0xFF0288D1),
-                                children: [
-                              VendorBlockCell(
-                                  icon: Icons.mail_outline,
-                                  label: label('رسائل الإدارة', 'Messages'),
-                                  trailing: (workspace.counts['messages'] ??
-                                              0) >
-                                          0
-                                      ? _Pill('${workspace.counts['messages']}')
-                                      : null,
-                                  onTap: () => open(const VendorInboxScreen(
-                                      messages: true, ordersOnly: false))),
-                            ])),
-                      ]),
-                      const SizedBox(height: 12),
-                      Row(children: [
-                        Expanded(
-                            child: FilledButton(
-                                onPressed: () => open(
-                                    const AddProductTabView(fromHome: true)),
-                                child: Text(label('إضافة منتج', 'Add product')))),
-                        const SizedBox(width: 8),
-                        Expanded(
-                            child: OutlinedButton.icon(
-                                onPressed: () =>
-                                    open(const VendorProductsScreen()),
-                                icon: const Icon(Icons.inventory_2_outlined,
-                                    size: 18),
-                                label: Text(tr('products')))),
-                      ]),
-                    ]));
-          }));
+      builder: (context, _) => Consumer<WalletController>(
+          builder: (context, wallet, child) =>
+              _DashboardOverview(wallet: wallet, onOrders: onOrders)));
+}
+
+class _DashboardOverview extends StatelessWidget {
+  final WalletController wallet;
+  final VoidCallback? onOrders;
+  const _DashboardOverview({required this.wallet, this.onOrders});
+
+  @override
+  Widget build(BuildContext context) {
+    final data = wallet.dashboardOverview;
+    final account = data?['account_overview'] as Map? ?? {};
+    final balances = account['balances'] as Map? ?? {};
+    final subscription = account['subscription'] as Map? ?? {};
+    final capacity = account['capacity'] as Map? ?? {};
+    final sales = data?['sales'] as Map? ?? {};
+    final workspace = VendorWorkspace.instance;
+    final newOrders = workspace.counts['order_notifications'] ?? 0;
+    return Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (wallet.overviewLoading)
+                LinearProgressIndicator(
+                    semanticsLabel: _tr(context, 'phase5_loading')),
+              if (wallet.overviewFailed)
+                TextButton.icon(
+                    onPressed: wallet.getSellerDashboardOverview,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(_tr(context, 'phase5_retry'))),
+              _ordersBlock(context, sales, newOrders),
+              const SizedBox(height: 10),
+              _balancesBlock(context, balances),
+              const SizedBox(height: 10),
+              _packageBlock(context, subscription, capacity),
+              const SizedBox(height: 10),
+              _inboxRow(context, workspace),
+              const SizedBox(height: 12),
+              _actionsRow(context),
+            ]));
+  }
+
+  String _tr(BuildContext context, String key) =>
+      getTranslated(key, context) ?? key;
+
+  String _label(BuildContext context, String ar, String en) =>
+      Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
+
+  void _open(BuildContext context, Widget screen) => Navigator.push(
+          context, MaterialPageRoute(builder: (_) => screen)).then((_) {
+        if (context.mounted) {
+          context.read<WalletController>().getSellerDashboardOverview();
+        }
+      });
+
+  Widget _ordersBlock(
+      BuildContext context, Map sales, int newOrders) {
+    return FadeSlideIn(
+        index: 0,
+        child: VendorBlock(
+            color: const Color(0xFFEF6C00),
+            highlight: newOrders > 0,
+            children: [
+              VendorBlockCell(
+                  icon: Icons.shopping_bag_outlined,
+                  label: _tr(context, 'orders'),
+                  value: '${sales['received_orders_count'] ?? '—'}',
+                  trailing: newOrders > 0
+                      ? _Pill(_label(context, '$newOrders طلب جديد',
+                          '$newOrders new'))
+                      : null,
+                  onTap: onOrders),
+            ]));
+  }
+
+  Widget _balancesBlock(BuildContext context, Map balances) {
+    String money(String bucket) => balances[bucket] is num
+        ? PriceConverter.convertPrice(
+            context, (balances[bucket] as num).toDouble())
+        : '—';
+    return FadeSlideIn(
+        index: 1,
+        child: VendorBlock(color: AppDesign.success, children: [
+          VendorBlockCell(
+              icon: Icons.sell_outlined,
+              label: _label(context, 'رصيد المبيعات', 'Sales balance'),
+              value: money('available'),
+              onTap: () => _open(context, const SellerFinanceScreen())),
+          VendorBlockCell(
+              icon: Icons.payments_outlined,
+              label: _label(context, 'رصيد المدفوعات', 'Payments balance'),
+              value: money('operating'),
+              onTap: () => _open(context,
+                  const SellerFinanceScreen(initialSection: 'operating'))),
+        ]));
+  }
+
+  Widget _packageBlock(
+      BuildContext context, Map subscription, Map capacity) {
+    return FadeSlideIn(
+        index: 2,
+        child: VendorBlock(color: const Color(0xFF7C4DFF), children: [
+          VendorBlockCell(
+              icon: Icons.workspace_premium_outlined,
+              label: _tr(context, 'phase5_current_package'),
+              value:
+                  '${subscription['package_name'] ?? _tr(context, 'phase5_no_package')}',
+              onTap: () => _open(context, const SellerPackageScreen())),
+          VendorBlockCell(
+              icon: Icons.grid_view_outlined,
+              label: _label(context, 'المساحات المستخدمة', 'Used spaces'),
+              value: capacity['total'] == null
+                  ? '—'
+                  : _label(
+                      context,
+                      '${capacity['used'] ?? 0} من ${capacity['total']}',
+                      '${capacity['used'] ?? 0} of ${capacity['total']}'),
+              onTap: () => _open(
+                  context,
+                  const ProductListMenuScreen(
+                      showAdvertisingSlots: true))),
+        ]));
+  }
+
+  Widget _inboxRow(BuildContext context, VendorWorkspace workspace) {
+    return Row(children: [
+      Expanded(
+          child: VendorBlock(color: AppDesign.danger, children: [
+        VendorBlockCell(
+            icon: Icons.notifications_outlined,
+            label: _tr(context, 'notification'),
+            trailing: workspace.generalNotifications > 0
+                ? _Pill('${workspace.generalNotifications}')
+                : null,
+            onTap: () => _open(context,
+                const VendorInboxScreen(messages: false, ordersOnly: false))),
+      ])),
+      const SizedBox(width: 10),
+      Expanded(
+          child: VendorBlock(
+              color: const Color(0xFF0288D1),
+              children: [
+            VendorBlockCell(
+                icon: Icons.mail_outline,
+                label: _label(context, 'رسائل الإدارة', 'Messages'),
+                trailing: (workspace.counts['messages'] ?? 0) > 0
+                    ? _Pill('${workspace.counts['messages']}')
+                    : null,
+                onTap: () => _open(context,
+                    const VendorInboxScreen(messages: true, ordersOnly: false))),
+          ])),
+    ]);
+  }
+
+  Widget _actionsRow(BuildContext context) {
+    return Row(children: [
+      Expanded(
+          child: FilledButton(
+              onPressed: () =>
+                  _open(context, const AddProductTabView(fromHome: true)),
+              child: Text(_label(context, 'إضافة منتج', 'Add product')))),
+      const SizedBox(width: 8),
+      Expanded(
+          child: OutlinedButton.icon(
+              onPressed: () => _open(context, const VendorProductsScreen()),
+              icon: const Icon(Icons.inventory_2_outlined, size: 18),
+              label: Text(_tr(context, 'products')))),
+    ]);
+  }
 }
 
 class _Pill extends StatelessWidget {

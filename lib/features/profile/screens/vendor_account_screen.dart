@@ -117,63 +117,72 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
       error = null;
     });
     try {
-      final client = VendorWorkspace.instance.client;
       if (password) {
-        await client.post('/api/v3/seller/account/password', data: {
-          for (final k in [
-            'current_password',
-            'password',
-            'password_confirmation'
-          ])
-            k: fields[k]!.text
-        });
-        for (final k in [
-          'current_password',
-          'password',
-          'password_confirmation'
-        ]) {
-          fields[k]!.clear();
-        }
+        await _savePassword();
       } else {
-        final payload = <String, dynamic>{
-          for (final k in fields.keys.where((k) => !k.contains('password')))
-            k: fields[k]!.text.trim(),
-          if (changingEmail) 'current_password': fields['email_password']!.text,
-          'phone_numbers':
-              jsonEncode(phones.map((c) => c.text.trim()).toList()),
-          'store_addresses':
-              jsonEncode(addresses.map((c) => c.text.trim()).toList()),
-        };
-        for (final entry in uploads.entries) {
-          payload[entry.key] = MultipartFile.fromBytes(
-              await entry.value.readAsBytes(),
-              filename: entry.value.name);
-        }
-        await client.post('/api/v3/seller/account',
-            data: FormData.fromMap(payload),
-            options: Options(contentType: 'multipart/form-data'));
-        uploads.clear();
-        fields['email_password']!.clear();
-        if (mounted) await context.read<ProfileController>().getSellerInfo();
-        await load();
+        await _saveProfile();
       }
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(text('vendor_saved'))));
       }
     } on DioException catch (e) {
-      final response = e.response?.data;
-      final errors = response is Map ? response['errors'] : null;
-      if (mounted) {
-        setState(() => error = errors is Map
-            ? errors.values.expand((v) => v is List ? v : [v]).join('\n')
-            : text('vendor_save_error'));
-      }
+      if (mounted) setState(() => error = _dioErrorsMessage(e));
     } catch (_) {
       if (mounted) setState(() => error = text('vendor_save_error'));
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+
+  Future<void> _savePassword() async {
+    final client = VendorWorkspace.instance.client;
+    await client.post('/api/v3/seller/account/password', data: {
+      for (final k in [
+        'current_password',
+        'password',
+        'password_confirmation'
+      ])
+        k: fields[k]!.text
+    });
+    for (final k in [
+      'current_password',
+      'password',
+      'password_confirmation'
+    ]) {
+      fields[k]!.clear();
+    }
+  }
+
+  Future<void> _saveProfile() async {
+    final client = VendorWorkspace.instance.client;
+    final payload = <String, dynamic>{
+      for (final k in fields.keys.where((k) => !k.contains('password')))
+        k: fields[k]!.text.trim(),
+      if (changingEmail) 'current_password': fields['email_password']!.text,
+      'phone_numbers': jsonEncode(phones.map((c) => c.text.trim()).toList()),
+      'store_addresses':
+          jsonEncode(addresses.map((c) => c.text.trim()).toList()),
+    };
+    for (final entry in uploads.entries) {
+      payload[entry.key] = MultipartFile.fromBytes(
+          await entry.value.readAsBytes(), filename: entry.value.name);
+    }
+    await client.post('/api/v3/seller/account',
+        data: FormData.fromMap(payload),
+        options: Options(contentType: 'multipart/form-data'));
+    uploads.clear();
+    fields['email_password']!.clear();
+    if (mounted) await context.read<ProfileController>().getSellerInfo();
+    await load();
+  }
+
+  String _dioErrorsMessage(DioException exception) {
+    final response = exception.response?.data;
+    final errors = response is Map ? response['errors'] : null;
+    return errors is Map
+        ? errors.values.expand((v) => v is List ? v : [v]).join('\n')
+        : text('vendor_save_error');
   }
 
   Future<void> requestClosure() async {
