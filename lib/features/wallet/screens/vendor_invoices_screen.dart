@@ -66,17 +66,38 @@ class _VendorInvoicesState extends State<VendorInvoicesScreen> {
         _ => label('الحالة غير متاحة', 'Status unavailable'),
       };
 
+  Widget _buildInvoiceCardHeader(Map item, bool locked) {
+    return Row(
+      children: [
+        Icon(locked ? Icons.lock_outline : Icons.receipt_long_outlined),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            locked
+                ? '${label('طلب', 'Order')} •••${item['order_number_suffix'] ?? '—'}'
+                : '${label('فاتورة', 'Invoice')} ${item['invoice_number'] ?? '—'}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+      ],
+    );
+  }
+
+  String? _invoiceRate(Map item) {
+    final companyRate = double.tryParse('${item['company_rate']}');
+    final locale = Localizations.localeOf(context).languageCode;
+    return companyRate != null && companyRate.isFinite
+        ? NumberFormat('0.###%', locale).format(companyRate / 100)
+        : null;
+  }
+
   Widget invoiceCard(Map item) {
     final locked = item['locked'] == true;
     final scheme = Theme.of(context).colorScheme;
     final settled = const ['released', 'settled'].contains(item['status']);
     final reference = item['order_reference']?.toString().trim();
     final documentOrderId = locked ? null : int.tryParse(reference ?? '');
-    final companyRate = double.tryParse('${item['company_rate']}');
-    final locale = Localizations.localeOf(context).languageCode;
-    final rate = companyRate != null && companyRate.isFinite
-        ? NumberFormat('0.###%', locale).format(companyRate / 100)
-        : null;
+    final rate = _invoiceRate(item);
     return VendorTintCard(
       color: locked
           ? scheme.outline
@@ -88,20 +109,7 @@ class _VendorInvoicesState extends State<VendorInvoicesScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Icon(locked ? Icons.lock_outline : Icons.receipt_long_outlined),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    locked
-                        ? '${label('طلب', 'Order')} •••${item['order_number_suffix'] ?? '—'}'
-                        : '${label('فاتورة', 'Invoice')} ${item['invoice_number'] ?? '—'}',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-              ],
-            ),
+            _buildInvoiceCardHeader(item, locked),
             const SizedBox(height: 10),
             Text(locked
                 ? label('إجمالي الطلب', 'Order total')
@@ -111,51 +119,59 @@ class _VendorInvoicesState extends State<VendorInvoicesScreen> {
             const SizedBox(height: 6),
             if (locked)
               Text(tr('vendor_order_waiting_for_administrative_release'))
-            else ...[
-              VendorTintCard(
-                color: settled ? AppDesign.success : AppDesign.warning,
-                child: VendorBlockCell(
-                  icon: settled ? Icons.check_circle_outline : Icons.schedule,
-                  label: statusLabel(item['status']),
-                  value: item['due_at'] == null
-                      ? null
-                      : financeDate(context, item['due_at']),
-                ),
-              ),
-              if (item['order_total'] != null ||
-                  item['company_share'] != null ||
-                  rate != null) ...[
-                const SizedBox(height: 8),
-                VendorTintCard(
-                  color: scheme.primary,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (item['order_total'] != null)
-                          invoiceAmount(
-                            label('إجمالي الطلب', 'Order total'),
-                            money(item['order_total']),
-                          ),
-                        if (item['company_share'] != null || rate != null)
-                          invoiceAmount(
-                            label('حصة الشركة', 'Company share'),
-                            [
-                              if (item['company_share'] != null)
-                                money(item['company_share']),
-                              if (rate != null) rate,
-                            ].join(' · '),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ],
+            else ..._buildInvoiceDetails(item, settled, rate),
             if (reference != null && reference.isNotEmpty) ..._buildReceiptLongOutlinedChildren(reference),
             if (documentOrderId != null && documentOrderId > 0)
               _buildPictureAsPdfOutlinedTextButton(documentOrderId),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildInvoiceDetails(Map item, bool settled, String? rate) {
+    return [
+      VendorTintCard(
+        color: settled ? AppDesign.success : AppDesign.warning,
+        child: VendorBlockCell(
+          icon: settled ? Icons.check_circle_outline : Icons.schedule,
+          label: statusLabel(item['status']),
+          value: item['due_at'] == null
+              ? null
+              : financeDate(context, item['due_at']),
+        ),
+      ),
+      if (item['order_total'] != null ||
+          item['company_share'] != null ||
+          rate != null) ...[
+        const SizedBox(height: 8),
+        _buildInvoiceSplitCard(item, rate),
+      ],
+    ];
+  }
+
+  Widget _buildInvoiceSplitCard(Map item, String? rate) {
+    return VendorTintCard(
+      color: Theme.of(context).colorScheme.primary,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (item['order_total'] != null)
+              invoiceAmount(
+                label('إجمالي الطلب', 'Order total'),
+                money(item['order_total']),
+              ),
+            if (item['company_share'] != null || rate != null)
+              invoiceAmount(
+                label('حصة الشركة', 'Company share'),
+                [
+                  if (item['company_share'] != null)
+                    money(item['company_share']),
+                  if (rate != null) rate,
+                ].join(' · '),
+              ),
           ],
         ),
       ),
@@ -198,6 +214,70 @@ class _VendorInvoicesState extends State<VendorInvoicesScreen> {
         ),
       );
 
+  Widget _buildSummaryBlock(Map summary) {
+    return VendorBlock(
+      color: AppDesign.primary,
+      children: [
+        VendorBlockCell(
+          icon: Icons.account_balance_wallet_outlined,
+          label: label('المستحقات المعلقة', 'Pending receivables'),
+          value: money(summary['total_receivables']),
+        ),
+        VendorBlockCell(
+          icon: Icons.check_circle_outline,
+          label: label('تمت تسويتها', 'Settled'),
+          value: money(summary['settled_total']),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNextDueBlock(Map summary) {
+    return VendorBlock(
+      color: AppDesign.success,
+      children: [
+        VendorBlockCell(
+          icon: Icons.event_outlined,
+          label:
+              '${tr('nearest_entitlement_date')} · ${financeDate(context, summary['next_due_at'])}',
+          value: money(summary['next_due_amount']),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBody(Map summary, Iterable<Map> invoices, int lastPage) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (loading) const LinearProgressIndicator(),
+            if (error != null) ..._buildLoadingChildren(context),
+            if (data != null) ...[
+              _buildSummaryBlock(summary),
+              if (summary['next_due_at'] != null) ...[
+                const SizedBox(height: 10),
+                _buildNextDueBlock(summary),
+              ],
+              const SizedBox(height: 16),
+              if (invoices.isEmpty)
+                Text(label('مافيش فواتير لسه', 'No invoices yet')),
+              for (final item in invoices)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: invoiceCard(item),
+                ),
+              if (lastPage > 1) _buildPageRow(lastPage),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final summary = data?['summary'] as Map? ?? {};
@@ -210,61 +290,7 @@ class _VendorInvoicesState extends State<VendorInvoicesScreen> {
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: () => load(requestedPage: 1),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 760),
-                  child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      if (loading) const LinearProgressIndicator(),
-                      if (error != null) ..._buildLoadingChildren(context),
-                      if (data != null) ...[
-                        VendorBlock(
-                          color: AppDesign.primary,
-                          children: [
-                            VendorBlockCell(
-                              icon: Icons.account_balance_wallet_outlined,
-                              label: label(
-                                  'المستحقات المعلقة', 'Pending receivables'),
-                              value: money(summary['total_receivables']),
-                            ),
-                            VendorBlockCell(
-                              icon: Icons.check_circle_outline,
-                              label: label('تمت تسويتها', 'Settled'),
-                              value: money(summary['settled_total']),
-                            ),
-                          ],
-                        ),
-                        if (summary['next_due_at'] != null) ...[
-                          const SizedBox(height: 10),
-                          VendorBlock(
-                            color: AppDesign.success,
-                            children: [
-                              VendorBlockCell(
-                                icon: Icons.event_outlined,
-                                label:
-                                    '${tr('nearest_entitlement_date')} · ${financeDate(context, summary['next_due_at'])}',
-                                value: money(summary['next_due_amount']),
-                              ),
-                            ],
-                          ),
-                        ],
-                        const SizedBox(height: 16),
-                        if (invoices.isEmpty)
-                          Text(label('مافيش فواتير لسه', 'No invoices yet')),
-                        for (final item in invoices)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: invoiceCard(item),
-                          ),
-                        if (lastPage > 1)
-                          _buildPageRow(lastPage),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
+              child: _buildBody(summary, invoices, lastPage),
             ),
     );
   }

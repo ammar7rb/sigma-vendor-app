@@ -50,98 +50,21 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
     Provider.of<ProductDetailsController>(context, listen: false).updateVisibleProductDescription(widget.productModel?.details ?? '', isInitialize: true, isUpdate: false);
   }
 
-  @override
-  Widget build(BuildContext context) {
+  String _buildVatText() {
+    final vats = (widget.productModel?.taxVats ?? []).where((vat) => (vat.tax?.taxRate ?? 0) > 0).toList();
+    String result = '';
 
-    String buildVatText() {
-      final vats = (widget.productModel?.taxVats ?? []).where((vat) => (vat.tax?.taxRate ?? 0) > 0).toList();
-      String result = '';
-
-      for (int i = 0; i < vats.length; i++) {
-        final vat = vats[i];
-        final name = vat.tax?.name ?? '';
-        final rate = vat.tax?.taxRate?.toStringAsFixed(2) ?? '0.00';
-        result += '$name $rate%';
-        if (i != vats.length - 1) {
-          result += ', ';
-        }
+    for (int i = 0; i < vats.length; i++) {
+      final vat = vats[i];
+      final name = vat.tax?.name ?? '';
+      final rate = vat.tax?.taxRate?.toStringAsFixed(2) ?? '0.00';
+      result += '$name $rate%';
+      if (i != vats.length - 1) {
+        result += ', ';
       }
-      return result;
     }
-
-    return Consumer<ProductDetailsController>(
-      builder: (context, productDetailsController,_) {
-
-              bool isClearanceSaleActive = widget.productModel?.clearanceSale != null;
-
-              return RefreshIndicator(
-                onRefresh: () async{
-                  Provider.of<ProductDetailsController>(context, listen: false).getProductDetails(widget.productModel!.id);
-                  Provider.of<CategoryController>(context,listen: false).getCategoryList(context,null, 'en');
-                },
-                child: Column(children: [
-                  Expanded(child: SingleChildScrollView(
-                    child: Column(children: [
-                      _ProductWidget(productModel: widget.productModel),
-                      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                      TitleAndDescriptionWidget(
-                        translations: productDetailsController.productDetails?.translations ?? [],
-                        languageList: Provider.of<SplashController>(context, listen: false).configModel!.languageList ?? [],
-                        productModel: widget.productModel,
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                      /// General Information
-                      _buildContainer(context),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                      /// Price Information
-                      Container(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          boxShadow: [BoxShadow(
-                            offset: const Offset(0, 3),
-                            blurRadius: 8,
-                            color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
-                          )],
-                        ),
-                        child: Column(children: [
-                          _InformationTitleWidget(title: getTranslated('price_information', context)!),
-                          const SizedBox(height: Dimensions.paddingSizeMedium),
-
-                          _InformationElementWidget(
-                            labelText: getTranslated('unit_price', context)!,
-                            infoText: widget.productModel?.unitPrice?.toString() ?? '',
-                            valueWithSign: true,
-                          ),
-
-
-                          if(widget.productModel?.taxVats != null && widget.productModel!.taxVats!.isNotEmpty && Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemTaxType == 'product_wise' && Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemTaxIncludeStatus == 0)
-                          _InformationElementWidget(
-                            labelText: getTranslated('tax', context)!,
-                            infoText: buildVatText(),
-                            isPercentage: false,
-                          ),
-
-                          // Checkout shows the admin-selected delivery price; it is not a product attribute.
-
-                          if ((widget.productModel?.discount ?? 0) > 0 || (widget.productModel?.clearanceSale?.discountAmount ?? 0) > 0)
-                          isClearanceSaleActive ?
-                          _buildDiscountInformationElementWidget(context) :
-                          _buildDiscountInformationElementWidget2(context),
-                        ]),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      /// Variation
-                      if((widget.productModel?.variation?.isNotEmpty ?? false) || (widget.productModel?.digitalVariation?.isNotEmpty ?? false))...[
-                        _buildContainer2(context),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                      ],
-
+    return result;
+  }
 
                       // /// Description
                       // if(widget.productModel?.details != null && widget.productModel!.details!.isNotEmpty)
@@ -216,28 +139,112 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                       //       }
                       //   ),
 
-
-                      /// Meta SEO Information
-                      if((widget.productModel?.metaSeoInfo?.metaTitle?.isNotEmpty ?? false) || (widget.productModel?.metaSeoInfo?.metaDescription?.isNotEmpty ?? false))
-                        _buildColumn(context),
-
-                      /// youtube video link
-                      if(widget.productModel?.videoUrl?.isNotEmpty ?? false)
-                        Column(children: [
-                          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                          _buildProductVideoContainer(context),
-                        ]),
-
-
-                    ]),
-                  )),
-
-                  _buildEditProductContainer(context),
-                ]),
-              );
-      }
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<ProductDetailsController>(
+      builder: (context, productDetailsController,_) =>
+          _buildProductDetails(context, productDetailsController),
     );
+  }
+
+  Widget _buildProductDetails(BuildContext context, ProductDetailsController productDetailsController) {
+    return RefreshIndicator(
+      onRefresh: () async{
+        Provider.of<ProductDetailsController>(context, listen: false).getProductDetails(widget.productModel!.id);
+        Provider.of<CategoryController>(context,listen: false).getCategoryList(context,null, 'en');
+      },
+      child: Column(children: [
+        Expanded(child: SingleChildScrollView(
+          child: _buildScrollContent(context, productDetailsController),
+        )),
+        _buildEditProductContainer(context),
+      ]),
+    );
+  }
+
+  Widget _buildScrollContent(BuildContext context, ProductDetailsController productDetailsController) {
+    return Column(children: [
+      _ProductWidget(productModel: widget.productModel),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+      TitleAndDescriptionWidget(
+        translations: productDetailsController.productDetails?.translations ?? [],
+        languageList: Provider.of<SplashController>(context, listen: false).configModel!.languageList ?? [],
+        productModel: widget.productModel,
+      ),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+      /// General Information
+      _buildContainer(context),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      /// Price Information
+      _buildPriceInformationContainer(context),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      /// Variation
+      if((widget.productModel?.variation?.isNotEmpty ?? false) || (widget.productModel?.digitalVariation?.isNotEmpty ?? false))...[
+        _buildContainer2(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+
+      ..._buildMetaAndVideoSections(context),
+    ]);
+  }
+
+  Container _buildPriceInformationContainer(BuildContext context) {
+    final bool isClearanceSaleActive = widget.productModel?.clearanceSale != null;
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        boxShadow: [BoxShadow(
+          offset: const Offset(0, 3),
+          blurRadius: 8,
+          color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
+        )],
+      ),
+      child: Column(children: [
+        _InformationTitleWidget(title: getTranslated('price_information', context)!),
+        const SizedBox(height: Dimensions.paddingSizeMedium),
+
+        _InformationElementWidget(
+          labelText: getTranslated('unit_price', context)!,
+          infoText: widget.productModel?.unitPrice?.toString() ?? '',
+          valueWithSign: true,
+        ),
+
+        if(widget.productModel?.taxVats != null && widget.productModel!.taxVats!.isNotEmpty && Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemTaxType == 'product_wise' && Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemTaxIncludeStatus == 0)
+        _InformationElementWidget(
+          labelText: getTranslated('tax', context)!,
+          infoText: _buildVatText(),
+          isPercentage: false,
+        ),
+
+        // Checkout shows the admin-selected delivery price; it is not a product attribute.
+
+        if ((widget.productModel?.discount ?? 0) > 0 || (widget.productModel?.clearanceSale?.discountAmount ?? 0) > 0)
+        isClearanceSaleActive ?
+        _buildDiscountInformationElementWidget(context) :
+        _buildDiscountInformationElementWidget2(context),
+      ]),
+    );
+  }
+
+  List<Widget> _buildMetaAndVideoSections(BuildContext context) {
+    return [
+      /// Meta SEO Information
+      if((widget.productModel?.metaSeoInfo?.metaTitle?.isNotEmpty ?? false) || (widget.productModel?.metaSeoInfo?.metaDescription?.isNotEmpty ?? false))
+        _buildColumn(context),
+
+      /// youtube video link
+      if(widget.productModel?.videoUrl?.isNotEmpty ?? false)
+        Column(children: [
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+          _buildProductVideoContainer(context),
+        ]),
+    ];
   }
 
   _InformationElementWidget _buildDiscountInformationElementWidget(BuildContext context) {
@@ -641,9 +648,7 @@ class _ProductWidget extends StatelessWidget {
         ),
       ),
         if((productModel?.clearanceSale?.discountAmount ?? 0) > 0)
-          Positioned(top: 0, left: 0,
-            child: const DiscountTagWidget(),
-          ),
+          const DiscountTagWidget(),
       ]
     );
   }
@@ -1155,7 +1160,7 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> w
     );
   }
 
-  Widget _buildContent(Language lang) {
+  ({String title, String description}) _resolveLocalizedContent(Language lang) {
     final locale = lang.code!.toLowerCase();
     String title = _getTranslation(locale, 'name');
     String description = _getTranslation(locale, 'description');
@@ -1175,45 +1180,53 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> w
     if(description.trim().isEmpty){
       description = widget.productModel?.details ?? '';
     }
+    return (title: title, description: description);
+  }
 
+  Widget _buildContent(Language lang) {
+    final content = _resolveLocalizedContent(lang);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildTitleText(),
         const SizedBox(height: Dimensions.paddingSizeSmall),
 
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!,
-                spreadRadius: 1,
-                blurRadius: 5,
-                offset: const Offset(0, 2)
-              )
-            ],
-            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-          ),
-          child: Text(
-            title.isNotEmpty ? title : (getTranslated('no_title', context) ?? 'No Title'),
-            style: robotoRegular.copyWith(
-              fontSize: Dimensions.fontSizeDefault,
-              color: Theme.of(context).textTheme.bodyLarge?.color
-            ),
-          ),
-        ),
+        _buildContentCard(content.title),
         const SizedBox(height: Dimensions.paddingSizeDefault),
 
         _buildDescriptionText(),
         const SizedBox(height: Dimensions.paddingSizeSmall),
 
         ExpandableHtmlText(
-          htmlData: description.isNotEmpty ? description : "<p>${getTranslated('no_description', context) ?? 'No Description'}</p>",
+          htmlData: content.description.isNotEmpty ? content.description : "<p>${getTranslated('no_description', context) ?? 'No Description'}</p>",
         ),
       ],
+    );
+  }
+
+  Container _buildContentCard(String title) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!,
+            spreadRadius: 1,
+            blurRadius: 5,
+            offset: const Offset(0, 2)
+          )
+        ],
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+      ),
+      child: Text(
+        title.isNotEmpty ? title : (getTranslated('no_title', context) ?? 'No Title'),
+        style: robotoRegular.copyWith(
+          fontSize: Dimensions.fontSizeDefault,
+          color: Theme.of(context).textTheme.bodyLarge?.color
+        ),
+      ),
     );
   }
 

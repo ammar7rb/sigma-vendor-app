@@ -435,11 +435,6 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
         .whereType<Map>()
         .where((row) => row['debt_allocation'] is Map)
         .toList();
-    const kinds = {
-      'cancellation_penalty': 'رسوم إلغاء طلب',
-      'extra_ad': 'مساحة إعلانية إضافية',
-      'administrative': 'مديونية إدارية',
-    };
     return [
       VendorBlock(color: AppDesign.danger, children: [
         VendorBlockCell(
@@ -451,53 +446,62 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
       for (final charge in charges)
         Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Builder(builder: (context) {
-              final amount = double.tryParse('${charge['amount']}') ?? 0;
-              final left = double.tryParse('${charge['outstanding']}') ?? 0;
-              final color = left > 0 ? AppDesign.danger : AppDesign.success;
-              return VendorTintCard(
-                  color: color,
-                  child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(children: [
-                              Expanded(
-                                  child: Text(
-                                      kinds[charge['kind']] ??
-                                          '${charge['kind']}',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleSmall
-                                          ?.copyWith(
-                                              fontWeight: FontWeight.w800))),
-                              _buildLeftText(left, color),
-                            ]),
-                            Text(
-                                '${charge['reference']} · ${financeDate(context, charge['assessed_at'])}',
-                                style: Theme.of(context).textTheme.bodySmall),
-                            const SizedBox(height: 8),
-                            _buildAmountRow(amount, left),
-                          ])));
-            })),
+            child: Builder(
+                builder: (context) => _buildDebtChargeCard(context, charge))),
       if (charges.isEmpty) rows(const []),
       for (final deposit in repaid)
         Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: VendorTintCard(
-                color: const Color(0xFF0288D1),
-                child: ExpansionTile(
-                    shape: const Border(),
-                    title: Text(
-                        '${t('سداد من إيداع', 'Repaid from deposit')} ${deposit['transaction_number'] ?? deposit['id']}'),
-                    childrenPadding: const EdgeInsets.all(12),
-                    children: [
-                      DepositAllocationDetails(
-                          allocation: Map<String, dynamic>.from(
-                              deposit['debt_allocation']))
-                    ]))),
+            child: _buildRepaidDepositCard(deposit)),
     ];
+  }
+
+  Widget _buildDebtChargeCard(BuildContext context, Map charge) {
+    const kinds = {
+      'cancellation_penalty': 'رسوم إلغاء طلب',
+      'extra_ad': 'مساحة إعلانية إضافية',
+      'administrative': 'مديونية إدارية',
+    };
+    final amount = double.tryParse('${charge['amount']}') ?? 0;
+    final left = double.tryParse('${charge['outstanding']}') ?? 0;
+    final color = left > 0 ? AppDesign.danger : AppDesign.success;
+    return VendorTintCard(
+        color: color,
+        child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(children: [
+                    Expanded(
+                        child: Text(kinds[charge['kind']] ?? '${charge['kind']}',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w800))),
+                    _buildLeftText(left, color),
+                  ]),
+                  Text(
+                      '${charge['reference']} · ${financeDate(context, charge['assessed_at'])}',
+                      style: Theme.of(context).textTheme.bodySmall),
+                  const SizedBox(height: 8),
+                  _buildAmountRow(amount, left),
+                ])));
+  }
+
+  Widget _buildRepaidDepositCard(Map deposit) {
+    return VendorTintCard(
+        color: const Color(0xFF0288D1),
+        child: ExpansionTile(
+            shape: const Border(),
+            title: Text(
+                '${t('سداد من إيداع', 'Repaid from deposit')} ${deposit['transaction_number'] ?? deposit['id']}'),
+            childrenPadding: const EdgeInsets.all(12),
+            children: [
+              DepositAllocationDetails(
+                  allocation: Map<String, dynamic>.from(
+                      deposit['debt_allocation']))
+            ]));
   }
 
   Text _buildLeftText(double left, Color color) {
@@ -536,6 +540,134 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
         }),
       ];
 
+  List<Widget> _buildOverviewBlocks(
+      Map summary, List methods, double available) {
+    return [
+      balanceBlock(
+          tr('available_balance'),
+          summary['available'],
+          icon: Icons.sell_outlined,
+          color: AppDesign.success,
+          action: blockButton(
+              t('طلب سحب', 'Request withdrawal'),
+              withdrawOpen ? Icons.expand_less_rounded : Icons.outbox_outlined,
+              AppDesign.success,
+              available > 0 || methods.isEmpty
+                  ? () => setState(() => withdrawOpen = !withdrawOpen)
+                  : null)),
+      if (withdrawOpen) ...[
+        const SizedBox(height: 8),
+        withdrawForm(methods)
+      ],
+      const SizedBox(height: 10),
+      balanceBlock(
+          tr('payments_balance'),
+          summary['operating'],
+          icon: Icons.payments_outlined,
+          color: paymentsColor,
+          onTap: openPayments,
+          action: blockButton(
+              t('شحن', 'Top up'),
+              Icons.account_balance_wallet_outlined,
+              paymentsColor,
+              () => fund('operating'))),
+    ];
+  }
+
+  Widget _buildOperatingBalanceBlock(Map summary) {
+    return balanceBlock(tr('payments_balance'),
+        summary['operating'],
+        icon: Icons.payments_outlined,
+        color: paymentsColor,
+        action: blockButton(
+            t('شحن الرصيد', 'Top up'),
+            Icons.account_balance_wallet_outlined,
+            paymentsColor,
+            () => fund('operating')));
+  }
+
+  List<Widget> _buildActivityOrDeposits(Map transactions, Map deposits) {
+    return [
+      const SizedBox(height: 20),
+      _buildFirstSegmentedButton(),
+      const SizedBox(height: 12),
+      if (!showRecords)
+        ...activity(transactions)
+      else ...[
+        rows([
+          for (final row in deposits['data'] as List? ?? [])
+            depositTile(row as Map)
+        ]),
+        pager(deposits, depositsPage, () {
+          depositsPage--;
+          load();
+        }, () {
+          depositsPage++;
+          load();
+        }),
+      ],
+    ];
+  }
+
+  List<Widget> _buildEmptyPageSections(Map summary, Map transactions,
+      Map deposits, List methods, double available) {
+    if (isPayments) {
+      return [
+        VendorDebtPanel(
+            debt: data?['vendor_debt'] as Map? ?? {},
+            deposits: deposits['data'] as List? ?? []),
+        _buildOperatingBalanceBlock(summary),
+        ..._buildActivityOrDeposits(transactions, deposits),
+      ];
+    }
+    return [
+      ..._buildOverviewBlocks(summary, methods, available),
+      ...sections(summary),
+    ];
+  }
+
+  List<Widget> _buildWithdrawalsPage(Map withdrawals) {
+    return [
+      rows([
+        for (final row in withdrawals['data'] as List? ?? [])
+          withdrawalTile(row as Map)
+      ]),
+      pager(withdrawals, withdrawalsPage, () {
+        withdrawalsPage--;
+        load();
+      }, () {
+        withdrawalsPage++;
+        load();
+      }),
+    ];
+  }
+
+  Widget _buildBody(Map summary, Map transactions, Map deposits,
+      Map withdrawals, List methods, double available) {
+    return RefreshIndicator(
+        onRefresh: load,
+        child: Center(
+            child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      if (error != null) _buildPadding(context),
+                      if (data != null && widget.page.isEmpty) ...[
+                        ..._buildEmptyPageSections(summary, transactions,
+                            deposits, methods, available),
+                      ],
+                      if (data != null && widget.page == 'activity')
+                        ...activity(transactions),
+                      if (data != null && widget.page == 'withdrawals')
+                        ..._buildWithdrawalsPage(withdrawals),
+                      if (data != null && widget.page == 'debts')
+                        ...debtRecords(data?['vendor_debt'] as Map? ?? {},
+                            deposits['data'] as List? ?? []),
+                    ]))));
+  }
+
   @override
   Widget build(BuildContext context) {
     final summary = data?['financial_summary'] as Map? ?? {};
@@ -548,111 +680,8 @@ class _SellerFinanceState extends State<SellerFinanceScreen>
         appBar: _buildEmbeddedVendorFinanceAppBar(),
         body: loading && data == null
             ? const Center(child: CircularProgressIndicator())
-            : RefreshIndicator(
-                onRefresh: load,
-                child: Center(
-                    child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 760),
-                        child: ListView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.all(16),
-                            children: [
-                              if (error != null)
-                                _buildPadding(context),
-                              if (data != null && widget.page.isEmpty) ...[
-                                if (isPayments)
-                                  VendorDebtPanel(
-                                      debt: data?['vendor_debt'] as Map? ?? {},
-                                      deposits:
-                                          deposits['data'] as List? ?? []),
-                                if (isOverview) ...[
-                                  balanceBlock(
-                                      tr('available_balance'),
-                                      summary['available'],
-                                      icon: Icons.sell_outlined,
-                                      color: AppDesign.success,
-                                      action: blockButton(
-                                          t('طلب سحب', 'Request withdrawal'),
-                                          withdrawOpen
-                                              ? Icons.expand_less_rounded
-                                              : Icons.outbox_outlined,
-                                          AppDesign.success,
-                                          available > 0 || methods.isEmpty
-                                              ? () => setState(() =>
-                                                  withdrawOpen = !withdrawOpen)
-                                              : null)),
-                                  if (withdrawOpen) ...[
-                                    const SizedBox(height: 8),
-                                    withdrawForm(methods)
-                                  ],
-                                  const SizedBox(height: 10),
-                                  balanceBlock(
-                                      tr('payments_balance'),
-                                      summary['operating'],
-                                      icon: Icons.payments_outlined,
-                                      color: paymentsColor,
-                                      onTap: openPayments,
-                                      action: blockButton(
-                                          t('شحن', 'Top up'),
-                                          Icons.account_balance_wallet_outlined,
-                                          paymentsColor,
-                                          () => fund('operating'))),
-                                ] else
-                                  balanceBlock(tr('payments_balance'),
-                                      summary['operating'],
-                                      icon: Icons.payments_outlined,
-                                      color: paymentsColor,
-                                      action: blockButton(
-                                          t('شحن الرصيد', 'Top up'),
-                                          Icons.account_balance_wallet_outlined,
-                                          paymentsColor,
-                                          () => fund('operating'))),
-                                if (isOverview)
-                                  ...sections(summary)
-                                else ...[
-                                  const SizedBox(height: 20),
-                                  _buildFirstSegmentedButton(),
-                                  const SizedBox(height: 12),
-                                  if (!showRecords)
-                                    ...activity(transactions)
-                                  else ...[
-                                    rows([
-                                      for (final row
-                                          in deposits['data'] as List? ?? [])
-                                        depositTile(row as Map)
-                                    ]),
-                                    pager(deposits, depositsPage, () {
-                                      depositsPage--;
-                                      load();
-                                    }, () {
-                                      depositsPage++;
-                                      load();
-                                    }),
-                                  ],
-                                ],
-                              ],
-                              if (data != null && widget.page == 'activity')
-                                ...activity(transactions),
-                              if (data != null &&
-                                  widget.page == 'withdrawals') ...[
-                                rows([
-                                  for (final row
-                                      in withdrawals['data'] as List? ?? [])
-                                    withdrawalTile(row as Map)
-                                ]),
-                                pager(withdrawals, withdrawalsPage, () {
-                                  withdrawalsPage--;
-                                  load();
-                                }, () {
-                                  withdrawalsPage++;
-                                  load();
-                                }),
-                              ],
-                              if (data != null && widget.page == 'debts')
-                                ...debtRecords(
-                                    data?['vendor_debt'] as Map? ?? {},
-                                    deposits['data'] as List? ?? []),
-                            ])))));
+            : _buildBody(summary, transactions, deposits, withdrawals, methods,
+                available));
   }
 
   VendorFinanceAppBar _buildEmbeddedVendorFinanceAppBar() {

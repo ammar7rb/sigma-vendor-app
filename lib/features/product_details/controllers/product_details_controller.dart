@@ -43,6 +43,35 @@ class ProductDetailsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  static const List<String> _previewFileTypes = [
+    '.txt',
+    '.jpg',
+    '.jpeg',
+    '.png',
+    '.gif',
+    '.bmp',
+    '.webp',
+    '.mp3',
+    '.wav',
+    '.ogg',
+    '.m4a',
+    '.aac',
+    '.mp4',
+    '.avi',
+    '.mkv',
+    '.webm',
+    '.3gp',
+    '.pdf',
+    '.doc'
+  ];
+
+  Future<void> _ensureStoragePermission() async {
+    var status = await Permission.storage.status;
+    if (!status.isGranted) {
+      await Permission.storage.request();
+    }
+  }
+
   void previewDownload(
       {required String url,
       required String fileName,
@@ -50,127 +79,124 @@ class ProductDetailsController extends ChangeNotifier {
     _isDownloadLoading = true;
     notifyListeners();
 
-    var status = await Permission.storage.status;
-    if (!status.isGranted) {
-      await Permission.storage.request();
-    }
-
-    var selectedFolderType = AndroidFolderType.download;
-    final subFolderPathCtrl = TextEditingController();
-
-    List<String> fileTypes = [
-      '.txt',
-      '.jpg',
-      '.jpeg',
-      '.png',
-      '.gif',
-      '.bmp',
-      '.webp',
-      '.mp3',
-      '.wav',
-      '.ogg',
-      '.m4a',
-      '.aac',
-      '.mp4',
-      '.avi',
-      '.mkv',
-      '.webm',
-      '.3gp',
-      '.pdf',
-      '.doc'
-    ];
+    await _ensureStoragePermission();
 
     if (isIos) {
-      HttpClientResponse apiResponse =
-          await productDetailsServiceInterface.previewDownload(url);
-      if (apiResponse.statusCode == 200) {
-        List<int> downloadData = [];
-        Directory downloadDirectory;
-
-        if (Platform.isIOS) {
-          downloadDirectory = await getApplicationDocumentsDirectory();
-        } else {
-          downloadDirectory = Directory('/storage/emulated/0/Download');
-          if (!await downloadDirectory.exists())
-            downloadDirectory = (await getExternalStorageDirectory())!;
-        }
-
-        String filePathName = "${downloadDirectory.path}/$fileName";
-        File savedFile = File(filePathName);
-        bool fileExists = await savedFile.exists();
-
-        if (fileExists) {
-          ScaffoldMessenger.of(Get.context!).showSnackBar(
-              SnackBar(content: Text(getTranslated('file_already_downloaded', Get.context!) ?? '')));
-          _isDownloadLoading = false;
-        } else {
-          apiResponse.listen((d) => downloadData.addAll(d), onDone: () {
-            savedFile.writeAsBytes(downloadData);
-          });
-          showCustomSnackBarWidget(
-              getTranslated('product_downloaded_successfully', Get.context!),
-              Get.context!,
-              isError: false);
-
-          _isDownloadLoading = false;
-          Navigator.of(Get.context!).pop();
-        }
-      } else {
-        _isDownloadLoading = false;
-
-        showCustomSnackBarWidget(
-            getTranslated('product_download_failed', Get.context!),
-            Get.context!);
-        Navigator.of(Get.context!).pop();
-      }
+      await _downloadPreviewOnIos(url, fileName);
     } else {
-      String? task;
-      Directory downloadDirectory = Directory('/storage/emulated/0/Download');
+      await _downloadPreviewOnOtherPlatform(url, fileName, _previewFileTypes);
+    }
+    notifyListeners();
+  }
+
+  Future<void> _downloadPreviewOnIos(String url, String fileName) async {
+    HttpClientResponse apiResponse =
+        await productDetailsServiceInterface.previewDownload(url);
+    if (apiResponse.statusCode == 200) {
+      List<int> downloadData = [];
+      Directory downloadDirectory;
+
+      if (Platform.isIOS) {
+        downloadDirectory = await getApplicationDocumentsDirectory();
+      } else {
+        downloadDirectory = Directory('/storage/emulated/0/Download');
+        if (!await downloadDirectory.exists()) {
+          downloadDirectory = (await getExternalStorageDirectory())!;
+        }
+      }
+
       String filePathName = "${downloadDirectory.path}/$fileName";
       File savedFile = File(filePathName);
       bool fileExists = await savedFile.exists();
 
       if (fileExists) {
-        showCustomSnackBarWidget(
-            getTranslated('file_already_downloaded', Get.context!),
-            Get.context!);
+        ScaffoldMessenger.of(Get.context!).showSnackBar(
+            SnackBar(content: Text(getTranslated('file_already_downloaded', Get.context!) ?? '')));
+        _isDownloadLoading = false;
       } else {
-        task = await FlutterDownloader.enqueue(
-          url: url,
-          savedDir: downloadDirectory.path,
-          fileName: fileName,
-          showNotification: true,
-          saveInPublicStorage: true,
-          openFileFromNotification: true,
-        );
+        _listenForIosDownload(apiResponse, downloadData, savedFile);
+        showCustomSnackBarWidget(
+            getTranslated('product_downloaded_successfully', Get.context!),
+            Get.context!,
+            isError: false);
 
-        if (task != null) {
-          if (!fileTypes.contains(ProductHelper.getFileExtension(fileName))) {
-            showCustomSnackBarWidget(
-                getTranslated('product_downloaded_successfully', Get.context!),
-                Get.context!,
-                isError: false);
-            await openFileManager(
-              androidConfig: AndroidConfig(
-                folderType: selectedFolderType,
-              ),
-              iosConfig: IosConfig(
-                folderPath: subFolderPathCtrl.text.trim(),
-              ),
-            );
-          } else {
-            Navigator.of(Get.context!).pop();
-          }
-        } else {
-          showCustomSnackBarWidget(
-              getTranslated('product_download_failed', Get.context!),
-              Get.context!);
-          Navigator.of(Get.context!).pop();
-        }
+        _isDownloadLoading = false;
+        Navigator.of(Get.context!).pop();
       }
-      _isDownloadLoading = false;
+    } else {
+      _handlePreviewDownloadFailure();
     }
-    notifyListeners();
+  }
+
+  void _listenForIosDownload(HttpClientResponse apiResponse, List<int> downloadData, File savedFile) {
+    apiResponse.listen((d) => downloadData.addAll(d), onDone: () {
+      savedFile.writeAsBytes(downloadData);
+    });
+  }
+
+  void _handlePreviewDownloadFailure() {
+    _isDownloadLoading = false;
+
+    showCustomSnackBarWidget(
+        getTranslated('product_download_failed', Get.context!),
+        Get.context!);
+    Navigator.of(Get.context!).pop();
+  }
+
+  Future<void> _downloadPreviewOnOtherPlatform(
+      String url, String fileName, List<String> fileTypes) async {
+    Directory downloadDirectory = Directory('/storage/emulated/0/Download');
+    String filePathName = "${downloadDirectory.path}/$fileName";
+    File savedFile = File(filePathName);
+    bool fileExists = await savedFile.exists();
+
+    if (fileExists) {
+      showCustomSnackBarWidget(
+          getTranslated('file_already_downloaded', Get.context!),
+          Get.context!);
+    } else {
+      await _enqueuePreviewDownload(
+          url, fileName, fileTypes, downloadDirectory);
+    }
+    _isDownloadLoading = false;
+  }
+
+  Future<void> _enqueuePreviewDownload(String url, String fileName,
+      List<String> fileTypes, Directory downloadDirectory) async {
+    var selectedFolderType = AndroidFolderType.download;
+    final subFolderPathCtrl = TextEditingController();
+    String? task = await FlutterDownloader.enqueue(
+      url: url,
+      savedDir: downloadDirectory.path,
+      fileName: fileName,
+      showNotification: true,
+      saveInPublicStorage: true,
+      openFileFromNotification: true,
+    );
+
+    if (task != null) {
+      if (!fileTypes.contains(ProductHelper.getFileExtension(fileName))) {
+        showCustomSnackBarWidget(
+            getTranslated('product_downloaded_successfully', Get.context!),
+            Get.context!,
+            isError: false);
+        await openFileManager(
+          androidConfig: AndroidConfig(
+            folderType: selectedFolderType,
+          ),
+          iosConfig: IosConfig(
+            folderPath: subFolderPathCtrl.text.trim(),
+          ),
+        );
+      } else {
+        Navigator.of(Get.context!).pop();
+      }
+    } else {
+      showCustomSnackBarWidget(
+          getTranslated('product_download_failed', Get.context!),
+          Get.context!);
+      Navigator.of(Get.context!).pop();
+    }
   }
 
   void updateVisibleProductDescription(String description,

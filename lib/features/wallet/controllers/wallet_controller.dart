@@ -251,11 +251,7 @@ class WalletController with ChangeNotifier {
     }
   }
 
-  Future<ApiResponse> updateBalance(
-      String balance, BuildContext context) async {
-    _isLoading = true;
-    notifyListeners();
-
+  void _prepareMethodInputs() {
     if (methodSelected?.type == 'other') {
       for (TextEditingController textEditingController
           in inputFieldControllerList) {
@@ -270,9 +266,9 @@ class WalletController with ChangeNotifier {
         inputValueList.add(value);
       });
     }
+  }
 
-    ApiResponse apiResponse = await walletServiceInterface.withdrawBalance(
-        keyList, inputValueList, methodSelected?.id, balance);
+  void _markWithdrawSetupCompleted() {
     if (Provider.of<ShopController>(Get.context!, listen: false)
                 .shopModel
                 ?.setupGuideApp !=
@@ -286,14 +282,39 @@ class WalletController with ChangeNotifier {
       Provider.of<ShopController>(Get.context!, listen: false)
           .updateSetupGuideApp('withdraw_setup', 1);
     }
+  }
+
+  void _clearInputsAndRefreshAfterWithdraw() {
+    inputValueList.clear();
+    inputFieldControllerList.clear();
+    Provider.of<TransactionController>(Get.context!, listen: false)
+        .getTransactionList(Get.context!, 'all', '', '');
+    Provider.of<ProfileController>(Get.context!, listen: false)
+        .getSellerInfo();
+  }
+
+  void _handleWithdrawFailure(ApiResponse apiResponse) {
+    if (apiResponse.error != null && apiResponse.error.isNotEmpty) {
+      showToast(message: apiResponse.error.toString());
+      _isLoading = false;
+    } else {
+      ApiChecker.checkApi(apiResponse);
+    }
+  }
+
+  Future<ApiResponse> updateBalance(
+      String balance, BuildContext context) async {
+    _isLoading = true;
+    notifyListeners();
+
+    _prepareMethodInputs();
+
+    ApiResponse apiResponse = await walletServiceInterface.withdrawBalance(
+        keyList, inputValueList, methodSelected?.id, balance);
+    _markWithdrawSetupCompleted();
 
     if (apiResponse.response?.statusCode == 200) {
-      inputValueList.clear();
-      inputFieldControllerList.clear();
-      Provider.of<TransactionController>(Get.context!, listen: false)
-          .getTransactionList(Get.context!, 'all', '', '');
-      Provider.of<ProfileController>(Get.context!, listen: false)
-          .getSellerInfo();
+      _clearInputsAndRefreshAfterWithdraw();
       _isLoading = false;
       notifyListeners();
       showCustomSnackBarWidget(
@@ -302,11 +323,8 @@ class WalletController with ChangeNotifier {
           isToaster: true,
           isError: false);
       Navigator.pop(Get.context!);
-    } else if (apiResponse.error != null && apiResponse.error.isNotEmpty) {
-      showToast(message: apiResponse.error.toString());
-      _isLoading = false;
     } else {
-      ApiChecker.checkApi(apiResponse);
+      _handleWithdrawFailure(apiResponse);
     }
     notifyListeners();
     return apiResponse;
@@ -317,43 +335,22 @@ class WalletController with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    if (methodSelected?.type == 'other') {
-      for (TextEditingController textEditingController
-          in inputFieldControllerList) {
-        inputValueList.add(textEditingController.text.trim());
-      }
-    } else if (methodSelected?.type == 'my_methods') {
-      inputValueList = [];
-      keyList = [];
-
-      methodSelected?.methodInfo?.forEach((key, value) {
-        keyList.add(key);
-        inputValueList.add(value);
-      });
-    }
+    _prepareMethodInputs();
 
     ApiResponse apiResponse =
         await walletServiceInterface.updateWithdrawRequest(
             keyList, inputValueList, methodSelected?.id, balance, requestId);
 
     if (apiResponse.response?.statusCode == 200) {
-      inputValueList.clear();
-      inputFieldControllerList.clear();
-      Provider.of<TransactionController>(Get.context!, listen: false)
-          .getTransactionList(Get.context!, 'all', '', '');
-      Provider.of<ProfileController>(Get.context!, listen: false)
-          .getSellerInfo();
+      _clearInputsAndRefreshAfterWithdraw();
       showCustomSnackBarWidget(
           getTranslated('withdraw_request_updated_successfully', Get.context!),
           Get.context!,
           isToaster: true,
           isError: false);
       Navigator.pop(Get.context!);
-    } else if (apiResponse.error != null && apiResponse.error.isNotEmpty) {
-      showToast(message: apiResponse.error.toString());
-      _isLoading = false;
     } else {
-      ApiChecker.checkApi(apiResponse);
+      _handleWithdrawFailure(apiResponse);
     }
 
     _isLoading = false;

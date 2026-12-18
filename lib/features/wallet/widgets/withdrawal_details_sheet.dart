@@ -69,13 +69,12 @@ class _WithdrawalDetailsSheetState extends State<_WithdrawalDetailsSheet> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  List<(String, String)> _detailRows() {
     final row = widget.row;
     final method = row['withdrawal_method_fields'] is Map
         ? row['withdrawal_method_fields']['method_name']
         : null;
-    final rows = <(String, String)>[
+    return <(String, String)>[
       (tr('withdrawal_amount'), widget.money(row['amount'])),
       (tr('withdrawal_status_label'), withdrawalStatusLabel(context, row)),
       if (method != null) (tr('withdrawal_method_label'), '$method'),
@@ -84,6 +83,12 @@ class _WithdrawalDetailsSheetState extends State<_WithdrawalDetailsSheet> {
       if ((row['transaction_note'] ?? '').toString().isNotEmpty)
         (tr('note'), '${row['transaction_note']}'),
     ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final row = widget.row;
+    final rows = _detailRows();
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),

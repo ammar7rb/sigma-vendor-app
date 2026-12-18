@@ -63,7 +63,34 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
   void dispose() {
     _controller.removeListener(_scrollListener);
     _controller.dispose();
+    scrollController.dispose();
     super.dispose();
+  }
+
+  List<double> _starRatings(ProductReviewController review) {
+    double fiveStar = 0.0, fourStar = 0.0, threeStar = 0.0, twoStar = 0.0, oneStar = 0.0;
+    final model = review.productReviewModel;
+    if(model != null && (model.groupWiseRating?.isNotEmpty ?? false)){
+      final List<GroupWiseRating> rating = model.groupWiseRating!;
+      for(int i = 0; i < rating.length; i++){
+        if(rating[i].rating == 1){
+          oneStar = (rating[i].rating! * rating[i].total!) / (rating.length * 5);
+        }
+        if(rating[i].rating == 2){
+          twoStar = (rating[i].rating! * rating[i].total!) / (rating.length * 5);
+        }
+        if(rating[i].rating == 3){
+          threeStar = (rating[i].rating! * rating[i].total!) / (rating.length * 5);
+        }
+        if(rating[i].rating == 4){
+          fourStar = (rating[i].rating! * rating[i].total!) / (rating.length * 5);
+        }
+        if(rating[i].rating == 5){
+          fiveStar = (rating[i].rating! * rating[i].total!) / (rating.length * 5);
+        }
+      }
+    }
+    return [fiveStar, fourStar, threeStar, twoStar, oneStar];
   }
 
   @override
@@ -85,90 +112,75 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
         Provider.of<ProductReviewController>(context, listen: false).getProductWiseReviewList(context, 1, widget.productModel!.id);
       },
       child: Consumer<ProductReviewController>(
-          builder: (context, review,_) {
-            double fiveStar = 0.0, fourStar = 0.0, threeStar = 0.0, twoStar = 0.0, oneStar = 0.0;
+          builder: (context, review,_) => _buildReviewContent(context, review)
+      ),
+    );
+  }
 
-            if(review.productReviewModel != null && review.productReviewModel!.groupWiseRating!.isNotEmpty){
-              List<GroupWiseRating> rating = review.productReviewModel!.groupWiseRating!;
-              for(int i =0 ; i< rating.length; i++){
-                if(rating[i].rating == 1){
-                  oneStar = (rating[i].rating! * rating[i].total!) / (rating.length * 5);
-                }
-                if(rating[i].rating == 2){
-                  twoStar = (rating[i].rating! * rating[i].total!) / (rating.length * 5);
-                }
-                if(rating[i].rating == 3){
-                  threeStar = (rating[i].rating! * rating[i].total!) / (rating.length * 5);
-                }
-                if(rating[i].rating == 4){
-                  fourStar = (rating[i].rating! * rating[i].total!) / (rating.length * 5);
-                }
-                if(rating[i].rating == 5){
-                  fiveStar = (rating[i].rating! * rating[i].total!) / (rating.length * 5);
-                }
-              }
-            }
+  Widget _buildReviewContent(BuildContext context, ProductReviewController review) {
+    final stars = _starRatings(review);
+    final double fiveStar = stars[0], fourStar = stars[1], threeStar = stars[2], twoStar = stars[3], oneStar = stars[4];
+    if(review.productReviewModel == null){
+      return const Center(child: CircularProgressIndicator());
+    }
+    return NotificationListener<ScrollNotification>(
+      onNotification: (scrollNotification) => _handleScrollNotification(scrollNotification),
+      child: SingleChildScrollView(
+        controller: scrollController,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildRatingSummaryCard(context, review, fiveStar, fourStar, threeStar, twoStar, oneStar),
+              const SizedBox(height: Dimensions.paddingSizeDefault),
 
-            return review.productReviewModel == null  ? const Center(child: CircularProgressIndicator()) : NotificationListener<ScrollNotification>(
-              onNotification: (scrollNotification) => _handleScrollNotification(scrollNotification),
-              child: SingleChildScrollView(
-                controller: scrollController,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+              if(review.productReviewModel != null && (review.productReviewModel?.totalSize ?? 0) > 0)..._buildReviewListChildren(context, review),
 
-                      Container(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Theme.of(context).primaryColor.withValues(alpha: 0.02),
-                              spreadRadius: 1, blurRadius: 5, offset: const Offset(0, 2)
-                            )
-                          ]
-                        ),
-                        child: Row(
-                          children: [
-                            _buildReviewsContainer(context, review),
+              if(review.productReviewModel == null || (review.productReviewModel?.totalSize ?? 0) == 0)
+              NoDataScreen(
+                title:  getTranslated('no_reviews_found', context),
+              )
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
+  Widget _buildRatingSummaryCard(BuildContext context, ProductReviewController review, double fiveStar, double fourStar, double threeStar, double twoStar, double oneStar) {
+    return Container(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+        color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        boxShadow: [
+          BoxShadow(
+            color: Theme.of(context).primaryColor.withValues(alpha: 0.02),
+            spreadRadius: 1, blurRadius: 5, offset: const Offset(0, 2)
+          )
+        ]
+      ),
+      child: Row(
+        children: [
+          _buildReviewsContainer(context, review),
 
-
-                            Expanded(
-                              flex: 7,
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
-                                child: Column(
-                                  children: [
-                                    _progressBar(title: 'excellent', percent: fiveStar),
-                                    _progressBar(title: 'good', percent: fourStar),
-                                    _progressBar(title: 'average', percent: threeStar),
-                                    _progressBar(title: 'below_average', percent: twoStar),
-                                    _progressBar(title: 'poor', percent: oneStar),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                      if(review.productReviewModel != null && (review.productReviewModel?.totalSize ?? 0) > 0)..._buildReviewListChildren(context, review),
-
-                      if(review.productReviewModel == null || (review.productReviewModel?.totalSize ?? 0) == 0)
-                      NoDataScreen(
-                        title:  getTranslated('no_reviews_found', context),
-                      )
-                    ],
-                  ),
-                ),
+          Expanded(
+            flex: 7,
+            child: Padding(
+              padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
+              child: Column(
+                children: [
+                  _progressBar(title: 'excellent', percent: fiveStar),
+                  _progressBar(title: 'good', percent: fourStar),
+                  _progressBar(title: 'average', percent: threeStar),
+                  _progressBar(title: 'below_average', percent: twoStar),
+                  _progressBar(title: 'poor', percent: oneStar),
+                ],
               ),
-            );
-          }
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -218,7 +230,7 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
           ),
 
           RatingBarIndicatorWidget(
-            rating: review.productReviewModel?.averageRating != null? double.parse(review.productReviewModel!.averageRating.toString()) : 0,
+            rating: review.productReviewModel?.averageRating != null? double.tryParse(review.productReviewModel!.averageRating.toString()) ?? 0 : 0,
             itemBuilder: (context, index) => Icon(
               Icons.star_rate_rounded,
               color: Theme.of(context).colorScheme.secondary
