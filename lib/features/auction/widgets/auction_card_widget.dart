@@ -4,7 +4,6 @@ import 'package:flutter_switch/flutter_switch.dart';
 import 'package:provider/provider.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_asset_image_widget.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_image_widget.dart';
-import 'package:sixvalley_vendor_app/features/auction/domain/enum/auction_status.dart';
 import 'package:sixvalley_vendor_app/features/auction/domain/models/auction_product_model.dart';
 import 'package:sixvalley_vendor_app/features/auction/screens/auction_details_screen.dart';
 import 'package:sixvalley_vendor_app/helper/color_helper.dart';
@@ -82,83 +81,95 @@ class AuctionCardWidget extends StatelessWidget {
       onTap: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => AuctionDetailsScreen(fromNotification: false, auctionId: int.tryParse(auctionId) ?? 0, auctionProduct: auctionProduct))),
       child: Padding(padding: const EdgeInsets.all(Dimensions.paddingEye),
-        child: Container(
-          clipBehavior: Clip.hardEdge,
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(Dimensions.paddingSize),
-            boxShadow: [
-              BoxShadow(
-                color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                spreadRadius: 1, blurRadius: 5, offset: const Offset(0, 2)
-              )
-            ]
-          ),
-
-          child: Slidable(
-            key: ValueKey(auctionId),
-            endActionPane: status.isEditableStatus ? _buildActionPane(context) : null,
-
-            child: Stack(
-              children: [
-                _buildColumn2(context),
-
-                Positioned.directional(
-                  textDirection: Directionality.of(context),
-                  end: 0,
-                  child: PopupMenuButton<AuctionMenuAction>(
-                    icon: SizedBox(
-                      height: 35, width: 35,
-                      child: const Icon(Icons.more_vert)
-                    ),
-                    onSelected: onMenuSelected,
-                    offset: const Offset(0, 40),
-
-                    itemBuilder: (context) => [
-
-                      if(formAuctionList && status.isEditableStatus)
-                      _buildActivePopupMenuItem(context),
-
-                      _buildViewPopupMenuItem(context),
-
-                      if (status.isLive && showCancel)
-                        _buildCancelAuctionPopupMenuItem(context),
-
-                      if (status.isUnsold) ...[
-                        _buildReCreatePopupMenuItem(context),
-                        if (showDelete)
-                          _buildDeletePopupMenuItem(context),
-                      ],
-
-                      if (status.isRejected) ...[
-                        _buildReCreatePopupMenuItem2(context),
-                        if (showDelete)
-                          _buildDeletePopupMenuItem2(context),
-                      ],
-
-                      if (status.isCanceled) ...[
-                        _buildEditPopupMenuItem(context),
-                        if (showDelete)
-                          _buildDeletePopupMenuItem3(context),
-                      ],
-
-                      if (status.isEditableStatus) ...[
-                        _buildEditPopupMenuItem2(context),
-
-                        if (showDelete)
-                          _buildDeletePopupMenuItem4(context),
-                      ],
-
-                    ],
-                  )
-                ),
-
-              ],
-            ),
-
-          ),
-        ),
+        child: _buildCardContainer(context),
       ),
     );
+  }
+
+  Widget _buildCardContainer(BuildContext context) {
+    return Container(
+      clipBehavior: Clip.hardEdge,
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(Dimensions.paddingSize),
+        boxShadow: [
+          BoxShadow(
+            color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+            spreadRadius: 1, blurRadius: 5, offset: const Offset(0, 2)
+          )
+        ]
+      ),
+
+      child: Slidable(
+        key: ValueKey(auctionId),
+        endActionPane: status.isEditableStatus ? _buildActionPane(context) : null,
+
+        child: Stack(
+          children: [
+            _buildColumn2(context),
+
+            Positioned.directional(
+              textDirection: Directionality.of(context),
+              end: 0,
+              child: _buildPopupMenuButton()
+            ),
+
+          ],
+        ),
+
+      ),
+    );
+  }
+
+  PopupMenuButton<AuctionMenuAction> _buildPopupMenuButton() {
+    return PopupMenuButton<AuctionMenuAction>(
+      icon: SizedBox(
+        height: 35, width: 35,
+        child: const Icon(Icons.more_vert)
+      ),
+      onSelected: onMenuSelected,
+      offset: const Offset(0, 40),
+
+      itemBuilder: (context) => _buildPopupMenuItems(context),
+    );
+  }
+
+  List<PopupMenuItem<AuctionMenuAction>> _buildPopupMenuItems(BuildContext context) {
+    return [
+
+      if(formAuctionList && status.isEditableStatus)
+      _buildActivePopupMenuItem(context),
+
+      _buildViewPopupMenuItem(context),
+
+      if (status.isLive && showCancel)
+        _buildCancelAuctionPopupMenuItem(context),
+
+      if (status.isUnsold) ...[
+        _buildReCreatePopupMenuItem(context),
+        if (showDelete)
+          _buildDeletePopupMenuItem(context),
+      ],
+
+      if (status.isRejected) ...[
+        _buildReCreatePopupMenuItem2(context),
+        if (showDelete)
+          _buildDeletePopupMenuItem2(context),
+      ],
+
+      if (status.isCanceled) ...[
+        _buildEditPopupMenuItem(context),
+        if (showDelete)
+          _buildDeletePopupMenuItem3(context),
+      ],
+
+      if (status.isEditableStatus) ...[
+        _buildEditPopupMenuItem2(context),
+
+        if (showDelete)
+          _buildDeletePopupMenuItem4(context),
+      ],
+
+    ];
   }
 
   ActionPane _buildActionPane(BuildContext context) {
@@ -651,69 +662,35 @@ class AuctionCardBody extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (status) {
       case AuctionStatus.scheduled:
-        return ScheduledAuctionBody(duration: duration, reason: reason);
-
-      case AuctionStatus.pending:
-        return PendingAuctionBody(
-          startingPrice: startingPrice,
-          minIncrement: minIncrement,
-          maxDecrement: maxDecrement,
-        );
-
-      case AuctionStatus.live:
-        return _buildLiveAuctionBody();
-
-      case AuctionStatus.complete:
-        return _buildCompleteAuctionBody2();
-      case AuctionStatus.upcoming:
-        return PendingAuctionBody(
-          startingPrice: startingPrice,
-          minIncrement: minIncrement,
-          maxDecrement: maxDecrement,
-        );
       case AuctionStatus.rejected:
         return ScheduledAuctionBody(duration: duration, reason: reason);
-      case AuctionStatus.approved:
-        return PendingAuctionBody(
-          startingPrice: startingPrice,
-          minIncrement: minIncrement,
-          maxDecrement: maxDecrement,
-        );
-      case AuctionStatus.unsold:
-        return PendingAuctionBody(
-          startingPrice: startingPrice,
-          minIncrement: minIncrement,
-          maxDecrement: maxDecrement,
-        );
+      case AuctionStatus.live:
+        return _buildLiveAuctionBody();
       case AuctionStatus.readyToClaim:
         return _buildCompleteAuctionBody();
+      case AuctionStatus.complete:
       case AuctionStatus.readyToDelivery:
-        return _buildCompleteAuctionBody3();
       case AuctionStatus.onTheWay:
-        return _buildCompleteAuctionBody4();
       case AuctionStatus.delivered:
-        return _buildCompleteAuctionBody5();
       case AuctionStatus.purchaseComplete:
-        return _buildCompleteAuctionBody6();
+        return _buildCompleteAuctionBody2();
+      case AuctionStatus.pending:
+      case AuctionStatus.upcoming:
+      case AuctionStatus.approved:
+      case AuctionStatus.unsold:
       case AuctionStatus.all:
-        return PendingAuctionBody(
-          startingPrice: startingPrice,
-          minIncrement: minIncrement,
-          maxDecrement: maxDecrement,
-        );
       case AuctionStatus.canceled:
-        return PendingAuctionBody(
-          startingPrice: startingPrice,
-          minIncrement: minIncrement,
-          maxDecrement: maxDecrement,
-        );
       case AuctionStatus.recreated:
-        return PendingAuctionBody(
-          startingPrice: startingPrice,
-          minIncrement: minIncrement,
-          maxDecrement: maxDecrement,
-        );
+        return _buildPendingAuctionBody();
     }
+  }
+
+  PendingAuctionBody _buildPendingAuctionBody() {
+    return PendingAuctionBody(
+      startingPrice: startingPrice,
+      minIncrement: minIncrement,
+      maxDecrement: maxDecrement,
+    );
   }
 
   LiveAuctionBody _buildLiveAuctionBody() {
@@ -741,42 +718,6 @@ class AuctionCardBody extends StatelessWidget {
       claimedByName: claimedByName,
       claimedByAvatarUrl: claimedByAvatarUrl,
       showClaimedBy: false,
-    );
-  }
-
-  CompleteAuctionBody _buildCompleteAuctionBody3() {
-    return CompleteAuctionBody(
-      startingPrice: startingPrice,
-      highestBid: highestBid,
-      claimedByName: claimedByName,
-      claimedByAvatarUrl: claimedByAvatarUrl,
-    );
-  }
-
-  CompleteAuctionBody _buildCompleteAuctionBody4() {
-    return CompleteAuctionBody(
-      startingPrice: startingPrice,
-      highestBid: highestBid,
-      claimedByName: claimedByName,
-      claimedByAvatarUrl: claimedByAvatarUrl,
-    );
-  }
-
-  CompleteAuctionBody _buildCompleteAuctionBody5() {
-    return CompleteAuctionBody(
-      startingPrice: startingPrice,
-      highestBid: highestBid,
-      claimedByName: claimedByName,
-      claimedByAvatarUrl: claimedByAvatarUrl,
-    );
-  }
-
-  CompleteAuctionBody _buildCompleteAuctionBody6() {
-    return CompleteAuctionBody(
-      startingPrice: startingPrice,
-      highestBid: highestBid,
-      claimedByName: claimedByName,
-      claimedByAvatarUrl: claimedByAvatarUrl,
     );
   }
 }

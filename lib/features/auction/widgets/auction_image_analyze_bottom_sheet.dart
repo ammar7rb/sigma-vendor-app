@@ -55,84 +55,88 @@ class _AuctionImageAnalyzeBottomSheetState extends State<AuctionImageAnalyzeBott
         ),
       ),
       child: Consumer<AuctionAiController>(
-        builder: (context, aiController, child) {
-          return Column(mainAxisSize: MainAxisSize.min, children: [
-
-            _buildCloseRow(context),
-
-            Padding(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-                Text(
-                  getTranslated('upload_image', context) ?? '',
-                  style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                _buildHeadlineLargeText(context),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                _buildTryToUseACleanAndAvoidBlurImageRow(context),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                _buildUseAsCloseAsYourProductImageRow(context),
-                const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-                _buildAiControllerContainer(context, aiController),
-                const SizedBox(height: 30),
-
-                aiController.imageLoading
-                    ? Padding(
-                        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
-                        child: _buildGeneratingRow(context),
-                      )
-                    : CustomButtonWidget(
-                        isLoading: aiController.imageLoading,
-                        backgroundColor: Theme.of(context).primaryColor,
-                        onTap: () async {
-                          if (aiController.pickedLogo == null) {
-                            showCustomSnackBarWidget(
-                              getTranslated('please_upload_an_image', context) ?? '',
-                              context,
-                            );
-                          } else {
-                            aiController.generateAndSetDataFromImage(
-                              image: aiController.pickedLogo!,
-                              tabController: widget.tabController,
-                              nameControllerList: widget.nameControllerList,
-                              languageList: widget.languageList,
-                            ).then((data) async {
-                              await Future.delayed(const Duration(milliseconds: 500));
-
-                              if (data?.data?.data != null &&
-                                  widget.nameControllerList != null &&
-                                  widget.descriptionControllerList != null) {
-                                aiController.generateAuctionPageSetupFromImage(
-                                  title: data!.data!.data!,
-                                  langCode: widget.languageList?[widget.tabController?.index ?? 0].code ?? 'en',
-                                  nameControllerList: widget.nameControllerList!,
-                                  descriptionControllerList: widget.descriptionControllerList!,
-                                  tabController: widget.tabController,
-                                  onResultsReady: widget.onImageAutoFillApply,
-                                );
-                              }
-
-                              if (data?.data?.data != null) {
-                                Navigator.of(Get.context!).pop();
-                                Navigator.of(Get.context!).pop();
-                              }
-                            });
-                          }
-                        },
-                        btnTxt: getTranslated('analyze_and_generate_content', context) ?? '',
-                      ),
-              ]),
-            ),
-          ]);
-        },
+        builder: (context, aiController, child) => _buildContent(context, aiController),
       ),
     );
+  }
+
+  Widget _buildContent(BuildContext context, AuctionAiController aiController) {
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      _buildCloseRow(context),
+      Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _buildUploadImageTitle(context),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          _buildHeadlineLargeText(context),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          _buildTryToUseACleanAndAvoidBlurImageRow(context),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          _buildUseAsCloseAsYourProductImageRow(context),
+          const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+          _buildAiControllerContainer(context, aiController),
+          const SizedBox(height: 30),
+          _buildActionArea(context, aiController),
+        ]),
+      ),
+    ]);
+  }
+
+  Text _buildUploadImageTitle(BuildContext context) {
+    return Text(
+      getTranslated('upload_image', context) ?? '',
+      style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
+    );
+  }
+
+  Widget _buildActionArea(BuildContext context, AuctionAiController aiController) {
+    if (aiController.imageLoading) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
+        child: _buildGeneratingRow(context),
+      );
+    }
+    return CustomButtonWidget(
+      isLoading: aiController.imageLoading,
+      backgroundColor: Theme.of(context).primaryColor,
+      onTap: () => _onAnalyzePressed(context, aiController),
+      btnTxt: getTranslated('analyze_and_generate_content', context) ?? '',
+    );
+  }
+
+  Future<void> _onAnalyzePressed(BuildContext context, AuctionAiController aiController) async {
+    if (aiController.pickedLogo == null) {
+      showCustomSnackBarWidget(
+        getTranslated('please_upload_an_image', context) ?? '',
+        context,
+      );
+      return;
+    }
+    final data = await aiController.generateAndSetDataFromImage(
+      image: aiController.pickedLogo!,
+      tabController: widget.tabController,
+      nameControllerList: widget.nameControllerList,
+      languageList: widget.languageList,
+    );
+    if (!mounted) return;
+    await Future.delayed(const Duration(milliseconds: 500));
+    if (!mounted) return;
+    if (data?.data?.data != null &&
+        widget.nameControllerList != null &&
+        widget.descriptionControllerList != null) {
+      aiController.generateAuctionPageSetupFromImage(
+        title: data!.data!.data!,
+        langCode: widget.languageList?[widget.tabController?.index ?? 0].code ?? 'en',
+        nameControllerList: widget.nameControllerList!,
+        descriptionControllerList: widget.descriptionControllerList!,
+        tabController: widget.tabController,
+        onResultsReady: widget.onImageAutoFillApply,
+      );
+    }
+    if (data?.data?.data != null) {
+      Navigator.of(Get.context!).pop();
+      Navigator.of(Get.context!).pop();
+    }
   }
 
   Text _buildHeadlineLargeText(BuildContext context) {

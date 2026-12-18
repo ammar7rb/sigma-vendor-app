@@ -98,51 +98,27 @@ class AuctionConfirmDialog extends StatelessWidget {
   DialogConfig _getConfig(AuctionDialogType type, BuildContext context) {
     switch (type) {
       case AuctionDialogType.turnOff:
-        return DialogConfig(
-          imagePath: Images.auctionOffIcon,
-          title: getTranslated("auction_turn_off_title", context) ?? "",
-          subtitle: getTranslated("auction_turn_off_subtitle", context) ?? "",
-          cancelLabel: getTranslated("auction_turn_off_cancel", context) ?? "",
-          confirmLabel: getTranslated("auction_turn_off_confirm", context) ?? "",
-          confirmColor: Theme.of(context).primaryColor,
-        );
+        return _buildConfig(context, Images.auctionOffIcon, 'auction_turn_off', Theme.of(context).primaryColor);
       case AuctionDialogType.turnOn:
-        return DialogConfig(
-          imagePath: Images.auctionOnIcon,
-          title: getTranslated("auction_turn_on_title", context) ?? "",
-          subtitle: getTranslated("auction_turn_on_subtitle", context) ?? "",
-          cancelLabel: getTranslated("auction_turn_on_cancel", context) ?? "",
-          confirmLabel: getTranslated("auction_turn_on_confirm", context) ?? "",
-          confirmColor: Theme.of(context).primaryColor,
-        );
+        return _buildConfig(context, Images.auctionOnIcon, 'auction_turn_on', Theme.of(context).primaryColor);
       case AuctionDialogType.edit:
-        return DialogConfig(
-          imagePath: Images.exclamation,
-          title: getTranslated("auction_edit_title", context) ?? "",
-          subtitle: getTranslated("auction_edit_subtitle", context) ?? "",
-          cancelLabel: getTranslated("auction_edit_cancel", context) ?? "",
-          confirmLabel: getTranslated("auction_edit_confirm", context) ?? "",
-          confirmColor: Theme.of(context).primaryColor,
-        );
+        return _buildConfig(context, Images.exclamation, 'auction_edit', Theme.of(context).primaryColor);
       case AuctionDialogType.delete:
-        return DialogConfig(
-          imagePath: Images.deleteAuction,
-          title: getTranslated("auction_delete_title", context) ?? "",
-          subtitle: getTranslated("auction_delete_subtitle", context) ?? "",
-          cancelLabel: getTranslated("auction_delete_cancel", context) ?? "",
-          confirmLabel: getTranslated("auction_delete_confirm", context) ?? "",
-          confirmColor: Theme.of(context).colorScheme.error,
-        );
+        return _buildConfig(context, Images.deleteAuction, 'auction_delete', Theme.of(context).colorScheme.error);
       case AuctionDialogType.cancel:
-        return DialogConfig(
-          imagePath: Images.exclamation,
-          title: getTranslated("auction_cancel_title", context) ?? "",
-          subtitle: getTranslated("auction_cancel_subtitle", context) ?? "",
-          cancelLabel: getTranslated("auction_cancel_cancel", context) ?? "",
-          confirmLabel: getTranslated("auction_cancel_confirm", context) ?? "",
-          confirmColor: Theme.of(context).colorScheme.error,
-        );
+        return _buildConfig(context, Images.exclamation, 'auction_cancel', Theme.of(context).colorScheme.error);
     }
+  }
+
+  DialogConfig _buildConfig(BuildContext context, String imagePath, String keyPrefix, Color confirmColor) {
+    return DialogConfig(
+      imagePath: imagePath,
+      title: getTranslated('${keyPrefix}_title', context) ?? "",
+      subtitle: getTranslated('${keyPrefix}_subtitle', context) ?? "",
+      cancelLabel: getTranslated('${keyPrefix}_cancel', context) ?? "",
+      confirmLabel: getTranslated('${keyPrefix}_confirm', context) ?? "",
+      confirmColor: confirmColor,
+    );
   }
 }
 

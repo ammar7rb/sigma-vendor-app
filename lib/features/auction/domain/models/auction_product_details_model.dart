@@ -138,8 +138,7 @@ class AuctionDetailsProduct {
   });
 
   factory AuctionDetailsProduct.fromJson(Map<String, dynamic> json) {
-
-    AuctionDetailsProduct auctionModel =  AuctionDetailsProduct(
+    final model = AuctionDetailsProduct(
       id: _toInt(json['id']),
       name: json['name']?.toString(),
       details: json['details']?.toString(),
@@ -165,71 +164,79 @@ class AuctionDetailsProduct {
       totalBids: _toInt(json['total_bids']),
       totalParticipants: _toInt(json['total_participants']),
       totalViews: _toInt(json['total_views']),
-      auctionDetails: json['auction_details'] != null
-          ? AuctionDetailsInfo.fromJson(Map<String, dynamic>.from(json['auction_details']))
-          : null,
-      thumbnailFullUrl: json['thumbnail_full_url'] != null
-          ? ImageFullUrl.fromJson(Map<String, dynamic>.from(json['thumbnail_full_url']))
-          : null,
-      previewFileFullUrl: json['preview_file_full_url'] != null
-          ? ImageFullUrl.fromJson(Map<String, dynamic>.from(json['preview_file_full_url']))
-          : null,
-      metaImageFullUrl: json['meta_image_full_url'] != null
-          ? ImageFullUrl.fromJson(Map<String, dynamic>.from(json['meta_image_full_url']))
-          : null,
-      imagesFullUrl: json['images_full_url'] is List
-          ? (json['images_full_url'] as List)
-              .whereType<Map>()
-              .map((i) => ImageFullUrl.fromJson(Map<String, dynamic>.from(i)))
-              .toList()
-          : null,
-      brand: json['brand'] != null
-          ? AuctionBrandInfo.fromJson(Map<String, dynamic>.from(json['brand']))
-          : null,
-      category: json['category'] != null
-          ? AuctionCategoryInfo.fromJson(Map<String, dynamic>.from(json['category']))
-          : null,
-      seoInfo: json['seo_info'] != null
-          ? AuctionSeoInfo.fromJson(Map<String, dynamic>.from(json['seo_info']))
-          : null,
-      taxVats: json['tax_vats'] is List
-          ? (json['tax_vats'] as List)
-              .whereType<Map>()
-              .map((i) => AuctionTaxVatInfo.fromJson(Map<String, dynamic>.from(i)))
-              .toList()
-          : null,
-
-      approvedAt: json['approved_at']?.toString(),
-      approvedByAdminId: _toInt(json['approved_by_admin_id']),
-      auctionInsights: json['auction_insights'] != null
-          ? AuctionInsights.fromJson(Map<String, dynamic>.from(json['auction_insights']))
-          : null,
-
-      winner: json['winner'] != null
-        ? Winner.fromJson(Map<String, dynamic>.from(json['winner']))
-        : null,
-
-      deliveryStatus: json['delivery_status']?.toString(),
-      paymentStatus: json['payment_status']?.toString(),
-      shippingAddressId: _toInt(json['shipping_address_id']),
-      shippingAddressInfo: _parseAddressInfo(json['shipping_address_info']),
-      billingAddressId: _toInt(json['billing_address_id']),
-      billingAddressInfo: _parseAddressInfo(json['billing_address_info']),
-      adminCommissionGiven: json['admin_commission_given'] == true || json['admin_commission_given'] == 1,
-      transactions: json['transactions'] is List
-          ? (json['transactions'] as List)
-              .whereType<Map>()
-              .map((i) => AuctionTransaction.fromJson(Map<String, dynamic>.from(i)))
-              .toList()
-          : null,
-      trackingUrl: json['tracking_url']?.toString(),
-      billingSameAsShipping: json['billing_same_as_shipping'] == true || json['billing_same_as_shipping'] == 1,
-      videoProvider: json['video_provider']?.toString(),
-      youtubeVideoUrl: json['youtube_video_url'],
-      customVideoUrlFullUrl: json['custom_video_url_full_url'] != null ? ImageFullUrl.fromJson(json['custom_video_url_full_url']) : null,
     );
+    model._applyMediaAndTaxFields(json);
+    model._applyApprovalAndWinnerFields(json);
+    model._applyDeliveryPaymentAndVideoFields(json);
+    return model;
+  }
 
-    return auctionModel;
+  void _applyMediaAndTaxFields(Map<String, dynamic> json) {
+    auctionDetails = json['auction_details'] != null
+        ? AuctionDetailsInfo.fromJson(Map<String, dynamic>.from(json['auction_details']))
+        : null;
+    thumbnailFullUrl = json['thumbnail_full_url'] != null
+        ? ImageFullUrl.fromJson(Map<String, dynamic>.from(json['thumbnail_full_url']))
+        : null;
+    previewFileFullUrl = json['preview_file_full_url'] != null
+        ? ImageFullUrl.fromJson(Map<String, dynamic>.from(json['preview_file_full_url']))
+        : null;
+    metaImageFullUrl = json['meta_image_full_url'] != null
+        ? ImageFullUrl.fromJson(Map<String, dynamic>.from(json['meta_image_full_url']))
+        : null;
+    imagesFullUrl = json['images_full_url'] is List
+        ? (json['images_full_url'] as List)
+            .whereType<Map>()
+            .map((i) => ImageFullUrl.fromJson(Map<String, dynamic>.from(i)))
+            .toList()
+        : null;
+    brand = json['brand'] != null
+        ? AuctionBrandInfo.fromJson(Map<String, dynamic>.from(json['brand']))
+        : null;
+    category = json['category'] != null
+        ? AuctionCategoryInfo.fromJson(Map<String, dynamic>.from(json['category']))
+        : null;
+    seoInfo = json['seo_info'] != null
+        ? AuctionSeoInfo.fromJson(Map<String, dynamic>.from(json['seo_info']))
+        : null;
+    taxVats = json['tax_vats'] is List
+        ? (json['tax_vats'] as List)
+            .whereType<Map>()
+            .map((i) => AuctionTaxVatInfo.fromJson(Map<String, dynamic>.from(i)))
+            .toList()
+        : null;
+  }
+
+  void _applyApprovalAndWinnerFields(Map<String, dynamic> json) {
+    approvedAt = json['approved_at']?.toString();
+    approvedByAdminId = _toInt(json['approved_by_admin_id']);
+    auctionInsights = json['auction_insights'] != null
+        ? AuctionInsights.fromJson(Map<String, dynamic>.from(json['auction_insights']))
+        : null;
+    winner = json['winner'] != null
+        ? Winner.fromJson(Map<String, dynamic>.from(json['winner']))
+        : null;
+  }
+
+  void _applyDeliveryPaymentAndVideoFields(Map<String, dynamic> json) {
+    deliveryStatus = json['delivery_status']?.toString();
+    paymentStatus = json['payment_status']?.toString();
+    shippingAddressId = _toInt(json['shipping_address_id']);
+    shippingAddressInfo = _parseAddressInfo(json['shipping_address_info']);
+    billingAddressId = _toInt(json['billing_address_id']);
+    billingAddressInfo = _parseAddressInfo(json['billing_address_info']);
+    adminCommissionGiven = json['admin_commission_given'] == true || json['admin_commission_given'] == 1;
+    transactions = json['transactions'] is List
+        ? (json['transactions'] as List)
+            .whereType<Map>()
+            .map((i) => AuctionTransaction.fromJson(Map<String, dynamic>.from(i)))
+            .toList()
+        : null;
+    trackingUrl = json['tracking_url']?.toString();
+    billingSameAsShipping = json['billing_same_as_shipping'] == true || json['billing_same_as_shipping'] == 1;
+    videoProvider = json['video_provider']?.toString();
+    youtubeVideoUrl = json['youtube_video_url'];
+    customVideoUrlFullUrl = json['custom_video_url_full_url'] != null ? ImageFullUrl.fromJson(json['custom_video_url_full_url']) : null;
   }
 }
 

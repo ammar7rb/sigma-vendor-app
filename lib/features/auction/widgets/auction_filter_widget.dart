@@ -253,48 +253,7 @@ class _AuctionFilterWidgetState extends State<AuctionFilterWidget> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    if (_config.showStatus) ...[
-                      _buildStatussSectionContainer(context),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                    ],
-
-                    if (_config.showAuctionDuration) ...[
-                      _buildAuctionDurationSectionContainer(context),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                    ],
-
-                    if (_config.showAuctionStatus) ...[
-                      _buildAuctionStatusSectionContainer(context),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                    ],
-
-                    if (_config.showClaimStatus) ...[
-                      _buildClaimDurationSectionContainer(context),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                    ],
-
-                    if (_config.showEndingTime) ...[
-                      _buildAuctionEndTimeSectionContainer(context),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                    ],
-
-                    if (_config.showDisbursement) ...[
-                      _buildDisbursementSectionContainer(context),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                    ],
-
-                    if (_config.showSorting) ...[
-                      _buildSortingSectionContainer(context),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                    ],
-
-                    if (_config.showBrand)
-                      _buildBrandListConsumer(),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    if (_config.showCategory)
-                      _buildCategoryListConsumer(),
+                    ..._buildFilterSections(context),
                     const SizedBox(height: Dimensions.paddingSizeLarge),
                   ],
                 ),
@@ -306,6 +265,44 @@ class _AuctionFilterWidgetState extends State<AuctionFilterWidget> {
         ],
       ),
     );
+  }
+
+  List<Widget> _buildFilterSections(BuildContext context) {
+    return [
+      if (_config.showStatus) ...[
+        _buildStatussSectionContainer(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+      if (_config.showAuctionDuration) ...[
+        _buildAuctionDurationSectionContainer(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+      if (_config.showAuctionStatus) ...[
+        _buildAuctionStatusSectionContainer(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+      if (_config.showClaimStatus) ...[
+        _buildClaimDurationSectionContainer(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+      if (_config.showEndingTime) ...[
+        _buildAuctionEndTimeSectionContainer(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+      if (_config.showDisbursement) ...[
+        _buildDisbursementSectionContainer(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+      if (_config.showSorting) ...[
+        _buildSortingSectionContainer(context),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+      if (_config.showBrand)
+        _buildBrandListConsumer(),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      if (_config.showCategory)
+        _buildCategoryListConsumer(),
+    ];
   }
 
   Consumer<CategoryController> _buildCategoryListConsumer() {

@@ -24,41 +24,52 @@ class BillingInfoWidget extends StatelessWidget {
         horizontal: Dimensions.paddingSizeDefault,
         vertical: Dimensions.paddingSizeMedium,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            getTranslated('billing_info', context) ?? 'Billing Info',
-            style: titilliumBold.copyWith(color: theme.textTheme.bodyLarge?.color),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeMedium),
-          Divider(height: 1, color: theme.hintColor.withValues(alpha: 0.30)),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
+      child: _buildContent(context, theme, productPrice, shippingFee, tax, total),
+    );
+  }
 
-          _BillingRow(
-            label: getTranslated('product_price', context) ?? 'Product Price',
-            value: PriceConverter.convertPrice(context, productPrice),
-          ),
-          _BillingRow(
-            label: getTranslated('shipping_fee', context) ?? 'Shipping Fee',
-            value: PriceConverter.convertPrice(context, shippingFee),
-          ),
-          _BillingRow(
-            label: getTranslated('tax', context) ?? 'Tax',
-            value: PriceConverter.convertPrice(context, tax),
-          ),
+  Widget _buildContent(
+    BuildContext context,
+    ThemeData theme,
+    double productPrice,
+    double shippingFee,
+    double tax,
+    double total,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          getTranslated('billing_info', context) ?? 'Billing Info',
+          style: titilliumBold.copyWith(color: theme.textTheme.bodyLarge?.color),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeMedium),
+        Divider(height: 1, color: theme.hintColor.withValues(alpha: 0.30)),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
 
-          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-          Divider(height: 1, color: theme.hintColor.withValues(alpha: 0.30)),
-          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        _BillingRow(
+          label: getTranslated('product_price', context) ?? 'Product Price',
+          value: PriceConverter.convertPrice(context, productPrice),
+        ),
+        _BillingRow(
+          label: getTranslated('shipping_fee', context) ?? 'Shipping Fee',
+          value: PriceConverter.convertPrice(context, shippingFee),
+        ),
+        _BillingRow(
+          label: getTranslated('tax', context) ?? 'Tax',
+          value: PriceConverter.convertPrice(context, tax),
+        ),
 
-          _BillingRow(
-            label: getTranslated('total', context) ?? 'Total',
-            value: PriceConverter.convertPrice(context, total),
-            isBold: true,
-          ),
-        ],
-      ),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        Divider(height: 1, color: theme.hintColor.withValues(alpha: 0.30)),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
+        _BillingRow(
+          label: getTranslated('total', context) ?? 'Total',
+          value: PriceConverter.convertPrice(context, total),
+          isBold: true,
+        ),
+      ],
     );
   }
 }

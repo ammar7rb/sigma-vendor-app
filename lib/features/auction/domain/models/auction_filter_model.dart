@@ -32,62 +32,29 @@ class AuctionTabFilterConfig {
           showEndingTime: true,
           showAuctionStatus: true,
           showSorting: true,
-          showBrand: true,
-          showCategory: true,
         );
       case 1: // Upcoming
         return const AuctionTabFilterConfig(
           showStatus: true,
           showAuctionDuration: true,
-          showBrand: true,
-          showCategory: true,
         );
       case 2: // Live
         return const AuctionTabFilterConfig(
           showStatus: true,
           showEndingTime: true,
           showSorting: true,
-          showBrand: true,
-          showCategory: true,
         );
       case 3: // Ready to Claim
-        return const AuctionTabFilterConfig(
-          showClaimStatus: true,
-          showBrand: true,
-          showCategory: true,
-        );
+        return const AuctionTabFilterConfig(showClaimStatus: true);
       case 4: // Purchase Complete
-        return const AuctionTabFilterConfig(
-          showDisbursement: true,
-          showBrand: true,
-          showCategory: true,
-        );
-      case 5: // Ready to Delivery
-        return const AuctionTabFilterConfig(
-          showBrand: true,
-          showCategory: true,
-        );
-      case 6: // On the Way
-        return const AuctionTabFilterConfig(
-          showBrand: true,
-          showCategory: true,
-        );
-      case 7: // Delivered
-        return const AuctionTabFilterConfig(
-          showBrand: true,
-          showCategory: true,
-        );
+        return const AuctionTabFilterConfig(showDisbursement: true);
       case 8: // Unsold
-        return const AuctionTabFilterConfig(
-          showSorting: true,
-          showBrand: true,
-          showCategory: true,
-        );
+        return const AuctionTabFilterConfig(showSorting: true);
+      case 5: // Ready to Delivery
+      case 6: // On the Way
+      case 7: // Delivered
       default:
-        return const AuctionTabFilterConfig(
-          showBrand: true,
-          showCategory: true,
-        );
+        return const AuctionTabFilterConfig();
     }
   }
 

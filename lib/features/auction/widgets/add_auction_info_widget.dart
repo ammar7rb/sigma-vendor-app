@@ -120,55 +120,66 @@ class _AddAuctionInfoWidgetState extends State<AddAuctionInfoWidget> {
 
           _buildAuctionInfoDescriptionPadding(context),
 
-          _ShimmerOverlayWrapper(
-            isActive: widget.isAiGenerating,
-            baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
-            highlightColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                AuctionTextField(
-                  controller: widget.startPriceController,
-                  hintText: getTranslated('start_price', context) ?? "",
-                  keyboardType: TextInputType.number,
-                ),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                AuctionTextField(
-                  controller: widget.minimumIncrementController,
-                  hintText: getTranslated('minimum_increment', context) ?? "",
-                  keyboardType: TextInputType.number,
-                ),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                AuctionTextField(
-                  controller: widget.maximumDecrementController,
-                  hintText: getTranslated('maximum_decrement', context) ?? "",
-                  keyboardType: TextInputType.number,
-                ),
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                  child: _buildDropdownDecoratorWidgetConsumer(),
-                ),
-
-                _buildStartTimePadding(context),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                  child: _buildEndTimeAuctionDateTimeField(context),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                _buildTagsControllerPadding(),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-              ],
-            ),
-          ),
+          _buildBody(context),
         ],
       ),
     );
+  }
+
+  Widget _buildBody(BuildContext context) {
+    return _ShimmerOverlayWrapper(
+      isActive: widget.isAiGenerating,
+      baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
+      highlightColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          ..._buildPriceFields(context),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
+            child: _buildDropdownDecoratorWidgetConsumer(),
+          ),
+          ..._buildTimeFields(context),
+          _buildTagsControllerPadding(),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildPriceFields(BuildContext context) {
+    return [
+      AuctionTextField(
+        controller: widget.startPriceController,
+        hintText: getTranslated('start_price', context) ?? "",
+        keyboardType: TextInputType.number,
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      AuctionTextField(
+        controller: widget.minimumIncrementController,
+        hintText: getTranslated('minimum_increment', context) ?? "",
+        keyboardType: TextInputType.number,
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      AuctionTextField(
+        controller: widget.maximumDecrementController,
+        hintText: getTranslated('maximum_decrement', context) ?? "",
+        keyboardType: TextInputType.number,
+      ),
+    ];
+  }
+
+  List<Widget> _buildTimeFields(BuildContext context) {
+    return [
+      _buildStartTimePadding(context),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
+        child: _buildEndTimeAuctionDateTimeField(context),
+      ),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+    ];
   }
 
   Padding _buildAuctionInfoDescriptionPadding(BuildContext context) {
