@@ -91,6 +91,18 @@ void main() {
     expect(controller.selectedCategory, [false, false]);
   });
 
+  testWidgets('invalid category ids cannot select a previous product category', (tester) async {
+    await tester.pumpWidget(MaterialApp(navigatorKey: navigatorKey, home: const SizedBox()));
+    final service = _CategoryService()..response = _ok(_categoriesPayload);
+    final controller = CategoryController(categoryServiceInterface: service);
+    addTearDown(controller.dispose);
+    for (final id in ['1', 'missing', '999']) {
+      final product = Product(categoryIds: [CategoryIds(id: id, position: 0)]);
+      await controller.getCategoryList(navigatorKey.currentContext!, product, 'en');
+      expect(controller.categoryIndex, id == '1' ? 1 : 0);
+    }
+  });
+
   testWidgets(
       'getCategoryList selects a product category, subcategory and sub-subcategory',
       (tester) async {

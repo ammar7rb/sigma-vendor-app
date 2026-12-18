@@ -11,6 +11,19 @@ import 'package:sixvalley_vendor_app/theme/app_design.dart';
 import 'package:sixvalley_vendor_app/utill/app_constants.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+class ShippingSupportApi {
+  final Dio client;
+  final int orderId;
+
+  const ShippingSupportApi(this.client, this.orderId);
+
+  String get _url => '/api/v3/seller/orders/$orderId/shipping-support';
+
+  Future<Response> open() => client.post(_url);
+  Future<Response> load() => client.get(_url);
+  Future<Response> send(FormData form) => client.post('$_url/messages', data: form);
+}
+
 class SellerShippingSupportScreen extends StatefulWidget {
   final int orderId;
   final double shippingEntitlement;
@@ -28,7 +41,7 @@ class SellerShippingSupportScreen extends StatefulWidget {
 
 class _SellerShippingSupportScreenState
     extends State<SellerShippingSupportScreen> {
-  late final Dio _api;
+  late final ShippingSupportApi _api;
   final _message = TextEditingController();
   Timer? _timer;
   Map<String, dynamic>? _data;
@@ -39,13 +52,12 @@ class _SellerShippingSupportScreenState
   final List<PlatformFile> _files = [];
 
   String tr(String key) => getTranslated(key, context) ?? key;
-  String get _url => '/api/v3/seller/orders/${widget.orderId}/shipping-support';
 
   @override
   void initState() {
     super.initState();
     final token = context.read<AuthController>().getUserToken();
-    _api = Dio(BaseOptions(
+    _api = ShippingSupportApi(Dio(BaseOptions(
       baseUrl: AppConstants.baseUrl,
       headers: {
         'Accept': 'application/json',
@@ -53,14 +65,14 @@ class _SellerShippingSupportScreenState
       },
       connectTimeout: const Duration(seconds: 30),
       receiveTimeout: const Duration(seconds: 30),
-    ));
+    )), widget.orderId);
     _open();
     _timer = Timer.periodic(const Duration(seconds: 4), (_) => _load());
   }
 
   Future<void> _open() async {
     try {
-      final response = await _api.post(_url);
+      final response = await _api.open();
       if (mounted) {
         setState(() {
           _data = Map<String, dynamic>.from(response.data);
@@ -78,7 +90,7 @@ class _SellerShippingSupportScreenState
     if (_polling || !mounted) return;
     _polling = true;
     try {
-      final response = await _api.get(_url);
+      final response = await _api.load();
       if (mounted) {
         setState(() {
           _data = Map<String, dynamic>.from(response.data);
@@ -103,7 +115,7 @@ class _SellerShippingSupportScreenState
           'attachments[$i]': await MultipartFile.fromFile(_files[i].path!,
               filename: _files[i].name),
       });
-      final response = await _api.post('$_url/messages', data: form);
+      final response = await _api.send(form);
       if (mounted) {
         setState(() {
           _data = Map<String, dynamic>.from(response.data);
@@ -135,7 +147,7 @@ class _SellerShippingSupportScreenState
   @override
   void dispose() {
     _timer?.cancel();
-    _api.close();
+    _api.client.close();
     _message.dispose();
     super.dispose();
   }

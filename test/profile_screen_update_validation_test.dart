@@ -230,7 +230,7 @@ void main() {
     await _pump(tester, host);
     await _enter(tester, label: 'اسم العائلة', text: '');
     await _tapUpdate(tester);
-    expect(find.text('أدخل الاسم'), findsOneWidget);
+    expect(find.text('أدخل الاسم الأخير'), findsOneWidget);
     expect(host.profile.updates, 0);
     await _clearSnackBars(tester);
   });

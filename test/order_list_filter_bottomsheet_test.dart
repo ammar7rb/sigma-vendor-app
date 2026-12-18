@@ -475,12 +475,7 @@ void main() {
     await tester.tap(find.text('clear_filter'));
     await tester.pumpAndSettle();
 
-    expect(harness.orderService.calls, hasLength(2));
-    final resetCall = harness.orderService.calls[0];
-    expect(resetCall['offset'], 1);
-    expect(resetCall['status'], '');
-    expect(resetCall['filter'], isNull);
-    final call = harness.orderService.calls[1];
+    final call = harness.orderService.calls.single;
     expect(call['offset'], 1);
     expect(call['status'], 'all');
     expect(identical(call['filter'], harness.order.filterModel), isTrue);

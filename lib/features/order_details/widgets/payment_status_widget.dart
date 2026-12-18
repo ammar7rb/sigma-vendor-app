@@ -169,7 +169,7 @@ class _PaymentStatusWidgetState extends State<PaymentStatusWidget> {
                   ?.color)),
       Text(
           getTranslated(
-              widget.orderModel!.paymentMethod, context)!,
+              widget.orderModel!.paymentMethod, context) ?? '\u2014',
           style: robotoMedium.copyWith(
               color: Theme.of(context)
                   .textTheme
@@ -197,8 +197,8 @@ class _PaymentStatusWidgetState extends State<PaymentStatusWidget> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-            PriceConverter.convertPrice(
-                context, widget.orderModel!.initOrderAmount!),
+            widget.orderModel?.initOrderAmount == null ? '\u2014' :
+                PriceConverter.convertPrice(context, widget.orderModel!.initOrderAmount!),
             style: robotoMedium.copyWith(
                 color: Theme.of(context)
                     .textTheme

@@ -192,7 +192,10 @@ class _BiddingDetailsScreenState extends State<BiddingDetailsScreen> {
       if (flags.isReadyToDelivery && _detailsProduct?.id != null || flags.isPurchaseComplete || flags.isOnTheWay || flags.isDelivered)
         _buildAuctionProductDetailsModelConsumer(),
       if (showDeliveryInfo && _detailsProduct != null) const SizedBox(height: Dimensions.paddingSizeSmall),
-      if (showDeliveryInfo && _detailsProduct != null) BillingInfoWidget(product: _detailsProduct!),
+      if (showDeliveryInfo && _detailsProduct != null) BillingInfoWidget(
+        product: _detailsProduct!,
+        breakdown: context.read<AuctionProductController>().auctionProductDetailsModel?.deliveredPayout?.breakdown,
+      ),
       if (showBiddingInfo) const SizedBox(height: Dimensions.paddingSizeSmall),
       if (showBiddingInfo) _buildBiddingInfoInfoSectionWidget(context),
       if (showInsights) const SizedBox(height: Dimensions.paddingSizeSmall),

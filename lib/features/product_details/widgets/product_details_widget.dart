@@ -1,7 +1,4 @@
-import 'dart:isolate';
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_button_widget.dart';
@@ -782,7 +779,7 @@ class _ProductWidget extends StatelessWidget {
                   },
                 );
               },
-            );
+            ).whenComplete(controller.dispose);
           },
           child: _ProductImageWidget(productModel: productModel, index: index),
         );
@@ -897,28 +894,6 @@ class _VariationWidget extends StatefulWidget {
 }
 
 class _VariationWidgetState extends State<_VariationWidget> {
-
-
-  final ReceivePort _port = ReceivePort();
-
-  @override
-  void initState() {
-    super.initState();
-
-    IsolateNameServer.registerPortWithName(_port.sendPort, 'downloader_send_port');
-    _port.listen((dynamic data) {
-      setState((){ });
-    });
-
-    FlutterDownloader.registerCallback(downloadCallback);
-
-    super.initState();
-  }
-
-  static void downloadCallback(String id, int status, int progress) {
-    final SendPort? send = IsolateNameServer.lookupPortByName('downloader_send_port');
-    send?.send([id, status, progress]);
-  }
 
 
   @override
@@ -1166,7 +1141,7 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> w
     String description = _getTranslation(locale, 'description');
 
     String languageCode = Provider.of<LocalizationController>(context, listen: false).locale.countryCode == 'US'?
-    'en':Provider.of<LocalizationController>(context, listen: false).locale.countryCode!.toLowerCase();
+    'en':Provider.of<LocalizationController>(context, listen: false).locale.countryCode?.toLowerCase() ?? 'en';
 
     if(languageCode == locale){
       title = widget.productModel?.name ?? '';

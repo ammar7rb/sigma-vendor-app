@@ -73,6 +73,7 @@ class _OrderServiceFake implements OrderServiceInterface {
   final List<Map<String, String?>> addressCalls = [];
   bool holdList = false;
   ApiResponse? listResponse;
+  bool failAddress = false;
   ApiResponse? addressResponse;
   int? lastOffset;
   String? lastStatus;
@@ -119,6 +120,7 @@ class _OrderServiceFake implements OrderServiceInterface {
       'latitude': latitude,
       'longitude': longitude,
     });
+    if (failAddress) throw StateError('offline');
     return Future.value(addressResponse ?? _ok({'status': 200}));
   }
 }
@@ -546,6 +548,18 @@ void main() {
     expect(notifications, 2); // start loading + finish
   });
 
+  testWidgets('address transport failure releases both loading flags', (tester) async {
+    final h = _HostControllers();
+    addTearDown(h.dispose);
+    await h.pump(tester);
+    h.service.failAddress = true;
+    final result = await h.order.editShippingAndBillingAddress(orderID: '77');
+    expect(result.response, isNull);
+    expect(h.order.assigning, isFalse);
+    expect(h.order.isAddressLoading, isFalse);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets(
       'editShippingAndBillingAddress success pops, notifies and refreshes details',
       (tester) async {
@@ -573,7 +587,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(response.response?.statusCode, 200);
-    expect(h.order.assigning, isTrue);
+    expect(h.order.assigning, isFalse);
     expect(h.order.isAddressLoading, isFalse);
     expect(find.text('edit-address-route'), findsNothing);
     expect(h.detailsService.requested, ['77']);

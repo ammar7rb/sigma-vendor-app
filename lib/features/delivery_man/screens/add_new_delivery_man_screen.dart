@@ -146,7 +146,7 @@ class _AddNewDeliveryManScreenState extends State<AddNewDeliveryManScreen> with 
     }
     DeliveryManBody deliveryManBody = _buildDeliveryManBody(deliveryManProvider);
     deliveryManProvider.addNewDeliveryMan(context, deliveryManBody, isUpdate: widget.deliveryMan != null).then((value){
-      if(value.isSuccess){
+      if(mounted && value.isSuccess){
         _tabController!.animateTo((_tabController!.index + 1) % 2);
         selectedIndex = _tabController!.index + 1;
         deliveryManProvider.setIndexForTabBar(selectedIndex);

@@ -156,7 +156,7 @@ class _AuctionFilterWidgetState extends State<AuctionFilterWidget> {
         child: child!,
       ),
     );
-    if (picked != null) {
+    if (mounted && picked != null) {
       setState(() {
         if (isFrom) {
           _from = picked;
@@ -592,7 +592,7 @@ class _AuctionFilterWidgetState extends State<AuctionFilterWidget> {
   _SectionContainer _buildSortingSectionContainer(BuildContext context) {
     return _SectionContainer(
       title: getTranslated('sorting', context) ?? 'Sort By',
-      child: RadioGroup<SortBy>(
+      child: Material(type: MaterialType.transparency, child: RadioGroup<SortBy>(
         groupValue: _sortBy,
         onChanged: (v) => setState(() => _sortBy = v),
         child: Column(
@@ -610,7 +610,7 @@ class _AuctionFilterWidgetState extends State<AuctionFilterWidget> {
             ),
           )).toList(),
         ),
-      ),
+      )),
     );
   }
 

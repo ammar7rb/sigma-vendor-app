@@ -135,6 +135,30 @@ Future<_Adapter> _pump(WidgetTester tester, Widget screen,
 }
 
 void main() {
+  testWidgets('withdrawal posts the selected method, amount and request key', (tester) async {
+    final adapter = await _pump(tester, const SellerFinanceScreen(), _balanceData());
+    await tester.tap(find.byIcon(Icons.outbox_outlined).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Saved bank').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '25');
+    await tester.tap(find.text('submit_withdrawal_request'));
+    // The submit spinner runs until the confirmation dialog is dismissed.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final post = adapter.requests.singleWhere((request) => request.method == 'POST');
+    expect(post.path, '/api/v3/seller/balance/withdraw');
+    expect(post.data['amount'], 25);
+    expect(post.data['saved_method_id'], 12);
+    expect(post.data['request_key'], isNotEmpty);
+    expect(find.text('withdraw_request_submitted'), findsOneWidget);
+    await tester.tap(find.text('close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
   testWidgets('debts page renders charges, computed paid amounts and deposit',
       (tester) async {
     final adapter = await _pump(

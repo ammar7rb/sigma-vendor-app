@@ -203,13 +203,14 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
       return getTranslated('coupon_title_is_required', context);
     } else if (couponCode.isEmpty) {
       return getTranslated('coupon_code_is_required', context);
-    } else if (limit.isEmpty) {
+    } else if (int.tryParse(limit) == null) {
       return getTranslated('limit_is_required', context);
-    } else if (discountAmount.isEmpty && coupon.selectedCouponType == 'discount_on_purchase') {
+    } else if (!(double.tryParse(discountAmount)?.isFinite ?? false) && coupon.selectedCouponType == 'discount_on_purchase') {
       return getTranslated('amount_is_required', context);
-    } else if (minimumPurchase.isEmpty) {
+    } else if (!(double.tryParse(minimumPurchase)?.isFinite ?? false)) {
       return getTranslated('minimum_purchase_is_required', context);
-    } else if (couponType != 'free_delivery' && maxDiscount.isEmpty && coupon.discountTypeName == 'percentage') {
+    } else if ((maxDiscount.isNotEmpty || (couponType != 'free_delivery' && coupon.discountTypeName == 'percentage')) &&
+        !(double.tryParse(maxDiscount)?.isFinite ?? false)) {
       return getTranslated('max_discount_is_required', context);
     } else if (coupon.startDate == null && !update) {
       return getTranslated('start_date_is_required', context);
@@ -222,9 +223,13 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
   String? _couponValueRulesMessage(BuildContext context, CouponController coupon) {
     final couponType = coupon.selectedCouponType;
     final discountAmount = discountAmountController.text.trim();
-    if (couponType != 'free_delivery' && coupon.discountTypeName == 'percentage' && double.parse(discountAmount) > 100) {
+    if (couponType == 'free_delivery') return null;
+    if (!(double.tryParse(discountAmount)?.isFinite ?? false)) return getTranslated('amount_is_required', context);
+    if (coupon.discountTypeName == 'percentage' && double.parse(discountAmount) > 100) {
       return getTranslated('discount_amount_should_be_less_then', context);
-    } else if (couponType != 'free_delivery' && coupon.discountTypeName == 'amount' && double.parse(discountAmountController.text) > double.parse(minimumPurchaseController.text)) {
+    } else if (couponType == 'free_delivery') return null;
+    if (!(double.tryParse(discountAmount)?.isFinite ?? false)) return getTranslated('amount_is_required', context);
+    if (coupon.discountTypeName == 'amount' && double.parse(discountAmountController.text) > double.parse(minimumPurchaseController.text)) {
       return getTranslated('minimum_purchase_amount_should_be_greater_than_the_discount_amount', context);
     }
     return null;

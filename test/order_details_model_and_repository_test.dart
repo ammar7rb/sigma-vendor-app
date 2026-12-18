@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:sixvalley_vendor_app/features/order_details/screens/seller_shipping_support_screen.dart';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -120,6 +121,32 @@ Map<String, dynamic> _productDetailsJson() => {
     };
 
 void main() {
+  test('shipping support opens, polls and posts to the same order', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://fixture.invalid'));
+    addTearDown(() => dio.close(force: true));
+    final calls = <RequestOptions>[];
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (request, handler) {
+      calls.add(request);
+      handler.resolve(Response(requestOptions: request, statusCode: 200, data: {}));
+    }));
+    final support = ShippingSupportApi(dio, 42);
+    await support.open();
+    await support.load();
+    await support.send(FormData.fromMap({'message': 'delivery'}));
+    const path = '/api/v3/seller/orders/42/shipping-support';
+    expect(calls.map((r) => r.method), ['POST', 'GET', 'POST']);
+    expect(calls.map((r) => r.path), [path, path, '$path/messages']);
+    expect((calls.last.data as FormData).fields.single.value, 'delivery');
+  });
+
+  test('order line reads decimal strings and tolerates missing values', () {
+    final line = OrderDetailsModel.fromJson({'price': '30.45', 'discount': 'invalid', 'tax': 0});
+    expect(line.price, 30.45);
+    expect(line.discount, isNull);
+    expect(line.tax, 0);
+    expect(VerificationImages.fromJson({'order_id': 'bad'}).orderId, isNull);
+  });
+
   test('OrderDetailsModel parses line amounts, variations, proofs and edits',
       () {
     final model = OrderDetailsModel.fromJson({
@@ -562,6 +589,17 @@ void main() {
         requestOptions: RequestOptions(path: ''),
         statusCode: 200,
         data: {'ok': true}));
+    final temp = await Directory.systemTemp.createTemp('shipping-proof-');
+    addTearDown(() => temp.delete(recursive: true));
+    final file = await File('${temp.path}/proof.jpg').writeAsBytes([1, 2, 3]);
+    final result = await repository.submitShippingProof('42', 'delivered', file.path, 'received');
+    expect(result.response?.statusCode, 200);
+    expect(client.posts.last, '/api/v3/seller/orders/42/shipping-proofs');
+    final form = client.postData.last as FormData;
+    expect(Map.fromEntries(form.fields), {'shipping_status': 'delivered', 'note': 'received'});
+    expect(form.files.single.key, 'proof');
+    expect(form.files.single.value.filename, 'proof.jpg');
+    client.postQueue.add(Response(requestOptions: RequestOptions(path: ''), statusCode: 200, data: {'ok': true}));
     final setup = OrderSetupModel(
         orderId: 42,
         orderStatus: 'processing',

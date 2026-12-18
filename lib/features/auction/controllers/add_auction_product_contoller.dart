@@ -611,9 +611,18 @@ class AddAuctionProductController extends ChangeNotifier {
     if (response?.response != null && response!.response!.statusCode == 200) {
       dynamic responseData = response.response?.data;
       if (responseData is Map && responseData.containsKey('errors')) {
-        List errors = responseData['errors'] ?? [];
-        if (errors.isNotEmpty) {
-          String errorMessage = errors[0]['message'] ?? 'Error occurred';
+        final errors = responseData['errors'];
+        if (errors != null && errors is! List) {
+          _showAddAuctionFailure();
+          return;
+        }
+        if (errors is List && errors.isNotEmpty) {
+          final first = errors.first;
+          if (first is! Map) {
+            _showAddAuctionFailure();
+            return;
+          }
+          final errorMessage = first['message']?.toString() ?? 'Error occurred';
           _finishLoading();
           showCustomSnackBarWidget(errorMessage, Get.context!, isError: true, sanckBarType: SnackBarType.error);
           return;

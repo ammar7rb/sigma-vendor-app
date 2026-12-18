@@ -348,27 +348,32 @@ class DeliveryManController extends ChangeNotifier {
   Future<ResponseModel> addNewDeliveryMan(BuildContext context, DeliveryManBody deliveryManBody, {bool isUpdate = false}) async {
     _isLoading = true;
     notifyListeners();
-    ResponseModel  responseModel = await deliveryServiceInterface.addNewDeliveryMan(_profileImage, _identityImages,
-        deliveryManBody, Provider.of<AuthController>(context, listen: false).getUserToken(), isUpdate: isUpdate);
-    if(responseModel.isSuccess){
-        firstNameController.clear();
-        lastNameController.clear();
-        phoneController.clear();
-        emailController.clear();
-        passwordController.clear();
-        confirmPasswordController.clear();
-        identityNumber.clear();
-        addressController.clear();
-        _profileImage = null;
-        _identityImage = null;
-        _identityImages = [];
-        isUpdate?
-        showCustomSnackBarWidget(getTranslated("delivery_man_updated_successfully", Get.context!), Get.context!, isError: false):
-        showCustomSnackBarWidget(getTranslated("delivery_man_added_successfully", Get.context!), Get.context!, isError: false);
+    try {
+      ResponseModel  responseModel = await deliveryServiceInterface.addNewDeliveryMan(_profileImage, _identityImages,
+          deliveryManBody, Provider.of<AuthController>(context, listen: false).getUserToken(), isUpdate: isUpdate);
+      if(responseModel.isSuccess){
+          firstNameController.clear();
+          lastNameController.clear();
+          phoneController.clear();
+          emailController.clear();
+          passwordController.clear();
+          confirmPasswordController.clear();
+          identityNumber.clear();
+          addressController.clear();
+          _profileImage = null;
+          _identityImage = null;
+          _identityImages = [];
+          isUpdate?
+          showCustomSnackBarWidget(getTranslated("delivery_man_updated_successfully", Get.context!), Get.context!, isError: false):
+          showCustomSnackBarWidget(getTranslated("delivery_man_added_successfully", Get.context!), Get.context!, isError: false);
+      } else if (context.mounted) {
+        showCustomSnackBarWidget(getTranslated('vendor_save_error', context), context);
+      }
+      return responseModel;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
-    _isLoading = false;
-    notifyListeners();
-    return ResponseModel(true, '');
   }
 
   Future<void> getDeliveryManWithdrawDetails(BuildContext context, int? id) async {

@@ -119,11 +119,12 @@ String _tr(String key) => _labels.translate(key) ?? key;
 
 void main() {
   group('BillingInfoWidget', () {
-    testWidgets('renders billing rows and computed total', (tester) async {
+    testWidgets('renders billing rows with server tax and total', (tester) async {
       await _largeSurface(tester);
       await tester.pumpWidget(_app(Scaffold(
         body: SingleChildScrollView(
           child: BillingInfoWidget(
+            breakdown: PayoutBreakdown(taxAmount: 7, totalPayable: 127),
             product: AuctionDetailsProduct(
               highestBidAmount: 100.0,
               shippingFee: 20.0,
@@ -138,11 +139,10 @@ void main() {
       expect(find.text(_tr('shipping_fee')), findsOneWidget);
       expect(find.text(_tr('tax')), findsOneWidget);
       expect(find.text(_tr('total')), findsOneWidget);
-      // price + shipping + hardcoded tax (10).
       expect(find.text('EGP100.00'), findsOneWidget);
       expect(find.text('EGP20.00'), findsOneWidget);
-      expect(find.text('EGP10.00'), findsOneWidget);
-      expect(find.text('EGP130.00'), findsOneWidget);
+      expect(find.text('EGP7.00'), findsOneWidget);
+      expect(find.text('EGP127.00'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -155,7 +155,7 @@ void main() {
       )));
       await tester.pump();
       expect(find.text('EGP0.00'), findsNWidgets(2));
-      expect(find.text('EGP10.00'), findsNWidgets(2));
+      expect(find.text('\u2014'), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     });
   });
@@ -642,17 +642,6 @@ void main() {
       bool showCancel = false,
     }) async {
       await _largeSurface(tester);
-      // The Ahem test font renders every glyph as a square, so the wide
-      // translated popup labels overflow the 256px menu constraint in tests
-      // only. Ignore that harness artifact; all other errors still fail.
-      final previousOnError = FlutterError.onError;
-      FlutterError.onError = (details) {
-        if (details.exceptionAsString().contains('A RenderFlex overflowed')) {
-          return;
-        }
-        previousOnError?.call(details);
-      };
-      addTearDown(() => FlutterError.onError = previousOnError);
       final actions = <AuctionMenuAction>[];
       await tester.pumpWidget(_app(Scaffold(
         body: SingleChildScrollView(

@@ -172,22 +172,22 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
 
   @override
   Future<ApiResponse> addNewDeliveryMan(XFile? profileImage, List<XFile?> identityImage, DeliveryManBody deliveryManBody,String token,{bool isUpdate = false}) async {
-    http.MultipartRequest request = _buildDeliveryManRequest(deliveryManBody, isUpdate);
-    request.headers.addAll(<String,String>{'Authorization': 'Bearer $token'});
-    await _addProfileImage(request, profileImage);
-    await _addIdentityImages(request, identityImage);
-    request.fields.addAll(_deliveryManFields(deliveryManBody, isUpdate));
-    if (kDebugMode) {
-      print('Delivery man repository request prepared');
-    }
-
-    http.StreamedResponse response = await request.send();
-    var res = await http.Response.fromStream(response);
-    if (kDebugMode) {
-      print('Delivery man repository response received');
-    }
-
     try {
+      http.MultipartRequest request = _buildDeliveryManRequest(deliveryManBody, isUpdate);
+      request.headers.addAll(<String,String>{'Authorization': 'Bearer $token'});
+      await _addProfileImage(request, profileImage);
+      await _addIdentityImages(request, identityImage);
+      request.fields.addAll(_deliveryManFields(deliveryManBody, isUpdate));
+      if (kDebugMode) {
+        print('Delivery man repository request prepared');
+      }
+
+      http.StreamedResponse response = await request.send();
+      var res = await http.Response.fromStream(response);
+      if (kDebugMode) {
+        print('Delivery man repository response received');
+      }
+
       return ApiResponse.withSuccess(Response(statusCode: response.statusCode,
           requestOptions: RequestOptions(path: ''), statusMessage: response.reasonPhrase, data: res.body));
     } catch (e) {

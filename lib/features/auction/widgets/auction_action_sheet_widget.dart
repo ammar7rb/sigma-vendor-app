@@ -87,6 +87,7 @@ class AuctionConfirmDialog extends StatelessWidget {
         Expanded(
           child: CustomButton(
             label: config.confirmLabel,
+            backgroundColor: config.confirmColor,
             onPressed: () => Navigator.of(context).pop(true),
             isPrimary: true,
           )
@@ -158,7 +159,7 @@ class CustomButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: isLoading ? () {} : onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: bgColor,
+        backgroundColor: backgroundColor ?? bgColor,
         foregroundColor: fgColor,
         padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
         shape: RoundedRectangleBorder(

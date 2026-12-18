@@ -112,15 +112,20 @@ class CouponController with ChangeNotifier {
   Future<void> deleteCoupon(BuildContext context, int? id) async {
     _isLoading = true;
     notifyListeners();
-    ApiResponse apiResponse = await couponServiceInterface.deleteCoupon(id);
-    if (apiResponse.response!.statusCode == 200) {
-      await getCouponList(Get.context!, 1, reload: true);
-      showCustomSnackBarWidget(getTranslated('coupon_deleted_successfully', Get.context!), Get.context!, isError: false);
-    } else {
-      ApiChecker.checkApi(apiResponse);
+    try {
+      final ApiResponse apiResponse = await couponServiceInterface.deleteCoupon(id);
+      if (apiResponse.response?.statusCode == 200) {
+        await getCouponList(Get.context!, 1, reload: true);
+        showCustomSnackBarWidget(getTranslated('coupon_deleted_successfully', Get.context!), Get.context!, isError: false);
+      } else {
+        ApiChecker.checkApi(apiResponse);
+      }
+    } catch (_) {
+      if (context.mounted) showCustomSnackBarWidget(getTranslated('vendor_save_error', context), context);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
-    _isLoading = false;
-    notifyListeners();
   }
 
 

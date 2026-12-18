@@ -60,7 +60,7 @@ class OfflinePaymentDialogWidget extends StatelessWidget {
             backgroundColor: Theme.of(context).hintColor,
             onPressed: ()=> Navigator.of(context).pop(),)),
             const SizedBox(width: Dimensions.paddingSizeDefault),
-            Expanded(child: CustomButton(label: getTranslated('submit', context) ?? '', onPressed: () => onTap))]
+            Expanded(child: CustomButton(label: getTranslated('submit', context) ?? '', onPressed: () => onTap?.call()))]
           )
         ]
     );

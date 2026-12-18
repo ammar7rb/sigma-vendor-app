@@ -252,24 +252,24 @@ class _OrderedProductListItemWidgetState
   }
 
   List<String> _digitalUploadExtensions() {
-    final allowedFileExtensions = <String>[];
-    allowedFileExtensions.addAll(AppConstants.disallowedExtensions);
+    final blockedExtensions = <String>[];
+    blockedExtensions.addAll(AppConstants.disallowedExtensions);
     if (AppConstants.demo) {
-      allowedFileExtensions.addAll(['zip']);
+      blockedExtensions.addAll(['zip']);
     }
-    return allowedFileExtensions;
+    return blockedExtensions;
   }
 
   Future<void> _pickDigitalProductFile(BuildContext context,
       OrderDetailsController orderDetailsController) async {
-    final allowedFileExtensions = _digitalUploadExtensions();
+    final blockedExtensions = _digitalUploadExtensions();
     FilePickerResult? result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: allowedFileExtensions,
+      type: FileType.any,
     );
+    if (!context.mounted) return;
     bool hasInvalidFile = false;
     if (result != null) {
-      if (allowedFileExtensions
+      if (blockedExtensions
           .contains(result.files.first.extension?.toLowerCase())) {
         hasInvalidFile = true;
         result = null;

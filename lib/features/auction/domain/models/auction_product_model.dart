@@ -234,16 +234,17 @@ class AuctionProduct {
       json['translations'].forEach((v) {
         translations!.add(Translations.fromJson(v));
       });
-      adminCommissionGiven = json['admin_commission_given'];
     }
+    final commission = json['admin_commission_given'];
+    adminCommissionGiven = commission == null ? null : commission == true || commission == 1 || commission == '1';
 
     seoInfo = json['seo_info'] != null
       ? SeoInfo.fromJson(json['seo_info'])
       : null;
 
-    thumbnailFullUrl = (json['thumbnail_full_url'] != null
+    thumbnailFullUrl = json['thumbnail_full_url'] is Map
       ? ImageFullUrl.fromJson(json['thumbnail_full_url'])
-      : null)!;
+      : null;
 
     metaImageFullUrl = json['meta_image_full_url'] != null
       ? ImageFullUrl.fromJson(json['meta_image_full_url'])

@@ -85,7 +85,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> with WidgetsBindi
 
       if(messages?.maintenanceMessage != null && messages!.maintenanceMessage!.isNotEmpty)..._buildConfigModelChildren(configModel!, context),
 
-      if(messages?.maintenanceMessage == null)..._buildMaintenanceTitleChildren(context),
+      if(messages?.maintenanceMessage?.isNotEmpty != true)..._buildMaintenanceTitleChildren(context),
 
       const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
@@ -94,7 +94,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> with WidgetsBindi
         textAlign: TextAlign.center, style: titilliumRegular),
       ],
 
-      if(messages?.messageBody == null)...[
+      if(messages?.messageBody?.isNotEmpty != true)...[
         Text(getTranslated('maintenance_body', context)!, textAlign: TextAlign.justify, style: titilliumRegular),
       ],
 

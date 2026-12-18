@@ -125,7 +125,7 @@ class ProductReviewItemWidget extends StatelessWidget {
           children: [
             _buildOrderRow(context),
 
-            reviewModel.createdAt != null?
+            DateTime.tryParse(reviewModel.createdAt ?? '') != null?
             Text(DateConverter.formatTimeDateShort(DateTime.parse(reviewModel.createdAt!)),style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color, fontSize: Dimensions.fontSizeSmall),) : const SizedBox(),
           ],
         )

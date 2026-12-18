@@ -79,6 +79,10 @@ class CategoryController extends ChangeNotifier {
     _categoryIds.add(0);
     _subCategoryIds.add(0);
     _subSubCategoryIds.add(0);
+    _subCategoryIndex = 0;
+    _subSubCategoryIndex = 0;
+    _subCategoryList = [];
+    _subSubCategoryList = [];
     _categoryIndex = 0;
 
     _selectedCategory = [];
@@ -107,7 +111,8 @@ class CategoryController extends ChangeNotifier {
 
   void _selectProductCategory(Product product) {
     final categoryIndex =
-        _categoryIds.indexOf(int.parse(product.categoryIds![0].id!));
+        _categoryIds.indexOf(int.tryParse(product.categoryIds![0].id ?? '') ?? -1);
+    if (categoryIndex <= 0) return;
     setCategoryIndex(categoryIndex, false);
     getSubCategoryList(Get.context!, categoryIndex, false, product);
     _selectProductSubCategory(product);
@@ -121,7 +126,8 @@ class CategoryController extends ChangeNotifier {
     }
     if (product.categoryIds!.length > 1) {
       final subIndex =
-          _subCategoryIds.indexOf(int.parse(product.categoryIds![1].id!));
+          _subCategoryIds.indexOf(int.tryParse(product.categoryIds![1].id ?? '') ?? -1);
+      if (subIndex <= 0) return;
       setSubCategoryIndex(subIndex, false);
       getSubSubCategoryList(subIndex, false);
     }
@@ -134,9 +140,8 @@ class CategoryController extends ChangeNotifier {
     }
     if (product.categoryIds!.length > 2) {
       final subSubIndex = _subSubCategoryIds
-          .indexOf(int.parse(product.categoryIds![2].id!));
-      setSubSubCategoryIndex(subSubIndex, false);
-      setSubSubCategoryIndex(subSubIndex, false);
+          .indexOf(int.tryParse(product.categoryIds![2].id ?? '') ?? -1);
+      if (subSubIndex > 0) setSubSubCategoryIndex(subSubIndex, false);
     }
   }
 
@@ -146,7 +151,7 @@ class CategoryController extends ChangeNotifier {
     if (categoryIndex != 0 && categoryIndex != -2) {
       _subCategoryList = [];
       _subCategoryList!
-          .addAll(_categoryList![categoryIndex! - 1].subCategories!);
+          .addAll(_categoryList![categoryIndex! - 1].subCategories ?? []);
     }
     if (categoryIndex == 0 || categoryIndex == -2) {
       _subCategoryList = [];
@@ -171,7 +176,7 @@ class CategoryController extends ChangeNotifier {
     if (_subCategoryIndex != 0) {
       _subSubCategoryList = [];
       _subSubCategoryList!
-          .addAll(subCategoryList![_subCategoryIndex! - 1].subSubCategories!);
+          .addAll(subCategoryList![_subCategoryIndex! - 1].subSubCategories ?? []);
     }
     if (notify) {
       _subSubCategoryIds = [];

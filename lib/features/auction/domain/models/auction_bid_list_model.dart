@@ -48,10 +48,15 @@ class AuctionBid {
     this.userId,
     this.bidAmount,
     this.isAutoBid,
+    this.isLeadBid,
+    this.isMyBid,
+    this.isWithdrawBid,
     this.bidTime,
     this.customer,
     this.userContext,
   });
+
+  static bool _flag(Object? value) => value == true || value == 1 || value == '1';
 
   factory AuctionBid.fromJson(Map<String, dynamic> json) {
     return AuctionBid(
@@ -59,7 +64,10 @@ class AuctionBid {
       auctionProductId: _toInt(json['auction_product_id']),
       userId: _toInt(json['user_id']),
       bidAmount: _toDouble(json['bid_amount']),
-      isAutoBid: json['is_auto_bid'] == true,
+      isAutoBid: _flag(json['is_auto_bid']),
+      isLeadBid: _flag(json['is_lead_bid']),
+      isMyBid: _flag(json['is_my_bid']),
+      isWithdrawBid: _flag(json['is_withdraw_bid']),
       bidTime: json['bid_time']?.toString(),
       customer: json['customer'] != null
           ? AuctionBidCustomer.fromJson(Map<String, dynamic>.from(json['customer']))

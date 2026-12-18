@@ -207,15 +207,6 @@ Future<_Harness> _pumpOpen(WidgetTester tester) async {
   await category.getCategoryList(context, null, 'en');
   await products.getSellerProductList('102', 1, 'en', '');
   productService.calls.clear();
-  final previousOnError = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (details.exceptionAsString().contains(
-        'ListTile background color or ink splashes may be invisible')) {
-      return;
-    }
-    previousOnError?.call(details);
-  };
-  addTearDown(() => FlutterError.onError = previousOnError);
   await tester.tap(find.text('Open filter'));
   await tester.pumpAndSettle();
   return _Harness(

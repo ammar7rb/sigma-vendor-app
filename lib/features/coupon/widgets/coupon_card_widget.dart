@@ -9,7 +9,6 @@ import 'package:sixvalley_vendor_app/helper/date_converter.dart';
 import 'package:sixvalley_vendor_app/localization/language_constrants.dart';
 import 'package:sixvalley_vendor_app/features/coupon/controllers/coupon_controller.dart';
 import 'package:sixvalley_vendor_app/features/profile/controllers/profile_controller.dart';
-import 'package:sixvalley_vendor_app/main.dart';
 import 'package:sixvalley_vendor_app/utill/dimensions.dart';
 import 'package:sixvalley_vendor_app/utill/images.dart';
 import 'package:sixvalley_vendor_app/utill/styles.dart';
@@ -119,9 +118,15 @@ class _CouponCardWidgetState extends State<CouponCardWidget> {
   Future<void> _handleMenuSelected(BuildContext context, String result, bool adminCoupon) async {
     if (result == 'delete') {
       if(!adminCoupon) {
-        showDialog(context: context, builder: (ctx) => const CustomLoaderWidget());
-        await Provider.of<CouponController>(context, listen: false).deleteCoupon(context, widget.coupons!.id);
-        Navigator.of(Get.context!).pop();
+        final navigator = Navigator.of(context, rootNavigator: true);
+        final loader = DialogRoute<void>(context: context, barrierDismissible: false,
+            builder: (_) => const CustomLoaderWidget());
+        navigator.push(loader);
+        try {
+          await context.read<CouponController>().deleteCoupon(context, widget.coupons!.id);
+        } finally {
+          if (loader.isActive) navigator.removeRoute(loader);
+        }
       } else {
         showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context);
       }

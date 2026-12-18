@@ -279,15 +279,15 @@ class AuctionCardWidget extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          Flexible(child: Text(
             isActive ? (getTranslated('active', context) ?? 'active')
               : (getTranslated('inactive', context) ?? 'In Active'),
             style: robotoRegular.copyWith(
               fontSize: Dimensions.fontSizeDefault,
               color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
-          ),
-          const SizedBox(width: 25),
+          )),
+          const SizedBox(width: 12),
 
           FlutterSwitch(width: 40.0, height: 20.0, toggleSize: 18.0,
             value: isActive,
@@ -310,10 +310,10 @@ class AuctionCardWidget extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(getTranslated('view', context)!,
+          Flexible(child: Text(getTranslated('view', context)!,
             style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-          ),
-          const SizedBox(width: 50),
+          )),
+          const SizedBox(width: 12),
 
           Icon(Icons.remove_red_eye, color: Theme.of(context).primaryColor),
         ],
@@ -327,14 +327,14 @@ class AuctionCardWidget extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          Flexible(child: Text(
             getTranslated('cancel_auction', context) ?? 'Cancel Auction',
             style: robotoRegular.copyWith(
               fontSize: Dimensions.fontSizeDefault,
               color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
-          ),
-          const SizedBox(width: 50),
+          )),
+          const SizedBox(width: 12),
           Icon(Icons.cancel_outlined, color: Theme.of(context).colorScheme.error),
         ],
       ),
@@ -347,14 +347,14 @@ class AuctionCardWidget extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          Flexible(child: Text(
             getTranslated('re_create', context) ?? 'Recreate',
             style: robotoRegular.copyWith(
               fontSize: Dimensions.fontSizeDefault,
               color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
-          ),
-          const SizedBox(width: 50),
+          )),
+          const SizedBox(width: 12),
           Icon(Icons.refresh, color: Theme.of(context).primaryColor),
         ],
       ),
@@ -367,14 +367,14 @@ class AuctionCardWidget extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          Flexible(child: Text(
             getTranslated('delete', context)!,
             style: robotoRegular.copyWith(
               fontSize: Dimensions.fontSizeDefault,
               color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
-          ),
-          const SizedBox(width: 50),
+          )),
+          const SizedBox(width: 12),
           CustomAssetImageWidget(Images.delete, color: Theme.of(context).colorScheme.error),
         ],
       ),
@@ -387,14 +387,14 @@ class AuctionCardWidget extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          Flexible(child: Text(
             getTranslated('re_create', context) ?? 'Recreate',
             style: robotoRegular.copyWith(
               fontSize: Dimensions.fontSizeDefault,
               color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
-          ),
-          const SizedBox(width: 50),
+          )),
+          const SizedBox(width: 12),
           Icon(Icons.refresh, color: Theme.of(context).primaryColor),
         ],
       ),
@@ -407,14 +407,14 @@ class AuctionCardWidget extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          Flexible(child: Text(
             getTranslated('delete', context)!,
             style: robotoRegular.copyWith(
               fontSize: Dimensions.fontSizeDefault,
               color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
-          ),
-          const SizedBox(width: 50),
+          )),
+          const SizedBox(width: 12),
           CustomAssetImageWidget(Images.delete, color: Theme.of(context).colorScheme.error),
         ],
       ),
@@ -427,10 +427,10 @@ class AuctionCardWidget extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(getTranslated('edit', context) ?? 'Edit',
+          Flexible(child: Text(getTranslated('edit', context) ?? 'Edit',
             style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
-          ),
-          const SizedBox(width: 50),
+          )),
+          const SizedBox(width: 12),
           Icon(Icons.edit, color: Theme.of(context).primaryColor),
         ],
       ),
@@ -443,10 +443,10 @@ class AuctionCardWidget extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(getTranslated('delete', context)!,
+          Flexible(child: Text(getTranslated('delete', context)!,
             style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),
-          ),
-          const SizedBox(width: 50),
+          )),
+          const SizedBox(width: 12),
           CustomAssetImageWidget(Images.delete, color: Theme.of(context).colorScheme.error),
         ],
       ),
@@ -459,10 +459,10 @@ class AuctionCardWidget extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(getTranslated('edit', context) ?? 'Edit',
+          Flexible(child: Text(getTranslated('edit', context) ?? 'Edit',
             style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-          ),
-          const SizedBox(width: 50),
+          )),
+          const SizedBox(width: 12),
           Icon(Icons.edit, color: Theme.of(context).primaryColor),
         ],
       ),
@@ -475,10 +475,10 @@ class AuctionCardWidget extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(getTranslated('delete', context)!,
+          Flexible(child: Text(getTranslated('delete', context)!,
             style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 2,
-          ),
-          const SizedBox(width: 50),
+          )),
+          const SizedBox(width: 12),
           CustomAssetImageWidget(Images.delete, color: Theme.of(context).colorScheme.error),
         ],
       ),

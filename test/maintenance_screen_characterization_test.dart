@@ -156,7 +156,7 @@ void main() {
     expect(find.text('help@sigma.test'), findsNothing);
   });
 
-  testWidgets('empty message and body hide both custom and default texts',
+  testWidgets('empty message and body show default texts',
       (tester) async {
     final splash = _SplashFake(_config(
       messages: MaintenanceMessages(
@@ -169,8 +169,8 @@ void main() {
     addTearDown(splash.dispose);
     await _pump(tester, splash);
 
-    expect(find.text('maintenance_title'), findsNothing);
-    expect(find.text('maintenance_body'), findsNothing);
+    expect(find.text('maintenance_title'), findsOneWidget);
+    expect(find.text('maintenance_body'), findsOneWidget);
     expect(find.text('any_query_feel_free_to_call'), findsNothing);
     expect(find.byType(Image), findsOneWidget);
   });

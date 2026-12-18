@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:sixvalley_vendor_app/features/delivery_man/domain/services/delivery_service.dart';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -204,6 +205,14 @@ void main() {
         password: 'Secret123!',
         confirmPassword: 'Secret123!',
       );
+
+  test('delivery upload network failure returns failure without throwing', () async {
+    HttpOverrides.global = _FakeHttpOverrides((_) => throw const SocketException('offline'));
+    addTearDown(() => HttpOverrides.global = null);
+    final service = DeliveryService(deliveryManRepoInterface: DeliveryManRepository(dioClient: null));
+    final result = await service.addNewDeliveryMan(null, [], body(), 'test');
+    expect(result.isSuccess, isFalse);
+  });
 
   test('addNewDeliveryMan posts profile and identity images as multipart',
       () async {

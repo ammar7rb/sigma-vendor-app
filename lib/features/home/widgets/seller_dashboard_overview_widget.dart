@@ -35,11 +35,11 @@ class _DashboardOverview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = wallet.dashboardOverview;
-    final account = data?['account_overview'] as Map? ?? {};
-    final balances = account['balances'] as Map? ?? {};
-    final subscription = account['subscription'] as Map? ?? {};
-    final capacity = account['capacity'] as Map? ?? {};
-    final sales = data?['sales'] as Map? ?? {};
+    final account = _asMap(data?['account_overview']) ?? {};
+    final balances = _asMap(account['balances']) ?? {};
+    final subscription = _asMap(account['subscription']) ?? {};
+    final capacity = _asMap(account['capacity']) ?? {};
+    final sales = _asMap(data?['sales']) ?? {};
     final workspace = VendorWorkspace.instance;
     final newOrders = workspace.counts['order_notifications'] ?? 0;
     return Padding(
@@ -209,3 +209,5 @@ class _Pill extends StatelessWidget {
           style: const TextStyle(
               color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)));
 }
+
+Map? _asMap(Object? value) => value is Map ? value : null;

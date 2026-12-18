@@ -117,7 +117,7 @@ class ProfileScreenState extends State<ProfileScreen> {
     }else if (firstName.isEmpty) {
       return 'enter_first_name';
     }else if (lastName.isEmpty) {
-      return 'enter_first_name';
+      return 'enter_last_name';
     }else if (phoneNumber.isEmpty) {
       return 'enter_phone_number';
     }

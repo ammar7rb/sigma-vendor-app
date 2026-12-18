@@ -51,7 +51,9 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
     bool isKeyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
 
     if(!isKeyboardOpen){
-      _onCheckPriceRangeValidity(minPriceController, maxPriceController);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onCheckPriceRangeValidity(minPriceController, maxPriceController);
+      });
     }
 
     return GestureDetector(
@@ -195,7 +197,7 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
             color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
           ),
-          child: RadioGroup<int>(
+          child: Material(type: MaterialType.transparency, child: RadioGroup<int>(
             groupValue: productProvider.filterSortIndex,
             onChanged: (int? value) {
               productProvider.setFilterSortIndex(value!);
@@ -216,7 +218,7 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
                 }),
               ],
             ),
-          ),
+          )),
         ),
       ],
     );

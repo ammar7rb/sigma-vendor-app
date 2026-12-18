@@ -119,9 +119,12 @@ class CartController extends ChangeNotifier{
 
 
   void applyCouponCodeAndExtraDiscount(BuildContext context, double payable) {
-    _extraDiscountAmount = 0;
-    String extraDiscount = _extraDiscountController.text.trim();
-    _extraDiscountAmount = double.parse(extraDiscount);
+    final discount = double.tryParse(_extraDiscountController.text.trim());
+    if (discount == null || !discount.isFinite || discount < 0) {
+      showCustomSnackBarWidget(getTranslated('amount_is_required', context), context, sanckBarType: SnackBarType.warning);
+      return;
+    }
+    _extraDiscountAmount = discount;
 
     double extraDiscountPercent = double.parse(PriceConverter.discountCalculationWithOutSymbol(context, amount, _extraDiscountAmount, _selectedDiscountType));
 
@@ -392,8 +395,15 @@ class CartController extends ChangeNotifier{
 
     ApiResponse response = await cartServiceInterface.placeOrder(placeOrderBody);
 
-    if(response.response?.statusCode == 200 && response.response?.data['checkProductTypeForWalkingCustomer'] == true) {
-      showCustomSnackBarWidget(response.response?.data['message'], Get.context!, isToaster: true, isError: false, sanckBarType: SnackBarType.error);
+    final data = response.response?.data;
+    if (response.response?.statusCode == 200 && data is! Map) {
+      _isLoading = false;
+      notifyListeners();
+      showCustomSnackBarWidget(getTranslated('vendor_save_error', Get.context!), Get.context!);
+      return ApiResponse.withError('vendor_save_error');
+    }
+    if(response.response?.statusCode == 200 && data is Map && data['checkProductTypeForWalkingCustomer'] == true) {
+      showCustomSnackBarWidget(data['message']?.toString(), Get.context!, isToaster: true, isError: false, sanckBarType: SnackBarType.error);
       _isLoading = false;
     } else if(response.response?.statusCode == 200) {
       _isLoading = false;

@@ -148,17 +148,6 @@ Future<_FilterSession> _openSheet(
 }) async {
   await tester.binding.setSurfaceSize(const Size(800, 1800));
   addTearDown(() => tester.binding.setSurfaceSize(null));
-  // RadioListTile lives inside the decorated filter section; the framework
-  // asserts about ink splashes on that pre-existing layout in tests.
-  final previousOnError = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (details.exceptionAsString().contains(
-        'ListTile background color or ink splashes may be invisible')) {
-      return;
-    }
-    previousOnError?.call(details);
-  };
-  addTearDown(() => FlutterError.onError = previousOnError);
 
   final localization = _FakeLocalization(locale);
   final products = _FakeProducts(brands ?? _brands(6));

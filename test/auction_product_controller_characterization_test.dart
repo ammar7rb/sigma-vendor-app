@@ -46,6 +46,9 @@ class _KeyLabelsDelegate extends LocalizationsDelegate<AppLocalization> {
 }
 
 class _AuctionService extends Fake implements AuctionProductServiceInterface {
+  @override
+  Future<dynamic> getAuctionInvoice(int auctionId) async => throw StateError('offline');
+
   final List<Map<String, dynamic>> auctionListCalls = [];
   final List<Map<String, dynamic>> requestListCalls = [];
   ApiResponse? auctionListResponse;
@@ -131,6 +134,18 @@ Future<void> _clearSnackBar(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('failed invoice releases the loading flag', (tester) async {
+    await _pumpApp(tester);
+    final controller = AuctionProductController(auctionProductServiceInterface: _AuctionService());
+    addTearDown(controller.dispose);
+    final states = <bool>[];
+    controller.addListener(() => states.add(controller.isInvoiceLoading));
+    final result = await controller.getAuctionInvoice(1);
+    expect(result.response, isNull);
+    expect(states, [true, false]);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('getAuctionList reloads first page, sets loading and applies filters',
       (tester) async {
     await _pumpApp(tester);

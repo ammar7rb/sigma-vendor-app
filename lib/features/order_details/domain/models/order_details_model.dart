@@ -82,9 +82,9 @@ class OrderDetailsModel {
             ? ProductDetails.fromJson(json['product_details'])
             : null;
     qty = json['qty'];
-    price = json['price'].toDouble();
-    tax = json['tax'].toDouble();
-    discount = json['discount'].toDouble();
+    price = double.tryParse(json['price'].toString());
+    tax = double.tryParse(json['tax'].toString());
+    discount = double.tryParse(json['discount'].toString());
     taxModel = json['tax_model'];
     deliveryStatus = json['delivery_status'];
     paymentStatus = json['payment_status'];
@@ -326,8 +326,8 @@ class ProductDetails {
         _variation!.add(Variation.fromJson(v));
       });
     }
-    _unitPrice = json['unit_price'].toDouble();
-    _purchasePrice = json['purchase_price'].toDouble();
+    _unitPrice = double.tryParse(json['unit_price'].toString());
+    _purchasePrice = double.tryParse(json['purchase_price'].toString());
     // _tax = json['tax'].toDouble();
     if (json['tax_model'] == null) {
       _taxModel = 'exclude';
@@ -335,7 +335,7 @@ class ProductDetails {
       _taxModel = json['tax_model'];
     }
     _taxType = json['tax_type'];
-    _discount = json['discount'].toDouble();
+    _discount = double.tryParse(json['discount'].toString());
     _discountType = json['discount_type'];
     _currentStock = json['current_stock'];
     _details = json['details'];
@@ -561,7 +561,7 @@ class VerificationImages {
 
   VerificationImages.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    orderId = int.parse(json['order_id'].toString());
+    orderId = int.tryParse(json['order_id'].toString());
     image = json['image'];
     imageFullUrl = json['image_full_url'] != null
         ? ImageFullUrl.fromJson(json['image_full_url'])

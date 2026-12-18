@@ -83,7 +83,7 @@ class _AddAuctionInfoWidgetState extends State<AddAuctionInfoWidget> {
         child: child!,
       ),
     );
-    if (time == null) return;
+    if (!mounted || time == null) return;
 
     onPicked(DateTime(date.year, date.month, date.day, time.hour, time.minute));
   }

@@ -294,9 +294,9 @@ class WalletController with ChangeNotifier {
   }
 
   void _handleWithdrawFailure(ApiResponse apiResponse) {
+    _isLoading = false;
     if (apiResponse.error != null && apiResponse.error.isNotEmpty) {
       showToast(message: apiResponse.error.toString());
-      _isLoading = false;
     } else {
       ApiChecker.checkApi(apiResponse);
     }

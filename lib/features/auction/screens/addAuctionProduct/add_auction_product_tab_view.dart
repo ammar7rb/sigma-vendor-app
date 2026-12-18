@@ -284,10 +284,8 @@ class _AddAuctionProductTabViewState extends State<AddAuctionProductTabView>
   bool _isSubmitSuccessful(ApiResponse? response) {
     if (response?.response?.statusCode != 200) return false;
     final data = response?.response?.data;
-    if (data is Map && data.containsKey('errors') && data['errors'] is List) {
-      return (data['errors'] as List).isEmpty;
-    }
-    return true;
+    final errors = data is Map ? data['errors'] : null;
+    return errors == null || (errors is List && errors.isEmpty);
   }
 
   void _navigateToDestination() {

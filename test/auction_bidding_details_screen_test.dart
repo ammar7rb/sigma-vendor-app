@@ -605,7 +605,7 @@ void main() {
     controllers.transactionId.text = 'TX-123';
     controllers.paymentNote.text = 'Paid offline';
     await tester.pump();
-    navigatorKey.currentState!.pop(true);
+    await tester.tap(find.text('submit').last);
     await tester.pumpAndSettle();
 
     expect(host.auctionService.payCommissionCalls, [

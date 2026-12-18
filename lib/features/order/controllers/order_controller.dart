@@ -171,34 +171,44 @@ class OrderController extends ChangeNotifier {
     assigning = true;
     _isAddressLoading = true;
     notifyListeners();
-    ApiResponse apiResponse = await orderServiceInterface.orderAddressEdit(
-        orderID: orderID,
-        addressType: addressType,
-        contactPersonName: contactPersonName,
-        phone: phone,
-        city: city,
-        zip: zip,
-        address: address,
-        email: email,
-        latitude: latitude,
-        longitude: longitude);
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      Navigator.of(Get.context!).pop();
-      showCustomSnackBarWidget(
-          getTranslated('address_updated_successfully', Get.context!),
-          Get.context!,
-          isToaster: true,
-          isError: false);
-      Provider.of<OrderDetailsController>(Get.context!, listen: false)
-          .getOrderDetails(orderID.toString());
-    } else {
+    try {
+      ApiResponse apiResponse = await orderServiceInterface.orderAddressEdit(
+          orderID: orderID,
+          addressType: addressType,
+          contactPersonName: contactPersonName,
+          phone: phone,
+          city: city,
+          zip: zip,
+          address: address,
+          email: email,
+          latitude: latitude,
+          longitude: longitude);
+      if (apiResponse.response != null &&
+          apiResponse.response!.statusCode == 200) {
+        _refreshAfterAddressEdit(orderID);
+      } else {
+        ApiChecker.checkApi(apiResponse);
+      }
+      return apiResponse;
+    } catch (_) {
+      final context = Get.context;
+      if (context != null && context.mounted) {
+        showCustomSnackBarWidget(getTranslated('vendor_save_error', context), context);
+      }
+      return ApiResponse.withError('vendor_save_error');
+    } finally {
       assigning = false;
-      ApiChecker.checkApi(apiResponse);
+      _isAddressLoading = false;
+      notifyListeners();
     }
-    _isAddressLoading = false;
-    notifyListeners();
-    return apiResponse;
+  }
+
+  void _refreshAfterAddressEdit(String? orderID) {
+    Navigator.of(Get.context!).pop();
+    showCustomSnackBarWidget(getTranslated('address_updated_successfully', Get.context!),
+        Get.context!, isToaster: true, isError: false);
+    Provider.of<OrderDetailsController>(Get.context!, listen: false)
+        .getOrderDetails(orderID.toString());
   }
 
   DateTime? _startDateFilter;

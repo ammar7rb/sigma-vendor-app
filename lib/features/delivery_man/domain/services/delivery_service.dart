@@ -16,9 +16,8 @@ class DeliveryService implements DeliveryServiceInterface{
   @override
   Future addNewDeliveryMan(XFile? profileImage, List<XFile?> identityImage, DeliveryManBody deliveryManBody, String token, {bool isUpdate = false}) async{
     ApiResponse apiResponse = await deliveryManRepoInterface.addNewDeliveryMan(profileImage, identityImage, deliveryManBody, token, isUpdate: isUpdate);
-    if(apiResponse.response!.statusCode == 200) {
-      return ResponseModel(true, '');
-    }
+    final success = apiResponse.response?.statusCode == 200;
+    return ResponseModel(success, success ? '' : 'vendor_save_error');
   }
 
 

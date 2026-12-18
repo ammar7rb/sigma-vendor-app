@@ -281,23 +281,33 @@ class _AuctionDetailsScreenState extends State<AuctionDetailsScreen> {
     }
   }
 
-  void _navigateToEdit(AuctionDetailsProduct detailsProduct) {
-    final auctionProduct = widget.auctionProduct;
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => AddAuctionProductTabView(
-        fromPage: AddAuctionFromPage.auctionList,
-        auctionProduct: auctionProduct,
-      ),
-    ));
-  }
+  void _navigateToEdit(AuctionDetailsProduct product) => _openEditor(product, false);
 
-  void _navigateToRelaunch(AuctionDetailsProduct detailsProduct) {
-    final auctionProduct = widget.auctionProduct;
+  void _navigateToRelaunch(AuctionDetailsProduct product) => _openEditor(product, true);
+
+  Future<void> _openEditor(AuctionDetailsProduct details, bool relaunch) async {
+    final id = details.id;
+    if (id == null) return;
+    var product = widget.auctionProduct;
+    if (product?.id != id) {
+      final controller = context.read<AuctionProductController>();
+      try {
+        await controller.getAuctionProductForEdit(id);
+        product = controller.auctionProductForEdit;
+      } catch (_) {
+        product = null;
+      }
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      if (product?.id != id) {
+        showCustomSnackBarWidget(getTranslated('vendor_save_error', context), context);
+        return;
+      }
+    }
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => AddAuctionProductTabView(
         fromPage: AddAuctionFromPage.auctionList,
-        auctionProduct: auctionProduct,
-        isRelaunch: true,
+        auctionProduct: product,
+        isRelaunch: relaunch,
       ),
     ));
   }

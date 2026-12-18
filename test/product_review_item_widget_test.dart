@@ -152,6 +152,12 @@ Future<_Harness> _pump(
 }
 
 void main() {
+  testWidgets('a malformed review date does not hide the review', (tester) async {
+    await _pump(tester, _review(createdAt: 'not-a-date'));
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('#42'), findsOneWidget);
+  });
+
   testWidgets('review item renders customer, order, rating, comment and menu',
       (tester) async {
     const createdAt = '2026-01-02 10:30:00';

@@ -16,7 +16,7 @@ class VendorAccountOverview extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Consumer<WalletController>(
       builder: (context, wallet, _) => VendorAccountOverviewContent(
-          data: wallet.dashboardOverview?['account_overview'] as Map?,
+          data: _asMap(wallet.dashboardOverview?['account_overview']),
           loading: wallet.overviewLoading,
           failed: wallet.overviewFailed,
           onRetry: wallet.getSellerDashboardOverview));
@@ -38,9 +38,9 @@ class VendorAccountOverviewContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     String tr(String key) => getTranslated(key, context) ?? key;
-    final subscription = data?['subscription'] as Map? ?? {};
-    final balances = data?['balances'] as Map? ?? {};
-    final capacity = data?['capacity'] as Map? ?? {};
+    final subscription = _asMap(data?['subscription']) ?? {};
+    final balances = _asMap(data?['balances']) ?? {};
+    final capacity = _asMap(data?['capacity']) ?? {};
     String count(String key) => '${capacity[key] ?? '—'}';
     String money(String bucket) => balances[bucket] is num
         ? PriceConverter.convertPrice(
@@ -211,3 +211,5 @@ class _OverviewTile extends StatelessWidget {
     );
   }
 }
+
+Map? _asMap(Object? value) => value is Map ? value : null;

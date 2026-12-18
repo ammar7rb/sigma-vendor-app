@@ -134,12 +134,15 @@ class AuctionProductController extends ChangeNotifier {
   AuctionProduct? get auctionProductForEdit => _auctionProductForEdit;
 
   Future<void> getAuctionProductForEdit(int id) async {
+    _auctionProductForEdit = null;
     final ApiResponse apiResponse = await auctionProductServiceInterface.getAuctionProductDetails(id);
+    if (_disposed) return;
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       try {
         final dynamic raw = apiResponse.response!.data;
         final map = raw is Map<String, dynamic> ? raw : Map<String, dynamic>.from(raw as Map);
-        final productJson = map['product'] ?? map;
+        final data = map['data'] is Map ? map['data'] as Map : map;
+        final productJson = data['product'] ?? data;
         _auctionProductForEdit = AuctionProduct.fromJson(Map<String, dynamic>.from(productJson as Map));
       } catch (_) {
         _auctionProductForEdit = null;
@@ -592,6 +595,14 @@ class AuctionProductController extends ChangeNotifier {
   bool _isPayCommissionLoading = false;
   bool get isPayCommissionLoading => _isPayCommissionLoading;
 
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   bool _isInvoiceLoading = false;
   bool get isInvoiceLoading => _isInvoiceLoading;
 
@@ -629,37 +640,49 @@ class AuctionProductController extends ChangeNotifier {
     _isInvoiceLoading = true;
     notifyListeners();
 
-    ApiResponse apiResponse = await auctionProductServiceInterface.getAuctionInvoice(auctionId);
-
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      await _requestPermissions();
-      final downloadsDirectory = Directory('/storage/emulated/0/Download');
-      List<int> intList = List<int>.from(apiResponse.response!.data);
-
-      String fileName = '$auctionId.pdf';
-      var filePath = path.join(downloadsDirectory.path, fileName);
-      int fileCounter = 1;
-      while (await File(filePath).exists()) {
-        fileName = '$auctionId($fileCounter).pdf';
-        filePath = path.join(downloadsDirectory.path, fileName);
-        fileCounter++;
+    try {
+      final ApiResponse response = await auctionProductServiceInterface.getAuctionInvoice(auctionId);
+      if (response.response?.statusCode == 200) {
+        await _saveInvoice(auctionId, response);
+      } else if (!_disposed) {
+        ApiChecker.checkApi(response);
       }
+      return response;
+    } catch (_) {
+      final context = Get.context;
+      if (!_disposed && context != null && context.mounted) {
+        showCustomSnackBarWidget(getTranslated('product_download_failed', context), context);
+      }
+      return ApiResponse.withError('product_download_failed');
+    } finally {
+      _isInvoiceLoading = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
 
-      final file = File(filePath);
-      await file.writeAsBytes(intList);
-      await OpenFile.open(filePath);
-      showCustomSnackBarWidget(
-        getTranslated('invoice_downloaded_successfully', Get.context!),
-        Get.context!,
-        sanckBarType: SnackBarType.success,
-      );
-    } else {
-      ApiChecker.checkApi(apiResponse);
+  Future<void> _saveInvoice(int auctionId, ApiResponse apiResponse) async {
+    await _requestPermissions();
+    final downloadsDirectory = Directory('/storage/emulated/0/Download');
+    List<int> intList = List<int>.from(apiResponse.response!.data);
+
+    String fileName = '$auctionId.pdf';
+    var filePath = path.join(downloadsDirectory.path, fileName);
+    int fileCounter = 1;
+    while (await File(filePath).exists()) {
+      fileName = '$auctionId($fileCounter).pdf';
+      filePath = path.join(downloadsDirectory.path, fileName);
+      fileCounter++;
     }
 
-    _isInvoiceLoading = false;
-    notifyListeners();
-    return apiResponse;
+    final file = File(filePath);
+    await file.writeAsBytes(intList);
+    await OpenFile.open(filePath);
+    if (_disposed) return;
+    showCustomSnackBarWidget(
+      getTranslated('invoice_downloaded_successfully', Get.context!),
+      Get.context!,
+      sanckBarType: SnackBarType.success,
+    );
   }
 
   Future<void> _requestPermissions() async {
@@ -720,7 +743,7 @@ class AuctionProductController extends ChangeNotifier {
       firstDate: firstDate,
       lastDate: DateTime(2030),
     ).then((date) {
-      if (date == null) return;
+      if (_disposed || !context.mounted || date == null) return;
       final combined = DateTime(date.year, date.month, date.day);
       if (type == 'start') {
         _vatStartDate = combined;

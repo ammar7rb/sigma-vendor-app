@@ -79,21 +79,28 @@ class ProductDetailsController extends ChangeNotifier {
     _isDownloadLoading = true;
     notifyListeners();
 
-    await _ensureStoragePermission();
-
-    if (isIos) {
-      await _downloadPreviewOnIos(url, fileName);
-    } else {
-      await _downloadPreviewOnOtherPlatform(url, fileName, _previewFileTypes);
+    try {
+      await _ensureStoragePermission();
+      if (isIos) {
+        await _downloadPreviewOnIos(url, fileName);
+      } else {
+        await _downloadPreviewOnOtherPlatform(url, fileName, _previewFileTypes);
+      }
+    } catch (_) {
+      final context = Get.context;
+      if (context != null && context.mounted) {
+        showCustomSnackBarWidget(getTranslated('product_download_failed', context), context);
+      }
+    } finally {
+      _isDownloadLoading = false;
+      notifyListeners();
     }
-    notifyListeners();
   }
 
   Future<void> _downloadPreviewOnIos(String url, String fileName) async {
     HttpClientResponse apiResponse =
         await productDetailsServiceInterface.previewDownload(url);
     if (apiResponse.statusCode == 200) {
-      List<int> downloadData = [];
       Directory downloadDirectory;
 
       if (Platform.isIOS) {
@@ -114,7 +121,7 @@ class ProductDetailsController extends ChangeNotifier {
             SnackBar(content: Text(getTranslated('file_already_downloaded', Get.context!) ?? '')));
         _isDownloadLoading = false;
       } else {
-        _listenForIosDownload(apiResponse, downloadData, savedFile);
+        await _savePreview(apiResponse, savedFile);
         showCustomSnackBarWidget(
             getTranslated('product_downloaded_successfully', Get.context!),
             Get.context!,
@@ -128,10 +135,12 @@ class ProductDetailsController extends ChangeNotifier {
     }
   }
 
-  void _listenForIosDownload(HttpClientResponse apiResponse, List<int> downloadData, File savedFile) {
-    apiResponse.listen((d) => downloadData.addAll(d), onDone: () {
-      savedFile.writeAsBytes(downloadData);
-    });
+  Future<void> _savePreview(HttpClientResponse response, File file) async {
+    final bytes = <int>[];
+    await for (final chunk in response) {
+      bytes.addAll(chunk);
+    }
+    await file.writeAsBytes(bytes);
   }
 
   void _handlePreviewDownloadFailure() {
@@ -164,7 +173,6 @@ class ProductDetailsController extends ChangeNotifier {
   Future<void> _enqueuePreviewDownload(String url, String fileName,
       List<String> fileTypes, Directory downloadDirectory) async {
     var selectedFolderType = AndroidFolderType.download;
-    final subFolderPathCtrl = TextEditingController();
     String? task = await FlutterDownloader.enqueue(
       url: url,
       savedDir: downloadDirectory.path,
@@ -185,7 +193,7 @@ class ProductDetailsController extends ChangeNotifier {
             folderType: selectedFolderType,
           ),
           iosConfig: IosConfig(
-            folderPath: subFolderPathCtrl.text.trim(),
+            folderPath: '',
           ),
         );
       } else {

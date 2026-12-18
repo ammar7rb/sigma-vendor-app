@@ -256,7 +256,7 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
       reverse: false,
       scrollController: scrollController,
       totalSize: review.productReviewModel!.totalSize,
-      offset: review.productReviewModel != null ? int.parse(review.productReviewModel!.offset!) : null,
+      offset: review.productReviewModel != null ? int.tryParse(review.productReviewModel!.offset ?? '') : null,
       onPaginate: (int? offset) async {
         await review.getProductWiseReviewList(context, offset!, widget.productModel!.id);
       },

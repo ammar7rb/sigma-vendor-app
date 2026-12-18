@@ -72,10 +72,10 @@ class AuctionInfoData {
     startingPrice = json['starting_price'];
     minimumIncrementAmount = json['minimum_increment_amount'];
     maximumDecrementAmount = json['maximum_decrement_amount'];
-    taxNames = json['tax_names'].cast<String>();
+    taxNames = json['tax_names'] is List ? (json['tax_names'] as List).whereType<String>().toList() : [];
     startTime = json['start_time'];
     endTime = json['end_time'];
-    taxIds = json['tax_ids'].cast<int>();
+    taxIds = json['tax_ids'] is List ? (json['tax_ids'] as List).whereType<int>().toList() : [];
     tags = json['tags'] != null ? List<String>.from(json['tags']) : null;
     tagsCsv = json['tags_csv'];
   }

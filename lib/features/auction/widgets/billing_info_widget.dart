@@ -7,16 +7,16 @@ import 'package:sixvalley_vendor_app/utill/styles.dart';
 
 class BillingInfoWidget extends StatelessWidget {
   final AuctionDetailsProduct product;
-  const BillingInfoWidget({super.key, required this.product});
+  final PayoutBreakdown? breakdown;
+  const BillingInfoWidget({super.key, required this.product, this.breakdown});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final productPrice = product.highestBidAmount ?? 0.0;
-    final shippingFee = product.shippingFee ?? 0.0;
-    /// ToDo: Remove hardcoded tax and use _calculateTax() instead when API provides tax details
-    final tax = 10.0;
-    final total = productPrice + shippingFee + tax;
+    final productPrice = breakdown?.bidAmount ?? product.highestBidAmount ?? 0.0;
+    final shippingFee = breakdown?.shippingFee ?? product.shippingFee ?? 0.0;
+    final tax = breakdown?.taxAmount;
+    final total = breakdown?.totalPayable;
 
     return Container(
       color: theme.cardColor,
@@ -33,8 +33,8 @@ class BillingInfoWidget extends StatelessWidget {
     ThemeData theme,
     double productPrice,
     double shippingFee,
-    double tax,
-    double total,
+    double? tax,
+    double? total,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,7 +57,7 @@ class BillingInfoWidget extends StatelessWidget {
         ),
         _BillingRow(
           label: getTranslated('tax', context) ?? 'Tax',
-          value: PriceConverter.convertPrice(context, tax),
+          value: tax == null ? '\u2014' : PriceConverter.convertPrice(context, tax),
         ),
 
         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
@@ -66,7 +66,7 @@ class BillingInfoWidget extends StatelessWidget {
 
         _BillingRow(
           label: getTranslated('total', context) ?? 'Total',
-          value: PriceConverter.convertPrice(context, total),
+          value: total == null ? '\u2014' : PriceConverter.convertPrice(context, total),
           isBold: true,
         ),
       ],

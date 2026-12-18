@@ -55,6 +55,7 @@ class _CouponServiceFake implements CouponServiceInterface {
   ApiResponse? customerResponse;
   final List<int> listCalls = [];
   final List<Map<String, Object?>> addCalls = [];
+  bool failDelete = false;
   final List<int?> deleteCalls = [];
   final List<List<Object?>> statusCalls = [];
   final List<String> customerCalls = [];
@@ -76,6 +77,7 @@ class _CouponServiceFake implements CouponServiceInterface {
   @override
   Future<dynamic> deleteCoupon(int? id) {
     deleteCalls.add(id);
+    if (failDelete) throw StateError('offline');
     return Future.value(deleteResponse ?? _ok({'ok': true}));
   }
 
@@ -523,6 +525,12 @@ void main() {
       expect(find.text('Amount is required'), findsOneWidget);
       await _clearSnackBars(tester);
 
+      await _fillField(tester, 3, '10..');
+      await _tapSubmit(tester);
+      expect(find.text('Amount is required'), findsOneWidget);
+      expect(host.couponService.addCalls, isEmpty);
+      await _clearSnackBars(tester);
+
       await _fillField(tester, 3, ' 10 ');
       await _tapSubmit(tester);
       expect(find.text('Minimum purchase is required'), findsOneWidget);
@@ -893,6 +901,16 @@ void main() {
       expect(host.couponService.deleteCalls, [7]);
       expect(find.byType(CustomLoaderWidget), findsNothing);
       expect(find.text('Coupon Deleted Successfully'), findsOneWidget);
+      await _clearSnackBars(tester);
+      host.couponService.failDelete = true;
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(host.couponService.deleteCalls, [7, 7]);
+      expect(host.coupon.isLoading, isFalse);
+      expect(find.byType(CustomLoaderWidget), findsNothing);
+      expect(find.byIcon(Icons.more_vert), findsOneWidget);
       await _clearSnackBars(tester);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 3));

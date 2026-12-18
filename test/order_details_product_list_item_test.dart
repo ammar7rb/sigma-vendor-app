@@ -617,8 +617,8 @@ void main() {
     await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump();
-    expect(picker.type, FileType.custom);
-    expect(picker.allowedExtensions, contains('exe'));
+    expect(picker.type, FileType.any);
+    expect(picker.allowedExtensions, isNull);
     expect(tester.takeException(), isNull);
     expect(find.text('guide.pdf'), findsOneWidget);
     expect(find.text('upload'), findsOneWidget);
